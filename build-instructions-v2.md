@@ -143,7 +143,7 @@ The plugin does not exist yet, so it cannot record its own blueprint. Do this:
 
 1. **Step 1 — Write the plugin's own `.amber/` by hand** from this document, following the exact structure and formats in section 3.
    - Every decision in this document becomes a numbered decision record. Use the seed list in **Appendix A** for the first records, with exactly those IDs and titles, so the numbering is reproducible. Further decisions made while building continue the numbering.
-   - Every skill gets its own area under `behavior/` (`init`, `presets`, `extract`, `resolve`, `status`, `review`, `release`, `migrate`, `prepare`, `rebuild`), plus one area `hooks`. This exceeds the "3–8 areas" rule of thumb of section 3.2 on purpose, because each skill is a cohesive topic.
+   - Every skill gets its own area under `behavior/` (`init`, `presets`, `extract`, `resolve`, `status`, `review`, `release`, `migrate`, `rebuild-config`, `rebuild`), plus one area `hooks`. This exceeds the "3–8 areas" rule of thumb of section 3.2 on purpose, because each skill is a cohesive topic.
    - The cross-cutting areas of the plugin's own blueprint contain: `data/` = the blueprint file formats (section 3) and the format version; `api/` = the CLI contract (commands, flags, exit codes, `--json` output) and the hook input/output contract; `integrations/` = the Claude Code mechanics the plugin uses (section 0.1), read-only git, Python.
    - `layers/tech` records the script language, the single-CLI design and the supported platforms. `layers/docs` and `layers/linting` are filled from the two built-in presets.
 2. **Step 2 — Build the plugin from that blueprint.** This is the first real test of the concept. Follow the feature workflow of section 6.2: rules `planned`, tests red, code green, rules `implemented`.
@@ -173,7 +173,7 @@ my-project/
     ├── .gitignore                ← contains exactly one entry: .state/
     ├── .state/                   ← local runtime state of hooks and scripts; never committed
     │
-    ├── rebuild.md                ← only created by `prepare`
+    ├── rebuild.md                ← only created by `rebuild-config`
     ├── rebuild-state.json        ← only during a rebuild (target project)
     ├── rebuild-progress.md       ← only during a rebuild (target project), script-generated
     ├── rebuild-verdicts.json     ← only during a rebuild (target project), written by the verifier
@@ -234,7 +234,7 @@ my-project/
 
 - **One rule for skills, CLI and hooks:** the blueprint root is the nearest directory, starting at the current directory and walking up to the filesystem root, that contains `.amber/amber.json`. Hooks start at the `cwd` field of the hook input and fall back to `CLAUDE_PROJECT_DIR`.
 - A repository may contain several blueprints in different subdirectories (monorepo, or the example project inside the plugin repository). One session works with exactly one blueprint: the nearest one.
-- The plugin never creates `.amber/` implicitly. Only `init` (and `prepare`, for a rebuild target) create it.
+- The plugin never creates `.amber/` implicitly. Only `init` (and `rebuild-config`, for a rebuild target) create it.
 
 ### 3.1 Naming rules
 
@@ -681,7 +681,7 @@ sdd-amber/
 │   ├── review/SKILL.md
 │   ├── release/SKILL.md
 │   ├── migrate/SKILL.md
-│   ├── prepare/SKILL.md
+│   ├── rebuild-config/SKILL.md
 │   └── rebuild/
 │       ├── SKILL.md               ← short orchestrator loop only
 │       └── phases/                ← one instruction file per rebuild step
@@ -776,7 +776,7 @@ The skill then acts on the result:
 - `too-new` → every skill stops and says the plugin must be updated.
 - Rulebook import missing → the skill reads `.amber/README.md` itself before doing anything else (and `status` reports the missing block). If the import is present, the rulebook is already in context and is **not** read again.
 
-**Always.** Every skill follows the token economy (section 1.3, no. 8); never performs git write operations; never changes anything outside the project root except where this document says so (`prepare` creates the rebuild target); ends with a short summary of what changed and what the next step is (as a concrete command the user can type).
+**Always.** Every skill follows the token economy (section 1.3, no. 8); never performs git write operations; never changes anything outside the project root except where this document says so (`rebuild-config` creates the rebuild target); ends with a short summary of what changed and what the next step is (as a concrete command the user can type).
 
 **Frontmatter.** Each `SKILL.md` has this frontmatter. `description` says what the skill does and when to use it, in at most 300 characters.
 
@@ -790,7 +790,7 @@ The skill then acts on the result:
 | `review` | `false` | `[--area <name>] [--model <alias>]` |
 | `release` | `true` | `[version]` |
 | `migrate` | `true` | — |
-| `prepare` | `true` | — |
+| `rebuild-config` | `true` | — |
 | `rebuild` | `true` | — |
 
 - All skills declare `allowed-tools: Bash(sdd-amber *)`.
@@ -938,7 +938,7 @@ Sources, by reliability:
 
 `resolve` handles every kind of inbox content: human notes, `extract` results, `review` findings, rebuild assumptions and verification reports, preset conflicts, migration notes.
 
-Goal: an empty inbox ("everything resolved", definition in section 3.8). `prepare` stops while the inbox is not empty, unless the user explicitly overrides it (section 5.9).
+Goal: an empty inbox ("everything resolved", definition in section 3.8). `rebuild-config` stops while the inbox is not empty, unless the user explicitly overrides it (section 5.9).
 
 ### 5.5 `status` — show where things stand
 
@@ -987,9 +987,9 @@ Supports `--area <name>` (details for one area), `--run-tests` and `--json`. Wit
 - Every skill checks the format version at start (through `preflight`, section 5.0) and suggests `migrate` if outdated; the `SessionStart` line also mentions it.
 - Format version 1 is the first version, so the first release ships the migration framework with no steps, and a test with a synthetic "version 0" fixture that proves the framework works.
 
-### 5.9 `prepare` — prepare a rebuild (interactive)
+### 5.9 `rebuild-config` — configure a rebuild (interactive)
 
-`prepare` runs in the **source project**. It asks the user (interactive question tool, section 5.0), writes the answers to `.amber/rebuild.md`, and creates the **rebuild target**: a new directory with a copy of the blueprint, in which the rebuild then runs.
+`rebuild-config` runs in the **source project**. It asks the user (interactive question tool, section 5.0), writes the answers to `.amber/rebuild.md`, and creates the **rebuild target**: a new directory with a copy of the blueprint, in which the rebuild then runs.
 
 **Preconditions, checked first (scripts):**
 1. `sdd-amber validate` reports no errors. Otherwise stop.
@@ -1054,7 +1054,7 @@ inbox-override:        no
 - if `layers/tech` is *free*: clears the technology-specific settings in the target's `amber.json` (`areaPaths`, `testPaths`, `testCommand`, `testReport`, `lintRules`, `lintCheckCommand`, `goldenCommand`, `apiExportCommand`) and sets `lintOnEdit` to `false`; the architect sets them again;
 - copies no source code, no tests, no `docs/`.
 
-`prepare` ends by telling the user exactly how to start the rebuild:
+`rebuild-config` ends by telling the user exactly how to start the rebuild:
 
 1. make sure the plugin is enabled for the target directory (it is, if installed with user scope; otherwise install or enable it there),
 2. open a new Claude Code session **in the target directory** — with `claude --add-dir <source>` if old code may be used as reference,
@@ -1065,9 +1065,9 @@ Running the rebuild in a session of its own, inside the target, is deliberate: a
 
 ### 5.10 `rebuild` — rebuild the software from the blueprint
 
-`rebuild` runs in the **target directory** created by `prepare`. If `.amber/rebuild.md` is missing, it stops and points to `/sdd-amber:prepare`.
+`rebuild` runs in the **target directory** created by `rebuild-config`. If `.amber/rebuild.md` is missing, it stops and points to `/sdd-amber:rebuild-config`.
 
-The user is **not** asked questions during the run, except at the optional pause after architecture. Permission prompts of Claude Code are outside the plugin's control (see `prepare`, step 3 of the final instructions).
+The user is **not** asked questions during the run, except at the optional pause after architecture. Permission prompts of Claude Code are outside the plugin's control (see `rebuild-config`, step 3 of the final instructions).
 
 #### 5.10.1 The orchestrator loop
 
@@ -1320,7 +1320,7 @@ It also deletes edit logs older than 7 days from `.amber/.state/`. Keep it to on
                   └───────────────────────────────────────────────┘
                   ┌───────────────────────────────────────────────┐
  REBUILD          │ in the old project:                           │
-                  │   resolve (inbox empty) → prepare             │
+                  │   resolve (inbox empty) → rebuild-config      │
                   │ in a new session in the target directory:     │
                   │   rebuild:                                    │
                   │   0 setup → 1 architecture → [pause?]         │
@@ -1345,7 +1345,7 @@ The user documentation must make it obvious **which skill to run when**, with a 
 | Feature finished / before shipping | `/sdd-amber:review`, then `/sdd-amber:resolve` |
 | Shipping a version | `/sdd-amber:release` |
 | Plugin updated, warning about format | `/sdd-amber:migrate` |
-| Rebuild with a better model | `/sdd-amber:resolve`, `/sdd-amber:prepare`, then in the target directory `/sdd-amber:rebuild` |
+| Rebuild with a better model | `/sdd-amber:resolve`, `/sdd-amber:rebuild-config`, then in the target directory `/sdd-amber:rebuild` |
 | Rebuild was interrupted, paused or blocked | `/sdd-amber:rebuild` again in the target directory |
 
 ---
@@ -1601,7 +1601,7 @@ Create these records first, with exactly these IDs and titles (`Origin: user`, `
 | D0023 | Team presets come from local directories; the plugin never clones | presets | 5.2 |
 | D0024 | Presets never overwrite a filled layer | presets | 5.2 |
 | D0025 | Extracted items go to the inbox, never directly into a spec | extract | 5.3 |
-| D0026 | A rebuild runs in its own session inside a new target directory | prepare | 5.9 |
+| D0026 | A rebuild runs in its own session inside a new target directory | rebuild-config | 5.9 |
 | D0027 | The rebuild is a CLI state machine with deterministic gates | rebuild | 5.10.1 |
 | D0028 | Tests red and code green alternate per area | rebuild | 5.10.2 |
 | D0029 | Check results are pass, fail or unverified; unverified is never pass | api | 8.3 |
@@ -1648,7 +1648,7 @@ This section explains how revision 2 differs from revision 1 (`build-instruction
 | 5.6 | Hard checks run before the agent; scope and per-area review; report naming; severity. | Order and scope were open; the reviewer was "read-only" but had to write a report. |
 | 5.7 | Deterministic change detection through `unreleased`; rules for patch, pre-1.0 and first release; `--apply`. | "Fixes → patch" could not be derived from the blueprint. |
 | 5.8 | Backup, dry run, managed rulebook update, too-new handling, framework test. | Data-loss risk; no way to update the rulebook. |
-| 5.9 | Preconditions; shortcut question; target created by `prepare`; statuses reset in the target; exact next steps; `rebuild.md` grammar and new options. | "Refuses to continue" contradicted "recommend running resolve". Where and how the rebuild runs was the largest gap of revision 1. |
+| 5.9 | Preconditions; shortcut question; target created by `rebuild-config`; statuses reset in the target; exact next steps; `rebuild.md` grammar and new options. | "Refuses to continue" contradicted "recommend running resolve". Where and how the rebuild runs was the largest gap of revision 1. |
 | 5.10 | Rebuild runs in the target session; CLI state machine with gates; skeleton step; red/green per area; attempts and blocked steps; guard self-test; protected test configuration; verdict file; three results; repair loop; rules for old code. | Skill text is cut after compaction, so a model-held phase plan would be lost mid-run. "All tests must fail" was not checkable. The lock lifetime was contradictory ("removed after phase 3" vs. "used in phase 3/4"). Nothing stopped a model from weakening the test setup. |
 | 6.1 | General hook rules, switches, time budgets. | Failure modes of hooks were not specified. |
 | 6.2 | `rules promote`; refactoring and bug-fix cases. | "Only if tests pass" had no mechanism. |
@@ -1665,6 +1665,7 @@ This section explains how revision 2 differs from revision 1 (`build-instruction
 | 11 | Documentation topics extended (requirements, trust, test reports, rebuild sessions, new troubleshooting cases). | Follows the changes. |
 | 12 | Order of implementation detailed; plugin validation and a smoke test added. | Clearer acceptance. |
 | Appendix A | New. | See section 2. |
+| 5.9 and all references | Skill `prepare` renamed to `rebuild-config` (folder `skills/rebuild-config/`, command `/sdd-amber:rebuild-config`, area `rebuild-config`). | User decision after revision 2: the skill configures the rebuild; the name `prepare` is reserved for a later use. |
 
 ### 13.2 Decisions on ambiguous points
 
@@ -1684,9 +1685,9 @@ This section explains how revision 2 differs from revision 1 (`build-instruction
 | Team presets | Local directories. | Git repository cloned into a cache: network access and git operations by the plugin, and a cache to manage. |
 | Preset on a filled layer | Never touch; conflict file in the inbox. | Merging: revision 1 said both "merge" and "never overwrite". |
 | Free layers in a rebuild | Copy as history; the architect supersedes. | Starting empty: loses the reasons and the shortcuts, and breaks decision ID continuity. |
-| Shortcut rules in a rebuild | The user decides in `prepare`: keep, or stop and resolve first. | Letting the architect change behavior: violates "the human stays in the loop for meaning". |
+| Shortcut rules in a rebuild | The user decides in `rebuild-config`: keep, or stop and resolve first. | Letting the architect change behavior: violates "the human stays in the loop for meaning". |
 | Rulebook loading | `@` import in `CLAUDE.md`, with a 150-line limit. | Plain pointer: cheapest, but relies on the model choosing to read it. Injecting it through a hook: more moving parts for the same effect. |
-| Inbox override in `prepare` | Stop by default; explicit "continue anyway", recorded. | Only a recommendation: too weak for a step that freezes the blueprint. |
+| Inbox override in `rebuild-config` | Stop by default; explicit "continue anyway", recorded. | Only a recommendation: too weak for a step that freezes the blueprint. |
 | Extracted rules without tests | Written as `implemented`, shown as "without test". | A new status: more states for little gain. `planned`: wrong, the behavior exists. |
 | Cross-area decisions | Stored with the first listed rule's area; referenced by ID elsewhere. | A global `decisions/` folder: contradicts the per-area structure of revision 1. |
 | Session history output | `.amber/.state/history/`, not the inbox. | The inbox: transcripts may contain secrets and the inbox is committed. |
