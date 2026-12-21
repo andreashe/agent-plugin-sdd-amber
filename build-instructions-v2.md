@@ -314,6 +314,16 @@ Explicitly demanded by the user. A rebuild must keep these EXACTLY.
 |---------|--------------------------------------------------------------------------|-------------|-------|--------|-------------------------------------|
 | fees-F1 | The bank export uses format XYZ exactly as in `attachments/bank-xyz.pdf`. | implemented | 1.1.0 | test   | user instruction, session 2026-03-10 |
 
+## Rationale
+Why the rules exist: the business reason behind them. One entry per reason; an entry may cover several rules.
+
+| Rules           | Reason                                                                                           | Basis   | Origin |
+|-----------------|--------------------------------------------------------------------------------------------------|---------|--------|
+| fees-3          | Members who join late in the year should not pay for months they cannot use; this keeps sign-ups in the second half of the year attractive. | stated  | E0001  |
+| fees-7, fees-8  | The club wants to keep large families as members; families had left because of the total cost.  | stated  | E0002  |
+| fees-F1         | The house bank accepts only format XYZ for direct debits.                                         | stated  | E0001  |
+| fees-1, fees-2  | —                                                                                                | not stated | E0001 |
+
 ## Out of scope
 What this area deliberately does NOT do.
 
@@ -322,6 +332,16 @@ Links to inbox items, if any.
 ```
 
 Layer specs carry `<!-- amber:layer id=tech -->` instead of the area marker.
+
+**Rationale (the "why")**
+- Every rule and fixed requirement should be covered by a `Rationale` entry that states the business reason: which goal, business case, customer need, legal or contractual obligation, or external constraint makes the rule necessary. The rules say *what*; the rationale says *why*. The rationale is part of `spec.md`, so it is carried into every rebuild and read by everyone who reads the rules.
+- **Basis:** `stated` — the user gave the reason (in a request, an answer, or a note); `derived` — the resolver or extractor concluded it from the blueprint or the evidence (for example a code comment or the area's purpose), and it is marked as such so nobody mistakes it for the user's statement; `not stated` — no reason is known. `not stated` is allowed; it is never filled in by guessing.
+- **Origin:** the audit event (`E<nnnn>`) or decision record (`D<nnnn>`) the reason comes from.
+- The reason is written in new words, like the requirements (section 3.14.1, rule 3), and states the substance completely: figures, deadlines, names of contracts or laws stay exact.
+- A business reason that explains a *choice between alternatives* also goes into the decision record's `Context`; the `Rationale` entry then references the decision. The two do not compete: the decision explains why this option and not another, the rationale explains why the rule exists at all.
+- When a reason changes, the entry is edited in place and the change is recorded in the audit (`feature-change`) or a decision record; the reason of a removed rule stays in the table, struck through, together with the rule.
+- How the rationale is used: the architect weighs alternatives with it (a performance rule that exists because of a contract weighs more than one that exists for convenience); the test writer knows which edge cases matter; `review` checks that code and rules still serve the stated reason; a rebuild never drops a rule whose reason is `stated` without a decision of the user.
+- `status` reports per area the number of rules without a rationale entry and with `not stated`; `validate` warns when a non-removed rule has no entry at all.
 
 **Rule IDs**
 - `<area>-<n>` for rules, `<area>-F<n>` for fixed requirements; for layers `<layer>-<n>` and `<layer>-F<n>`. `<n>` is a positive integer without leading zeros.
@@ -492,6 +512,7 @@ areas: fees, members
 - Class: intended
 - Evidence: src/fees/calc.py:42 (comment "half fee from July, asked by treasurer"); tests/test_fees.py:88
 - Proposed text: Members joining from July onwards pay half the yearly fee.
+- Reason: Late joiners should not pay for months they cannot use (derived from the comment).
 - Notes: The code compares against month >= 7.
 ```
 
@@ -499,6 +520,7 @@ areas: fees, members
 - `Type`: `rule` | `fixed-requirement` | `contract` | `data` | `layer:<layer-id>` | `decision` | `test-proposal` | `problem`
 - `Class` (for extracted items): `intended` | `unclear` | `suspicious` (section 5.3).
 - `Evidence` is mandatory: file and line, or session date, or "none".
+- `Reason` is optional: the business reason if the evidence states or clearly implies one, marked "(derived …)" when it was concluded and not stated.
 
 **`questions.md` format:**
 
@@ -644,13 +666,14 @@ This file contains **all** working rules, so that `CLAUDE.md` needs only one ref
 13. The threshold table of section 6.2.1 (when the full workflow applies), in short form.
 14. The architecture triggers T1–T5 of section 6.2.2, and that Claude then starts `/sdd-amber:architect` without asking.
 15. That every feature request gets an audit event with a neutral summary and the atomic requirements (section 3.14) — never the user's own wording — created with `sdd-amber audit new` right after its rules are written.
+16. That every rule needs its business reason in the `Rationale` section of its spec when one is known (section 3.3), and that reasons are never dropped or invented.
 
 Structure of the file:
 
 ```markdown
 # Working with this blueprint
 <!-- amber:managed:start version=1 -->
-… items 1–9 and 11–15: identical in every project, owned by the plugin …
+… items 1–9 and 11–16: identical in every project, owned by the plugin …
 <!-- amber:managed:end -->
 
 ## Areas and layers
@@ -730,7 +753,7 @@ This project uses sdd-amber. Before changing behavior, read `.amber/README.md` a
   "hooks": { "sessionStart": true, "stopCheck": true, "testGuard": true },
   "extract": { "chunkTokens": 50000, "parallel": 4, "exclude": [] },
   "rebuild": { "maxAttempts": 3, "protectedPaths": [] },
-  "resolve": { "confirmFeatures": false },
+  "resolve": { "confirmFeatures": false, "requireReasons": false },
   "counters": { "question": 9 }
 }
 ```
@@ -757,7 +780,7 @@ This project uses sdd-amber. Before changing behavior, read `.amber/README.md` a
 | `hooks` | Switches for the individual hook behaviors. A missing key means `true`. |
 | `extract` | Settings for `extract` (section 5.3). |
 | `rebuild` | Settings for `rebuild` (section 5.10). |
-| `resolve` | `confirmFeatures`: if `true`, `resolve` asks for a confirmation of every feature before writing its rules (section 5.4). Default `false`. |
+| `resolve` | `confirmFeatures`: if `true`, `resolve` asks for a confirmation of every feature before writing its rules (section 5.4). `requireReasons`: if `true`, `resolve` asks for the business reason of every feature whose source states none. Both default to `false`. |
 | `counters` | Written by the CLI only. `question`: the highest question number ever allocated (section 3.8). |
 
 Rules for the file:
@@ -812,12 +835,15 @@ It is the project's history at the level of user requests; `spec.md` stays the c
 ## Summary
 A discount for large families on the yearly fee, where children count towards the family size.
 
+## Business reason
+The club wants to keep large families as members; several families left because the total fee was too high. (stated, lines 4–5)
+
 ## Requirements
-| ID | Requirement | From source | Rules |
-|---|---|---|---|
-| E0002.R1 | A family of at least three members receives a 20% reduction of its total yearly fee. | lines 1–2 (merged duplicate) | fees-7 |
-| E0002.R2 | Children are counted as family members for this reduction. | line 2 | members-4 |
-| E0002.R3 | The reduction is applied on the yearly invoice. | line 3 | fees-2 (already covered), fees-8 |
+| ID | Requirement | Reason | From source | Rules |
+|---|---|---|---|---|
+| E0002.R1 | A family of at least three members receives a 20% reduction of its total yearly fee. | see business reason | lines 1–2 (merged duplicate) | fees-7 |
+| E0002.R2 | Children are counted as family members for this reduction. | Families with children are the group that left. (stated, line 5) | line 2 | members-4 |
+| E0002.R3 | The reduction is applied on the yearly invoice. | — (not stated) | line 3 | fees-2 (already covered), fees-8 |
 
 ## Readiness
 All checks of section 5.4 passed. Decided by default: the reduction is applied after the half-year reduction (no order was stated).
@@ -836,7 +862,8 @@ All checks of section 5.4 passed. Decided by default: the reduction is applied a
 
 - **No user wording in the audit.** An event never contains the user's text verbatim, neither as a quote nor as a copied sentence. It contains a `Summary` (one or two sentences, written fresh) and the atomic requirements, which carry the same meaning in new wording (section 3.14.1). Literal values the user gave — numbers, names, formats, exact commands — are kept exactly; that is content, not wording.
 - **References instead of text.** `Source` names where the request came from: the archived inbox note (`inbox:archive/<date>/<file>`), several notes separated by commas, or `prompt` for a direct prompt (path A). The `From source` column names the line numbers in that note (`lines 1–2`; with several notes `request-2026-12-21-1.md lines 1–2`). For `prompt` the column says `prompt`. The archived note keeps the original text for as long as the user keeps the archive; the audit does not depend on it.
-- **`Requirements` are the atomic requirements** (section 3.14.1). Each has a permanent ID `<event-id>.R<n>`, one clear sentence, the source lines, and the rules that implement it. The chain is: source line → requirement → rule → test.
+- **`Business reason`** states why the feature is wanted, in new words, with its basis (`stated` with source lines, `derived`, or `not stated`). It is the feature-level counterpart of the `Rationale` entries in the specs, which `resolve` and path A write from it (section 3.3).
+- **`Requirements` are the atomic requirements** (section 3.14.1). Each has a permanent ID `<event-id>.R<n>`, one clear sentence, its own reason where it differs from the feature's business reason, the source lines, and the rules that implement it. The chain is: source line → requirement → rule → test.
 - **`Readiness`** records the result of the readiness check of section 5.4 and the defaults decided there (features applied by `resolve`; for path A: "path A, checked by Claude").
 - `Derived rules` freezes the rule texts at recording time; the current texts are in the specs.
 - An `architecture` event has the sections `## Question` (topic and trigger T1–T5, or "prescribed by the user"), `## Result` (one table: variant, title, final score, excluded or not; the winner marked), `## Why` (the two or three criteria that made the difference, with the judges' evidence, in a few lines), and links to `comparisons/A<nnnn>/result.md` and the decision record. It is generated by `sdd-amber arch record`, not written by a model.
@@ -849,9 +876,10 @@ Requests written by people are often long, repetitive, mix several wishes, and s
 1. **Split.** Each requirement states exactly one verifiable expectation. A sentence with two expectations becomes two requirements.
 2. **Merge duplicates.** Repetitions within the request, and across several inbox notes that belong to the same feature, become one requirement that lists all source lines. The merge is noted in the `From source` column.
 3. **Rewrite clearly, in new words.** One sentence, active voice, concrete values, no "should probably", no implementation details (the litmus test of section 1.3 applies). The requirement must not reuse the user's sentences: the CLI rejects a requirement that equals a source line after normalisation, or that shares a run of eight or more consecutive words with the source (literal values in backticks are ignored for this check). Meaning must not change: where the source leaves room, the requirement keeps the user's value and the open point is settled by the readiness check of section 5.4 (a default or a question).
-4. **Classify** each requirement: behavior rule, fixed requirement (the user gave a literal value, format or command), layer rule (design, copy, …: goes to that layer), or out of scope (stated explicitly by the user as "not"; goes to the area's `Out of scope`).
-5. **Match against the blueprint.** A requirement that existing rules already cover is mapped to those rules and marked "already covered"; it creates no new rule. A requirement that contradicts an existing rule or fixed requirement is a question trigger (section 5.4).
-6. **Map to rules.** Every requirement maps to at least one rule (new or existing) or is marked out of scope. Every new rule is implied by at least one requirement. The CLI checks both directions when the event is created.
+4. **Keep the why.** Every reason the source gives — a business case, a goal, a customer or legal need, a deadline, a problem the user wants to solve, often after "because", "so that", "otherwise" — is captured: as the feature's business reason, or as the reason of a single requirement. Reasons are never dropped as "not testable"; they go into the audit event and into the `Rationale` section of the affected specs (section 3.3), in new words but with the full substance. A reason that is only implied may be recorded as `derived`; no reason is invented.
+5. **Classify** each requirement: behavior rule, fixed requirement (the user gave a literal value, format or command), layer rule (design, copy, …: goes to that layer), or out of scope (stated explicitly by the user as "not"; goes to the area's `Out of scope`).
+6. **Match against the blueprint.** A requirement that existing rules already cover is mapped to those rules and marked "already covered"; it creates no new rule. A requirement that contradicts an existing rule or fixed requirement is a question trigger (section 5.4).
+7. **Map to rules.** Every requirement maps to at least one rule (new or existing) or is marked out of scope. Every new rule is implied by at least one requirement. The CLI checks both directions when the event is created.
 
 The same procedure applies in path A (Claude derives the requirements from the prompt before writing rules) and in path B (the resolver derives them from the inbox notes). The user is not asked to confirm the list; they can read it in the audit event at any time, and change it through a new note in the inbox (which becomes a `feature-change` event).
 
@@ -878,13 +906,14 @@ The same procedure applies in path A (Claude derives the requirements from the p
       "source": "prompt",
       "path": ".amber/audit/E0002-feature-family-discount.md",
       "summary": "A discount for large families on the yearly fee, where children count towards the family size.",
+      "businessReason": { "text": "The club wants to keep large families as members; several families left because the total fee was too high.", "basis": "stated" },
       "sources": [ { "path": ".amber/inbox/archive/2026-12-21/request-2026-12-21-1.md" } ],
       "status": "partial",
       "changes": ["E0005"],
       "requirements": [
-        { "id": "E0002.R1", "text": "A family of at least three members receives a 20% reduction of its total yearly fee.",
+        { "id": "E0002.R1", "text": "A family of at least three members receives a 20% reduction of its total yearly fee.", "reason": null,
           "from": { "source": 0, "lines": [1, 2] }, "rules": ["fees-7"], "status": "done", "anchor": "E0002.R1" },
-        { "id": "E0002.R3", "text": "The reduction is applied on the yearly invoice.",
+        { "id": "E0002.R3", "text": "The reduction is applied on the yearly invoice.", "reason": null,
           "from": { "source": 0, "lines": [3] }, "rules": ["fees-2", "fees-8"], "covered": ["fees-2"], "status": "partial", "anchor": "E0002.R3" }
       ],
       "rules": [
@@ -926,6 +955,7 @@ The same procedure applies in path A (Claude derives the requirements from the p
 
 - All paths relative to the blueprint root, forward slashes; `anchor` is the rule ID (Markdown anchor in the spec).
 - `summary` is the event's summary; `sources` lists the source notes (an empty list for `prompt`). The index never contains the user's wording.
+- `businessReason.basis` and `requirements[].reason` follow section 3.3 (`reason: null` means the feature's business reason applies). Every rule object also carries `rationale` (the text of its `Rationale` entry, or `null`) so a program sees the why next to each rule.
 - `requirements[].from` names the source (index into `sources`) and its line numbers (`null` for `prompt`); `anchor` is the requirement ID in the event file. Every rule also lists its requirements in reverse (`rules[].requirements`), so a program can go from a rule back to the user's words.
 - `releasedIn` is the version in which the last rule of the feature was released (from the rules' `Since`), or `null`.
 - `rulesWithoutOrigin` lists non-removed rules in `behavior/` that no event mentions (for example rules written by hand). `validate` reports them as warnings.
@@ -1219,7 +1249,8 @@ Sources, by reliability:
    - **suspicious** (looks accidental, a workaround or a bug).
    Include the evidence (file and line, or session date).
 5. Nothing is written into `spec.md` directly. Everything goes to the inbox; `resolve` turns it into questions and, after the user answers, into specs and decisions.
-6. The extractor proposes behavior tests for important intended rules (especially golden files for interfaces) as findings of type `test-proposal`.
+6. The extractor records the reason of a rule when the evidence states or clearly implies one (comments, commit messages, the user's past instructions), as the finding's `Reason` (section 3.8). `resolve` carries it into the `Rationale` section with basis `stated` (the user said it) or `derived`.
+7. The extractor proposes behavior tests for important intended rules (especially golden files for interfaces) as findings of type `test-proposal`.
 
 **Partial, incremental and interrupted runs.**
 - `extract <area>` processes only the chunks whose likely area is `<area>`.
@@ -1233,7 +1264,7 @@ Sources, by reliability:
 `resolve` works in rounds. One invocation does **apply** first and **ask** second; either part may have nothing to do. The reading and writing is done by the **`amber-resolver` subagent** (model `amber.json` → `models.resolve`), so that a large inbox never enters the main context. The skill itself only orchestrates, asks the user, and reports.
 
 **Apply (if `questions.md` contains answered questions):**
-- For each area with answered questions, a resolver subagent applies the answers: updates `spec.md` files, creates/supersedes decision records (through `sdd-amber decision new`), marks fixed requirements, updates `overview.md`.
+- For each area with answered questions, a resolver subagent applies the answers: updates `spec.md` files (rules and their `Rationale` entries), creates/supersedes decision records (through `sdd-amber decision new`), marks fixed requirements, updates `overview.md`.
 - Rules that describe behavior which already exists in the code (confirmed items from `extract`) are written with status `implemented`, `Since:` the current `projectVersion` (or `unreleased` if it is `0.0.0`). They show up in `status` as "without test" until a tagged test exists. All other new rules are written as `planned`. All rules confirmed from `extract` in one round are listed in one `baseline` event (section 3.14).
 - Afterwards the skill runs `sdd-amber index` and `sdd-amber validate`, and archives the processed material with `sdd-amber inbox archive`: answered questions are removed from `questions.md`, inbox files whose items are all resolved are moved to `inbox/archive/<date>/`, and `questions.md` itself is archived when no question is left.
 - Unanswered and `skip` questions stay. Partial answering is normal.
@@ -1257,7 +1288,8 @@ Sources, by reliability:
     5. interaction with existing rules is clear (order, priority, which rule wins);
     6. effects on persisted data and contracts are known, including migration of existing data;
     7. a behavior test can be written from the rule text alone, without asking anyone;
-    8. architecture triggers T1–T5 (section 6.2.2) are checked. If one applies, `resolve` runs the architecture comparison (section 5.11) now, automatically and without questions, so the decision exists before anything is built.
+    8. architecture triggers T1–T5 (section 6.2.2) are checked. If one applies, `resolve` runs the architecture comparison (section 5.11) now, automatically and without questions, so the decision exists before anything is built;
+    9. the business reason is recorded: every reason given in the source is captured (section 3.14.1, rule 4) and written into the `Rationale` section of the affected specs. A missing reason is recorded as `not stated` and is not by itself a reason to ask, unless `amber.json` → `resolve.requireReasons` is `true` (then one question per feature asks for it).
   - For each open point of the list the resolver first looks for a **defensible default**: a value or behavior that follows from the existing specs, decisions, layers or the obvious intent, and that does not change what the user asked for. Defaults are written into the rules and listed under `Readiness` in the audit event; they need no question.
   - It writes a question only when no defensible default exists, and always when (a) the wish allows several reasonable readings that lead to different behavior, (b) it contradicts an existing rule, a fixed requirement or an `Origin: user` decision, (c) it changes persisted data (`data/`) or a contract (`api/`, `integrations/`) incompatibly, or (d) a fixed requirement would have to be worded literally and the wording is missing. All questions of a feature are asked in the same round, so the user answers once.
   - A feature is **ready** when every point of the list is settled by the request, a default, or an answer. Only ready features are applied; their rules become `planned` and may be built by `implement`.
@@ -1278,6 +1310,7 @@ Runs `sdd-amber status` only and shows its output unchanged (no model reasoning,
 - tests referencing unknown rule IDs,
 - rules marked `implemented` or `shortcut` whose tests fail — only with `--run-tests` and a trusted `testCommand`; in precise mode per rule, in coarse mode as one overall result (section 8.2),
 - superseded decisions still referenced by non-removed rules,
+- rules without a `Rationale` entry and rules whose reason is `not stated`,
 - `spec.md` files above 300 lines,
 
 and for the whole blueprint: features by status from the audit trail (done, partial, planned, dropped) and the list of features that are not done, the number of architecture decisions, rules without origin, open inbox items and unanswered questions, changed files that belong to no area (if `areaPaths` are configured), validation errors, format version, command trust, a rebuild in progress.
@@ -1288,7 +1321,7 @@ Supports `--area <name>` (details for one area), `--run-tests` and `--json`. Wit
 
 - Runs the **`amber-reviewer` subagent**: fresh context, no write access outside `.amber/inbox/` (enforced by the guard hook, section 6.5), configurable model (`models.review` or the `--model` argument; ideally different from the model that wrote the code).
 - Before the agent starts, the skill runs the deterministic hard checks that apply outside a rebuild and hands their results to the agent: `sdd-amber validate`, `sdd-amber status --run-tests`, `sdd-amber api-diff`, `sdd-amber golden`, and `lintCheckCommand` if configured. Checks that cannot run are reported as *unverified*, not as passed.
-- The agent checks: compliance with `layers/tech` decisions and fixed requirements, readability, security issues, error handling, consistency of code with specs, spec quality (litmus test violations, rules without examples, behavior described in a layer or design described in behavior), token economy of blueprint files (oversized specs), linting/static analysis results (including heavy tools like SonarQube if the project documents how to run them in `layers/linting`).
+- The agent checks: compliance with `layers/tech` decisions and fixed requirements, readability, security issues, error handling, consistency of code with specs, spec quality (litmus test violations, rules without examples, rules without a stated reason, code that defeats the stated reason of a rule, behavior described in a layer or design described in behavior), token economy of blueprint files (oversized specs), linting/static analysis results (including heavy tools like SonarQube if the project documents how to run them in `layers/linting`).
 - Scope: the whole project by default; with `--area <name>` only that area and the files mapped to it. For large projects the skill reviews area by area with one agent each, to keep each agent's context small.
 - Writes the report to `inbox/review-<date>.md` (kind `finding`, one finding block per issue, type `problem`, each with severity `high` | `medium` | `low` in the notes). If a report for the same date exists, a counter is appended (`review-<date>-2.md`). It never changes code or specs; `resolve` does that after the user decides.
 - Recommended after a feature is finished or before a release; not after every small change.
@@ -1436,7 +1469,7 @@ Tests red and code green alternate **per area**: first the tests of an area are 
 
 **Phase 1 — Architecture** (`amber-architect`, model `architect`).
 - Elaborates the winning variant (if a comparison ran) into the full technical design.
-- Reads `overview.md`, all specs (not decision histories unless needed), the layers set to *keep*, the previous content of the layers set to *free* (as history, not as requirements), and — only as reference, only if `old-code: reference-only` — the old code.
+- Reads `overview.md`, all specs including their `Rationale` sections (not decision histories unless needed), the layers set to *keep*, the previous content of the layers set to *free* (as history, not as requirements), and — only as reference, only if `old-code: reference-only` — the old code.
 - Decides language, frameworks, structure, area-to-module mapping, data storage and migration of existing data, the test framework, the golden adapter, the API export, and tools for linting (if the language changes).
 - Writes everything into the blueprint's `layers/tech` as rules and decision records (`Origin: ai`). The new software is documented from day one. For every layer set to *free*, the architect rewrites the layer's `spec.md` to the new truth: old rules that no longer apply get status `removed`, and old decisions are superseded by new records. Old records are never deleted.
 - Sets in `amber.json`: `areaPaths` for every area in the build order, `testPaths`, `testCommand`, **`testReport` with a JUnit XML report** (a rebuild always runs in precise mode), `lintOnEdit`/`lintRules`/`lintCheckCommand` according to `layers/linting`, `goldenCommand` and `apiExportCommand` where golden cases or an API contract exist, and `rebuild.protectedPaths`: the test-runner configuration files that decide which tests run and how results are reported.
@@ -1556,7 +1589,7 @@ There are two ways to add a feature. Both end in the same build steps.
 
 Build steps (Claude):
 1. reads `overview.md`, routes to the area(s), reads only those specs,
-2. writes the new rules into `spec.md` with status `planned` (and a decision record via `sdd-amber decision new` if a choice is involved; literal user instructions become fixed requirements), and records the request with `sdd-amber audit new --kind feature` (section 3.14): a fresh summary (never the user's wording), `Source: prompt`, the atomic requirements with their mapping to rules (section 3.14.1, derived before the rules are written), the decisions, the assumptions. A change to an earlier feature is recorded as `--kind feature-change --relates <E-id>`. Bug fixes and changes without rule changes get no event,
+2. writes the new rules into `spec.md` with status `planned` (and a decision record via `sdd-amber decision new` if a choice is involved; literal user instructions become fixed requirements), writes the `Rationale` entries for the new rules (section 3.3), and records the request with `sdd-amber audit new --kind feature` (section 3.14): a fresh summary (never the user's wording), the business reason if the prompt gives one, `Source: prompt`, the atomic requirements with their mapping to rules (section 3.14.1, derived before the rules are written), the decisions, the assumptions. A change to an earlier feature is recorded as `--kind feature-change --relates <E-id>`. Bug fixes and changes without rule changes get no event,
 3. writes the tests (red), each tagged with its rule ID,
 4. implements the code (green),
 5. sets the rules to `implemented` by running `sdd-amber rules promote <rule-id …>` — the CLI runs the tests and changes the status only for rules whose tagged tests pass (section 8.4). The status is never set to `implemented` by editing the table by hand, except through `resolve` for already existing behavior (section 5.4),
@@ -1878,7 +1911,7 @@ Warnings:
 - a missing `CLAUDE.md`/`AGENTS.md` reference block; a missing `.amber/.gitignore` or one without the `inbox/status.json` entry;
 - an answer in `questions.md` that does not match the answer grammar;
 - a missing `inbox/requests.md`;
-- a stale `audit/index.json` or `audit/index.md`; non-removed `behavior/` rules that no audit event mentions (rules without origin);
+- a stale `audit/index.json` or `audit/index.md`; non-removed `behavior/` rules that no audit event mentions (rules without origin); non-removed rules without a `Rationale` entry; a `Rationale` entry that names an unknown rule;
 - an inbox file with a malformed header.
 
 ### 8.2 Test results: precise and coarse mode
@@ -1916,7 +1949,7 @@ Names in parentheses are the script names used in revision 1 of this document.
 - `index` — regenerates every `decisions/index.md`, `audit/index.json`, `audit/index.md` and the generated block of `.amber/README.md`.
 
 **Audit**
-- `audit new --kind feature|feature-change|baseline|architecture --title "<title>" --rules <ids> [--areas <ids>] [--decisions <ids>] [--relates <E-ids>] [--source prompt|inbox:<path>|extract] [--source-file <path>[,<path>…]] --summary "<text>" [--requirements-file <path>] [--readiness-file <path>] [--assumptions-file <path>]` — allocates the next event ID, reads the atomic requirements from a JSON file (`[{ "text", "from": { "source": <index>, "lines": [n…] } | null, "type": "rule|fixed|layer:<id>|out-of-scope", "rules": [...], "covered": [...] }]`), assigns the requirement IDs, freezes the current rule texts, writes the event atomically and regenerates the audit index. The source files (inbox notes; for a prompt the model writes it to `.amber/.state/audit-draft-source.md`, which is deleted afterwards) are used **only for checks and line references, never copied**. It refuses unknown rule or decision IDs, line numbers that do not exist in the source, a requirement without rules (unless out of scope), a new rule that no requirement maps to, a `feature-change` without `--relates`, and any summary or requirement that reuses the user's wording (section 3.14.1, rule 3). `--print-lines` prints the numbered source to the terminal, so the model can refer to line numbers.
+- `audit new --kind feature|feature-change|baseline|architecture --title "<title>" --rules <ids> [--areas <ids>] [--decisions <ids>] [--relates <E-ids>] [--source prompt|inbox:<path>|extract] [--source-file <path>[,<path>…]] --summary "<text>" [--reason "<text>" --reason-basis stated|derived|not-stated] [--requirements-file <path>] [--readiness-file <path>] [--assumptions-file <path>]` — allocates the next event ID, reads the atomic requirements from a JSON file (`[{ "text", "reason": "<text>" | null, "from": { "source": <index>, "lines": [n…] } | null, "type": "rule|fixed|layer:<id>|out-of-scope", "rules": [...], "covered": [...] }]`), assigns the requirement IDs, freezes the current rule texts, writes the event atomically and regenerates the audit index. The source files (inbox notes; for a prompt the model writes it to `.amber/.state/audit-draft-source.md`, which is deleted afterwards) are used **only for checks and line references, never copied**. It refuses unknown rule or decision IDs, line numbers that do not exist in the source, a requirement without rules (unless out of scope), a new rule that no requirement maps to, a `feature-change` without `--relates`, and any summary or requirement that reuses the user's wording (section 3.14.1, rule 3). `--print-lines` prints the numbered source to the terminal, so the model can refer to line numbers.
 - `audit show <E-id>` — prints the event and its computed status.
 - `audit status [--feature <E-id>] [--open]` — prints features with their computed status (`--open`: only those not done) and the architecture decisions. With `--json` it prints the `audit/index.json` document computed live.
 - `status` — section 5.5.
@@ -2047,6 +2080,7 @@ Rules for all agents:
   - validation: every error and warning of section 8.1, including supersede links;
   - decision ID allocation, renumbering, index generation;
   - `history-extract` with fixture transcripts, including unknown records and credential masking;
+  - rationale: parsing of the `Rationale` table, basis values, warnings for rules without an entry, entries naming unknown rules, struck-through entries of removed rules, `requireReasons`, reasons in `index.json`;
   - readiness check: features with an open checklist point are not applied; defaults are recorded; all questions of a feature in one round;
   - implement: preconditions (unanswered questions, not-ready features, untrusted commands, a running rebuild), the per-area loop and gates, promote only on green, blocked areas, resume after interruption, assumptions file;
   - Stop hook during a run: keeps blocking while progress is made, also with `stop_hook_active`; pauses the run when there is no progress;
@@ -2074,7 +2108,7 @@ Write the documentation as carefully as the code. Follow the `docs-split` preset
 
 1. **Root `README.md`** — short: one paragraph on what sdd-amber is and the problem it solves; requirements (Claude Code version, Python 3.9+, Git Bash on Windows); installation; a 5-line quick start for a new and for an existing project; the list of skills with one line each; links to `docs/user/index.md` and `docs/developer/index.md`.
 2. **`docs/user/`** — written for someone who has never heard of spec-driven development:
-   - `concepts.md`: what/why vs. how, the litmus test, areas, layers, rules and IDs, statuses, `Verify`, fixed requirements, decisions and superseding, `Origin`, inbox, precedence. Use the club-manager example throughout.
+   - `concepts.md`: what/why vs. how, the `Rationale` section and where business reasons are kept, the litmus test, areas, layers, rules and IDs, statuses, `Verify`, fixed requirements, decisions and superseding, `Origin`, inbox, precedence. Use the club-manager example throughout.
    - `phases.md`: the lifecycle diagram from section 7 and the "which skill when" table, with one detailed walkthrough per phase.
    - one workflow file each for new project, existing project, daily development, rebuild — step by step, with example prompts the user types and what they will see. `workflow-rebuild.md` covers the two sessions (old project, target directory), permissions for a long run, pause, resume, blocked steps, and how to read the rebuild report including *unverified* items.
    - `skills-reference.md`: for every skill: purpose, when to use, prerequisites, what it reads, what it writes, interaction (questions it asks), example, common mistakes.
@@ -2106,7 +2140,7 @@ Write the documentation as carefully as the code. Follow the `docs-split` preset
 
 ## Appendix A — Seed decisions for the plugin's own blueprint
 
-Create these records first, with exactly these IDs and titles (`Origin: user`, `Status: accepted`, `Version: unreleased`). Each record's Context/Decision/Consequences is taken from the section named in the last column. Decisions made while building continue with `D0038`.
+Create these records first, with exactly these IDs and titles (`Origin: user`, `Status: accepted`, `Version: unreleased`). Each record's Context/Decision/Consequences is taken from the section named in the last column. Decisions made while building continue with `D0039`.
 
 | ID | Title | Area or layer | Section |
 |---|---|---|---|
@@ -2147,6 +2181,7 @@ Create these records first, with exactly these IDs and titles (`Origin: user`, `
 | D0035 | Requests become atomic requirements automatically; features without open questions are applied without confirmation | resolve | 3.14.1, 5.4 |
 | D0036 | `resolve` settles everything with a readiness check; `implement` builds planned rules without asking | implement | 5.4, 5.12 |
 | D0037 | The audit trail never contains the user's wording, only summaries, requirements and references | data | 3.14 |
+| D0038 | Business reasons are kept: a `Rationale` section in every spec, business reasons in audit events | data | 3.3, 3.14.1 |
 
 ---
 
@@ -2217,6 +2252,7 @@ This section explains how revision 2 differs from revision 1 (`build-instruction
 | 3.8, 3, 3.8.1, 5.1, 5.4, 5.9, 6.2, 7, 8.1, 8.4, 10, 11 | `inbox/requests.md`: a template file created by `init` as the standard place for the user's wishes; a blank file does not count as open; `resolve` takes the content over into a dated note and resets the file at the start of each round. | User request: the user should always know where to write new features, without guessing. |
 | 5.12 (new), 4.1, 5.0, 3.11, 5.4, 6.2, 6.3, 6.5, 6.6, 7, 8.4, 9, 10, 11, Appendix A | New skill `implement`: builds the planned rules of ready features per area (red, green, promote, docs) as a CLI-driven loop without questions; resumes after interruption. `resolve` gained a readiness check with eight points and defensible defaults, and runs architecture comparisons before anything is built. The Stop hook keeps a running rebuild or implement loop going while it makes progress. | User request: an explicit command to build instead of a free-text prompt; everything must be clarified in `resolve`, so that no question comes up later; the build should run to the end without input. |
 | 3.14, 3.14.1, 3.8, 3.9, 5.4, 6.2, 6.3, 8.4, 10, 11 | The audit trail no longer contains the user's wording: `Request` replaced by a fresh `Summary` and line references to the archived source note; requirements must use new wording (checked by the CLI); literal values are kept. | User request: the audit must contain what was asked for, but not in the user's exact words. |
+| 3.3, 3.8, 3.11, 3.14, 3.14.1, 5.3, 5.4, 5.5, 5.6, 5.10, 6.2, 8.1, 8.4, 10, 11, Appendix A | Business reasons: new `Rationale` section in every `spec.md` (reason, basis `stated`/`derived`/`not stated`, origin); `Business reason` in feature events and reasons per requirement; capturing reasons is a rule of the atomic requirement procedure and point 9 of the readiness check; extract findings carry reasons; `index.json`, `status`, `validate` and `review` use them. | User request: the business justification given with a request must never be lost; it must be recorded next to what the system does. |
 
 ### 13.2 Decisions on ambiguous points
 
