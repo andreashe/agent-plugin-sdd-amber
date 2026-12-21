@@ -1,0 +1,48 @@
+# Release
+
+<!-- amber:area id=release -->
+
+## Purpose
+The skill `/sdd-amber:release` determines what changed since the last release from the blueprint, proposes the next version, writes `CHANGELOG.md` and stamps the version into rules and decisions. It serves the user who ships a version, and it never touches git.
+
+## Rules
+| ID | Rule | Status | Since | Verify | Decision |
+|---|---|---|---|---|---|
+| release-1 | Added changes are the rules whose `Since` is unreleased. | planned | — | test | — |
+| release-2 | Removed changes are the rules removed by a decision whose version is unreleased. | planned | — | test | — |
+| release-3 | Changed, deprecated and security changes come from the decisions whose version is unreleased, classified by the model from the decision text. | planned | — | test | — |
+| release-4 | Rules that are still planned are not part of a release. | planned | — | test | — |
+| release-5 | When the blueprint has validation errors, the release stops. | planned | — | test | — |
+| release-6 | The proposed bump is major when a non-removed rule or fixed requirement in `api` or `integrations` was removed or replaced, or a contract file changed incompatibly. | planned | — | test | — |
+| release-7 | The proposed bump is minor when new rules became implemented. | planned | — | test | — |
+| release-8 | The proposed bump is patch when nothing in the blueprint is unreleased; the skill then asks what was fixed and may offer read-only git subjects as suggestions for the user to confirm or edit. | planned | — | test | — |
+| release-9 | While the version is below 1.0.0, breaking changes raise the minor version, and the first release is proposed as 0.1.0. | planned | — | test | — |
+| release-10 | The user can confirm or change the proposed version, or give it as the skill argument. | planned | — | test | — |
+| release-11 | The new changelog section follows Keep a Changelog (Added, Changed, Deprecated, Removed, Fixed, Security), newest first, and the file is created with the standard header when it does not exist. | planned | — | test | — |
+| release-12 | Entries are written in user language from the rule texts, with the rule IDs in parentheses, and rules belonging to a feature event are grouped under the feature's title. | planned | — | test | — |
+| release-13 | Applying a version replaces `unreleased` in the `Since` column of the affected rules and the `Version` line of the affected decisions, regenerates the indexes and updates the project version in `amber.json`. | planned | — | test | — |
+| release-14 | The release never bumps version numbers in project files unless the user confirms, and never creates a tag or a commit. | planned | — | test | — |
+
+## Fixed requirements
+Explicitly demanded by the user. A rebuild must keep these EXACTLY.
+
+| ID | Requirement | Status | Since | Verify | Source |
+|---|---|---|---|---|---|
+| release-F1 | The skill is named `release`, is started as `/sdd-amber:release`, can be started only by the user, and accepts the optional argument `[version]`. | planned | — | test | build-instructions-v2.md section 5.0 and 5.7 |
+| release-F2 | The file `CHANGELOG.md` lives outside `.amber/` and is never used as a source of the blueprint. | planned | — | review | build-instructions-v2.md section 5.7 |
+
+## Rationale
+Why the rules exist: the business reason behind them. One entry per reason; an entry may cover several rules.
+
+| Rules | Reason | Basis | Origin |
+|---|---|---|---|
+| release-1, release-2, release-3, release-4, release-5 | Changes must be found deterministically; reading git history or asking the model would be guesswork. | stated | D00001 |
+| release-6, release-7, release-8, release-9, release-10 | A version number must tell users how risky an update is. | stated | D00007 |
+| release-11, release-12, release-13, release-14 | The changelog is read by users of the software, so it speaks their language and is never a source. | stated | D00004 |
+| release-F1, release-F2 | Skill name and arguments are user mandates. | stated | D00001 |
+
+## Out of scope
+Publishing, tagging, committing, and changing version numbers in project files without confirmation.
+
+## Open points
+None.

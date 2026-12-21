@@ -1,0 +1,154 @@
+{
+  "formatVersion": 1,
+  "projectVersion": "0.0.0",
+  "layers": [
+    "design",
+    "tech",
+    "copy",
+    "operations",
+    "docs",
+    "linting"
+  ],
+  "areaPaths": {
+    "init": [
+      "skills/init/**",
+      "scripts/sdd_amber/init/**"
+    ],
+    "presets": [
+      "skills/presets/**",
+      "scripts/sdd_amber/presets/**",
+      "presets/**"
+    ],
+    "extract": [
+      "skills/extract/**",
+      "agents/amber-extractor.md",
+      "scripts/sdd_amber/extract/**"
+    ],
+    "resolve": [
+      "skills/resolve/**",
+      "agents/amber-resolver.md",
+      "scripts/sdd_amber/inbox/**",
+      "scripts/sdd_amber/audit/**"
+    ],
+    "status": [
+      "skills/status/**",
+      "scripts/sdd_amber/status/**"
+    ],
+    "review": [
+      "skills/review/**",
+      "agents/amber-reviewer.md",
+      "scripts/sdd_amber/review/**"
+    ],
+    "release": [
+      "skills/release/**",
+      "scripts/sdd_amber/release/**"
+    ],
+    "migrate": [
+      "skills/migrate/**",
+      "scripts/sdd_amber/migrate/**"
+    ],
+    "rebuild-config": [
+      "skills/rebuild-config/**",
+      "scripts/sdd_amber/rebuild_config/**"
+    ],
+    "rebuild": [
+      "skills/rebuild/**",
+      "agents/amber-verifier.md",
+      "scripts/sdd_amber/rebuild/**",
+      "scripts/sdd_amber/runs/**"
+    ],
+    "architect": [
+      "skills/architect/**",
+      "agents/amber-architect.md",
+      "agents/amber-judge.md",
+      "scripts/sdd_amber/arch/**"
+    ],
+    "implement": [
+      "skills/implement/**",
+      "agents/amber-test-writer.md",
+      "agents/amber-implementer.md",
+      "scripts/sdd_amber/implement/**"
+    ],
+    "hooks": [
+      "scripts/sdd_amber/hooks/**",
+      "hooks/**",
+      "bin/**"
+    ],
+    "data": [
+      "scripts/sdd_amber/blueprint/**",
+      "templates/blueprint/**"
+    ],
+    "api": [
+      "scripts/sdd_amber/cli/**",
+      "scripts/sdd_amber/machine/**",
+      "templates/schemas/**"
+    ],
+    "integrations": [
+      "scripts/sdd_amber/platform/**",
+      ".claude-plugin/**"
+    ]
+  },
+  "testPaths": [
+    "tests/**"
+  ],
+  "testCommand": [
+    "python",
+    "tests/run.py"
+  ],
+  "testReport": {
+    "format": "junit",
+    "path": "tests/reports/junit.xml"
+  },
+  "testRuleTagPattern": "\\[(?P<rule>[a-z][a-z0-9-]*-F?[0-9]+)\\]",
+  "models": {
+    "extract": "haiku",
+    "resolve": "sonnet",
+    "review": "opus",
+    "architect": "opus",
+    "judge": "sonnet",
+    "tests": "sonnet",
+    "implement": "sonnet"
+  },
+  "architecture": {
+    "maxVariants": 3,
+    "areaSpread": 3,
+    "weights": {
+      "coupling": 15,
+      "cohesion": 15,
+      "complexity": 15,
+      "dependencies": 10,
+      "changeEffort": 20,
+      "testability": 15,
+      "buildEffort": 10
+    },
+    "tieMargin": 0.25
+  },
+  "lintOnEdit": false,
+  "lintRules": [],
+  "lintCheckCommand": null,
+  "goldenCommand": null,
+  "apiExportCommand": null,
+  "presetSources": [],
+  "installedPresets": {},
+  "hooks": {
+    "sessionStart": true,
+    "stopCheck": true,
+    "testGuard": true
+  },
+  "extract": {
+    "chunkTokens": 50000,
+    "parallel": 4,
+    "exclude": []
+  },
+  "rebuild": {
+    "maxAttempts": 3,
+    "protectedPaths": []
+  },
+  "resolve": {
+    "confirmFeatures": false,
+    "requireReasons": false
+  },
+  "counters": {
+    "question": 0
+  }
+}

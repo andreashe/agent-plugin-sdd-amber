@@ -1,0 +1,50 @@
+# Documentation rules
+
+<!-- amber:layer id=docs -->
+
+## Purpose
+Rules for how the plugin's documentation is structured. The documentation itself lives in `docs/` and is an output, never a source. The rules follow the built-in preset `docs-split`, extended by a third folder `docs/integration/`.
+
+## Rules
+| ID | Rule | Status | Since | Verify | Decision |
+|---|---|---|---|---|---|
+| docs-1 | Documentation lives in `docs/`, split into `docs/user/` (how to use it), `docs/developer/` (how to extend it) and `docs/integration/` (how other systems control it). | planned | — | review | D00058 |
+| docs-2 | Each of the three folders has an `index.md` that lists all its documents with one-line descriptions. | planned | — | test | D00058 |
+| docs-3 | The root `README.md` is short: what the plugin is and which problem it solves, requirements, installation, a short quick start for a new and for an existing project, the skills with one line each, and links into the three indexes. | planned | — | review | D00058 |
+| docs-4 | Documentation is an output: user documentation derives from `behavior/`, developer documentation from `layers/tech` and the code, integration documentation from `behavior/api`, and all are updated whenever behavior or architecture changes. | planned | — | test | — |
+| docs-5 | The user documentation is written for someone who has never heard of spec-driven development and uses the example project throughout. | planned | — | test | — |
+| docs-6 | Every integration page has at least one small, complete example with real input and output from the example project, and the example scripts are run by the tests against a copy of that project. | planned | — | test | — |
+| docs-7 | The developer documentation includes the verified platform facts with the date and the Claude Code version checked, the exact file formats and format versioning, the guard policies and their limits, and the rebuild state machine. | planned | — | test | — |
+| docs-8 | `README.md` and the user documentation state that the plugin targets Claude Code (command line, IDE extensions and Agent SDK) and is not installable on Claude.ai or Cowork. | planned | — | review | D00056 |
+| docs-9 | `README.md` and `docs/user/configuration.md` state the minimum Claude Code version 2.1.353 and the Python 3.9 requirement. | planned | — | review | D00045 |
+| docs-10 | The troubleshooting page explains the Git Bash requirement on Windows, missing Python, untrusted commands, a blocked rebuild and the hook switches. | planned | — | test | — |
+| docs-11 | The configuration page explains the permanent permission rule `Bash(sdd-amber *)`, command trust, test reports, model overrides and the retention setting for session history. | planned | — | test | — |
+| docs-12 | The user documentation contains the lifecycle diagram and the decision table 'which skill when'. | planned | — | test | — |
+| docs-13 | The reference integration's README lists what was verified and when, under 'Verified on <date>'. | planned | — | test | — |
+| docs-14 | Documentation uses ASCII diagrams and concrete examples and keeps sentences short. | planned | — | review | — |
+| docs-15 | The changelog is produced by the release skill and is never a source. | planned | — | review | D00004 |
+
+## Current tools (replaceable)
+- Markdown files in `docs/user/`, `docs/developer/` and `docs/integration/`.
+- Example scripts in POSIX shell with `jq` and in Python (standard library only) under `docs/integration/examples/`.
+
+## Fixed requirements
+Explicitly demanded by the user. A rebuild must keep these EXACTLY.
+
+| ID | Requirement | Status | Since | Verify | Source |
+|---|---|---|---|---|---|
+
+## Rationale
+Why the rules exist: the business reason behind them. One entry per reason; an entry may cover several rules.
+
+| Rules | Reason | Basis | Origin |
+|---|---|---|---|
+| docs-1, docs-2, docs-3, docs-4, docs-5, docs-6, docs-7 | People who use, extend and integrate the plugin need three different kinds of documentation, each with a short entry page. | stated | D00058 |
+| docs-8, docs-9, docs-10, docs-11, docs-12, docs-13 | Readers must learn the requirements and limits before they fail. | stated | D00056 |
+| docs-14, docs-15 | The documentation must use one style so that it is quickly readable. | derived | D00058 |
+
+## Out of scope
+Marketing pages and translations.
+
+## Open points
+None.

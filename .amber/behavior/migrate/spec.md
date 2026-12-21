@@ -1,0 +1,41 @@
+# Migrate
+
+<!-- amber:area id=migrate -->
+
+## Purpose
+The skill `/sdd-amber:migrate` brings a blueprint written in an older format up to the format the plugin supports, and replaces the managed part of the rulebook when the plugin ships a newer one. It serves the user after a plugin update.
+
+## Rules
+| ID | Rule | Status | Since | Verify | Decision |
+|---|---|---|---|---|---|
+| migrate-1 | Before changing anything the command copies `.amber/` (without `.state/` and `inbox/archive/`) to `.amber/.state/backup-<timestamp>/` and prints that path. | planned | — | test | — |
+| migrate-2 | A dry run prints the planned changes and writes nothing. | planned | — | test | — |
+| migrate-3 | Migration steps are applied in order, one per format version, and the changes are reported. | planned | — | test | — |
+| migrate-4 | Anything ambiguous is written to `inbox/migrate-<date>.md` instead of being guessed. | planned | — | test | — |
+| migrate-5 | When the blueprint's format version is higher than the plugin supports, the command stops and says the plugin must be updated, and every skill stops likewise. | planned | — | test | — |
+| migrate-6 | When the blueprint's format version is lower, every skill except `migrate` and `status` stops and points to `/sdd-amber:migrate`. | planned | — | test | — |
+| migrate-7 | The managed block of `.amber/README.md` is replaced when the plugin ships a newer rulebook, even if the format version is unchanged, and the rest of the file stays untouched. | planned | — | test | — |
+| migrate-8 | The first release contains the migration framework with no steps, proven by a test with a synthetic version-0 fixture. | planned | — | test | — |
+| migrate-9 | The session start line mentions an outdated format. | planned | — | test | — |
+
+## Fixed requirements
+Explicitly demanded by the user. A rebuild must keep these EXACTLY.
+
+| ID | Requirement | Status | Since | Verify | Source |
+|---|---|---|---|---|---|
+| migrate-F1 | The skill is named `migrate`, is started as `/sdd-amber:migrate`, can be started only by the user, and takes no argument. | planned | — | test | build-instructions-v2.md section 5.0 and 5.8 |
+
+## Rationale
+Why the rules exist: the business reason behind them. One entry per reason; an entry may cover several rules.
+
+| Rules | Reason | Basis | Origin |
+|---|---|---|---|
+| migrate-1, migrate-2, migrate-3, migrate-4 | Changing a whole blueprint risks data loss, so every step must be reversible and previewable. | stated | D00008 |
+| migrate-5, migrate-6, migrate-7, migrate-8, migrate-9 | A blueprint written by a newer plugin must never be damaged by an older one. | stated | D00002 |
+| migrate-F1 | Skill name and access are user mandates. | stated | D00008 |
+
+## Out of scope
+Migrating project source code or documentation, and downgrading a blueprint.
+
+## Open points
+None.
