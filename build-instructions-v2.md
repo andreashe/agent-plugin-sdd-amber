@@ -132,7 +132,7 @@ The name: amber preserves things unchanged through time, as the blueprint preser
 | Layer | A topic under `.amber/layers/`. Kept or set free per rebuild. |
 | Rule | One row in the rule table of a `spec.md`, with a permanent ID. |
 | Fixed requirement | A rule the user demanded literally; a rebuild must keep it exactly. |
-| Decision record | One file `D<nnnn>-<title>.md` describing a choice and its reason. |
+| Decision record | One file `D<nnnnn>-<title>.md` describing a choice and its reason. |
 | Inbox | `.amber/inbox/`: everything not yet decided. |
 | CLI | The plugin's single command-line program `sdd-amber` (section 8). |
 
@@ -184,9 +184,9 @@ my-project/
     ├── audit/                    ← traceability: one immutable file per event (section 3.14)
     │   ├── index.json            ← generated, machine-readable
     │   ├── index.md              ← generated, human-readable
-    │   ├── E0001-baseline-from-extract.md
-    │   ├── E0002-feature-family-discount.md
-    │   └── E0003-architecture-storage.md
+    │   ├── E00001-baseline-from-extract.md
+    │   ├── E00002-feature-family-discount.md
+    │   └── E00003-architecture-storage.md
     │
     ├── inbox/                    ← everything not yet decided
     │   ├── requests.md           ← the user's standard file for new wishes (template; reset after processing)
@@ -202,8 +202,8 @@ my-project/
     │   │   ├── spec.md
     │   │   ├── decisions/
     │   │   │   ├── index.md      ← generated: ID | Title | Status | Version
-    │   │   │   ├── D0001-monthly-billing.md
-    │   │   │   └── D0003-half-fee-from-july.md
+    │   │   │   ├── D00001-monthly-billing.md
+    │   │   │   └── D00003-half-fee-from-july.md
     │   │   ├── examples/         ← optional: golden files (section 3.5)
     │   │   └── attachments/      ← optional: literal material for fixed requirements
     │   │
@@ -227,7 +227,7 @@ my-project/
         ├── tech/                 ← language, framework, database, architecture (classic ADRs)
         │   ├── spec.md
         │   ├── decisions/
-        │   └── comparisons/      ← architecture comparisons A<nnnn> (section 6.2.2)
+        │   └── comparisons/      ← architecture comparisons A<nnnnn> (section 6.2.2)
         ├── copy/                 ← tone, wording, form of address, error messages, labels
         │   ├── spec.md
         │   └── decisions/
@@ -301,9 +301,9 @@ One or two sentences: what this area is for and whose problem it solves.
 |---------|-------------------------------------------------------------|-------------|------------|--------|----------|
 | fees-1  | A child pays 30 EUR per year.                               | implemented | 1.0.0      | test   | —        |
 | fees-2  | An adult pays 60 EUR per year.                              | implemented | 1.0.0      | test   | —        |
-| fees-3  | Members joining from July onwards pay half the yearly fee.  | implemented | 1.2.0      | test   | D0003    |
-| fees-4  | ~~Fees are billed pro rata per month.~~                     | removed     | 1.0.0      | test   | D0001, D0003 |
-| fees-7  | Families with 3+ members get 20% off the total.             | planned     | —          | test   | D0009    |
+| fees-3  | Members joining from July onwards pay half the yearly fee.  | implemented | 1.2.0      | test   | D00003    |
+| fees-4  | ~~Fees are billed pro rata per month.~~                     | removed     | 1.0.0      | test   | D00001, D00003 |
+| fees-7  | Families with 3+ members get 20% off the total.             | planned     | —          | test   | D00009    |
 | fees-8  | Fee calculation for 10,000 members finishes within 2 s.     | implemented | unreleased | review | —        |
 
 Rules are written as concrete, testable examples where possible
@@ -321,10 +321,10 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 
 | Rules           | Reason                                                                                           | Basis   | Origin |
 |-----------------|--------------------------------------------------------------------------------------------------|---------|--------|
-| fees-3          | Members who join late in the year should not pay for months they cannot use; this keeps sign-ups in the second half of the year attractive. | stated  | E0001  |
-| fees-7, fees-8  | The club wants to keep large families as members; families had left because of the total cost.  | stated  | E0002  |
-| fees-F1         | The house bank accepts only format XYZ for direct debits.                                         | stated  | E0001  |
-| fees-1, fees-2  | —                                                                                                | not stated | E0001 |
+| fees-3          | Members who join late in the year should not pay for months they cannot use; this keeps sign-ups in the second half of the year attractive. | stated  | E00001  |
+| fees-7, fees-8  | The club wants to keep large families as members; families had left because of the total cost.  | stated  | E00002  |
+| fees-F1         | The house bank accepts only format XYZ for direct debits.                                         | stated  | E00001  |
+| fees-1, fees-2  | —                                                                                                | not stated | E00001 |
 
 ## Out of scope
 What this area deliberately does NOT do.
@@ -338,7 +338,7 @@ Layer specs carry `<!-- amber:layer id=tech -->` instead of the area marker.
 **Rationale (the "why")**
 - Every rule and fixed requirement should be covered by a `Rationale` entry that states the business reason: which goal, business case, customer need, legal or contractual obligation, or external constraint makes the rule necessary. The rules say *what*; the rationale says *why*. The rationale is part of `spec.md`, so it is carried into every rebuild and read by everyone who reads the rules.
 - **Basis:** `stated` — the user gave the reason (in a request, an answer, or a note); `derived` — the resolver or extractor concluded it from the blueprint or the evidence (for example a code comment or the area's purpose), and it is marked as such so nobody mistakes it for the user's statement; `not stated` — no reason is known. `not stated` is allowed; it is never filled in by guessing.
-- **Origin:** the audit event (`E<nnnn>`) or decision record (`D<nnnn>`) the reason comes from.
+- **Origin:** the audit event (`E<nnnnn>`) or decision record (`D<nnnnn>`) the reason comes from.
 - The reason is written in new words, like the requirements (section 3.14.1, rule 3), and states the substance completely: figures, deadlines, names of contracts or laws stay exact.
 - A business reason that explains a *choice between alternatives* also goes into the decision record's `Context`; the `Rationale` entry then references the decision. The two do not compete: the decision explains why this option and not another, the rationale explains why the rule exists at all.
 - When a reason changes, the entry is edited in place and the change is recorded in the audit (`feature-change`) or a decision record; the reason of a removed rule stays in the table, struck through, together with the rule.
@@ -375,17 +375,17 @@ Layer specs carry `<!-- amber:layer id=tech -->` instead of the area marker.
 This is the established *Architecture Decision Record (ADR)* pattern, used here for both technical and domain decisions ("decision log"). One file per decision:
 
 ```markdown
-# D0003 – Half fee for members joining from July
+# D00003 – Half fee for members joining from July
 
 - Status: accepted
 - Date: 2026-11-02
 - Version: 1.2.0
 - Origin: user
-- Supersedes: D0001
+- Supersedes: D00001
 - Rules: fees-3, fees-4
 
 ## Context
-Monthly pro-rata billing (D0001) was too complicated for the treasurer.
+Monthly pro-rata billing (D00001) was too complicated for the treasurer.
 
 ## Decision
 Two tiers only: full fee before July, half fee from July.
@@ -394,14 +394,14 @@ Two tiers only: full fee before July, half fee from July.
 Slightly less fair for members joining in late June; accepted.
 
 ## Alternatives considered
-- Monthly pro-rata (D0001) – rejected, see context.
+- Monthly pro-rata (D00001) – rejected, see context.
 ```
 
 Header fields (exactly these keys, in this order):
 
 | Key | Values |
 |---|---|
-| `Status` | `accepted` \| `superseded by D<nnnn>` \| `rejected` \| `shortcut` |
+| `Status` | `accepted` \| `superseded by D<nnnnn>` \| `rejected` \| `shortcut` |
 | `Date` | ISO date of the decision |
 | `Version` | `unreleased` until the `release` skill replaces it with the version number |
 | `Origin` | `user` (the user decided or demanded it) \| `ai` (the AI chose it on its own) |
@@ -409,11 +409,11 @@ Header fields (exactly these keys, in this order):
 | `Rules` | `—` or the rule IDs this decision affects |
 
 Rules:
-- IDs are global per blueprint, four digits, ascending: `D0001`, `D0002`, … File name `D0003-short-kebab-title.md`. Beyond `D9999` the number simply gets longer.
+- IDs are global per blueprint, five digits, ascending: `D00001`, `D00002`, … File name `D00003-short-kebab-title.md`. Beyond `D99999` the number simply gets longer.
 - **IDs are allocated only by the CLI** (`sdd-amber decision new`, section 8.4), which scans the whole blueprint for the highest ID, creates the file from the template and regenerates the index. Models never pick a decision ID themselves.
-- **Where the file lives:** in the `decisions/` folder of the area or layer of the first rule listed under `Rules`; if no rule is listed, in the area or layer the decision is mainly about. Other areas reference the decision by ID only. `sdd-amber decision show D0003` finds a record wherever it lives.
+- **Where the file lives:** in the `decisions/` folder of the area or layer of the first rule listed under `Rules`; if no rule is listed, in the area or layer the decision is mainly about. Other areas reference the decision by ID only. `sdd-amber decision show D00003` finds a record wherever it lives.
 - **When a record is required:** whenever alternatives existed and one was chosen (by the user or the AI); whenever a rule is removed or replaced; whenever a known workaround is accepted (`shortcut`); whenever a preset is adopted; whenever a rebuild chooses technology.
-- **Never delete or rewrite old decisions.** After creation, only two things may change in a record: its `Status:` line (to `superseded by D<nnnn>`) and its `Version:` line (once, from `unreleased` to a version number, by `release`). When a decision is superseded, set `Supersedes:` in the new record. Links work in both directions; `validate` checks that.
+- **Never delete or rewrite old decisions.** After creation, only two things may change in a record: its `Status:` line (to `superseded by D<nnnnn>`) and its `Version:` line (once, from `unreleased` to a version number, by `release`). When a decision is superseded, set `Supersedes:` in the new record. Links work in both directions; `validate` checks that.
 - `decisions/index.md` is a table `ID | Title | Status | Version`. It is **generated** by the CLI (`sdd-amber index`) from the records and never edited by hand. `validate` reports a stale index. Claude reads the index first and opens individual records only when needed (via the `Decision` column in the spec).
 - Status `shortcut` marks deliberate workarounds that a rebuild **may** improve. This is one of the most valuable pieces of information for a rebuild.
 - `Origin: ai` marks choices the AI made on its own; a rebuild may improve them. `Origin: user` choices are kept unless the user decides otherwise.
@@ -749,7 +749,7 @@ This project uses sdd-amber. Before changing behavior, read `.amber/README.md` a
 
   "presetSources": [],
   "installedPresets": {
-    "docs-split": { "version": "1.0.0", "source": "built-in", "decision": "D0002" }
+    "docs-split": { "version": "1.0.0", "source": "built-in", "decision": "D00002" }
   },
 
   "hooks": { "sessionStart": true, "stopCheck": true, "testGuard": true },
@@ -810,7 +810,7 @@ The audit trail answers two questions at any time, for humans and for other soft
 
 It is the project's history at the level of user requests; `spec.md` stays the current truth, `decisions/` the reasons per choice.
 
-**Events.** The audit trail is a folder of numbered event files `E<nnnn>-<kind>-<short-title>.md`. Event files are **immutable**: they are created once by the CLI (`sdd-amber audit new`, or automatically by other subcommands) and never edited or deleted. A later change to a feature is a new event that refers to the earlier one. IDs are allocated only by the CLI (highest existing ID + 1).
+**Events.** The audit trail is a folder of numbered event files `E<nnnnn>-<kind>-<short-title>.md`. Event files are **immutable**: they are created once by the CLI (`sdd-amber audit new`, or automatically by other subcommands) and never edited or deleted. A later change to a feature is a new event that refers to the earlier one. IDs are allocated only by the CLI (highest existing ID + 1).
 
 | Kind | Created when | Created by |
 |---|---|---|
@@ -823,14 +823,14 @@ It is the project's history at the level of user requests; `spec.md` stays the c
 **Event file format:**
 
 ```markdown
-# E0002 – Family discount
+# E00002 – Family discount
 
 - Kind: feature
 - Date: 2026-12-21
 - Source: inbox:archive/2026-12-21/request-2026-12-21-1.md   (prompt | inbox:<path> | extract | comparison:<A-id> | rebuild)
 - Areas: fees, members
 - Rules: fees-7, fees-8, members-4
-- Decisions: D0009
+- Decisions: D00009
 - Comparison: —
 - Relates to: —
 
@@ -843,9 +843,9 @@ The club wants to keep large families as members; several families left because 
 ## Requirements
 | ID | Requirement | Reason | From source | Rules |
 |---|---|---|---|---|
-| E0002.R1 | A family of at least three members receives a 20% reduction of its total yearly fee. | see business reason | lines 1–2 (merged duplicate) | fees-7 |
-| E0002.R2 | Children are counted as family members for this reduction. | Families with children are the group that left. (stated, line 5) | line 2 | members-4 |
-| E0002.R3 | The reduction is applied on the yearly invoice. | — (not stated) | line 3 | fees-2 (already covered), fees-8 |
+| E00002.R1 | A family of at least three members receives a 20% reduction of its total yearly fee. | see business reason | lines 1–2 (merged duplicate) | fees-7 |
+| E00002.R2 | Children are counted as family members for this reduction. | Families with children are the group that left. (stated, line 5) | line 2 | members-4 |
+| E00002.R3 | The reduction is applied on the yearly invoice. | — (not stated) | line 3 | fees-2 (already covered), fees-8 |
 
 ## Readiness
 All checks of section 5.4 passed. Decided by default: the reduction is applied after the half-year reduction (no order was stated).
@@ -858,8 +858,8 @@ All checks of section 5.4 passed. Decided by default: the reduction is applied a
 | members-4 | A family is a group of members with the same billing address; children count. |
 
 ## Assumptions
-- "Same billing address" defines a family (E0002.R1; no definition in the request).
-- The discount is applied after the half-year reduction (E0002.R3; order not stated).
+- "Same billing address" defines a family (E00002.R1; no definition in the request).
+- The discount is applied after the half-year reduction (E00002.R3; order not stated).
 ```
 
 - **No user wording in the audit.** An event never contains the user's text verbatim, neither as a quote nor as a copied sentence. It contains a `Summary` (one or two sentences, written fresh) and the atomic requirements, which carry the same meaning in new wording (section 3.14.1). Literal values the user gave — numbers, names, formats, exact commands — are kept exactly; that is content, not wording.
@@ -868,7 +868,7 @@ All checks of section 5.4 passed. Decided by default: the reduction is applied a
 - **`Requirements` are the atomic requirements** (section 3.14.1). Each has a permanent ID `<event-id>.R<n>`, one clear sentence, its own reason where it differs from the feature's business reason, the source lines, and the rules that implement it. The chain is: source line → requirement → rule → test.
 - **`Readiness`** records the result of the readiness check of section 5.4 and the defaults decided there (features applied by `resolve`; for path A: "path A, checked by Claude").
 - `Derived rules` freezes the rule texts at recording time; the current texts are in the specs.
-- An `architecture` event has the sections `## Question` (topic and trigger T1–T5, or "prescribed by the user"), `## Result` (one table: variant, title, final score, excluded or not; the winner marked), `## Why` (the two or three criteria that made the difference, with the judges' evidence, in a few lines), and links to `comparisons/A<nnnn>/result.md` and the decision record. It is generated by `sdd-amber arch record`, not written by a model.
+- An `architecture` event has the sections `## Question` (topic and trigger T1–T5, or "prescribed by the user"), `## Result` (one table: variant, title, final score, excluded or not; the winner marked), `## Why` (the two or three criteria that made the difference, with the judges' evidence, in a few lines), and links to `comparisons/A<nnnnn>/result.md` and the decision record. It is generated by `sdd-amber arch record`, not written by a model.
 - Header keys are exactly the ones shown, in this order; unused keys hold `—`.
 
 #### 3.14.1 Atomic requirements
@@ -902,42 +902,42 @@ The same procedure applies in path A (Claude derives the requirements from the p
   "blueprintRoot": ".",
   "features": [
     {
-      "event": "E0002",
+      "event": "E00002",
       "title": "Family discount",
       "date": "2026-12-21",
       "source": "prompt",
-      "path": ".amber/audit/E0002-feature-family-discount.md",
+      "path": ".amber/audit/E00002-feature-family-discount.md",
       "summary": "A discount for large families on the yearly fee, where children count towards the family size.",
       "businessReason": { "text": "The club wants to keep large families as members; several families left because the total fee was too high.", "basis": "stated" },
       "sources": [ { "path": ".amber/inbox/archive/2026-12-21/request-2026-12-21-1.md" } ],
       "status": "partial",
-      "changes": ["E0005"],
+      "changes": ["E00005"],
       "requirements": [
-        { "id": "E0002.R1", "text": "A family of at least three members receives a 20% reduction of its total yearly fee.", "reason": null,
-          "from": { "source": 0, "lines": [1, 2] }, "rules": ["fees-7"], "status": "done", "anchor": "E0002.R1" },
-        { "id": "E0002.R3", "text": "The reduction is applied on the yearly invoice.", "reason": null,
-          "from": { "source": 0, "lines": [3] }, "rules": ["fees-2", "fees-8"], "covered": ["fees-2"], "status": "partial", "anchor": "E0002.R3" }
+        { "id": "E00002.R1", "text": "A family of at least three members receives a 20% reduction of its total yearly fee.", "reason": null,
+          "from": { "source": 0, "lines": [1, 2] }, "rules": ["fees-7"], "status": "done", "anchor": "E00002.R1" },
+        { "id": "E00002.R3", "text": "The reduction is applied on the yearly invoice.", "reason": null,
+          "from": { "source": 0, "lines": [3] }, "rules": ["fees-2", "fees-8"], "covered": ["fees-2"], "status": "partial", "anchor": "E00002.R3" }
       ],
       "rules": [
         { "id": "fees-7", "status": "implemented", "since": "unreleased", "verify": "test",
-          "spec": ".amber/behavior/fees/spec.md", "anchor": "fees-7", "requirements": ["E0002.R1"] },
+          "spec": ".amber/behavior/fees/spec.md", "anchor": "fees-7", "requirements": ["E00002.R1"] },
         { "id": "fees-8", "status": "planned", "since": "—", "verify": "test",
           "spec": ".amber/behavior/fees/spec.md", "anchor": "fees-8" }
       ],
       "counts": { "implemented": 1, "shortcut": 0, "planned": 1, "removed": 0, "reviewOnly": 0 },
-      "decisions": ["D0009"],
+      "decisions": ["D00009"],
       "releasedIn": null
     }
   ],
   "architecture": [
     {
-      "event": "E0003",
+      "event": "E00003",
       "title": "Storage for multi-club operation",
       "date": "2026-12-21",
       "trigger": "T2",
-      "comparison": "A0001",
-      "result": ".amber/layers/tech/comparisons/A0001/result.md",
-      "decision": "D0012",
+      "comparison": "A00001",
+      "result": ".amber/layers/tech/comparisons/A00001/result.md",
+      "decision": "D00012",
       "winner": "b",
       "variants": [
         { "id": "a", "title": "SQLite per club", "score": 3.4, "excluded": false },
@@ -945,10 +945,10 @@ The same procedure applies in path A (Claude derives the requirements from the p
         { "id": "c", "title": "Document store", "score": null, "excluded": true }
       ],
       "passesAgreed": true,
-      "path": ".amber/audit/E0003-architecture-storage.md"
+      "path": ".amber/audit/E00003-architecture-storage.md"
     }
   ],
-  "baselines": [ { "event": "E0001", "rules": 42, "path": ".amber/audit/E0001-baseline-from-extract.md" } ],
+  "baselines": [ { "event": "E00001", "rules": 42, "path": ".amber/audit/E00001-baseline-from-extract.md" } ],
   "rebuilds": [],
   "rulesWithoutOrigin": ["events-3"],
   "summary": { "features": 1, "done": 0, "partial": 1, "planned": 0, "dropped": 0, "architectureDecisions": 1 }
@@ -1553,14 +1553,14 @@ Runs the architecture comparison of section 6.2.2: up to three variants are desi
 
 - **Who starts it:** Claude, automatically, when a trigger of section 6.2.2 applies during normal development (path A or B); the user, with `/sdd-amber:architect <topic>`, whenever they want a comparison; and the rebuild, as part of phase 1 (section 5.10.2), which uses the same procedure through its own steps.
 - **No questions.** The skill never asks the user anything. It ends with a summary: the winner, the scores of all variants, and the path of the decision record.
-- **Procedure** (the CLI holds the state in `layers/tech/comparisons/A<nnnn>/state.json`, so an interrupted run continues with `/sdd-amber:architect` or by the next trigger):
+- **Procedure** (the CLI holds the state in `layers/tech/comparisons/A<nnnnn>/state.json`, so an interrupted run continues with `/sdd-amber:architect` or by the next trigger):
   1. `sdd-amber arch new --topic "<topic>" --areas <ids> [--rules <ids>]` allocates the next comparison ID and creates the folder with `brief.md` from the template. It prints the models to use (`models.architect`, `models.judge`).
   2. **Design** — one `amber-architect` agent (model `architect`) writes `brief.md` (the problem, the rules and fixed requirements in scope, the constraints, and 3–5 change scenarios) and then up to `architecture.maxVariants` variants `variant-a.json`, `variant-b.json`, `variant-c.json` in the format of section 6.2.2. It writes fewer variants when there are fewer genuinely different options; near-duplicates are not allowed. Only one viable variant → steps 4–6 are skipped and the decision records "no real alternative".
-  3. **Measure** — `sdd-amber arch metrics A<nnnn>` computes the structural metrics and the knock-out check (section 6.2.2) into `metrics.json`. A variant that fails the knock-out is excluded. If all variants fail, the designer gets one repair attempt with the list of uncovered rules; if they fail again, the comparison ends as `blocked` and an inbox item is written.
+  3. **Measure** — `sdd-amber arch metrics A<nnnnn>` computes the structural metrics and the knock-out check (section 6.2.2) into `metrics.json`. A variant that fails the knock-out is excluded. If all variants fail, the designer gets one repair attempt with the list of uncovered rules; if they fail again, the comparison ends as `blocked` and an inbox item is written.
   4. **Judge, pass 1** — one `amber-judge` agent (model `judge`) receives `rubric.md`, `brief.md`, the surviving variants in the order a, b, c, and `metrics.json`. It writes `scores-1.json`.
   5. **Judge, pass 2** — a fresh `amber-judge` agent receives the same input with the variants in reverse order (c, b, a) and writes `scores-2.json`.
-  6. **Score** — `sdd-amber arch score A<nnnn>` validates both score files, computes the weighted result per variant and pass and the average, and decides (section 6.2.2). If the passes disagree, a third pass (`scores-3.json`) runs with the `architect` model, and the CLI decides again.
-  7. **Record** — `sdd-amber arch record A<nnnn>` writes `result.md`, creates the decision record in `layers/tech` (`Origin: ai`, or `Origin: user` if the user started the comparison and the winner matches their stated preference) with the winner, the scores, and the rejected variants under "Alternatives considered", and links the comparison folder. If the winner supersedes an existing `layers/tech` decision, the CLI sets the supersede links. Finally it creates the `architecture` audit event (section 3.14).
+  6. **Score** — `sdd-amber arch score A<nnnnn>` validates both score files, computes the weighted result per variant and pass and the average, and decides (section 6.2.2). If the passes disagree, a third pass (`scores-3.json`) runs with the `architect` model, and the CLI decides again.
+  7. **Record** — `sdd-amber arch record A<nnnnn>` writes `result.md`, creates the decision record in `layers/tech` (`Origin: ai`, or `Origin: user` if the user started the comparison and the winner matches their stated preference) with the winner, the scores, and the rejected variants under "Alternatives considered", and links the comparison folder. If the winner supersedes an existing `layers/tech` decision, the CLI sets the supersede links. Finally it creates the `architecture` audit event (section 3.14).
 - **Token economy:** the judges never read code or the whole blueprint, only the files named above. Each variant file is limited to about 150 lines of content; the brief to about 100. The judge returns only the standard result block (section 9); details are in the score files.
 
 ### 5.12 `implement` — build the planned rules
@@ -1601,7 +1601,7 @@ Rules for all hooks:
 There are two ways to add a feature. Both end in the same build steps.
 
 - **Path A — direct prompt** (small, clear features): the user asks for the feature in the conversation (e.g. "add a family discount"), and Claude runs steps 1–6 below without stopping. Anything unclear that comes up is decided by Claude as a reasonable assumption and recorded in the inbox (it is never asked mid-run).
-- **Path B — inbox first** (larger features, or whenever the user wants the questions settled before anything is built): the user writes the wish into `.amber/inbox/requests.md` (or any other file in the inbox) and runs `/sdd-amber:resolve`. `resolve` derives the atomic requirements, asks questions in `questions.md` only where a question trigger applies (section 5.4), and writes the rules as `planned` — in the same round if no question was needed. Then the user runs `/sdd-amber:implement` (or `/sdd-amber:implement --feature E0002`), which builds steps 3–6 for exactly those rules from start to finish without questions (section 5.12). Step 2 is already done.
+- **Path B — inbox first** (larger features, or whenever the user wants the questions settled before anything is built): the user writes the wish into `.amber/inbox/requests.md` (or any other file in the inbox) and runs `/sdd-amber:resolve`. `resolve` derives the atomic requirements, asks questions in `questions.md` only where a question trigger applies (section 5.4), and writes the rules as `planned` — in the same round if no question was needed. Then the user runs `/sdd-amber:implement` (or `/sdd-amber:implement --feature E00002`), which builds steps 3–6 for exactly those rules from start to finish without questions (section 5.12). Step 2 is already done.
 
 Build steps (Claude):
 1. reads `overview.md`, routes to the area(s), reads only those specs,
@@ -2017,7 +2017,7 @@ Names in parentheses are the script names used in revision 1 of this document.
 - `lock-tests on|off` — creates (empty) or removes `.amber/.lock-tests` for manual test protection (section 6.5).
 
 **Architecture**
-- `arch new --topic "<topic>" --areas <ids> [--rules <ids>]` — allocates the next comparison ID `A<nnnn>` (scanning `layers/tech/comparisons/`), creates the folder with `brief.md` and `state.json`, prints the models to use.
+- `arch new --topic "<topic>" --areas <ids> [--rules <ids>]` — allocates the next comparison ID `A<nnnnn>` (scanning `layers/tech/comparisons/`), creates the folder with `brief.md` and `state.json`, prints the models to use.
 - `arch metrics <id>` — validates the variant files, runs the knock-out check and writes `metrics.json` (section 6.2.2).
 - `arch score <id>` — validates the score files (including cited names), computes weighted scores, agreement and tie-breaks; prints whether a third pass is needed.
 - `arch record <id>` — writes `result.md`, creates the decision record and sets supersede links.
@@ -2090,18 +2090,18 @@ Everything a person can do with the plugin can also be done by another system (a
 
 `nextAction.what` is one of: `none`, `answer-questions`, `run-resolve`, `run-implement`, `resume-run`, `fix-blocked`, `run-migrate`, `update-plugin`, `trust-commands`, `fix-validation`. A controlling system can loop on this one field.
 
-**One reference format everywhere.** All JSON documents, and all CLI input that names an entry, use the same reference strings. In Markdown files the plain IDs are used (`fees-7`, `D0003`, …), because every ID pattern is unambiguous:
+**One reference format everywhere.** All JSON documents, and all CLI input that names an entry, use the same reference strings. In Markdown files the plain IDs are used (`fees-7`, `D00003`, …), because every ID pattern is unambiguous:
 
 | Kind | Reference | ID pattern | Unique within |
 |---|---|---|---|
 | area / layer | `area:fees`, `layer:tech` | `[a-z][a-z0-9]*(-[a-z0-9]+)*` | blueprint |
 | rule / fixed requirement | `rule:fees-7`, `rule:fees-F1` | `<area-or-layer>-F?<n>` | blueprint |
 | rationale entry | `rationale:fees-7` (the entry covering that rule) | — | blueprint |
-| decision | `decision:D0003` | `D\d{4,}` | blueprint |
-| audit event | `event:E0002` | `E\d{4,}` | blueprint |
-| requirement | `req:E0002.R1` | `E\d{4,}\.R\d+` | blueprint |
+| decision | `decision:D00003` | `D\d{5,}` | blueprint |
+| audit event | `event:E00002` | `E\d{5,}` | blueprint |
+| requirement | `req:E00002.R1` | `E\d{5,}\.R\d+` | blueprint |
 | question | `question:Q7` | `Q\d+` | blueprint lifetime |
-| comparison | `comparison:A0001` | `A\d{4,}` | blueprint |
+| comparison | `comparison:A00001` | `A\d{5,}` | blueprint |
 | finding | `finding:extract-fees-02.md#F-fees-02-014` | `F-[a-z0-9-]+-\d+` | its inbox file |
 | golden case | `golden:fees/bank-export-basic` | `<area>/<case>` | blueprint |
 | file | `file:.amber/behavior/fees/spec.md` (optionally `#<anchor>` or `:<line>`) | path relative to the blueprint root, forward slashes | — |
@@ -2222,7 +2222,7 @@ Write the documentation as carefully as the code. Follow the `docs-split` preset
 3. **`docs/integration/`** — for people who let another system (a dashboard, a ticket system, a CI job, a bot) read and drive sdd-amber without a human in the loop. "Integration" is the term used throughout the documentation for this kind of use. Written for a developer who knows JSON and the command line but not the plugin's internals. Every page has at least one small, complete example with real input and output from the `examples/club-manager` project.
    - `index.md`: what integration means here, which page answers which question, and a ten-line quick start (read `status.json`, act on `nextAction`).
    - `overview.md`: the four ways in (generated files, live CLI output, deterministic CLI actions, headless skills) with a decision table "I want to … → use …"; what may be changed from outside and what never (rules, decisions and events only through skills); the lifecycle of section 7 seen from an external system.
-   - `files.md`: one section per JSON file (`.amber/status.json`, `inbox/status.json`, `audit/index.json`, `.amber/.state/last-run/<skill>.json`, the run state files, `log.jsonl`): purpose, who writes it and when, whether it is committed, how fresh it is, its schema name, and a short annotated example. A table at the top answers "which file for which question" (e.g. "Must a human answer something?" → `status.json` → `nextAction`; "Which questions are open?" → `inbox/status.json` → `questions`; "Is feature E0002 done?" → `audit/index.json` → `features`; "Why was this architecture chosen?" → `audit/index.json` → `architecture`; "What changed since I last looked?" → `log.jsonl`).
+   - `files.md`: one section per JSON file (`.amber/status.json`, `inbox/status.json`, `audit/index.json`, `.amber/.state/last-run/<skill>.json`, the run state files, `log.jsonl`): purpose, who writes it and when, whether it is committed, how fresh it is, its schema name, and a short annotated example. A table at the top answers "which file for which question" (e.g. "Must a human answer something?" → `status.json` → `nextAction`; "Which questions are open?" → `inbox/status.json` → `questions`; "Is feature E00002 done?" → `audit/index.json` → `features`; "Why was this architecture chosen?" → `audit/index.json` → `architecture`; "What changed since I last looked?" → `log.jsonl`).
    - `references.md`: the reference format of section 8.6, every reference kind with an example, reference objects, how to resolve a reference with `sdd-amber get`, and why `ref` is stable while `line` is not.
    - `cli.md`: every CLI command useful from outside, grouped into reading and acting, with arguments, a JSON output example, exit codes, and the JSON error document.
    - `headless-skills.md`: how to start a skill without a human (`claude -p`, as verified in V8), the `--answers` file of every asking skill with a complete example, permissions needed for unattended runs, how to read the result from the last-run file, and what happens when a skill would need a human (it stops and `nextAction` says so).
@@ -2252,49 +2252,49 @@ Write the documentation as carefully as the code. Follow the `docs-split` preset
 
 ## Appendix A — Seed decisions for the plugin's own blueprint
 
-Create these records first, with exactly these IDs and titles (`Origin: user`, `Status: accepted`, `Version: unreleased`). Each record's Context/Decision/Consequences is taken from the section named in the last column. Decisions made while building continue with `D0040`.
+Create these records first, with exactly these IDs and titles (`Origin: user`, `Status: accepted`, `Version: unreleased`). Each record's Context/Decision/Consequences is taken from the section named in the last column. Decisions made while building continue with `D00040`.
 
 | ID | Title | Area or layer | Section |
 |---|---|---|---|
-| D0001 | Plugin never performs git write operations | integrations | 1.3 |
-| D0002 | Blueprint folder is `.amber`, plugin name is `sdd-amber` | data | 1.2 |
-| D0003 | Rule tests are written before code (TDD) | rebuild | 5.10, 6.2 |
-| D0004 | Precedence: spec.md over decisions over everything else | data | 1.3 |
-| D0005 | The litmus test decides what belongs in a spec | data | 1.3 |
-| D0006 | Behavior and layers are separate; layers are chosen per rebuild | data | 3.7 |
-| D0007 | Rules have permanent IDs; behavior changes create new rules | data | 3.3 |
-| D0008 | Decision records are never rewritten, only superseded | data | 3.4 |
-| D0009 | Decision IDs and index files are produced by the CLI only | data | 3.4 |
-| D0010 | Everything undecided goes to the inbox; only `resolve` empties it | resolve | 3.8 |
-| D0011 | Fixed requirements mark literal user mandates | data | 3.3 |
-| D0012 | The rulebook is imported into every session through CLAUDE.md | init | 3.10 |
-| D0013 | Scripts are Python 3.9+ with the standard library only | tech | 4.3 |
-| D0014 | One CLI program with subcommands instead of many scripts | tech | 4.3, 8 |
-| D0015 | Supported platforms: macOS, Linux, WSL, Windows with Git Bash | tech | 0.3 |
-| D0016 | Project commands are argument lists and run only when trusted | api | 3.11 |
-| D0017 | Test results come from JUnit XML (precise) or the exit code (coarse) | api | 8.2 |
-| D0018 | Hooks are no-ops without a blueprint and never break a session | hooks | 6.1 |
-| D0019 | The Stop hook uses a per-session edit log, not git and not tests | hooks | 6.3 |
-| D0020 | One guard hook enforces all write and read restrictions | hooks | 6.5 |
-| D0021 | Models are configured centrally and passed per agent invocation | tech | 8.5 |
-| D0022 | Subagents never ask the user; only skills do | tech | 5.0, 9 |
-| D0023 | Team presets come from local directories; the plugin never clones | presets | 5.2 |
-| D0024 | Presets never overwrite a filled layer | presets | 5.2 |
-| D0025 | Extracted items go to the inbox, never directly into a spec | extract | 5.3 |
-| D0026 | A rebuild runs in its own session inside a new target directory | rebuild-config | 5.9 |
-| D0027 | The rebuild is a CLI state machine with deterministic gates | rebuild | 5.10.1 |
-| D0028 | Tests red and code green alternate per area | rebuild | 5.10.2 |
-| D0029 | Check results are pass, fail or unverified; unverified is never pass | api | 8.3 |
-| D0030 | Old code may be read by the architect only, never used as a template | rebuild | 5.10.3 |
-| D0031 | The full feature workflow applies only when behavior rules change | hooks | 6.2.1 |
-| D0032 | Big architectural changes are decided by a scored comparison of up to three variants | architect | 6.2.2 |
-| D0033 | Strong model designs, mid-tier model judges in two swapped passes, strong model only on disagreement | architect | 6.2.2 |
-| D0034 | An immutable, numbered audit trail records feature requests (as summary and requirements, never verbatim) and architecture decisions; status is computed | data | 3.14 |
-| D0035 | Requests become atomic requirements automatically; features without open questions are applied without confirmation | resolve | 3.14.1, 5.4 |
-| D0036 | `resolve` settles everything with a readiness check; `implement` builds planned rules without asking | implement | 5.4, 5.12 |
-| D0037 | The audit trail never contains the user's wording, only summaries, requirements and references | data | 3.14 |
-| D0038 | Business reasons are kept: a `Rationale` section in every spec, business reasons in audit events | data | 3.3, 3.14.1 |
-| D0039 | Everything is readable as versioned JSON with schemas, references use one format, and every step can be driven from outside | api | 8.6 |
+| D00001 | Plugin never performs git write operations | integrations | 1.3 |
+| D00002 | Blueprint folder is `.amber`, plugin name is `sdd-amber` | data | 1.2 |
+| D00003 | Rule tests are written before code (TDD) | rebuild | 5.10, 6.2 |
+| D00004 | Precedence: spec.md over decisions over everything else | data | 1.3 |
+| D00005 | The litmus test decides what belongs in a spec | data | 1.3 |
+| D00006 | Behavior and layers are separate; layers are chosen per rebuild | data | 3.7 |
+| D00007 | Rules have permanent IDs; behavior changes create new rules | data | 3.3 |
+| D00008 | Decision records are never rewritten, only superseded | data | 3.4 |
+| D00009 | Decision IDs and index files are produced by the CLI only | data | 3.4 |
+| D00010 | Everything undecided goes to the inbox; only `resolve` empties it | resolve | 3.8 |
+| D00011 | Fixed requirements mark literal user mandates | data | 3.3 |
+| D00012 | The rulebook is imported into every session through CLAUDE.md | init | 3.10 |
+| D00013 | Scripts are Python 3.9+ with the standard library only | tech | 4.3 |
+| D00014 | One CLI program with subcommands instead of many scripts | tech | 4.3, 8 |
+| D00015 | Supported platforms: macOS, Linux, WSL, Windows with Git Bash | tech | 0.3 |
+| D00016 | Project commands are argument lists and run only when trusted | api | 3.11 |
+| D00017 | Test results come from JUnit XML (precise) or the exit code (coarse) | api | 8.2 |
+| D00018 | Hooks are no-ops without a blueprint and never break a session | hooks | 6.1 |
+| D00019 | The Stop hook uses a per-session edit log, not git and not tests | hooks | 6.3 |
+| D00020 | One guard hook enforces all write and read restrictions | hooks | 6.5 |
+| D00021 | Models are configured centrally and passed per agent invocation | tech | 8.5 |
+| D00022 | Subagents never ask the user; only skills do | tech | 5.0, 9 |
+| D00023 | Team presets come from local directories; the plugin never clones | presets | 5.2 |
+| D00024 | Presets never overwrite a filled layer | presets | 5.2 |
+| D00025 | Extracted items go to the inbox, never directly into a spec | extract | 5.3 |
+| D00026 | A rebuild runs in its own session inside a new target directory | rebuild-config | 5.9 |
+| D00027 | The rebuild is a CLI state machine with deterministic gates | rebuild | 5.10.1 |
+| D00028 | Tests red and code green alternate per area | rebuild | 5.10.2 |
+| D00029 | Check results are pass, fail or unverified; unverified is never pass | api | 8.3 |
+| D00030 | Old code may be read by the architect only, never used as a template | rebuild | 5.10.3 |
+| D00031 | The full feature workflow applies only when behavior rules change | hooks | 6.2.1 |
+| D00032 | Big architectural changes are decided by a scored comparison of up to three variants | architect | 6.2.2 |
+| D00033 | Strong model designs, mid-tier model judges in two swapped passes, strong model only on disagreement | architect | 6.2.2 |
+| D00034 | An immutable, numbered audit trail records feature requests (as summary and requirements, never verbatim) and architecture decisions; status is computed | data | 3.14 |
+| D00035 | Requests become atomic requirements automatically; features without open questions are applied without confirmation | resolve | 3.14.1, 5.4 |
+| D00036 | `resolve` settles everything with a readiness check; `implement` builds planned rules without asking | implement | 5.4, 5.12 |
+| D00037 | The audit trail never contains the user's wording, only summaries, requirements and references | data | 3.14 |
+| D00038 | Business reasons are kept: a `Rationale` section in every spec, business reasons in audit events | data | 3.3, 3.14.1 |
+| D00039 | Everything is readable as versioned JSON with schemas, references use one format, and every step can be driven from outside | api | 8.6 |
 
 ---
 
@@ -2361,13 +2361,14 @@ This section explains how revision 2 differs from revision 1 (`build-instruction
 | 6.2.1, 3.9 | Threshold for the full workflow: only rule changes in `behavior/`; light path for bug fixes; no red tests for layer rules and non-behavior changes; one to three tests per rule; one red proof per change. | User request: avoid overhead for small changes while keeping behavior protected. |
 | 5.11, 6.2.2, 3.7, 3.11, 4.1, 5.9, 5.10, 6.5, 8.4, 9, 10, 11, Appendix A | New skill `architect` and agent `amber-judge`: on triggers T1–T5 up to three variants are designed, measured by script, scored with an eight-criterion rubric (coverage as knock-out, weights, mandatory evidence) in two passes with swapped order, with a strong-model third pass only on disagreement and deterministic tie-breaks. Also used in rebuild phase 1. | User request: hard-to-undo architecture changes are compared and scored automatically, with a stronger model where it pays off and without unnecessary token cost. |
 | 3.14 (new), 3, 3.9, 4.1, 5.4, 5.5, 5.7, 5.9, 5.10, 5.11, 6.2, 6.2.2, 6.3, 6.5, 8.1, 8.4, 10, 11, Appendix A | Audit trail `.amber/audit/`: one immutable, numbered event file per feature request (originally with the user's words verbatim — replaced later, see the row on wording below — and derived rules), feature change, extract baseline, architecture decision (trigger, variants, scores, winner, why) and rebuild; feature status computed from the specs; generated `index.json` and `index.md` with links to details; `audit` CLI subcommands; Stop-hook reminder for rules without origin. | User request: full traceability of which requirements were asked for and whether they are done, and of which architecture was chosen and why, readable by other software. |
-| 3.14.1 (new), 3.14, 3.11, 5.4, 6.2, 8.4, 10, 11 | Atomic requirements: every request is split, de-duplicated, rewritten clearly and classified automatically; requirement IDs `E<nnnn>.R<n>` link numbered request lines to rules (both directions checked by the CLI); `resolve` applies features without confirmation when no question trigger applies (`resolve.confirmFeatures` to opt in). | User request: human input is often repetitive or unclear and should be normalised before it becomes rules, with as little interaction as possible, while keeping the original words and the references for traceability. |
+| 3.14.1 (new), 3.14, 3.11, 5.4, 6.2, 8.4, 10, 11 | Atomic requirements: every request is split, de-duplicated, rewritten clearly and classified automatically; requirement IDs `E<nnnnn>.R<n>` link numbered request lines to rules (both directions checked by the CLI); `resolve` applies features without confirmation when no question trigger applies (`resolve.confirmFeatures` to opt in). | User request: human input is often repetitive or unclear and should be normalised before it becomes rules, with as little interaction as possible, while keeping the original words and the references for traceability. |
 | 3.8, 3, 3.8.1, 5.1, 5.4, 5.9, 6.2, 7, 8.1, 8.4, 10, 11 | `inbox/requests.md`: a template file created by `init` as the standard place for the user's wishes; a blank file does not count as open; `resolve` takes the content over into a dated note and resets the file at the start of each round. | User request: the user should always know where to write new features, without guessing. |
 | 5.12 (new), 4.1, 5.0, 3.11, 5.4, 6.2, 6.3, 6.5, 6.6, 7, 8.4, 9, 10, 11, Appendix A | New skill `implement`: builds the planned rules of ready features per area (red, green, promote, docs) as a CLI-driven loop without questions; resumes after interruption. `resolve` gained a readiness check with eight points and defensible defaults, and runs architecture comparisons before anything is built. The Stop hook keeps a running rebuild or implement loop going while it makes progress. | User request: an explicit command to build instead of a free-text prompt; everything must be clarified in `resolve`, so that no question comes up later; the build should run to the end without input. |
 | 3.14, 3.14.1, 3.8, 3.9, 5.4, 6.2, 6.3, 8.4, 10, 11 | The audit trail no longer contains the user's wording: `Request` replaced by a fresh `Summary` and line references to the archived source note; requirements must use new wording (checked by the CLI); literal values are kept. | User request: the audit must contain what was asked for, but not in the user's exact words. |
 | 3.3, 3.8, 3.11, 3.14, 3.14.1, 5.3, 5.4, 5.5, 5.6, 5.10, 6.2, 8.1, 8.4, 10, 11, Appendix A | Business reasons: new `Rationale` section in every `spec.md` (reason, basis `stated`/`derived`/`not stated`, origin); `Business reason` in feature events and reasons per requirement; capturing reasons is a rule of the atomic requirement procedure and point 9 of the readiness check; extract findings carry reasons; `index.json`, `status`, `validate` and `review` use them. | User request: the business justification given with a request must never be lost; it must be recorded next to what the system does. |
 | 8.6 (new), 0.2, 3, 3.12, 4.1, 5.0, 5.9, 6.5, 6.6, 8.4, 10, 11, Appendix A | Machine interface: generated `.amber/status.json` with `nextAction`; one reference format with reference objects for all entries; `get <ref>` and `export`; JSON Schemas for every JSON file and output, with versioning and fixed conventions; `inbox add` for wishes from other systems; `--answers` files and headless skill runs; JSON for `rebuild.md`; fixed run-state schemas; last-run results; a change log `log.jsonl`; JSON error documents. | User request: every step must be readable and controllable from another system, with consistent structures and uniform references between files and entries. |
 | 4.1, 8.6, 10, 11 | New documentation folder `docs/integration/` (term: "integration") with overview, per-file reference, references, CLI, headless skills, recipes, schemas, troubleshooting and runnable, tested example scripts; replaces the single page `docs/developer/machine-interface.md`. | User request: the documentation must explain in its own place how other systems control the plugin, which file serves which purpose, with small examples. |
+| 3.4, 3.14, 5.11, 6.2.2, 8.4, 8.6, Appendix A, all examples | Numbered file names use five digits everywhere: decision records `D00001`, audit events `E00001` (requirements `E00001.R1`), architecture comparisons `A00001`; ID patterns `\d{5,}`; the seed decisions were renumbered accordingly. Beyond 99999 the number simply gets longer. | User request: room for many more files per counter. |
 
 ### 13.2 Decisions on ambiguous points
 
