@@ -172,7 +172,8 @@ my-project/
     ├── README.md                 ← ALL rules for working with the blueprint (≤ 150 lines)
     ├── amber.json                ← format version + settings (machine-readable)
     ├── status.json               ← generated project status for other software (section 8.6); never committed
-    ├── .gitignore                ← exactly three entries: .state/, status.json and inbox/status.json
+    ├── progress.json             ← generated progress of the current or last implement/rebuild run (section 8.6.1); never committed
+    ├── .gitignore                ← exactly four entries: .state/, status.json, progress.json and inbox/status.json
     ├── .state/                   ← local runtime state of hooks and scripts; never committed
     │
     ├── rebuild.md                ← only created by `rebuild-config`
@@ -794,7 +795,7 @@ Rules for the file:
 ### 3.12 `.amber/.state/` (local runtime state)
 
 - Contains only data that can be thrown away at any time: the trust hash, the edit log of the Stop hook, the lint retry counter, extracted session history, backups made by `migrate`.
-- It is ignored by git through `.amber/.gitignore` (content: the three lines `.state/`, `status.json` and `inbox/status.json`). Creating that file is not a git write operation.
+- It is ignored by git through `.amber/.gitignore` (content: the four lines `.state/`, `status.json`, `progress.json` and `inbox/status.json`). Creating that file is not a git write operation.
 - Everything else in `.amber/`, including the rebuild files and `.lock-tests`, is meant to be committed by the user, so that an interrupted rebuild can be continued from another clone.
 
 ### 3.13 Format version
@@ -1537,6 +1538,8 @@ Tests red and code green alternate **per area**: first the tests of an area are 
 
 **Phase 7 — Documentation** (`amber-implementer`, model `implement`): generates `docs/` and the root `README.md` according to `layers/docs`; records assumptions made during the rebuild in `inbox/rebuild-assumptions-<date>.md` for `resolve` (the file is written even if there are none). *Gate:* `README.md` exists; the assumptions file exists; all tests still pass; fingerprints unchanged.
 
+Throughout the run, `.amber/progress.json` shows phase, area, durations and the estimated remaining time (section 8.6.1).
+
 **Done.** The CLI creates a `rebuild` audit event (source path and version, layer choices, models, verification result, link to the report), sets the status to `done`, removes `.amber/.lock-tests`, and keeps `rebuild-state.json`, `rebuild-progress.md` and `rebuild-verdicts.json` as a record (`sdd-amber rebuild clean` moves them to `inbox/archive/<date>/` when the user no longer needs them). The orchestrator's final summary states the verification result, points to the report, and tells the user to run `/sdd-amber:resolve` for the assumptions and findings.
 
 The new project has its own `.amber/` (the copied blueprint plus the new `layers/tech` decisions), so it can be maintained and rebuilt again later.
@@ -1576,6 +1579,7 @@ Runs the architecture comparison of section 6.2.2: up to three variants are desi
   After all areas: **docs** — `amber-implementer` updates `docs/` according to `layers/docs`. *Gate:* tests still green. Then the CLI removes the test lock entries of this run and sets the run to `done`.
 - **No questions during the run.** If an agent meets a point the rules do not settle, it chooses the reading that follows the rule text most literally, records it in `inbox/implement-assumption-<date>.md`, and continues. Each such assumption means the readiness check missed something; `status` counts them and `review` reports them, so the checklist can be improved.
 - **Failures.** After `rebuild.maxAttempts` failed attempts in an area, the area is marked `blocked`, its rules stay `planned`, an inbox item explains why, and the run continues with the next area.
+- **Progress.** The run's progress, phases, durations and an estimate of the remaining time are always readable from `.amber/progress.json` (section 8.6.1).
 - **Running to the end.** While the run is `running`, the guard (section 6.5, policy D) lets only the named agent write, and the Stop hook keeps the loop going as long as it makes progress (section 6.3). If the session ends anyway, `/sdd-amber:implement` without arguments resumes the run from its state file.
 - **End.** The summary lists the rules now `implemented`, blocked areas, assumptions written, and the features whose status changed (from the audit index).
 
@@ -1773,7 +1777,7 @@ One hook (`sdd-amber hook pre-tool`) enforces every write and read restriction o
 
 "Write" below means the tools `Write`, `Edit`, `MultiEdit`, `NotebookEdit`. Policies are checked in this order; the first that denies wins.
 
-**A. Script-owned files (always).** Writes are denied to: `.amber/.guard-canary`, `.amber/.state/**`, `.amber/rebuild-state.json`, `.amber/rebuild-progress.md`, `.amber/.lock-tests`, `.amber/inbox/status.json`, `.amber/status.json`, `.amber/audit/**` (events are created only by the CLI and are immutable), and every `decisions/index.md`. Reason text names the CLI command to use instead (e.g. "generated file; run `sdd-amber index`").
+**A. Script-owned files (always).** Writes are denied to: `.amber/.guard-canary`, `.amber/.state/**`, `.amber/rebuild-state.json`, `.amber/rebuild-progress.md`, `.amber/.lock-tests`, `.amber/inbox/status.json`, `.amber/status.json`, `.amber/progress.json`, `.amber/audit/**` (events are created only by the CLI and are immutable), and every `decisions/index.md`. Reason text names the CLI command to use instead (e.g. "generated file; run `sdd-amber index`").
 
 **B. Test protection (if `.amber/.lock-tests` exists and `hooks.testGuard` is not `false`).**
 - `.lock-tests` is a text file with one project-relative path or glob per line. **An empty file locks everything under `testPaths`.**
@@ -1924,7 +1928,7 @@ Warnings:
 - a stale `decisions/index.md` or generated README block (fixed by `sdd-amber index`);
 - `.amber/README.md` above 150 lines; a `spec.md` above 300 lines;
 - a non-removed rule that references a superseded decision;
-- a missing `CLAUDE.md`/`AGENTS.md` reference block; a missing `.amber/.gitignore` or one without the `status.json` or `inbox/status.json` entry;
+- a missing `CLAUDE.md`/`AGENTS.md` reference block; a missing `.amber/.gitignore` or one without the `status.json`, `progress.json` or `inbox/status.json` entry;
 - an answer in `questions.md` that does not match the answer grammar;
 - a missing `inbox/requests.md`;
 - a stale `audit/index.json` or `audit/index.md`; non-removed `behavior/` rules that no audit event mentions (rules without origin); non-removed rules without a `Rationale` entry; a `Rationale` entry that names an unknown rule;
@@ -2082,7 +2086,7 @@ Everything a person can do with the plugin can also be done by another system (a
   "rules": { "planned": 3, "implemented": 41, "shortcut": 2, "removed": 5, "withoutTest": 1, "withoutRationale": 4 },
   "features": { "done": 6, "partial": 1, "planned": 1, "dropped": 0, "details": "file:.amber/audit/index.json" },
   "runs": [
-    { "kind": "implement", "state": "paused", "step": "green", "area": "area:fees", "progress": { "done": 2, "total": 3 }, "reason": "stopped without progress", "details": "file:.amber/.state/implement-state.json" }
+    { "kind": "implement", "state": "paused", "step": "green", "area": "area:fees", "progress": { "done": 2, "total": 3 }, "reason": "stopped without progress", "details": "file:.amber/progress.json" }
   ],
   "lastRuns": { "resolve": { "at": "2026-12-21T08:58:00+01:00", "result": "ok", "details": "file:.amber/.state/last-run/resolve.json" } }
 }
@@ -2112,7 +2116,7 @@ Everything a person can do with the plugin can also be done by another system (a
 
 **Consistent JSON.** All JSON the plugin writes or prints:
 - starts with `schema` (`sdd-amber/<name>`) and `schemaVersion`; within a `schemaVersion` fields are only added, never removed or renamed;
-- has a JSON Schema in `templates/schemas/<name>.schema.json` (status, inbox-status, audit-index, export, get, rebuild-config, rebuild-state, implement-state, last-run, log-entry, variant, metrics, scores, and the `--answers` schema of every skill); `docs/integration/schemas.md` lists them;
+- has a JSON Schema in `templates/schemas/<name>.schema.json` (status, inbox-status, audit-index, export, get, rebuild-config, rebuild-state, implement-state, progress, last-run, log-entry, variant, metrics, scores, and the `--answers` schema of every skill); `docs/integration/schemas.md` lists them;
 - uses camelCase keys, ISO 8601 timestamps with offset, paths relative to the blueprint root with forward slashes, `null` for "not known", and the enum values written in this document;
 - is UTF-8 with two-space indentation, keys in a fixed order; documents that are committed (`audit/index.json`) contain no timestamps, so they only change when their content changes.
 
@@ -2124,6 +2128,111 @@ Everything a person can do with the plugin can also be done by another system (a
 - Rules, decisions and events are never written from outside directly; they come from `resolve`, `implement` and the other skills, so the readiness check, the audit and the validation always run.
 
 **Run state files.** `.amber/rebuild-state.json` and `.amber/.state/implement-state.json` have fixed schemas: `schema`, `schemaVersion`, `kind`, `state` (`running` | `paused` | `blocked` | `done` | `aborted`), `reason`, `step`, `area`, `attempt`, `startedAt`, `updatedAt`, `scope` (references), `progress` (`done`, `total`, per area), `blocked` (references with reasons), `assumptions` (references to inbox files).
+
+#### 8.6.1 `.amber/progress.json` (progress of a build run)
+
+Shows another system, at any moment, where an `implement` run or a rebuild stands: which phase is running, which are done, how long each took, how much is left, and an estimate of the remaining time. Before the first run the file does not exist; after a run ends it keeps the final state until the next run starts. One schema serves both kinds of run, so a reader needs no special cases.
+
+**Who writes it, and when.** Only the CLI, atomically, at every state change of a run: `implement start`/`rebuild next` on the first call, every `next` (a step starts), every `advance` (a step ends, passes or fails), `pause`, `resume`, `abort`, and the Stop hook when it pauses a run. Between two writes nothing changes; `updatedAt` tells a reader how fresh the file is. The file is a view: the run state files (`implement-state.json`, `rebuild-state.json`) remain the source the CLI works from.
+
+**Phases.** Every step of a run belongs to a phase with a fixed ID. The list of phase IDs is fixed and the same in every project:
+
+| Phase ID | Used by | Meaning |
+|---|---|---|
+| `setup` | implement, rebuild | preconditions, run state, progress list, guard self-test |
+| `arch-variants` | rebuild (and implement only if `resolve` left a comparison open) | designing architecture variants |
+| `arch-judge` | rebuild | judging passes 1–3 |
+| `architecture` | rebuild | elaborating the winning variant |
+| `pause` | rebuild | waiting for the user after architecture |
+| `skeleton` | rebuild | project skeleton |
+| `red` | implement, rebuild | writing tests and proving them red (per area) |
+| `green` | implement, rebuild | implementing until green (per area) |
+| `promote` | implement | setting rules to `implemented` (per area) |
+| `refactor` | rebuild | cleaning up |
+| `verify` | rebuild | hard checks and verifier |
+| `review` | rebuild | optional review |
+| `docs` | implement, rebuild | documentation |
+| `done` | implement, rebuild | final state |
+
+Phases a run does not use are listed with `state: "skipped"`, so the list always has the same shape for one kind of run.
+
+**Format:**
+
+```json
+{
+  "schema": "sdd-amber/progress",
+  "schemaVersion": 1,
+  "run": {
+    "id": "implement-2026-12-21T09-20-00",
+    "kind": "implement",
+    "scope": [ { "ref": "event:E00002" } ],
+    "state": "running",
+    "reason": null,
+    "startedAt": "2026-12-21T09:20:00+01:00",
+    "updatedAt": "2026-12-21T09:41:12+01:00",
+    "endedAt": null,
+    "elapsedSeconds": 1272
+  },
+  "current": {
+    "phase": "green",
+    "area": { "ref": "area:fees" },
+    "step": 5,
+    "attempt": 2,
+    "agent": "amber-implementer",
+    "model": "sonnet",
+    "startedAt": "2026-12-21T09:35:40+01:00"
+  },
+  "percent": { "steps": 55, "rules": 33 },
+  "counts": {
+    "steps": { "done": 5, "total": 9 },
+    "rules": { "done": 1, "total": 3, "blocked": 0 },
+    "areas": { "done": 1, "total": 2, "blocked": 0 },
+    "attemptsFailed": 1,
+    "assumptions": 0
+  },
+  "phases": [
+    { "id": "setup", "state": "done", "startedAt": "2026-12-21T09:20:00+01:00", "endedAt": "2026-12-21T09:20:04+01:00", "durationSeconds": 4 },
+    { "id": "red", "state": "running", "areas": [
+        { "area": { "ref": "area:members" }, "state": "done", "durationSeconds": 310 },
+        { "area": { "ref": "area:fees" }, "state": "done", "durationSeconds": 402 } ] },
+    { "id": "green", "state": "running", "areas": [
+        { "area": { "ref": "area:members" }, "state": "done", "durationSeconds": 488 },
+        { "area": { "ref": "area:fees" }, "state": "running", "attempt": 2 } ] },
+    { "id": "promote", "state": "running", "areas": [
+        { "area": { "ref": "area:members" }, "state": "done", "durationSeconds": 21 },
+        { "area": { "ref": "area:fees" }, "state": "pending" } ] },
+    { "id": "docs", "state": "pending" },
+    { "id": "done", "state": "pending" }
+  ],
+  "steps": [
+    { "n": 1, "phase": "setup", "area": null, "state": "done", "attempts": 1, "startedAt": "…", "endedAt": "…", "durationSeconds": 4 },
+    { "n": 5, "phase": "green", "area": { "ref": "area:fees" }, "state": "running", "attempts": 2, "startedAt": "…", "endedAt": null, "durationSeconds": null,
+      "lastFailure": "2 tagged tests still fail: rule:fees-7, rule:fees-8" }
+  ],
+  "rules": [
+    { "ref": "rule:members-4", "area": "area:members", "state": "done" },
+    { "ref": "rule:fees-7", "area": "area:fees", "state": "red" },
+    { "ref": "rule:fees-8", "area": "area:fees", "state": "red" }
+  ],
+  "estimate": {
+    "remainingSeconds": 1150,
+    "finishAt": "2026-12-21T10:00:20+01:00",
+    "method": "median-step-duration",
+    "basis": "4 finished steps of this run, 3 earlier runs",
+    "confidence": "low"
+  }
+}
+```
+
+**Rules for the content:**
+- `run.state`: `running` | `paused` | `blocked` | `done` | `aborted`; `run.reason` explains `paused`, `blocked` and `aborted`. Phase, area and step states: `pending` | `running` | `done` | `failed` (an attempt failed, a retry follows) | `blocked` | `skipped`. Rule states: `planned` | `red` (test written and proven red) | `done` (green and promoted) | `blocked`.
+- `steps` lists every step of the run in order, created when the run starts (pending steps have `null` times), so the total is known from the beginning and `counts.steps.total` does not change during a run, except when a repair attempt adds a step in the rebuild's `verify` phase (then `total` grows and the step says `"repair": true`).
+- `percent.steps` = finished steps ÷ all steps; `percent.rules` = rules `done` ÷ rules in scope. Both are integers 0–100. A blocked step or rule counts as finished for `steps`, not for `rules`.
+- **Durations** are measured by the CLI between `next` (start) and `advance` (end) of a step, in whole seconds; waiting time in `paused` is not counted in step durations, but is part of `elapsedSeconds`.
+- **Estimate:** remaining steps × the median duration of finished steps of the same phase in this run; for phases without a finished step in this run, the median of that phase from earlier runs of the project (kept in `.amber/.state/progress-history.jsonl`, one line per finished step: kind, phase, duration, number of rules); without any basis, `estimate` is `null`. `confidence` is `low` (fewer than 3 finished steps of the relevant phases), `medium` (3–9) or `high` (10 or more). An estimate is never shown as a promise; the documentation says so.
+- **Staleness:** a reader can tell that a run has stopped when `run.state` is `running` but `updatedAt` is older than the longest step duration of the run plus 15 minutes. `sdd-amber implement status` (or `rebuild status`) reports this as `stalled: true`; the file itself never guesses.
+- Large scopes: `steps` and `rules` are complete lists; for more than 2,000 rules, `rules` is omitted and only `counts.rules` is written (the field `"rulesOmitted": true` says so); `sdd-amber implement status --json --rules` prints the full list.
+- `.amber/status.json` → `runs[]` links to this file; the `SessionStart` line shows `implement 55% (green, fees)` while a run exists.
 
 **Last-run results.** Every skill writes `.amber/.state/last-run/<skill>.json` at its end: `schema`, `schemaVersion`, `skill`, `startedAt`, `endedAt`, `result` (`ok` | `partial` | `blocked` | `stopped`), `summary` (the text summary), `changed` (references of everything created or changed), `questionsAsked` (references), `nextAction` (as in `status.json`).
 
@@ -2179,6 +2288,7 @@ Rules for all agents:
   - validation: every error and warning of section 8.1, including supersede links;
   - decision ID allocation, renumbering, index generation;
   - `history-extract` with fixture transcripts, including unknown records and credential masking;
+  - progress file: written at every state change of both run kinds; phase list complete and in order, with `skipped` phases; step totals fixed from the start (except repairs); percentages; durations exclude pauses; estimate from this run, from history, and `null` without basis; confidence levels; stalled detection in `status`; the omitted-rules case; validation against `progress.schema.json`;
   - integration examples: every script in `docs/integration/examples/` runs against a copy of `examples/club-manager` and produces the documented output;
   - machine interface: every JSON output and generated file validates against its shipped schema; every reference kind resolves with `get`; `export` contains every entry and both link directions; `inbox add`; `rebuild config --from`; `--answers` files for every asking skill; last-run files; `log.jsonl` lines; error documents with `--json`; `status.json` `nextAction` for every state;
   - rationale: parsing of the `Rationale` table, basis values, warnings for rules without an entry, entries naming unknown rules, struck-through entries of removed rules, `requireReasons`, reasons in `index.json`;
@@ -2222,11 +2332,11 @@ Write the documentation as carefully as the code. Follow the `docs-split` preset
 3. **`docs/integration/`** — for people who let another system (a dashboard, a ticket system, a CI job, a bot) read and drive sdd-amber without a human in the loop. "Integration" is the term used throughout the documentation for this kind of use. Written for a developer who knows JSON and the command line but not the plugin's internals. Every page has at least one small, complete example with real input and output from the `examples/club-manager` project.
    - `index.md`: what integration means here, which page answers which question, and a ten-line quick start (read `status.json`, act on `nextAction`).
    - `overview.md`: the four ways in (generated files, live CLI output, deterministic CLI actions, headless skills) with a decision table "I want to … → use …"; what may be changed from outside and what never (rules, decisions and events only through skills); the lifecycle of section 7 seen from an external system.
-   - `files.md`: one section per JSON file (`.amber/status.json`, `inbox/status.json`, `audit/index.json`, `.amber/.state/last-run/<skill>.json`, the run state files, `log.jsonl`): purpose, who writes it and when, whether it is committed, how fresh it is, its schema name, and a short annotated example. A table at the top answers "which file for which question" (e.g. "Must a human answer something?" → `status.json` → `nextAction`; "Which questions are open?" → `inbox/status.json` → `questions`; "Is feature E00002 done?" → `audit/index.json` → `features`; "Why was this architecture chosen?" → `audit/index.json` → `architecture`; "What changed since I last looked?" → `log.jsonl`).
+   - `files.md`: one section per JSON file (`.amber/status.json`, `inbox/status.json`, `audit/index.json`, `.amber/progress.json`, `.amber/.state/last-run/<skill>.json`, the run state files, `log.jsonl`): purpose, who writes it and when, whether it is committed, how fresh it is, its schema name, and a short annotated example. A table at the top answers "which file for which question" (e.g. "Must a human answer something?" → `status.json` → `nextAction`; "Which questions are open?" → `inbox/status.json` → `questions`; "Is feature E00002 done?" → `audit/index.json` → `features`; "Why was this architecture chosen?" → `audit/index.json` → `architecture`; "What changed since I last looked?" → `log.jsonl`; "How far is the build, and how long will it take?" → `progress.json` → `percent`, `current`, `estimate`).
    - `references.md`: the reference format of section 8.6, every reference kind with an example, reference objects, how to resolve a reference with `sdd-amber get`, and why `ref` is stable while `line` is not.
    - `cli.md`: every CLI command useful from outside, grouped into reading and acting, with arguments, a JSON output example, exit codes, and the JSON error document.
    - `headless-skills.md`: how to start a skill without a human (`claude -p`, as verified in V8), the `--answers` file of every asking skill with a complete example, permissions needed for unattended runs, how to read the result from the last-run file, and what happens when a skill would need a human (it stops and `nextAction` says so).
-   - `recipes.md`: step-by-step scenarios, each with the full sequence of commands and the JSON seen at every step: (1) a polling loop that keeps a project moving (`nextAction` → act → repeat), (2) a ticket system that submits a wish with `inbox add` and follows it to "done" through the audit index, (3) a bot that shows open questions to a person and writes the answers back with `inbox answer`, including multi-select, (4) a dashboard that mirrors `export` and refreshes on `log.jsonl`, (5) a CI job that fails when `validate` fails or features are not done, (6) configuring and starting a rebuild from JSON.
+   - `recipes.md`: step-by-step scenarios, each with the full sequence of commands and the JSON seen at every step: (1) a polling loop that keeps a project moving (`nextAction` → act → repeat), (2) a ticket system that submits a wish with `inbox add` and follows it to "done" through the audit index, (3) a bot that shows open questions to a person and writes the answers back with `inbox answer`, including multi-select, (4) a dashboard that mirrors `export` and refreshes on `log.jsonl`, (5) a CI job that fails when `validate` fails or features are not done, (6) configuring and starting a rebuild from JSON, (7) a progress monitor that shows phase, percentage and estimated finish of a running `implement` or rebuild from `progress.json` and raises an alarm when the run is paused, blocked or stalled.
    - `schemas.md`: the list of all JSON Schemas with their names, versions and paths, and the versioning rule (fields are only added within a version).
    - `troubleshooting.md`: stale files (when to call the CLI instead), untrusted commands, a run paused without progress, permission prompts that block unattended runs, headless invocation not available.
    - `examples/`: the example scripts used in the recipes, in POSIX shell (with `jq`) and in Python (standard library only). They are part of the plugin's tests: `tests/` runs every example against a copy of `examples/club-manager` and checks its output, so the documentation cannot drift from the interface.
@@ -2252,7 +2362,7 @@ Write the documentation as carefully as the code. Follow the `docs-split` preset
 
 ## Appendix A — Seed decisions for the plugin's own blueprint
 
-Create these records first, with exactly these IDs and titles (`Origin: user`, `Status: accepted`, `Version: unreleased`). Each record's Context/Decision/Consequences is taken from the section named in the last column. Decisions made while building continue with `D00040`.
+Create these records first, with exactly these IDs and titles (`Origin: user`, `Status: accepted`, `Version: unreleased`). Each record's Context/Decision/Consequences is taken from the section named in the last column. Decisions made while building continue with `D00041`.
 
 | ID | Title | Area or layer | Section |
 |---|---|---|---|
@@ -2295,6 +2405,7 @@ Create these records first, with exactly these IDs and titles (`Origin: user`, `
 | D00037 | The audit trail never contains the user's wording, only summaries, requirements and references | data | 3.14 |
 | D00038 | Business reasons are kept: a `Rationale` section in every spec, business reasons in audit events | data | 3.3, 3.14.1 |
 | D00039 | Everything is readable as versioned JSON with schemas, references use one format, and every step can be driven from outside | api | 8.6 |
+| D00040 | Build runs publish their progress, phases, durations and an estimate in `progress.json` | api | 8.6.1 |
 
 ---
 
@@ -2369,6 +2480,7 @@ This section explains how revision 2 differs from revision 1 (`build-instruction
 | 8.6 (new), 0.2, 3, 3.12, 4.1, 5.0, 5.9, 6.5, 6.6, 8.4, 10, 11, Appendix A | Machine interface: generated `.amber/status.json` with `nextAction`; one reference format with reference objects for all entries; `get <ref>` and `export`; JSON Schemas for every JSON file and output, with versioning and fixed conventions; `inbox add` for wishes from other systems; `--answers` files and headless skill runs; JSON for `rebuild.md`; fixed run-state schemas; last-run results; a change log `log.jsonl`; JSON error documents. | User request: every step must be readable and controllable from another system, with consistent structures and uniform references between files and entries. |
 | 4.1, 8.6, 10, 11 | New documentation folder `docs/integration/` (term: "integration") with overview, per-file reference, references, CLI, headless skills, recipes, schemas, troubleshooting and runnable, tested example scripts; replaces the single page `docs/developer/machine-interface.md`. | User request: the documentation must explain in its own place how other systems control the plugin, which file serves which purpose, with small examples. |
 | 3.4, 3.14, 5.11, 6.2.2, 8.4, 8.6, Appendix A, all examples | Numbered file names use five digits everywhere: decision records `D00001`, audit events `E00001` (requirements `E00001.R1`), architecture comparisons `A00001`; ID patterns `\d{5,}`; the seed decisions were renumbered accordingly. Beyond 99999 the number simply gets longer. | User request: room for many more files per counter. |
+| 8.6.1 (new), 3, 3.12, 5.10, 5.12, 6.5, 8.1, 10, 11 | `.amber/progress.json`: one schema for `implement` and rebuild runs, with fixed phase IDs, per-area and per-step states, durations, percentages by steps and by rules, an estimate of the remaining time with method and confidence, and stalled detection; written by the CLI at every state change; history of step durations for better estimates. | User request: progress of an implementation must be readable from outside at any time, including phases and how long it takes, in a consistent structure. |
 
 ### 13.2 Decisions on ambiguous points
 
