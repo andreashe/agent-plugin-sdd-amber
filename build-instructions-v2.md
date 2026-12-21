@@ -143,7 +143,7 @@ The plugin does not exist yet, so it cannot record its own blueprint. Do this:
 
 1. **Step 1 — Write the plugin's own `.amber/` by hand** from this document, following the exact structure and formats in section 3.
    - Every decision in this document becomes a numbered decision record. Use the seed list in **Appendix A** for the first records, with exactly those IDs and titles, so the numbering is reproducible. Further decisions made while building continue the numbering.
-   - Every skill gets its own area under `behavior/` (`init`, `presets`, `extract`, `resolve`, `status`, `review`, `release`, `migrate`, `rebuild-config`, `rebuild`, `architect`), plus one area `hooks`. This exceeds the "3–8 areas" rule of thumb of section 3.2 on purpose, because each skill is a cohesive topic.
+   - Every skill gets its own area under `behavior/` (`init`, `presets`, `extract`, `resolve`, `status`, `review`, `release`, `migrate`, `rebuild-config`, `rebuild`, `architect`, `implement`), plus one area `hooks`. This exceeds the "3–8 areas" rule of thumb of section 3.2 on purpose, because each skill is a cohesive topic.
    - The cross-cutting areas of the plugin's own blueprint contain: `data/` = the blueprint file formats (section 3) and the format version; `api/` = the CLI contract (commands, flags, exit codes, `--json` output) and the hook input/output contract; `integrations/` = the Claude Code mechanics the plugin uses (section 0.1), read-only git, Python.
    - `layers/tech` records the script language, the single-CLI design and the supported platforms. `layers/docs` and `layers/linting` are filled from the two built-in presets.
 2. **Step 2 — Build the plugin from that blueprint.** This is the first real test of the concept. Follow the feature workflow of section 6.2: rules `planned`, tests red, code green, rules `implemented`.
@@ -460,7 +460,7 @@ Layers are recorded continuously, exactly like behavior, but at rebuild time the
 
   - `requests.md` is **pending** when its content differs from the template after normalising whitespace; otherwise it is **blank**.
   - At the start of every `resolve` round, `sdd-amber inbox take-requests` moves the content of a pending `requests.md` into a new inbox file `request-<date>-<n>.md` (header `source: human`, `kind: note`, the text below the comment unchanged) and resets `requests.md` to the template. The user can therefore keep writing new wishes while questions about earlier ones are still open.
-  - The taken-over file is processed like any other note; when it is archived, the audit event's `Source` names the archived copy (`inbox:archive/<date>/request-<date>-<n>.md`). The verbatim text is in the event itself anyway (section 3.14).
+  - The taken-over file is processed like any other note; when it is archived, the audit event's `Source` names the archived copy (`inbox:archive/<date>/request-<date>-<n>.md`). The audit event does not contain the user's wording, only the requirements derived from it (section 3.14).
   - One note may contain several features. The resolver splits it into one feature per group of related wishes, each with its own audit event; a correction or a technical note in the same file is handled like a separate note.
   - If `requests.md` is missing, `validate` warns and `init --repair` (or `sdd-amber init-blueprint --repair`) recreates it. Claude may write into it when the user says "put this into the requests".
 - **Feature requests** are human notes too. For a larger feature, the user writes the wish into the inbox (or asks Claude to do it: "put a family discount into the inbox"), runs `resolve` to clarify it, and only then asks Claude to build it (section 6.2, path B). A note may carry `kind: feature` in its header; without a header, the resolver decides from the content whether it describes new behavior.
@@ -643,7 +643,7 @@ This file contains **all** working rules, so that `CLAUDE.md` needs only one ref
 12. The exact phrase for a change without blueprint impact: `Blueprint unchanged: <reason>` (section 6.3).
 13. The threshold table of section 6.2.1 (when the full workflow applies), in short form.
 14. The architecture triggers T1–T5 of section 6.2.2, and that Claude then starts `/sdd-amber:architect` without asking.
-15. That every feature request gets an audit event with the user's verbatim words (section 3.14), created with `sdd-amber audit new` right after its rules are written.
+15. That every feature request gets an audit event with a neutral summary and the atomic requirements (section 3.14) — never the user's own wording — created with `sdd-amber audit new` right after its rules are written.
 
 Structure of the file:
 
@@ -704,7 +704,7 @@ This project uses sdd-amber. Before changing behavior, read `.amber/README.md` a
   "testReport": { "format": "junit", "path": "reports/junit.xml" },
   "testRuleTagPattern": "\\[(?P<rule>[a-z][a-z0-9-]*-F?[0-9]+)\\]",
 
-  "models": { "extract": "haiku", "resolve": "sonnet", "review": "opus", "architect": "opus", "judge": "sonnet" },
+  "models": { "extract": "haiku", "resolve": "sonnet", "review": "opus", "architect": "opus", "judge": "sonnet", "tests": "sonnet", "implement": "sonnet" },
 
   "architecture": {
     "maxVariants": 3,
@@ -745,7 +745,7 @@ This project uses sdd-amber. Before changing behavior, read `.amber/README.md` a
 | `testCommand` | The command that runs the test suite, as an argument list. `null` if unknown. |
 | `testReport` | `null`, or the location of a **JUnit XML** report that `testCommand` writes. With a report, scripts know the result of every single test ("precise mode"). Without it, scripts only know whether the whole command succeeded ("coarse mode", section 8.2). |
 | `testRuleTagPattern` | Regular expression (Python syntax) with a named group `rule`. It is applied to test names in the JUnit report and to the text of test files. Default convention: the rule ID in square brackets in the test name, e.g. `test("[fees-3] half fee from July", …)`. For languages whose test names cannot contain brackets, the project chooses another pattern, e.g. `(?P<rule>[a-z][a-z0-9_]*_F?[0-9]+)__` with `_` instead of `-`; the scripts then translate `_` in the captured ID to `-`. |
-| `models` | Model alias per non-rebuild skill and role (section 8.5): `extract`, `resolve`, `review`, `architect` (designs architecture variants and decides ties), `judge` (scores variants). Allowed values: `haiku`, `sonnet`, `opus`, `fable`, `inherit`. |
+| `models` | Model alias per non-rebuild skill and role (section 8.5): `extract`, `resolve`, `review`, `architect` (designs architecture variants and decides ties), `judge` (scores variants), `tests` and `implement` (the agents of `implement`, section 5.12). Allowed values: `haiku`, `sonnet`, `opus`, `fable`, `inherit`. |
 | `architecture` | Settings for architecture comparisons (section 6.2.2): `maxVariants` (1–3), `areaSpread` (trigger T3), `weights` of criteria K2–K8 (any non-negative integers; the score is normalised by their sum), `tieMargin` (score difference below which two variants count as tied). |
 | `lintOnEdit` | `true` enables linting after each edit (section 6.4). Set by the `linting` preset. |
 | `lintRules` | List of `{ glob, format?, lint? }`. For an edited file, the first entry whose `glob` matches is used. `{file}` is replaced by the absolute path of the edited file. |
@@ -780,7 +780,7 @@ Rules for the file:
 ### 3.14 Audit trail (`.amber/audit/`)
 
 The audit trail answers two questions at any time, for humans and for other software:
-1. **Which requirements were asked for, and are they done?** Each feature the user asked for, in the user's own words, with the rules derived from it and their current implementation status.
+1. **Which requirements were asked for, and are they done?** Each feature the user asked for, as a neutral summary and a list of atomic requirements (rewritten, never the user's own wording), with the rules derived from it and their current implementation status.
 2. **Which architecture decisions were made, and why?** Each architecture comparison with its trigger, the variants, the scores and the winner.
 
 It is the project's history at the level of user requests; `spec.md` stays the current truth, `decisions/` the reasons per choice.
@@ -802,25 +802,25 @@ It is the project's history at the level of user requests; `spec.md` stays the c
 
 - Kind: feature
 - Date: 2026-12-21
-- Source: prompt            (prompt | inbox:<path> | extract | comparison:<A-id> | rebuild)
+- Source: inbox:archive/2026-12-21/request-2026-12-21-1.md   (prompt | inbox:<path> | extract | comparison:<A-id> | rebuild)
 - Areas: fees, members
 - Rules: fees-7, fees-8, members-4
 - Decisions: D0009
 - Comparison: —
 - Relates to: —
 
-## Request
-<!-- source: prompt -->
-> [1] Families with three or more members should get a discount of 20 percent on the total.
-> [2] Kids count as members. The discount should be 20 percent, as I said.
-> [3] And it must work for the yearly invoice.
+## Summary
+A discount for large families on the yearly fee, where children count towards the family size.
 
 ## Requirements
-| ID | Requirement | From request | Rules |
+| ID | Requirement | From source | Rules |
 |---|---|---|---|
-| E0002.R1 | Families with three or more members get 20% off the total yearly fee. | [1], [2] (merged duplicate: "20 percent") | fees-7 |
-| E0002.R2 | Children count as family members for the discount. | [2] | members-4 |
-| E0002.R3 | The family discount applies to the yearly invoice. | [3] | fees-2 (already covered), fees-8 |
+| E0002.R1 | A family of at least three members receives a 20% reduction of its total yearly fee. | lines 1–2 (merged duplicate) | fees-7 |
+| E0002.R2 | Children are counted as family members for this reduction. | line 2 | members-4 |
+| E0002.R3 | The reduction is applied on the yearly invoice. | line 3 | fees-2 (already covered), fees-8 |
+
+## Readiness
+All checks of section 5.4 passed. Decided by default: the reduction is applied after the half-year reduction (no order was stated).
 
 ## Derived rules
 | Rule | Text when recorded |
@@ -834,8 +834,10 @@ It is the project's history at the level of user requests; `spec.md` stays the c
 - The discount is applied after the half-year reduction (E0002.R3; order not stated).
 ```
 
-- **`Request` is verbatim.** It contains the user's own words as they were typed (the prompt in path A, the inbox note in path B), as a Markdown quote. Claude must not summarise or improve it. The CLI numbers the request's sentences or lines as `[1]`, `[2]`, … (one number per non-empty line; a line with several sentences may be split at sentence ends), so that requirements can point to them. When several inbox notes form one feature, each note gets its own block with its own `<!-- source: inbox:<path> -->` comment, and numbering continues across the blocks. Long requests are cut at 4,000 characters with "[…]". Credentials are masked like in `history-extract` (section 8.4).
-- **`Requirements` are the atomic requirements** derived from the request (section 3.14.1). Each has a permanent ID `<event-id>.R<n>`, one clear sentence, the request lines it comes from, and the rules that implement it. This is the bridge between the user's words and the rules: request line → requirement → rule → test.
+- **No user wording in the audit.** An event never contains the user's text verbatim, neither as a quote nor as a copied sentence. It contains a `Summary` (one or two sentences, written fresh) and the atomic requirements, which carry the same meaning in new wording (section 3.14.1). Literal values the user gave — numbers, names, formats, exact commands — are kept exactly; that is content, not wording.
+- **References instead of text.** `Source` names where the request came from: the archived inbox note (`inbox:archive/<date>/<file>`), several notes separated by commas, or `prompt` for a direct prompt (path A). The `From source` column names the line numbers in that note (`lines 1–2`; with several notes `request-2026-12-21-1.md lines 1–2`). For `prompt` the column says `prompt`. The archived note keeps the original text for as long as the user keeps the archive; the audit does not depend on it.
+- **`Requirements` are the atomic requirements** (section 3.14.1). Each has a permanent ID `<event-id>.R<n>`, one clear sentence, the source lines, and the rules that implement it. The chain is: source line → requirement → rule → test.
+- **`Readiness`** records the result of the readiness check of section 5.4 and the defaults decided there (features applied by `resolve`; for path A: "path A, checked by Claude").
 - `Derived rules` freezes the rule texts at recording time; the current texts are in the specs.
 - An `architecture` event has the sections `## Question` (topic and trigger T1–T5, or "prescribed by the user"), `## Result` (one table: variant, title, final score, excluded or not; the winner marked), `## Why` (the two or three criteria that made the difference, with the judges' evidence, in a few lines), and links to `comparisons/A<nnnn>/result.md` and the decision record. It is generated by `sdd-amber arch record`, not written by a model.
 - Header keys are exactly the ones shown, in this order; unused keys hold `—`.
@@ -845,8 +847,8 @@ It is the project's history at the level of user requests; `spec.md` stays the c
 Requests written by people are often long, repetitive, mix several wishes, and say some things only implicitly. Before rules are written, every request is turned into **atomic requirements**, automatically and without asking the user:
 
 1. **Split.** Each requirement states exactly one verifiable expectation. A sentence with two expectations becomes two requirements.
-2. **Merge duplicates.** Repetitions within the request, and across several inbox notes that belong to the same feature, become one requirement that lists all source lines. The merge is noted in the `From request` column.
-3. **Rewrite clearly.** One sentence, active voice, concrete values, no "should probably", no implementation details (the litmus test of section 1.3 applies). Meaning must not change: where the wording leaves room, the requirement keeps the user's value and the open point becomes an assumption or, if a question trigger of section 5.4 applies, a question.
+2. **Merge duplicates.** Repetitions within the request, and across several inbox notes that belong to the same feature, become one requirement that lists all source lines. The merge is noted in the `From source` column.
+3. **Rewrite clearly, in new words.** One sentence, active voice, concrete values, no "should probably", no implementation details (the litmus test of section 1.3 applies). The requirement must not reuse the user's sentences: the CLI rejects a requirement that equals a source line after normalisation, or that shares a run of eight or more consecutive words with the source (literal values in backticks are ignored for this check). Meaning must not change: where the source leaves room, the requirement keeps the user's value and the open point is settled by the readiness check of section 5.4 (a default or a question).
 4. **Classify** each requirement: behavior rule, fixed requirement (the user gave a literal value, format or command), layer rule (design, copy, …: goes to that layer), or out of scope (stated explicitly by the user as "not"; goes to the area's `Out of scope`).
 5. **Match against the blueprint.** A requirement that existing rules already cover is mapped to those rules and marked "already covered"; it creates no new rule. A requirement that contradicts an existing rule or fixed requirement is a question trigger (section 5.4).
 6. **Map to rules.** Every requirement maps to at least one rule (new or existing) or is marked out of scope. Every new rule is implied by at least one requirement. The CLI checks both directions when the event is created.
@@ -875,14 +877,15 @@ The same procedure applies in path A (Claude derives the requirements from the p
       "date": "2026-12-21",
       "source": "prompt",
       "path": ".amber/audit/E0002-feature-family-discount.md",
-      "request": "Families with three or more members should get a discount …",
+      "summary": "A discount for large families on the yearly fee, where children count towards the family size.",
+      "sources": [ { "path": ".amber/inbox/archive/2026-12-21/request-2026-12-21-1.md" } ],
       "status": "partial",
       "changes": ["E0005"],
       "requirements": [
-        { "id": "E0002.R1", "text": "Families with three or more members get 20% off the total yearly fee.",
-          "from": [1, 2], "rules": ["fees-7"], "status": "done", "anchor": "E0002.R1" },
-        { "id": "E0002.R3", "text": "The family discount applies to the yearly invoice.",
-          "from": [3], "rules": ["fees-2", "fees-8"], "covered": ["fees-2"], "status": "partial", "anchor": "E0002.R3" }
+        { "id": "E0002.R1", "text": "A family of at least three members receives a 20% reduction of its total yearly fee.",
+          "from": { "source": 0, "lines": [1, 2] }, "rules": ["fees-7"], "status": "done", "anchor": "E0002.R1" },
+        { "id": "E0002.R3", "text": "The reduction is applied on the yearly invoice.",
+          "from": { "source": 0, "lines": [3] }, "rules": ["fees-2", "fees-8"], "covered": ["fees-2"], "status": "partial", "anchor": "E0002.R3" }
       ],
       "rules": [
         { "id": "fees-7", "status": "implemented", "since": "unreleased", "verify": "test",
@@ -922,8 +925,8 @@ The same procedure applies in path A (Claude derives the requirements from the p
 ```
 
 - All paths relative to the blueprint root, forward slashes; `anchor` is the rule ID (Markdown anchor in the spec).
-- `request` holds the first 200 characters of the verbatim request; the full text is in the event file.
-- `requirements[].from` are the line numbers `[n]` of the request; `anchor` is the requirement ID in the event file. Every rule also lists its requirements in reverse (`rules[].requirements`), so a program can go from a rule back to the user's words.
+- `summary` is the event's summary; `sources` lists the source notes (an empty list for `prompt`). The index never contains the user's wording.
+- `requirements[].from` names the source (index into `sources`) and its line numbers (`null` for `prompt`); `anchor` is the requirement ID in the event file. Every rule also lists its requirements in reverse (`rules[].requirements`), so a program can go from a rule back to the user's words.
 - `releasedIn` is the version in which the last rule of the feature was released (from the rules' `Since`), or `null`.
 - `rulesWithoutOrigin` lists non-removed rules in `behavior/` that no event mentions (for example rules written by hand). `validate` reports them as warnings.
 - `audit/index.md` shows the same content as two tables (features with status; architecture decisions with winner and score) for humans.
@@ -980,6 +983,8 @@ sdd-amber/
 │   ├── release/SKILL.md
 │   ├── migrate/SKILL.md
 │   ├── rebuild-config/SKILL.md
+│   ├── implement/
+│   │   └── SKILL.md               ← short orchestrator loop (like rebuild)
 │   ├── architect/
 │   │   ├── SKILL.md
 │   │   └── rubric.md              ← the scoring rubric of section 6.2.2, read by the judge
@@ -1050,7 +1055,7 @@ The template folder is named `templates/blueprint/`, not `.amber/`, so that the 
 1. Finds a Python interpreter by trying `python3`, `python`, and (on Windows) `py -3`, in this order, and accepts the first one for which `-c "import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)"` succeeds. (On Windows, `python` can be a stub that opens the Microsoft Store; the test run catches that.)
 2. Runs `python -m sdd_amber "$@"` with `PYTHONPATH` set to the plugin's `scripts/` directory, `PYTHONDONTWRITEBYTECODE=1` (nothing may be written into the plugin directory) and UTF-8 input/output (`PYTHONUTF8=1`).
 3. If no interpreter is found: for normal subcommands, print one clear line to stderr ("sdd-amber needs Python 3.9 or newer on PATH") and exit with code 2. For `hook` subcommands, **exit with code 0 and no output**, except for `hook session-start`, which prints the same line to stdout once so the user learns about it. A hook must never break a session.
-4. **Fast path for hooks:** before starting Python, the launcher checks in shell whether a blueprint exists (walk up from `$CLAUDE_PROJECT_DIR`, or from the current directory, looking for `.amber/amber.json`). If there is none, it exits 0 immediately. For the `hook pre-tool` subcommand it additionally exits 0 immediately when the tool is `Read`, `Grep`, `Glob` or `Bash` and none of the following is true: `.amber/rebuild-state.json` exists, `.amber/.lock-tests` exists, the hook input contains the text `amber-`. This keeps the cost of the hooks close to zero in projects and situations where they have nothing to do.
+4. **Fast path for hooks:** before starting Python, the launcher checks in shell whether a blueprint exists (walk up from `$CLAUDE_PROJECT_DIR`, or from the current directory, looking for `.amber/amber.json`). If there is none, it exits 0 immediately. For the `hook pre-tool` subcommand it additionally exits 0 immediately when the tool is `Read`, `Grep`, `Glob` or `Bash` and none of the following is true: `.amber/rebuild-state.json` exists, `.amber/.state/implement-state.json` exists, `.amber/.lock-tests` exists, the hook input contains the text `amber-`. This keeps the cost of the hooks close to zero in projects and situations where they have nothing to do.
 
 How the program is called:
 - **In skills and agent prompts:** as the bare command `sdd-amber <subcommand>` through the Bash tool (the plugin's `bin/` is on its `PATH`). If the bare command is not found, use `"${CLAUDE_PLUGIN_ROOT}/bin/sdd-amber" <subcommand>` (see V4).
@@ -1096,6 +1101,7 @@ The skill then acts on the result:
 | `rebuild-config` | `true` | — |
 | `rebuild` | `true` | — |
 | `architect` | `false` | `[topic]` |
+| `implement` | `true` | `[--area <id>] [--feature <E-id>] [<rule-id> …]` |
 
 - All skills declare `allowed-tools: Bash(sdd-amber *)`.
 - `architect` is deliberately model-invocable: Claude starts it on its own when a trigger of section 6.2.2 applies, so architecture comparisons happen without a dialog.
@@ -1243,9 +1249,20 @@ Sources, by reliability:
 - Human notes that are clear instructions need no question: the resolver applies the change directly in the same round (with a decision record where a rule is removed or replaced), unless a question trigger of the feature rules below applies or `resolve.confirmFeatures` is `true`.
 - **Feature requests** (`kind: feature`, or a human note that describes new or changed behavior) are clarified, not built:
   - The resolver first groups the notes: notes that describe the same feature become one feature. Then it derives the atomic requirements (section 3.14.1), routes them to their area(s), holds them against the existing rules, fixed requirements and decisions, and drafts concrete, testable rules.
-  - It writes questions only when (a) the wish allows several reasonable readings that lead to different behavior, (b) it contradicts an existing rule, a fixed requirement or an `Origin: user` decision, (c) it changes persisted data (`data/`) or a contract (`api/`, `integrations/`), or (d) a fixed requirement would have to be worded literally and the wording is missing. Everything else it decides itself and lists as assumptions in the proposal.
+  - **Readiness check ("definition of ready").** `resolve` is the only place where a feature is clarified; `implement` never asks (section 5.12). Therefore every drafted rule is checked against this list before the feature may be applied:
+    1. the expected result is stated with concrete values (amounts, limits, formats, texts that matter);
+    2. inputs, and who or what triggers the behavior, are named;
+    3. error and edge behavior is defined (invalid input, empty data, limits, missing permissions);
+    4. permissions and roles are clear, where the area has any;
+    5. interaction with existing rules is clear (order, priority, which rule wins);
+    6. effects on persisted data and contracts are known, including migration of existing data;
+    7. a behavior test can be written from the rule text alone, without asking anyone;
+    8. architecture triggers T1–T5 (section 6.2.2) are checked. If one applies, `resolve` runs the architecture comparison (section 5.11) now, automatically and without questions, so the decision exists before anything is built.
+  - For each open point of the list the resolver first looks for a **defensible default**: a value or behavior that follows from the existing specs, decisions, layers or the obvious intent, and that does not change what the user asked for. Defaults are written into the rules and listed under `Readiness` in the audit event; they need no question.
+  - It writes a question only when no defensible default exists, and always when (a) the wish allows several reasonable readings that lead to different behavior, (b) it contradicts an existing rule, a fixed requirement or an `Origin: user` decision, (c) it changes persisted data (`data/`) or a contract (`api/`, `integrations/`) incompatibly, or (d) a fixed requirement would have to be worded literally and the wording is missing. All questions of a feature are asked in the same round, so the user answers once.
+  - A feature is **ready** when every point of the list is settled by the request, a default, or an answer. Only ready features are applied; their rules become `planned` and may be built by `implement`.
   - **If no question is needed, the feature is applied in the same round, without any confirmation** (least human interaction). If questions are needed, only those are asked; the rest of the feature waits for them and is applied in the round after the answers. A project that wants a confirmation of every feature sets `amber.json` → `resolve.confirmFeatures: true`; then the resolver also writes one `Select: many` question per feature with one option per drafted rule, all suggested.
-  - When the feature is applied, the apply part writes the rules with status `planned` (and decision records where a choice was made) and creates a `feature` event (section 3.14) with the verbatim text of the inbox note(s) as `Request`, `Source: inbox:<path>[, inbox:<path>…]`, and the atomic requirements with their mapping. If the note changes an earlier feature, the event is a `feature-change` with `Relates to`. Nothing is built by `resolve`.
+  - When the feature is applied, the apply part writes the rules with status `planned` (and decision records where a choice was made) and creates a `feature` event (section 3.14) with a fresh summary, `Source:` the archived note(s) with line references, the atomic requirements with their mapping, and the readiness result. The user's wording is not copied into the event. If the note changes an earlier feature, the event is a `feature-change` with `Relates to`. Nothing is built by `resolve`.
 - The skill uses the interactive question tool for the quick multiple-choice questions of the round where suitable (and then writes the answers into `questions.md` itself); long or nuanced questions stay in `questions.md` for inline answers.
 
 `resolve` handles every kind of inbox content: human notes, feature requests, `extract` results, `review` findings, rebuild assumptions and verification reports, preset conflicts, migration notes.
@@ -1497,6 +1514,24 @@ Runs the architecture comparison of section 6.2.2: up to three variants are desi
   7. **Record** — `sdd-amber arch record A<nnnn>` writes `result.md`, creates the decision record in `layers/tech` (`Origin: ai`, or `Origin: user` if the user started the comparison and the winner matches their stated preference) with the winner, the scores, and the rejected variants under "Alternatives considered", and links the comparison folder. If the winner supersedes an existing `layers/tech` decision, the CLI sets the supersede links. Finally it creates the `architecture` audit event (section 3.14).
 - **Token economy:** the judges never read code or the whole blueprint, only the files named above. Each variant file is limited to about 150 lines of content; the brief to about 100. The judge returns only the standard result block (section 9); details are in the score files.
 
+### 5.12 `implement` — build the planned rules
+
+`implement` is the explicit "now build it" command. It builds `planned` rules from start to finish **without asking the user anything**: all questions were settled by `resolve` (section 5.4).
+
+- **Scope:** without arguments, all `planned` rules of ready features; `--area <id>` only that area; `--feature <E-id>` the rules of one feature (including its `feature-change` events); or a list of rule IDs.
+- **Preconditions** (checked by `sdd-amber implement start`, which stops with a clear message if one fails): `validate` passes; the project commands are trusted; no rebuild is in progress; no unanswered question in `questions.md` concerns a rule in scope; every rule in scope belongs to a feature event whose readiness check passed (rules planned through path A are accepted, because Claude checked them in that conversation); a test command is configured. The CLI orders the areas by dependency (as in `rebuild-config`) and writes the run state to `.amber/.state/implement-state.json`.
+- **Loop.** `skills/implement/SKILL.md` contains only the same kind of orchestrator loop as `rebuild` (section 5.10.1), driven by `sdd-amber implement next --json` and `sdd-amber implement advance`. For each area in scope:
+  1. **red** — `amber-test-writer` (model `models.tests`) writes the tagged tests for the area's rules in scope. *Gate:* every rule in scope has a tagged test; none of these tests passes; no previously passing tagged test fails. The CLI then adds the new test files to `.amber/.lock-tests`.
+  2. **green** — `amber-implementer` (model `models.implement`) writes the code. *Gate:* all tagged tests of the rules in scope pass; no regression; locked test files unchanged (fingerprint).
+  3. **promote** — the CLI runs `rules promote` for the rules in scope; only rules with green tests become `implemented`.
+  After all areas: **docs** — `amber-implementer` updates `docs/` according to `layers/docs`. *Gate:* tests still green. Then the CLI removes the test lock entries of this run and sets the run to `done`.
+- **No questions during the run.** If an agent meets a point the rules do not settle, it chooses the reading that follows the rule text most literally, records it in `inbox/implement-assumption-<date>.md`, and continues. Each such assumption means the readiness check missed something; `status` counts them and `review` reports them, so the checklist can be improved.
+- **Failures.** After `rebuild.maxAttempts` failed attempts in an area, the area is marked `blocked`, its rules stay `planned`, an inbox item explains why, and the run continues with the next area.
+- **Running to the end.** While the run is `running`, the guard (section 6.5, policy D) lets only the named agent write, and the Stop hook keeps the loop going as long as it makes progress (section 6.3). If the session ends anyway, `/sdd-amber:implement` without arguments resumes the run from its state file.
+- **End.** The summary lists the rules now `implemented`, blocked areas, assumptions written, and the features whose status changed (from the audit index).
+
+Path A (a direct prompt for a small change, section 6.2) stays available; `implement` is the way for everything that went through the inbox.
+
 ---
 
 ## 6. Hooks and continuous operation
@@ -1517,11 +1552,11 @@ Rules for all hooks:
 There are two ways to add a feature. Both end in the same build steps.
 
 - **Path A — direct prompt** (small, clear features): the user asks for the feature in the conversation (e.g. "add a family discount"), and Claude runs steps 1–6 below without stopping. Anything unclear that comes up is decided by Claude as a reasonable assumption and recorded in the inbox (it is never asked mid-run).
-- **Path B — inbox first** (larger features, or whenever the user wants the questions settled before anything is built): the user writes the wish into `.amber/inbox/requests.md` (or any other file in the inbox) and runs `/sdd-amber:resolve`. `resolve` derives the atomic requirements, asks questions in `questions.md` only where a question trigger applies (section 5.4), and writes the rules as `planned` — in the same round if no question was needed. Then the user says, for example, "build the planned rules of fees" (or "build all planned rules"), and Claude runs steps 3–6 for exactly those rules, without questions. Step 2 is already done.
+- **Path B — inbox first** (larger features, or whenever the user wants the questions settled before anything is built): the user writes the wish into `.amber/inbox/requests.md` (or any other file in the inbox) and runs `/sdd-amber:resolve`. `resolve` derives the atomic requirements, asks questions in `questions.md` only where a question trigger applies (section 5.4), and writes the rules as `planned` — in the same round if no question was needed. Then the user runs `/sdd-amber:implement` (or `/sdd-amber:implement --feature E0002`), which builds steps 3–6 for exactly those rules from start to finish without questions (section 5.12). Step 2 is already done.
 
 Build steps (Claude):
 1. reads `overview.md`, routes to the area(s), reads only those specs,
-2. writes the new rules into `spec.md` with status `planned` (and a decision record via `sdd-amber decision new` if a choice is involved; literal user instructions become fixed requirements), and records the request with `sdd-amber audit new --kind feature` (section 3.14): the user's verbatim words, the atomic requirements with their mapping to rules (section 3.14.1, derived before the rules are written), the decisions, the assumptions. A change to an earlier feature is recorded as `--kind feature-change --relates <E-id>`. Bug fixes and changes without rule changes get no event,
+2. writes the new rules into `spec.md` with status `planned` (and a decision record via `sdd-amber decision new` if a choice is involved; literal user instructions become fixed requirements), and records the request with `sdd-amber audit new --kind feature` (section 3.14): a fresh summary (never the user's wording), `Source: prompt`, the atomic requirements with their mapping to rules (section 3.14.1, derived before the rules are written), the decisions, the assumptions. A change to an earlier feature is recorded as `--kind feature-change --relates <E-id>`. Bug fixes and changes without rule changes get no event,
 3. writes the tests (red), each tagged with its rule ID,
 4. implements the code (green),
 5. sets the rules to `implemented` by running `sdd-amber rules promote <rule-id …>` — the CLI runs the tests and changes the status only for rules whose tagged tests pass (section 8.4). The status is never set to `implemented` by editing the table by hand, except through `resolve` for already existing behavior (section 5.4),
@@ -1646,8 +1681,12 @@ It does **not** use git and does **not** run tests. It uses the **edit log** tha
 Logic of `sdd-amber hook stop`, in this order:
 
 1. No blueprint, `hooks.stopCheck` is `false`, or the format version is too new → allow the stop.
-2. `stop_hook_active` is `true` in the hook input → allow the stop (prevents loops; each user turn gets at most one reminder).
-3. A rebuild is in progress with status `running` → block once with: *"A rebuild is in progress (step `<step>`). Continue the loop with `sdd-amber rebuild next`. If you cannot continue, say exactly why and stop."* For any other rebuild status → allow. The blueprint check below is skipped during a rebuild.
+2. **A run is in progress** (a rebuild or an `implement` run with status `running`): the hook keeps the loop going as long as it makes progress. It compares the run's progress marker (step number plus number of ticked rules, stored by the CLI in the state file) with the marker it saw at its previous block (stored in `.amber/.state/stop-progress.json`).
+   - Progress since the previous block, or no previous block in this turn → block with: *"A `<rebuild|implement>` run is in progress (step `<step>`). Continue the loop with `sdd-amber <rebuild|implement> next`. If you cannot continue, say exactly why and stop."* This also applies when `stop_hook_active` is `true`.
+   - No progress since the previous block → allow the stop, set the run to `paused` with the reason "stopped without progress", and add nothing else.
+   - Claude Code itself ends the turn after 8 consecutive Stop-hook blocks (section 0.1). The run state stays on disk; starting the skill again resumes it, and the `SessionStart` line says that a run is paused.
+   For any other run status → continue with step 3. The blueprint check below is skipped while a run exists.
+3. `stop_hook_active` is `true` in the hook input → allow the stop (prevents loops; outside a run each user turn gets at most one reminder).
 4. The edit log is empty → allow.
 5. `last_assistant_message` contains `Blueprint unchanged:` → clear the edit log, allow.
 6. Map the logged paths to areas (`areaPaths`, or the folder-name fallback of section 3.11). Files matching `testPaths`, files under `docs/`, and files that belong to no area are ignored. An area is *covered* if the log contains a path under `.amber/behavior/<area>/`, or any path under `.amber/inbox/` (an open point was recorded).
@@ -1659,7 +1698,7 @@ Feedback texts (combine the parts that apply):
 
 - *"You changed code in `<areas>` but not the blueprint. Check whether `.amber/behavior/<area>/spec.md` or its decisions need an update. If behavior did not change (pure refactoring), end your answer with 'Blueprint unchanged: <reason>'."*
 - *"These rules are still `planned`: `<rule IDs>`. If their tests are green, run `sdd-amber rules promote <rule IDs>`. If the feature is deliberately unfinished, say so."*
-- *"These rules have no audit event: `<rule IDs>`. Record the request they came from with `sdd-amber audit new --kind feature` (the user's words verbatim)."*
+- *"These rules have no audit event: `<rule IDs>`. Record the request they came from with `sdd-amber audit new --kind feature` (summary and atomic requirements, not the user's wording)."*
 
 Known limitation (document it): edits made through shell commands (`sed -i`, generators) are not in the edit log.
 
@@ -1705,8 +1744,9 @@ One hook (`sdd-amber hook pre-tool`) enforces every write and read restriction o
 
 Git write operations in Bash commands are denied for all plugin agents.
 
-**D. Rebuild in progress (if `.amber/rebuild-state.json` exists with status `running`).**
-- Writes by the main conversation, and by any agent that is not a plugin agent, are denied everywhere except `.amber/inbox/**`. Reason: "During a rebuild only the agent named by `sdd-amber rebuild next` writes files." (The user can pause the run with `sdd-amber rebuild pause` to work manually.)
+**D. Run in progress (if `.amber/rebuild-state.json` or `.amber/.state/implement-state.json` exists with status `running`).**
+- Writes by the main conversation, and by any agent that is not a plugin agent, are denied everywhere except `.amber/inbox/**`. Reason: "During a run only the agent named by `sdd-amber <rebuild|implement> next` writes files." (The user can pause the run with `sdd-amber rebuild pause` or `sdd-amber implement pause` to work manually.)
+- The remaining items of this policy apply to a rebuild only.
 - From the end of the skeleton step on, writes to `.amber/amber.json` and to `rebuild.protectedPaths` are denied for everyone.
 - Old code (section 5.10.3): `Read`, `Grep` and `Glob` on paths under the `source` directory are denied for everyone except `amber-architect` when `old-code: reference-only`, and for everyone when `old-code: none`. Writes under `source` are always denied.
 - Git write operations in Bash commands are denied for everyone.
@@ -1719,7 +1759,7 @@ The guard is used in rebuild phases 2–7 and for the plugin's agents at all tim
 
 If a blueprint exists and `hooks.sessionStart` is not `false`: prints **at most one line** (plain text on stdout, which Claude Code adds to the context), and nothing at all when there is nothing to report. The line contains only the parts that apply:
 
-`sdd-amber: 3 open inbox items (2 unanswered questions) · 4 planned rules · blueprint format outdated, run /sdd-amber:migrate · project commands not trusted, run "sdd-amber trust" · rebuild in progress: 3 green (fees)`
+`sdd-amber: 3 open inbox items (2 unanswered questions) · 4 planned rules · blueprint format outdated, run /sdd-amber:migrate · project commands not trusted, run "sdd-amber trust" · rebuild in progress: 3 green (fees) · implement paused: run /sdd-amber:implement to resume`
 
 It also deletes edit logs older than 7 days from `.amber/.state/` and regenerates `inbox/status.json`. Keep it to one line to save tokens.
 
@@ -1762,7 +1802,8 @@ It also deletes edit logs older than 7 days from `.amber/.state/` and regenerate
  EXISTING PROJECT │ init → presets → extract → resolve → (develop)│
                   └───────────────────────────────────────────────┘
                   ┌───────────────────────────────────────────────┐
- DAILY            │ ask for a feature (or: inbox → resolve first) │
+ DAILY            │ requests.md → resolve → implement             │
+                  │ (or for small things: ask Claude directly)    │
  DEVELOPMENT      │   → spec (planned) → tests red → code green   │
                   │   → implemented     [Stop hook watches]       │
                   │   [big change? → architect: variants → judge] │
@@ -1792,7 +1833,7 @@ The user documentation must make it obvious **which skill to run when**, with a 
 | Starting a brand-new project | `/sdd-amber:init`, then `/sdd-amber:presets` |
 | Adopting sdd-amber in an existing project | `/sdd-amber:init`, `/sdd-amber:presets`, `/sdd-amber:extract`, `/sdd-amber:resolve` |
 | Adding a small, clear feature | just ask Claude normally |
-| Adding a larger feature, with questions settled first | write the wish into `.amber/inbox/requests.md`, run `/sdd-amber:resolve`, answer `questions.md`, run `/sdd-amber:resolve` again, then ask Claude to "build the planned rules" |
+| Adding a larger feature, with questions settled first | write the wish into `.amber/inbox/requests.md`, run `/sdd-amber:resolve` (answer `questions.md` and run it again if it asked anything), then `/sdd-amber:implement` |
 | Want to change a rule or add a requirement deliberately | write it into `.amber/inbox/requests.md`, then `/sdd-amber:resolve` |
 | "Where are we?" | `/sdd-amber:status` |
 | Feature finished / before shipping | `/sdd-amber:review`, then `/sdd-amber:resolve` |
@@ -1875,7 +1916,7 @@ Names in parentheses are the script names used in revision 1 of this document.
 - `index` — regenerates every `decisions/index.md`, `audit/index.json`, `audit/index.md` and the generated block of `.amber/README.md`.
 
 **Audit**
-- `audit new --kind feature|feature-change|baseline|architecture --title "<title>" --rules <ids> [--areas <ids>] [--decisions <ids>] [--relates <E-ids>] [--source prompt|inbox:<path>|extract] --request-file <path>[,<path>…] [--requirements-file <path>] [--assumptions-file <path>]` — allocates the next event ID, reads the verbatim request(s) from the file(s) (the model writes a prompt to `.amber/.state/audit-draft-request.md` first; inbox notes are passed by path), masks credentials, numbers the request lines, reads the atomic requirements from a JSON file (`[{ "text", "from": [n…], "type": "rule|fixed|layer:<id>|out-of-scope", "rules": [...], "covered": [...] }]`), assigns the requirement IDs, freezes the current rule texts, writes the event atomically and regenerates the audit index. It refuses unknown rule or decision IDs, `from` numbers that do not exist in the request, a requirement without rules (unless out of scope), a new rule that no requirement maps to, and a `feature-change` without `--relates`. `--print-lines` only prints the numbered request, so the model can refer to the numbers before writing the requirements file.
+- `audit new --kind feature|feature-change|baseline|architecture --title "<title>" --rules <ids> [--areas <ids>] [--decisions <ids>] [--relates <E-ids>] [--source prompt|inbox:<path>|extract] [--source-file <path>[,<path>…]] --summary "<text>" [--requirements-file <path>] [--readiness-file <path>] [--assumptions-file <path>]` — allocates the next event ID, reads the atomic requirements from a JSON file (`[{ "text", "from": { "source": <index>, "lines": [n…] } | null, "type": "rule|fixed|layer:<id>|out-of-scope", "rules": [...], "covered": [...] }]`), assigns the requirement IDs, freezes the current rule texts, writes the event atomically and regenerates the audit index. The source files (inbox notes; for a prompt the model writes it to `.amber/.state/audit-draft-source.md`, which is deleted afterwards) are used **only for checks and line references, never copied**. It refuses unknown rule or decision IDs, line numbers that do not exist in the source, a requirement without rules (unless out of scope), a new rule that no requirement maps to, a `feature-change` without `--relates`, and any summary or requirement that reuses the user's wording (section 3.14.1, rule 3). `--print-lines` prints the numbered source to the terminal, so the model can refer to line numbers.
 - `audit show <E-id>` — prints the event and its computed status.
 - `audit status [--feature <E-id>] [--open]` — prints features with their computed status (`--open`: only those not done) and the architecture decisions. With `--json` it prints the `audit/index.json` document computed live.
 - `status` — section 5.5.
@@ -1927,6 +1968,11 @@ Names in parentheses are the script names used in revision 1 of this document.
 - `arch record <id>` — writes `result.md`, creates the decision record and sets supersede links.
 - `arch status [<id>]` — prints the state of one or all comparisons.
 
+**Implement**
+- `implement start [--area <id>] [--feature <E-id>] [<rule-id> …]` — checks the preconditions of section 5.12, orders the areas, creates the run state; resumes an existing paused run when called without arguments.
+- `implement next` / `implement advance` — like the rebuild loop (section 5.10.1), with the steps red, green, promote per area and a final docs step.
+- `implement status`, `implement pause`, `implement resume`, `implement abort` — `abort` ends the run, removes this run's test lock entries and leaves all rules as they are.
+
 **Rebuild**
 - `rebuild scaffold` — creates the rebuild target from `rebuild.md` (section 5.9).
 - `rebuild next` — prints the current step and what to do (section 5.10.1); creates the state on the first call.
@@ -1962,8 +2008,8 @@ The model configuration of revision 1's `apply-models` script is part of `rebuil
 | `amber-extractor` | Read, Grep, Glob, Write | cheap (`models.extract`, default `haiku`) | analyze one chunk for `extract`, write findings to the inbox |
 | `amber-resolver` | Read, Grep, Glob, Write, Edit, Bash | `models.resolve`, default `sonnet` | `resolve`: turn inbox items into questions; apply answers to specs and decisions |
 | `amber-architect` | Read, Grep, Glob, Write, Edit, Bash, WebSearch, WebFetch | strong (rebuild `architect`, e.g. `opus`) | rebuild phase 1 |
-| `amber-test-writer` | Read, Grep, Glob, Write, Edit, Bash | rebuild `tests`, e.g. `sonnet` | rebuild phase 2 |
-| `amber-implementer` | Read, Grep, Glob, Write, Edit, Bash | rebuild `implement`, e.g. `sonnet` | rebuild skeleton, phases 3–4, repair, phase 7 |
+| `amber-test-writer` | Read, Grep, Glob, Write, Edit, Bash | rebuild `tests` or `models.tests`, e.g. `sonnet` | rebuild phase 2; `implement` red step |
+| `amber-implementer` | Read, Grep, Glob, Write, Edit, Bash | rebuild `implement` or `models.implement`, e.g. `sonnet` | rebuild skeleton, phases 3–4, repair, phase 7; `implement` green and docs steps |
 | `amber-verifier` | Read, Grep, Glob, Write, Bash | rebuild `verify`, e.g. `sonnet` | rebuild phase 5 (non-scriptable checks) |
 | `amber-reviewer` | Read, Grep, Glob, Write, Bash | strong (`models.review`, default `opus`), ideally different from the implementer | `review` |
 | `amber-judge` | Read, Write | mid-tier (`models.judge` or rebuild `judge`, default `sonnet`); the third pass uses the `architect` model | scores architecture variants with the rubric (section 6.2.2) |
@@ -2001,8 +2047,11 @@ Rules for all agents:
   - validation: every error and warning of section 8.1, including supersede links;
   - decision ID allocation, renumbering, index generation;
   - `history-extract` with fixture transcripts, including unknown records and credential masking;
-  - atomic requirements: line numbering of requests (single and several notes), requirement ID assignment, both mapping checks (every requirement → rule, every new rule ← requirement), invalid `from` numbers, "already covered" requirements, computed requirement status;
-  - audit trail: ID allocation, immutability (guard denies writes), verbatim request with masking and the length limit, computed feature status for every case including feature changes, replaced rules, shortcuts and drops, deterministic `index.json` and validation against its JSON Schema, rules without origin, the copy into a rebuild target;
+  - readiness check: features with an open checklist point are not applied; defaults are recorded; all questions of a feature in one round;
+  - implement: preconditions (unanswered questions, not-ready features, untrusted commands, a running rebuild), the per-area loop and gates, promote only on green, blocked areas, resume after interruption, assumptions file;
+  - Stop hook during a run: keeps blocking while progress is made, also with `stop_hook_active`; pauses the run when there is no progress;
+  - atomic requirements: line numbering of sources (single and several notes), requirement ID assignment, both mapping checks (every requirement → rule, every new rule ← requirement), invalid line numbers, "already covered" requirements, computed requirement status;
+  - audit trail: ID allocation, immutability (guard denies writes), no user wording in events (summary and requirement checks for equal lines and eight-word runs, literal values in backticks allowed), source line references, computed feature status for every case including feature changes, replaced rules, shortcuts and drops, deterministic `index.json` and validation against its JSON Schema, rules without origin, the copy into a rebuild target;
   - architecture comparison: variant validation, knock-out, metrics (cycles, layer violations, scenario counts), score-file validation including unknown cited names, weighted scoring, agreement and third pass, every tie-break rule, decision record and supersede links;
   - `requests.md`: blank vs. pending (whitespace only, comment edited, real content), `take-requests` moves and resets, a blank file does not make the inbox non-empty, missing file is recreated, fresh template in a rebuild target;
   - inbox: question numbering never reuses IDs after archiving; the answer grammar for `one`, `many`, `text`, `other`, `none`, `skip`, `drop` and invalid answers; `inbox answer` validation; `status.json` content, `state` computation, exit codes `0`/`10`/`11`, and validation against the shipped JSON Schema;
@@ -2031,8 +2080,8 @@ Write the documentation as carefully as the code. Follow the `docs-split` preset
    - `skills-reference.md`: for every skill: purpose, when to use, prerequisites, what it reads, what it writes, interaction (questions it asks), example, common mistakes.
    - `presets.md`: built-in presets, user presets in `~/.amber/presets`, team presets (local directories in `presetSources`), conflicts.
    - `configuration.md`: every key of `amber.json`; how other software reads `inbox/status.json` and answers questions with `sdd-amber inbox answer` (with a short example script); models and cost considerations; install scope; permissions (the `Bash(sdd-amber *)` rule); command trust; the hooks and their switches; test reports (how to produce JUnit XML with common test frameworks); raising `cleanupPeriodDays`.
-   - `workflow-daily-development.md` starts with `requests.md`: where wishes go, what happens after `resolve`, and when to prompt directly instead.
-   - `traceability.md`: the audit trail — what an event is, the five kinds, atomic requirements and the chain request line → requirement → rule → test, how feature status is computed, how to answer "what did I ask for, and is it done?" and "why this architecture?", and how other software reads `audit/index.json` (with a short example script).
+   - `workflow-daily-development.md` starts with `requests.md`: where wishes go, what `resolve` clarifies (the readiness check), how `/sdd-amber:implement` then builds everything without questions, how to resume a paused run, and when to prompt directly instead.
+   - `traceability.md`: the audit trail — what an event is, the five kinds, why it never contains the user's wording, atomic requirements and the chain source line → requirement → rule → test, how feature status is computed, how to answer "what did I ask for, and is it done?" and "why this architecture?", and how other software reads `audit/index.json` (with a short example script).
    - `architecture-comparison.md`: when comparisons run (triggers T1–T5), the eight criteria with their anchors, how weights and the two passes work, how to read `result.md`, and the model and cost choices.
    - `faq.md` and `troubleshooting.md` (e.g. "the Stop hook keeps nagging during a refactoring", "extract finds too much", "a test was changed during rebuild", "hooks do nothing on Windows", "Python not found", "commands not trusted", "the rebuild is blocked").
 3. **`docs/developer/`** — architecture (including the verified platform facts of section 0), exact blueprint file formats and format versioning, how hooks/CLI/agents interact, the guard policies and their limits, the rebuild state machine, how to write presets, how to test, how to contribute.
@@ -2057,7 +2106,7 @@ Write the documentation as carefully as the code. Follow the `docs-split` preset
 
 ## Appendix A — Seed decisions for the plugin's own blueprint
 
-Create these records first, with exactly these IDs and titles (`Origin: user`, `Status: accepted`, `Version: unreleased`). Each record's Context/Decision/Consequences is taken from the section named in the last column. Decisions made while building continue with `D0036`.
+Create these records first, with exactly these IDs and titles (`Origin: user`, `Status: accepted`, `Version: unreleased`). Each record's Context/Decision/Consequences is taken from the section named in the last column. Decisions made while building continue with `D0038`.
 
 | ID | Title | Area or layer | Section |
 |---|---|---|---|
@@ -2094,8 +2143,10 @@ Create these records first, with exactly these IDs and titles (`Origin: user`, `
 | D0031 | The full feature workflow applies only when behavior rules change | hooks | 6.2.1 |
 | D0032 | Big architectural changes are decided by a scored comparison of up to three variants | architect | 6.2.2 |
 | D0033 | Strong model designs, mid-tier model judges in two swapped passes, strong model only on disagreement | architect | 6.2.2 |
-| D0034 | An immutable, numbered audit trail records feature requests verbatim and architecture decisions; status is computed | data | 3.14 |
+| D0034 | An immutable, numbered audit trail records feature requests (as summary and requirements, never verbatim) and architecture decisions; status is computed | data | 3.14 |
 | D0035 | Requests become atomic requirements automatically; features without open questions are applied without confirmation | resolve | 3.14.1, 5.4 |
+| D0036 | `resolve` settles everything with a readiness check; `implement` builds planned rules without asking | implement | 5.4, 5.12 |
+| D0037 | The audit trail never contains the user's wording, only summaries, requirements and references | data | 3.14 |
 
 ---
 
@@ -2161,9 +2212,11 @@ This section explains how revision 2 differs from revision 1 (`build-instruction
 
 | 6.2.1, 3.9 | Threshold for the full workflow: only rule changes in `behavior/`; light path for bug fixes; no red tests for layer rules and non-behavior changes; one to three tests per rule; one red proof per change. | User request: avoid overhead for small changes while keeping behavior protected. |
 | 5.11, 6.2.2, 3.7, 3.11, 4.1, 5.9, 5.10, 6.5, 8.4, 9, 10, 11, Appendix A | New skill `architect` and agent `amber-judge`: on triggers T1–T5 up to three variants are designed, measured by script, scored with an eight-criterion rubric (coverage as knock-out, weights, mandatory evidence) in two passes with swapped order, with a strong-model third pass only on disagreement and deterministic tie-breaks. Also used in rebuild phase 1. | User request: hard-to-undo architecture changes are compared and scored automatically, with a stronger model where it pays off and without unnecessary token cost. |
-| 3.14 (new), 3, 3.9, 4.1, 5.4, 5.5, 5.7, 5.9, 5.10, 5.11, 6.2, 6.2.2, 6.3, 6.5, 8.1, 8.4, 10, 11, Appendix A | Audit trail `.amber/audit/`: one immutable, numbered event file per feature request (user's words verbatim, derived rules), feature change, extract baseline, architecture decision (trigger, variants, scores, winner, why) and rebuild; feature status computed from the specs; generated `index.json` and `index.md` with links to details; `audit` CLI subcommands; Stop-hook reminder for rules without origin. | User request: full traceability of which requirements were asked for and whether they are done, and of which architecture was chosen and why, readable by other software. |
+| 3.14 (new), 3, 3.9, 4.1, 5.4, 5.5, 5.7, 5.9, 5.10, 5.11, 6.2, 6.2.2, 6.3, 6.5, 8.1, 8.4, 10, 11, Appendix A | Audit trail `.amber/audit/`: one immutable, numbered event file per feature request (originally with the user's words verbatim — replaced later, see the row on wording below — and derived rules), feature change, extract baseline, architecture decision (trigger, variants, scores, winner, why) and rebuild; feature status computed from the specs; generated `index.json` and `index.md` with links to details; `audit` CLI subcommands; Stop-hook reminder for rules without origin. | User request: full traceability of which requirements were asked for and whether they are done, and of which architecture was chosen and why, readable by other software. |
 | 3.14.1 (new), 3.14, 3.11, 5.4, 6.2, 8.4, 10, 11 | Atomic requirements: every request is split, de-duplicated, rewritten clearly and classified automatically; requirement IDs `E<nnnn>.R<n>` link numbered request lines to rules (both directions checked by the CLI); `resolve` applies features without confirmation when no question trigger applies (`resolve.confirmFeatures` to opt in). | User request: human input is often repetitive or unclear and should be normalised before it becomes rules, with as little interaction as possible, while keeping the original words and the references for traceability. |
 | 3.8, 3, 3.8.1, 5.1, 5.4, 5.9, 6.2, 7, 8.1, 8.4, 10, 11 | `inbox/requests.md`: a template file created by `init` as the standard place for the user's wishes; a blank file does not count as open; `resolve` takes the content over into a dated note and resets the file at the start of each round. | User request: the user should always know where to write new features, without guessing. |
+| 5.12 (new), 4.1, 5.0, 3.11, 5.4, 6.2, 6.3, 6.5, 6.6, 7, 8.4, 9, 10, 11, Appendix A | New skill `implement`: builds the planned rules of ready features per area (red, green, promote, docs) as a CLI-driven loop without questions; resumes after interruption. `resolve` gained a readiness check with eight points and defensible defaults, and runs architecture comparisons before anything is built. The Stop hook keeps a running rebuild or implement loop going while it makes progress. | User request: an explicit command to build instead of a free-text prompt; everything must be clarified in `resolve`, so that no question comes up later; the build should run to the end without input. |
+| 3.14, 3.14.1, 3.8, 3.9, 5.4, 6.2, 6.3, 8.4, 10, 11 | The audit trail no longer contains the user's wording: `Request` replaced by a fresh `Summary` and line references to the archived source note; requirements must use new wording (checked by the CLI); literal values are kept. | User request: the audit must contain what was asked for, but not in the user's exact words. |
 
 ### 13.2 Decisions on ambiguous points
 
