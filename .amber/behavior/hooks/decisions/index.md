@@ -13,3 +13,13 @@
 | D00047 | Keep hook output below 9,000 characters | accepted | unreleased |
 | D00048 | Stop-block loop protection stays as designed | accepted | unreleased |
 | D00055 | Hooks are shell-form with a quoted absolute launcher path | accepted | unreleased |
+| D00087 | A run's stop progress is its step number plus ticked rules, per session and per turn | accepted | unreleased |
+| D00088 | The Stop hook clears the edit log while a run is running | accepted | unreleased |
+| D00089 | Hook subcommands skip the command registry and the shell launcher decides from the process environment | accepted | unreleased |
+| D00090 | Lint on edit: missing tools and timeouts are notes, formatter failures count as lint problems | accepted | unreleased |
+| D00091 | The session line counts open inbox items from the inbox summary; status.json is written without the git listing | accepted | unreleased |
+| D00092 | A main thread started with --agent counts as the main conversation; plugin agents write only inside the project | accepted | unreleased |
+| D00093 | The verdict file belongs to policy C and only the verifier among the plugin agents writes it | accepted | unreleased |
+| D00094 | The guard judges shell commands by their write targets and treats unknown git subcommands as writes | accepted | unreleased |
+| D00095 | The guard reads run state and the test lock directly; an unreadable state is no run and the test guard switch covers policies B and C | accepted | unreleased |
+| D00100 | The guard opens the audit draft source and the resolver work folder inside the local state folder | accepted | unreleased |

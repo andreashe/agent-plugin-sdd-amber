@@ -1,0 +1,6 @@
+{
+  "name": "docs-split",
+  "layer": "docs",
+  "version": "1.0.0",
+  "description": "Documentation in docs/ split into user and developer folders, each with an index, and a short README."
+}

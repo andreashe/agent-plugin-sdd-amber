@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/presets-list",
+  "title": "sdd-amber presets list --json",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "sdd-amber/presets-list"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "presets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "layer": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "user",
+              "team",
+              "built-in"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "variantOf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "installed": {
+            "type": "boolean"
+          },
+          "installedVersion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shadowed": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "source",
+                "path",
+                "version"
+              ]
+            }
+          }
+        },
+        "required": [
+          "name",
+          "layer",
+          "description",
+          "version",
+          "source",
+          "path",
+          "variantOf",
+          "variants",
+          "installed",
+          "installedVersion",
+          "shadowed"
+        ]
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "source",
+          "path",
+          "error"
+        ]
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "exists": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "path",
+          "exists"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "schemaVersion",
+    "presets",
+    "invalid",
+    "sources"
+  ]
+}

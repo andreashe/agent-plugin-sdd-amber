@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/migrate",
+  "title": "sdd-amber migrate --json",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "sdd-amber/migrate"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "from": {
+      "type": "integer"
+    },
+    "to": {
+      "type": "integer"
+    },
+    "supported": {
+      "type": "integer"
+    },
+    "dryRun": {
+      "type": "boolean"
+    },
+    "result": {
+      "type": "string",
+      "enum": [
+        "current",
+        "notes",
+        "planned",
+        "migrated",
+        "blocked"
+      ]
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "planned",
+              "applied",
+              "missing"
+            ]
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "version",
+          "status",
+          "changes"
+        ]
+      }
+    },
+    "readme": {
+      "type": "string",
+      "enum": [
+        "current",
+        "outdated",
+        "missing-block",
+        "missing-file"
+      ]
+    },
+    "backup": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "noteFile": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "changed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "schemaVersion",
+    "from",
+    "to",
+    "supported",
+    "dryRun",
+    "result",
+    "steps",
+    "readme",
+    "backup",
+    "notes",
+    "changed"
+  ]
+}

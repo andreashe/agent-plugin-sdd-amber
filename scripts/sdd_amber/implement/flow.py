@@ -1,0 +1,366 @@
+"""``implement start | next | advance | status | pause | resume | abort`` (sections 5.12, 8.4, 8.6.1).
+
+The CLI moves the state; the model never decides which step is next. ``start`` checks the preconditions, creates the
+run state and carries out ``0 setup``; ``next`` starts the current step and names the agent and model;
+``advance`` runs the step's gate. ``promote`` and ``done`` are carried out by ``next`` itself. The engine is
+:mod:`sdd_amber.runs`; this module is the counterpart of :mod:`sdd_amber.rebuild.flow`.
+"""
+from __future__ import annotations
+
+import hashlib
+from typing import Any, Dict, List, Optional
+
+from sdd_amber.audit import status as audit_status
+from sdd_amber.blueprint import index as index_mod
+from sdd_amber.blueprint.model import Blueprint
+from sdd_amber.cli import promote as promote_mod
+from sdd_amber.checks import locktests
+from sdd_amber.implement import gates, locks, scope as scope_mod, steps as steps_mod
+from sdd_amber.inbox import ops as inbox_ops
+from sdd_amber.machine import jsonio
+from sdd_amber.rebuild import testing
+from sdd_amber.runs import clock, engine, live, output as run_output, state as run_state
+from sdd_amber.runs.state import RunError
+
+KIND = "implement"
+USER_PAUSE = "paused by the user"
+ABORT_REASON = "aborted by the user"
+ASSUMPTION_GLOB = "implement-assumption-*.md"
+OPEN = ("running", "paused", "blocked")
+CANARY = ".amber/.guard-canary"
+CANARY_TEXT = ("The guard self-test failed: writing %s was not denied, so the plugin's hooks are not active in this "
+               "session (the plugin is not enabled for this directory, or hooks are disabled). Test protection would "
+               "not work, so the implement run does not start. The CLI deleted the file. Enable the plugin and its "
+               "hooks for this directory, then start /sdd-amber:implement again." % CANARY)
+
+
+# --- creating the run ----------------------------------------------------------------------------------------------
+
+def _models(bp: Blueprint) -> Dict[str, Any]:
+    models = bp.config.get("models") if isinstance(bp.config.get("models"), dict) else {}
+    return {key: models.get(key) or "inherit" for key in ("tests", "implement")}
+
+
+def _assumption_signatures(bp: Blueprint) -> Dict[str, str]:
+    found = {}  # type: Dict[str, str]
+    if bp.inbox_dir.is_dir():
+        for path in sorted(bp.inbox_dir.glob(ASSUMPTION_GLOB)):
+            if path.is_file():
+                found[bp.rel(path)] = hashlib.sha1(path.read_bytes()).hexdigest()
+    return found
+
+
+def refresh_assumptions(bp: Blueprint, state: Dict[str, Any]) -> None:
+    """Count the assumption files this run wrote or extended (``counts.assumptions``; the list only grows)."""
+    baseline = state.get("assumptionBaseline") or {}
+    mine = set(state.get("assumptions") or [])
+    for rel, signature in _assumption_signatures(bp).items():
+        if baseline.get(rel) != signature:
+            mine.add(rel)
+    state["assumptions"] = sorted(mine)
+
+
+def _feature_statuses(bp: Blueprint, rule_ids: List[str]) -> Dict[str, str]:
+    wanted = set(rule_ids)
+    entries, decisions = bp.entry_map(), bp.decision_map()
+    return {view.event.effective_id: audit_status.feature_status_of(bp, view, entries, decisions)
+            for view in audit_status.feature_views(bp) if wanted & set(view.rule_ids)}
+
+
+def _baseline(bp: Blueprint) -> List[str]:
+    """Rules whose tagged tests pass before anything is built (regression baseline; precise mode only)."""
+    run = testing.execute(bp)
+    if run.unverified or run.report_problem or run.mode != "precise":
+        return []
+    return gates.passing_rules(run)
+
+
+def _create(bp: Blueprint, scope: scope_mod.Scope, area: Optional[str], feature: Optional[str],
+            rules: List[str]) -> Dict[str, Any]:
+    rule_map = {e.id: {"area": "area:" + name, "state": "planned"} for name in scope.areas for e in scope.rules[name]}
+    state = engine.new_state(KIND, "implement-state", steps_mod.build(scope.areas), rule_map, scope.refs,
+                             engine.max_attempts(bp.config), run_state.new_run_id(KIND))
+    state.update({"options": {"area": area, "feature": feature, "rules": rules}, "models": _models(bp),
+                  "buildOrder": list(scope.areas), "events": list(scope.events), "skipped": scope.skipped,
+                  "passing": _baseline(bp), "locked": {}, "lock": {"existed": None, "lockAll": False, "added": []},
+                  "assumptionBaseline": _assumption_signatures(bp), "result": None,
+                  "featuresBefore": _feature_statuses(bp, list(rule_map)), "summary": None})
+    return state
+
+
+# --- output --------------------------------------------------------------------------------------------------------
+
+def _inputs(bp: Blueprint, state: Dict[str, Any], step: Dict[str, Any]) -> Dict[str, Any]:
+    area = engine.area_id(step)
+    assumptions = ".amber/inbox/implement-assumption-%s.md" % clock.today()
+    if step["id"] in ("red", "green") and area:
+        texts = {e.id: e.text for e in bp.entry_map().values() if e.id in state["rules"]}
+        return {"area": area, "rules": [{"id": r, "text": texts.get(r, "")} for r in gates.area_rules(state, area)],
+                "testPaths": bp.config.get("testPaths") or [], "assumptionsFile": assumptions}
+    if step["id"] == "docs":
+        return {"assumptionsFile": assumptions, "implemented": sorted(
+            r for r, item in state["rules"].items() if item["state"] == "done"),
+            "blocked": state.get("blocked") or []}
+    return {}
+
+
+def output(bp: Blueprint, state: Dict[str, Any], command: str, gate: Optional[gates.Gate] = None,
+           gated: Optional[Dict[str, Any]] = None, changed: Optional[List[str]] = None,
+           summary: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    body = run_output.base_body(KIND, state, command, lambda step: _inputs(bp, state, step),
+                                steps_mod.instruction_path, gate, gated, changed)
+    if summary is None and state["state"] in ("done", "aborted"):
+        summary = state.get("summary")
+    if summary is not None:
+        body["summary"] = summary
+    return run_output.document(body)
+
+
+def _save(bp: Blueprint, state: Dict[str, Any]) -> List[str]:
+    refresh_assumptions(bp, state)
+    return [run_state.save(bp.root, state), ".amber/progress.json"]
+
+
+def _require(bp: Blueprint) -> Dict[str, Any]:
+    state = run_state.load(bp.root, KIND)
+    if state is None:
+        raise RunError("no-run", "no implement run exists in %s; start one with `sdd-amber implement start`" % bp.root)
+    return state
+
+
+# --- start ---------------------------------------------------------------------------------------------------------
+
+def _precondition_error(error: scope_mod.PreconditionError) -> RunError:
+    problems = error.problems
+    code = problems[0][0] if len(problems) == 1 else "preconditions"
+    message = "implement cannot start (nothing was changed):\n" + "\n".join("- %s" % text for _, text in problems)
+    return RunError(code, message, exit_code=1)
+
+
+def guard_self_test(bp: Blueprint) -> None:
+    """The guard self-test of ``0 setup`` (D-record of B11): the skill tries to write ``.amber/.guard-canary`` before
+    every ``implement start``; the guard must deny it. If the file exists, the hooks are not active: the CLI deletes it
+    and refuses to start or resume, because test protection would not work."""
+    canary = bp.root / CANARY
+    if canary.exists():
+        try:
+            canary.unlink()
+        except OSError:
+            pass
+        raise RunError("guard-inactive", CANARY_TEXT, CANARY, exit_code=1)
+
+
+def start(bp: Blueprint, area: Optional[str] = None, feature: Optional[str] = None,
+          rules: Optional[List[str]] = None) -> Dict[str, Any]:
+    rules = list(rules or [])
+    guard_self_test(bp)
+    existing = run_state.load(bp.root, KIND)
+    if existing is not None and existing["state"] in OPEN:
+        if area or feature or rules:
+            raise RunError("run-in-progress", "an implement run is %s; resume it with `sdd-amber implement start` "
+                           "(no arguments) or end it with `sdd-amber implement abort` first" % existing["state"],
+                           exit_code=1)
+        if existing["state"] == "running":
+            return output(bp, existing, "start")
+        return resume(bp, "start")
+    try:
+        scope = scope_mod.check(bp, area, feature, rules, locktests.rebuild_in_progress(bp.root))
+    except scope_mod.PreconditionError as exc:
+        raise _precondition_error(exc)
+    state = _create(bp, scope, area, feature, rules)
+    engine.start_current(state)
+    engine.pass_current(state, bp.root)
+    changed = _save(bp, state)
+    summary = {"areas": scope.areas, "rules": scope.rule_ids, "events": scope.events, "skipped": scope.skipped,
+               "baselinePassing": len(state["passing"])}
+    return output(bp, state, "start", changed=changed, summary=summary)
+
+
+# --- next ----------------------------------------------------------------------------------------------------------
+
+def _block_area(bp: Blueprint, state: Dict[str, Any], step: Dict[str, Any], failure: str) -> List[str]:
+    """The area of ``step`` is blocked: its rules stay planned, its remaining steps are skipped, the inbox says why."""
+    area = engine.area_id(step) or ""
+    for rule_id in gates.area_rules(state, area):
+        if state["rules"][rule_id]["state"] != "done":
+            state["rules"][rule_id]["state"] = "blocked"
+    for other in state["steps"]:
+        if engine.area_id(other) == area and other["state"] in ("pending", "failed"):
+            other["state"] = "skipped"
+    engine.continue_after_block(state)
+    open_rules = [r for r in gates.area_rules(state, area) if state["rules"][r]["state"] == "blocked"]
+    text = ("The implement run could not finish the area `%s`: step %s failed %d time(s) (limit %d).\n\n"
+            "The rules %s stay planned. Their test files, if the red step passed, stay in place and stay locked "
+            "until the run ends.\n\nLast failure:\n\n%s\n\nFix the cause (or change the rules with "
+            "/sdd-amber:resolve), then run `/sdd-amber:implement --area %s` again."
+            % (area, step["label"], step["failures"], state["maxAttempts"], ", ".join(open_rules) or "-",
+               "\n".join("    " + line for line in (failure or "").split("\n")), area))
+    try:
+        path = inbox_ops.add_note(bp, text, "note", [area] if area in bp.specs else [], "implement")
+        return [bp.rel(path)]
+    except inbox_ops.InboxError:
+        return []
+
+
+def _fail_step(bp: Blueprint, state: Dict[str, Any], step: Dict[str, Any], failure: str) -> List[str]:
+    """Count a failed attempt of ``step``; block the area (or stop the run at ``docs``) after the last one."""
+    outcome = engine.fail_current(state, failure)
+    if outcome != "blocked":
+        return []
+    if step["id"] == "docs":
+        engine.stop_blocked(state, "%s blocked after %d failed attempts: %s" % (
+            step["label"], step["failures"], engine.first_line(failure)))
+        return []
+    return _block_area(bp, state, step, failure)
+
+
+def _run_promote(bp: Blueprint, state: Dict[str, Any]) -> Dict[str, Any]:
+    """``4 promote``: ``rules promote`` for the rules of the area that are green (implement-10)."""
+    step = engine.start_current(state)
+    area = engine.area_id(step) or ""
+    entries = bp.entry_map()
+    rule_ids = gates.area_rules(state, area)
+    planned = [entries[r] for r in rule_ids if r in entries and entries[r].status == "planned"]
+    result = promote_mod.promote(bp, planned, False)
+    changed = list(result.changed)
+    if result.promoted:
+        changed += [p for p in index_mod.regenerate(Blueprint(bp.root)) if p not in changed]
+    bp = Blueprint(bp.root)
+    entries = bp.entry_map()
+    for rule_id in rule_ids:
+        if rule_id in entries and entries[rule_id].status != "planned":
+            state["rules"][rule_id]["state"] = "done"
+    left = [r for r in rule_ids if state["rules"][r]["state"] != "done"]
+    if not left:
+        engine.pass_current(state, bp.root, len(rule_ids))
+        return {"gate": gates.ok(data={"promoted": result.promoted}), "step": step, "changed": changed}
+    reasons = {item["rule"]: item["reason"] for item in result.not_promoted}
+    failure = "\n".join(["The promotion of %s left rules planned:" % area] + [
+        "- %s: %s" % (r, reasons.get(r, "tests did not pass")) for r in left])
+    changed += _fail_step(bp, state, step, failure)
+    return {"gate": gates.fail(failure), "step": step, "changed": changed}
+
+
+def _finish_done(bp: Blueprint, state: Dict[str, Any]) -> List[str]:
+    """The ``done`` step (implement-11, -17): remove this run's lock entries, summarise, set the run to done."""
+    changed = []  # type: List[str]
+    engine.start_current(state)
+    if locks.unlock(bp, state):
+        changed.append(".amber/.lock-tests")
+    refresh_assumptions(bp, state)
+    state["summary"] = summarise(bp, state)
+    engine.pass_current(state, bp.root)
+    engine.finish(state, "done")
+    return changed
+
+
+def summarise(bp: Blueprint, state: Dict[str, Any]) -> Dict[str, Any]:
+    """The final summary: rules now implemented, blocked areas, assumptions, features whose status changed."""
+    before = state.get("featuresBefore") or {}
+    after = _feature_statuses(bp, list(state["rules"]))
+    return {"implemented": sorted(r for r, item in state["rules"].items() if item["state"] == "done"),
+            "stillPlanned": sorted(r for r, item in state["rules"].items() if item["state"] != "done"),
+            "blocked": [dict(item) for item in state.get("blocked") or []],
+            "assumptions": list(state.get("assumptions") or []),
+            "features": [{"id": event_id, "from": before.get(event_id), "to": status}
+                         for event_id, status in sorted(after.items()) if before.get(event_id) != status],
+            "skipped": state.get("skipped") or []}
+
+
+def next_step(bp: Blueprint) -> Dict[str, Any]:
+    state = _require(bp)
+    if state["state"] != "running":
+        return output(bp, state, "next")
+    changed = []  # type: List[str]
+    gate = None  # type: Optional[gates.Gate]
+    gated = None  # type: Optional[Dict[str, Any]]
+    while True:
+        step = engine.current_step(state)
+        if step is None:
+            engine.finish(state, "done")
+            break
+        if step["id"] == "promote":
+            outcome = _run_promote(bp, state)
+            bp = Blueprint(bp.root)
+            gate, gated, changed = outcome["gate"], outcome["step"], changed + outcome["changed"]
+            if state["state"] == "running" and engine.current_step(state) is not step and gate.passed:
+                continue
+            break
+        if step["id"] == "docs" and not any(i["state"] == "done" for i in state["rules"].values()):
+            engine.skip_step(step)
+            engine.skip_to_active(state)
+            continue
+        if step["id"] == "done":
+            changed += _finish_done(bp, state)
+            break
+        engine.start_current(state)
+        break
+    changed += _save(bp, state)
+    return output(bp, state, "next", gate, gated, changed)
+
+
+# --- advance -------------------------------------------------------------------------------------------------------
+
+def advance(bp: Blueprint) -> Dict[str, Any]:
+    state = _require(bp)
+    if state["state"] != "running":
+        raise RunError("run-not-running", "the implement run is %s%s; nothing to advance" % (
+            state["state"], (" (%s)" % state["reason"]) if state.get("reason") else ""), exit_code=1)
+    step = engine.current_step(state)
+    if step is None or step["id"] not in gates.GATES:
+        return next_step(bp)
+    engine.start_current(state)
+    ctx = gates.Context(bp, state, step)
+    gate = gates.GATES[step["id"]](ctx)
+    bp = ctx.fresh()
+    changed = list(gate.changed)
+    if gate.passed:
+        engine.pass_current(state, bp.root, gate.rules)
+    else:
+        changed += _fail_step(bp, state, step, gate.failure)
+    changed += _save(bp, state)
+    return output(bp, state, "advance", gate, step, changed)
+
+
+# --- status, pause, resume, abort ----------------------------------------------------------------------------------
+
+def status(bp: Blueprint, full_rules: bool = False) -> Dict[str, Any]:
+    _require(bp)
+    return live.status_document(bp.root, KIND, full_rules) or {}
+
+
+def pause(bp: Blueprint) -> Dict[str, Any]:
+    state = _require(bp)
+    if not engine.pause(state, USER_PAUSE):
+        raise RunError("run-not-running", "the implement run is %s, not running" % state["state"], exit_code=1)
+    return output(bp, state, "pause", changed=_save(bp, state))
+
+
+def resume(bp: Blueprint, command: str = "resume") -> Dict[str, Any]:
+    """Paused -> running; blocked -> running with the attempt counter of the blocked step reset. Without a run, or
+    with a running one, nothing changes."""
+    state = run_state.load(bp.root, KIND)
+    if state is None:
+        return jsonio.document("run-step", {
+            "kind": KIND, "command": command, "status": None, "reason": "no implement run yet; "
+            "`sdd-amber implement start` creates it", "step": None, "agent": None, "model": None, "modelAlias": None,
+            "instructionFile": None, "instruction": None, "lastFailure": None, "inputs": {}, "gate": None,
+            "result": None, "report": None, "progress": None, "changed": [], "then": "sdd-amber implement start"})
+    if state["state"] not in ("paused", "blocked"):
+        return output(bp, state, command)
+    engine.resume(state)
+    return output(bp, state, command, changed=_save(bp, state))
+
+
+def abort(bp: Blueprint) -> Dict[str, Any]:
+    """End the run, remove this run's lock entries, leave all rules as they are (implement-14)."""
+    state = _require(bp)
+    if state["state"] not in OPEN:
+        raise RunError("run-not-open", "the implement run is %s; nothing to abort" % state["state"], exit_code=1)
+    changed = []  # type: List[str]
+    if locks.unlock(bp, state):
+        changed.append(".amber/.lock-tests")
+    refresh_assumptions(bp, state)
+    state["summary"] = summarise(bp, state)
+    engine.finish(state, "aborted", ABORT_REASON)
+    return output(bp, state, "abort", changed=changed + _save(bp, state))

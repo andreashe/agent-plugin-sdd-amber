@@ -1,0 +1,289 @@
+{
+  "schema": "sdd-amber/progress",
+  "schemaVersion": 1,
+  "run": {
+    "id": "implement-2026-12-21T09-20-00",
+    "kind": "implement",
+    "scope": [
+      {
+        "ref": "event:E00002"
+      }
+    ],
+    "state": "paused",
+    "reason": "stopped without progress",
+    "startedAt": "2026-12-21T09:20:00+01:00",
+    "updatedAt": "2026-12-21T09:50:00+01:00",
+    "endedAt": null,
+    "elapsedSeconds": 1272
+  },
+  "current": {
+    "phase": "green",
+    "area": {
+      "ref": "area:fees"
+    },
+    "step": 5,
+    "attempt": 2,
+    "agent": "amber-implementer",
+    "model": "sonnet",
+    "startedAt": "2026-12-21T09:35:40+01:00"
+  },
+  "percent": {
+    "steps": 55,
+    "rules": 33
+  },
+  "counts": {
+    "steps": {
+      "done": 5,
+      "total": 9
+    },
+    "rules": {
+      "done": 1,
+      "total": 3,
+      "blocked": 0
+    },
+    "areas": {
+      "done": 1,
+      "total": 2,
+      "blocked": 0
+    },
+    "attemptsFailed": 1,
+    "assumptions": 0
+  },
+  "phases": [
+    {
+      "id": "setup",
+      "state": "done",
+      "startedAt": "2026-12-21T09:20:00+01:00",
+      "endedAt": "2026-12-21T09:20:04+01:00",
+      "durationSeconds": 4
+    },
+    {
+      "id": "arch-variants",
+      "state": "skipped"
+    },
+    {
+      "id": "arch-judge",
+      "state": "skipped"
+    },
+    {
+      "id": "architecture",
+      "state": "skipped"
+    },
+    {
+      "id": "pause",
+      "state": "skipped"
+    },
+    {
+      "id": "skeleton",
+      "state": "skipped"
+    },
+    {
+      "id": "red",
+      "state": "done",
+      "areas": [
+        {
+          "area": {
+            "ref": "area:members"
+          },
+          "state": "done",
+          "durationSeconds": 310
+        },
+        {
+          "area": {
+            "ref": "area:fees"
+          },
+          "state": "done",
+          "durationSeconds": 402
+        }
+      ]
+    },
+    {
+      "id": "green",
+      "state": "running",
+      "areas": [
+        {
+          "area": {
+            "ref": "area:members"
+          },
+          "state": "done",
+          "durationSeconds": 488
+        },
+        {
+          "area": {
+            "ref": "area:fees"
+          },
+          "state": "running",
+          "attempt": 2
+        }
+      ]
+    },
+    {
+      "id": "promote",
+      "state": "running",
+      "areas": [
+        {
+          "area": {
+            "ref": "area:members"
+          },
+          "state": "done",
+          "durationSeconds": 21
+        },
+        {
+          "area": {
+            "ref": "area:fees"
+          },
+          "state": "pending"
+        }
+      ]
+    },
+    {
+      "id": "refactor",
+      "state": "skipped"
+    },
+    {
+      "id": "verify",
+      "state": "skipped"
+    },
+    {
+      "id": "review",
+      "state": "skipped"
+    },
+    {
+      "id": "docs",
+      "state": "pending"
+    },
+    {
+      "id": "done",
+      "state": "pending"
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "phase": "setup",
+      "area": null,
+      "state": "done",
+      "attempts": 1,
+      "startedAt": "2026-12-21T09:20:00+01:00",
+      "endedAt": "2026-12-21T09:20:04+01:00",
+      "durationSeconds": 4
+    },
+    {
+      "n": 2,
+      "phase": "red",
+      "area": {
+        "ref": "area:members"
+      },
+      "state": "done",
+      "attempts": 1,
+      "startedAt": "2026-12-21T09:20:05+01:00",
+      "endedAt": "2026-12-21T09:25:15+01:00",
+      "durationSeconds": 310
+    },
+    {
+      "n": 3,
+      "phase": "red",
+      "area": {
+        "ref": "area:fees"
+      },
+      "state": "done",
+      "attempts": 1,
+      "startedAt": "2026-12-21T09:25:16+01:00",
+      "endedAt": "2026-12-21T09:31:58+01:00",
+      "durationSeconds": 402
+    },
+    {
+      "n": 4,
+      "phase": "green",
+      "area": {
+        "ref": "area:members"
+      },
+      "state": "done",
+      "attempts": 1,
+      "startedAt": "2026-12-21T09:32:00+01:00",
+      "endedAt": "2026-12-21T09:40:08+01:00",
+      "durationSeconds": 488
+    },
+    {
+      "n": 5,
+      "phase": "green",
+      "area": {
+        "ref": "area:fees"
+      },
+      "state": "running",
+      "attempts": 2,
+      "startedAt": "2026-12-21T09:35:40+01:00",
+      "endedAt": null,
+      "durationSeconds": null,
+      "lastFailure": "2 tagged tests still fail: rule:fees-7, rule:fees-8"
+    },
+    {
+      "n": 6,
+      "phase": "promote",
+      "area": {
+        "ref": "area:members"
+      },
+      "state": "done",
+      "attempts": 1,
+      "startedAt": "2026-12-21T09:40:09+01:00",
+      "endedAt": "2026-12-21T09:40:30+01:00",
+      "durationSeconds": 21
+    },
+    {
+      "n": 7,
+      "phase": "promote",
+      "area": {
+        "ref": "area:fees"
+      },
+      "state": "pending",
+      "attempts": 0,
+      "startedAt": null,
+      "endedAt": null,
+      "durationSeconds": null
+    },
+    {
+      "n": 8,
+      "phase": "docs",
+      "area": null,
+      "state": "pending",
+      "attempts": 0,
+      "startedAt": null,
+      "endedAt": null,
+      "durationSeconds": null
+    },
+    {
+      "n": 9,
+      "phase": "done",
+      "area": null,
+      "state": "pending",
+      "attempts": 0,
+      "startedAt": null,
+      "endedAt": null,
+      "durationSeconds": null
+    }
+  ],
+  "rules": [
+    {
+      "ref": "rule:members-4",
+      "area": "area:members",
+      "state": "done"
+    },
+    {
+      "ref": "rule:fees-7",
+      "area": "area:fees",
+      "state": "red"
+    },
+    {
+      "ref": "rule:fees-8",
+      "area": "area:fees",
+      "state": "red"
+    }
+  ],
+  "estimate": {
+    "remainingSeconds": 1150,
+    "finishAt": "2026-12-21T10:00:22+01:00",
+    "method": "median-step-duration",
+    "basis": "4 finished steps of this run, 3 earlier runs",
+    "confidence": "low"
+  }
+}

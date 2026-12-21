@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/answers-rebuild-config",
+  "title": "--answers file of /sdd-amber:rebuild-config",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "sdd-amber/answers-rebuild-config"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "layers": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "type": "string",
+        "enum": [
+          "keep",
+          "free"
+        ]
+      }
+    },
+    "shortcuts": {
+      "type": "string",
+      "enum": [
+        "keep",
+        "stop"
+      ]
+    },
+    "models": {
+      "type": "object",
+      "properties": {
+        "architect": {
+          "type": "string",
+          "enum": [
+            "haiku",
+            "sonnet",
+            "opus",
+            "fable",
+            "inherit"
+          ]
+        },
+        "judge": {
+          "type": "string",
+          "enum": [
+            "haiku",
+            "sonnet",
+            "opus",
+            "fable",
+            "inherit"
+          ]
+        },
+        "tests": {
+          "type": "string",
+          "enum": [
+            "haiku",
+            "sonnet",
+            "opus",
+            "fable",
+            "inherit"
+          ]
+        },
+        "implement": {
+          "type": "string",
+          "enum": [
+            "haiku",
+            "sonnet",
+            "opus",
+            "fable",
+            "inherit"
+          ]
+        },
+        "verify": {
+          "type": "string",
+          "enum": [
+            "haiku",
+            "sonnet",
+            "opus",
+            "fable",
+            "inherit"
+          ]
+        },
+        "review": {
+          "type": "string",
+          "enum": [
+            "haiku",
+            "sonnet",
+            "opus",
+            "fable",
+            "inherit"
+          ]
+        }
+      },
+      "required": [
+        "architect",
+        "judge",
+        "tests",
+        "implement",
+        "verify",
+        "review"
+      ]
+    },
+    "oldCode": {
+      "type": "string",
+      "enum": [
+        "reference-only",
+        "none"
+      ]
+    },
+    "target": {
+      "type": "string"
+    },
+    "buildOrder": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+      }
+    },
+    "pauseAfterArchitect": {
+      "type": "boolean"
+    },
+    "reviewAtEnd": {
+      "type": "boolean"
+    },
+    "inboxOverride": {
+      "type": "boolean"
+    },
+    "confirm": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema",
+    "schemaVersion",
+    "layers",
+    "models",
+    "target"
+  ]
+}

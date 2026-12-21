@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/rebuild-config",
+  "title": "Rebuild configuration (.amber/rebuild.md as JSON; sdd-amber rebuild config [--from])",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "sdd-amber/rebuild-config"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "created": {
+      "type": "string",
+      "format": "date"
+    },
+    "blueprintFormat": {
+      "type": "integer"
+    },
+    "sourceVersion": {
+      "type": "string"
+    },
+    "layers": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "type": "string",
+        "enum": [
+          "keep",
+          "free"
+        ]
+      }
+    },
+    "models": {
+      "type": "object",
+      "properties": {
+        "architect": {
+          "type": "string",
+          "enum": [
+            "haiku",
+            "sonnet",
+            "opus",
+            "fable",
+            "inherit"
+          ]
+        },
+        "judge": {
+          "type": "string",
+          "enum": [
+            "haiku",
+            "sonnet",
+            "opus",
+            "fable",
+            "inherit"
+          ]
+        },
+        "tests": {
+          "type": "string",
+          "enum": [
+            "haiku",
+            "sonnet",
+            "opus",
+            "fable",
+            "inherit"
+          ]
+        },
+        "implement": {
+          "type": "string",
+          "enum": [
+            "haiku",
+            "sonnet",
+            "opus",
+            "fable",
+            "inherit"
+          ]
+        },
+        "verify": {
+          "type": "string",
+          "enum": [
+            "haiku",
+            "sonnet",
+            "opus",
+            "fable",
+            "inherit"
+          ]
+        },
+        "review": {
+          "type": "string",
+          "enum": [
+            "haiku",
+            "sonnet",
+            "opus",
+            "fable",
+            "inherit"
+          ]
+        }
+      },
+      "required": [
+        "architect",
+        "judge",
+        "tests",
+        "implement",
+        "verify",
+        "review"
+      ]
+    },
+    "options": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "oldCode": {
+          "type": "string",
+          "enum": [
+            "reference-only",
+            "none"
+          ]
+        },
+        "target": {
+          "type": "string"
+        },
+        "pauseAfterArchitect": {
+          "type": "boolean"
+        },
+        "reviewAtEnd": {
+          "type": "boolean"
+        },
+        "shortcuts": {
+          "type": "string",
+          "enum": [
+            "keep"
+          ]
+        },
+        "inboxOverride": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "source",
+        "oldCode",
+        "target",
+        "pauseAfterArchitect",
+        "reviewAtEnd",
+        "shortcuts",
+        "inboxOverride"
+      ]
+    },
+    "buildOrder": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "schemaVersion",
+    "layers",
+    "models",
+    "options",
+    "buildOrder"
+  ]
+}

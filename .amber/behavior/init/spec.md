@@ -8,28 +8,28 @@ The skill `/sdd-amber:init` creates the `.amber/` blueprint of a project from te
 ## Rules
 | ID | Rule | Status | Since | Verify | Decision |
 |---|---|---|---|---|---|
-| init-1 | In a project without a blueprint, `/sdd-amber:init` creates `.amber/` with `README.md`, `amber.json`, `.gitignore`, `behavior/overview.md`, the standard areas `data`, `api` and `integrations`, the six layers `design`, `tech`, `copy`, `operations`, `docs` and `linting`, and an `inbox/` that contains only `requests.md`. | planned | — | test | — |
-| init-2 | A newly created `amber.json` holds format version 1, project version `0.0.0` and the six default layers. | planned | — | test | — |
-| init-3 | A newly created `requests.md` contains exactly the template text and no example wishes. | planned | — | test | — |
-| init-4 | A newly created `.amber/README.md` contains the current rulebook and lists the areas and layers that exist. | planned | — | test | — |
-| init-5 | The skill never creates `.amber/` as a side effect of any other skill; only `init` and `rebuild-config` create one. | planned | — | test | — |
-| init-6 | The skill never overwrites an existing file in `.amber/`. | planned | — | test | — |
+| init-1 | In a project without a blueprint, `/sdd-amber:init` creates `.amber/` with `README.md`, `amber.json`, `.gitignore`, `behavior/overview.md`, the standard areas `data`, `api` and `integrations`, the six layers `design`, `tech`, `copy`, `operations`, `docs` and `linting`, and an `inbox/` that contains only `requests.md`. | implemented | unreleased | test | — |
+| init-2 | A newly created `amber.json` holds format version 1, project version `0.0.0` and the six default layers. | implemented | unreleased | test | — |
+| init-3 | A newly created `requests.md` contains exactly the template text and no example wishes. | implemented | unreleased | test | — |
+| init-4 | A newly created `.amber/README.md` contains the current rulebook and lists the areas and layers that exist. | implemented | unreleased | test | — |
+| init-5 | The skill never creates `.amber/` as a side effect of any other skill; only `init` and `rebuild-config` create one. | implemented | unreleased | test | — |
+| init-6 | The skill never overwrites an existing file in `.amber/`. | implemented | unreleased | test | — |
 | init-7 | For a new project the skill asks for a one-paragraph project description as a plain question, unless the description is given as the skill argument. | planned | — | test | — |
 | init-8 | For an existing codebase the skill summarizes the repository (languages, size, top-level structure) and reads the root `README.md` instead of asking for a description. | planned | — | test | — |
 | init-9 | The skill proposes between three and eight initial areas, each with a one-line description and keywords, and creates only the areas the user confirmed. | planned | — | test | — |
-| init-10 | Each created area has a `spec.md`, a `decisions/` folder with an index, and a row in `behavior/overview.md`. | planned | — | test | — |
-| init-11 | The skill detects languages, the test command, test paths, JUnit report options and lint tools from project files (`package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`, `pom.xml`, `build.gradle`, `Makefile`) and shows the result before storing it. | planned | — | test | — |
-| init-12 | Detection never runs any detected command. | planned | — | test | — |
+| init-10 | Each created area has a `spec.md`, a `decisions/` folder with an index, and a row in `behavior/overview.md`. | implemented | unreleased | test | — |
+| init-11 | The skill detects languages, the test command, test paths, JUnit report options and lint tools from project files (`package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`, `pom.xml`, `build.gradle`, `Makefile`) and shows the result before storing it. | implemented | unreleased | test | — |
+| init-12 | Detection never runs any detected command. | implemented | unreleased | test | — |
 | init-13 | When detection is unsure, the skill asks the user and stores only the confirmed values in `amber.json`. | planned | — | test | — |
-| init-14 | When the folder structure makes it obvious, the skill proposes source path patterns per area. | planned | — | test | — |
+| init-14 | When the folder structure makes it obvious, the skill proposes source path patterns per area. | implemented | unreleased | test | — |
 | init-15 | Command trust is recorded only after the user has seen and confirmed the commands. | planned | — | test | — |
-| init-16 | The skill adds one reference block to `CLAUDE.md` that imports the rulebook, and one plain reference block to `AGENTS.md`, creating the files when they do not exist. | planned | — | test | — |
-| init-17 | Running the skill again leaves exactly one reference block in each file. | planned | — | test | — |
-| init-18 | When `CLAUDE.md` contains the line `@AGENTS.md`, both files still receive their block, and the block with the import is the one in `CLAUDE.md`. | planned | — | test | — |
-| init-19 | When one of the two files is a symbolic link to the other, the block is written once, in the `CLAUDE.md` form. | planned | — | test | — |
-| init-20 | When `.amber/` already exists, the skill overwrites nothing, validates the blueprint, reports what is missing (standard folders, files, reference blocks, `.gitignore`) and offers to add exactly those. | planned | — | test | — |
-| init-21 | The repair mode adds missing standard files only, including a missing `requests.md`, and never changes an existing file. | planned | — | test | — |
-| init-22 | Running the skill twice in a row leaves every file unchanged. | planned | — | test | — |
+| init-16 | The skill adds one reference block to `CLAUDE.md` that imports the rulebook, and one plain reference block to `AGENTS.md`, creating the files when they do not exist. | implemented | unreleased | test | — |
+| init-17 | Running the skill again leaves exactly one reference block in each file. | implemented | unreleased | test | — |
+| init-18 | When `CLAUDE.md` contains the line `@AGENTS.md`, both files still receive their block, and the block with the import is the one in `CLAUDE.md`. | implemented | unreleased | test | — |
+| init-19 | When one of the two files is a symbolic link to the other, the block is written once, in the `CLAUDE.md` form. | implemented | unreleased | test | — |
+| init-20 | When `.amber/` already exists, the skill overwrites nothing, validates the blueprint, reports what is missing (standard folders, files, reference blocks, `.gitignore`) and offers to add exactly those. | implemented | unreleased | test | — |
+| init-21 | The repair mode adds missing standard files only, including a missing `requests.md`, and never changes an existing file. | implemented | unreleased | test | — |
+| init-22 | Running the skill twice in a row leaves every file unchanged. | implemented | unreleased | test | — |
 | init-23 | At the end the skill tells the user about `/sdd-amber:presets`, about `/sdd-amber:extract` (for existing codebases) and that new wishes go into `.amber/inbox/requests.md` followed by `/sdd-amber:resolve`. | planned | — | test | — |
 
 ## Fixed requirements

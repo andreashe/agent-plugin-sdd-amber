@@ -8,24 +8,25 @@ The skill `/sdd-amber:implement` is the explicit 'now build it' command. It buil
 ## Rules
 | ID | Rule | Status | Since | Verify | Decision |
 |---|---|---|---|---|---|
-| implement-1 | A run starts only when validation passes, the project commands are trusted, no rebuild is in progress, no unanswered question concerns a rule in scope, and a test command is configured. | planned | — | test | — |
-| implement-2 | A run starts only when every rule in scope belongs to a feature event whose readiness check passed; rules planned directly by a prompt are accepted. | planned | — | test | — |
-| implement-3 | Without arguments the scope is all planned rules of ready features; the arguments `--area`, `--feature` and a list of rule IDs narrow it. | planned | — | test | — |
-| implement-4 | The areas are ordered by dependency and the run state is written to `.amber/.state/implement-state.json`. | planned | — | test | — |
-| implement-5 | Starting without arguments resumes an existing paused run. | planned | — | test | — |
-| implement-6 | A failed precondition stops the start with a clear message and changes nothing. | planned | — | test | — |
-| implement-7 | For each area the tests are written first and the red gate requires that every rule in scope has a tagged test, that none of these tests passes and that no previously passing tagged test fails. | planned | — | test | — |
-| implement-8 | After the red gate the new test files are added to `.lock-tests`. | planned | — | test | — |
-| implement-9 | The green gate requires that all tagged tests of the rules in scope pass, that nothing regressed and that locked test files are unchanged. | planned | — | test | — |
-| implement-10 | The promote step sets only rules with green tests to implemented, using the same promotion as a manual change. | planned | — | test | — |
-| implement-11 | After all areas the documentation is updated according to the documentation layer, the gate requires tests still green, and the run's lock entries are removed before the run is set to done. | planned | — | test | — |
-| implement-12 | During a run the skill asks no question; when an agent meets a point the rules do not settle, it chooses the reading closest to the rule text, records it in `inbox/implement-assumption-<date>.md` and continues. | planned | — | test | D00036 |
-| implement-13 | After the configured number of failed attempts in an area, the area is marked blocked, its rules stay planned, an inbox item explains why, and the run continues with the next area. | planned | — | test | — |
-| implement-14 | The run can be paused, resumed and aborted from the command line; abort ends the run, removes this run's lock entries and leaves all rules as they are. | planned | — | test | — |
+| implement-1 | A run starts only when validation passes, the project commands are trusted, no rebuild is in progress, no unanswered question concerns a rule in scope, and a test command is configured. | implemented | unreleased | test | — |
+| implement-2 | A run starts only when every rule in scope belongs to a feature event whose readiness check passed; rules planned directly by a prompt are accepted. | implemented | unreleased | test | — |
+| implement-3 | Without arguments the scope is all planned rules of ready features; the arguments `--area`, `--feature` and a list of rule IDs narrow it. | implemented | unreleased | test | — |
+| implement-4 | The areas are ordered by dependency and the run state is written to `.amber/.state/implement-state.json`. | implemented | unreleased | test | — |
+| implement-5 | Starting without arguments resumes an existing paused run. | implemented | unreleased | test | — |
+| implement-6 | A failed precondition stops the start with a clear message and changes nothing. | implemented | unreleased | test | — |
+| implement-7 | For each area the tests are written first and the red gate requires that every rule in scope has a tagged test, that none of these tests passes and that no previously passing tagged test fails. | implemented | unreleased | test | — |
+| implement-8 | After the red gate the new test files are added to `.lock-tests`. | implemented | unreleased | test | — |
+| implement-9 | The green gate requires that all tagged tests of the rules in scope pass, that nothing regressed and that locked test files are unchanged. | implemented | unreleased | test | — |
+| implement-10 | The promote step sets only rules with green tests to implemented, using the same promotion as a manual change. | implemented | unreleased | test | — |
+| implement-11 | After all areas the documentation is updated according to the documentation layer, the gate requires tests still green, and the run's lock entries are removed before the run is set to done. | implemented | unreleased | test | — |
+| implement-12 | During a run the skill asks no question; when an agent meets a point the rules do not settle, it chooses the reading closest to the rule text, records it in `inbox/implement-assumption-<date>.md` and continues. | implemented | unreleased | test | D00036 |
+| implement-13 | After the configured number of failed attempts in an area, the area is marked blocked, its rules stay planned, an inbox item explains why, and the run continues with the next area. | implemented | unreleased | test | — |
+| implement-14 | The run can be paused, resumed and aborted from the command line; abort ends the run, removes this run's lock entries and leaves all rules as they are. | implemented | unreleased | test | — |
 | implement-15 | While a run is running, only the agent named by the next-step command may write files. | planned | — | test | — |
-| implement-16 | The run's progress is written to `.amber/progress.json` as described for runs in general. | planned | — | test | — |
-| implement-17 | The final summary lists the rules now implemented, blocked areas, the assumptions written and the features whose status changed. | planned | — | test | — |
-| implement-18 | If the session ends before the run is done, starting the skill without arguments resumes the run from its state file. | planned | — | test | — |
+| implement-16 | The run's progress is written to `.amber/progress.json` as described for runs in general. | implemented | unreleased | test | — |
+| implement-17 | The final summary lists the rules now implemented, blocked areas, the assumptions written and the features whose status changed. | implemented | unreleased | test | — |
+| implement-18 | If the session ends before the run is done, starting the skill without arguments resumes the run from its state file. | implemented | unreleased | test | — |
+| implement-19 | Before every start or resume the skill tries to write the guard self-test file; when that file exists afterwards, the hooks are not active, so the run deletes it and does not start. | implemented | unreleased | test | — |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -41,7 +42,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | Rules | Reason | Basis | Origin |
 |---|---|---|---|
 | implement-1, implement-2, implement-3, implement-4, implement-5, implement-6 | Nothing may be built from an unclear or inconsistent state, and nothing may collide with other runs. | stated | D00036 |
-| implement-7, implement-8, implement-9, implement-10, implement-11 | The same discipline as in a rebuild protects behavior while building rules. | stated | D00003 |
+| implement-7, implement-8, implement-9, implement-10, implement-11, implement-19 | The same discipline as in a rebuild protects behavior while building rules. | stated | D00003 |
 | implement-12, implement-13, implement-14, implement-15, implement-16, implement-17, implement-18 | No dialogs during a build run, and the user must still learn what was assumed. | stated | D00036 |
 | implement-F1, implement-F2 | Skill name, access, arguments and the no-questions rule are user mandates. | stated | D00036 |
 

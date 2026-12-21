@@ -1,0 +1,110 @@
+#!/bin/sh
+# sdd-amber launcher (POSIX sh). Runs `python -m sdd_amber "$@"` with the plugin's scripts/ folder on the module path.
+#
+#  1. Hooks (`sdd-amber hook <name>`) first look for a blueprint (.amber/amber.json) in shell, walking up from
+#     $CLAUDE_PROJECT_DIR and from the current directory ($PWD, which is the session directory). The hook input's own
+#     `cwd` field is not read here (shell cannot parse JSON cheaply); the Python side uses it. Without a blueprint
+#     the hook exits 0 at once. `hook pre-tool` also exits at once for Read/Grep/Glob/Bash while no run state, no
+#     test lock and no `amber-` text in the input exists (section 4.4, rule hooks-15).
+#  2. The interpreter is the first of python3, python, `py -3` that reports Python 3.9 or newer.
+#  3. Without one: a normal subcommand prints one line to stderr and exits 2; a hook exits 0 silently, except
+#     `hook session-start`, which prints the line to stdout.
+#
+# Test-only: SDD_AMBER_PYTHON_CANDIDATES replaces the interpreter list ("|"-separated, default "python3|python|py -3").
+
+no_python_message='sdd-amber needs Python 3.9 or newer on PATH'
+
+if [ "${1:-}" = hook ]; then
+  found=
+  for start in "${CLAUDE_PROJECT_DIR:-}" "${PWD:-}"; do
+    [ -n "$start" ] || continue
+    d=$start
+    while :; do
+      if [ -f "$d/.amber/amber.json" ]; then found=$d; break 2; fi
+      n=${d%[/\\]*}
+      [ "$n" = "$d" ] && break
+      d=$n
+    done
+  done
+  [ -n "$found" ] || exit 0
+  if [ "${2:-}" = pre-tool ]; then
+    input=$(cat)
+    # tool name from the JSON text without a JSON parser: "tool_name" <ws> : <ws> "Name"
+    rest=${input#*\"tool_name\"}
+    if [ "$rest" != "$input" ]; then
+      rest=${rest#"${rest%%[![:space:]]*}"}
+      rest=${rest#:}
+      rest=${rest#"${rest%%[![:space:]]*}"}
+      rest=${rest#\"}
+      tool=${rest%%\"*}
+      case $tool in
+        Read|Grep|Glob|Bash)
+          if [ ! -f "$found/.amber/rebuild-state.json" ] && [ ! -f "$found/.amber/.state/implement-state.json" ] &&
+             [ ! -f "$found/.amber/.lock-tests" ]; then
+            case $input in
+              *amber-*) ;;
+              *) exit 0 ;;
+            esac
+          fi
+          ;;
+      esac
+    fi
+    have_input=1
+  fi
+fi
+
+# interpreter
+py=
+candidates=${SDD_AMBER_PYTHON_CANDIDATES:-'python3|python|py -3'}
+old_ifs=$IFS
+IFS='|'
+for candidate in $candidates; do
+  IFS=$old_ifs
+  # shellcheck disable=SC2086
+  if $candidate -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)' >/dev/null 2>&1; then
+    py=$candidate
+    break
+  fi
+  IFS='|'
+done
+IFS=$old_ifs
+
+if [ -z "$py" ]; then
+  if [ "${1:-}" = hook ]; then
+    [ "${2:-}" = session-start ] && echo "$no_python_message"
+    exit 0
+  fi
+  echo "$no_python_message" >&2
+  exit 2
+fi
+
+# plugin folder, relative to this script (symbolic links followed)
+self=$0
+while [ -L "$self" ]; do
+  link=$(readlink "$self") || break
+  case $link in
+    /*) self=$link ;;
+    *) case $self in */*) self=${self%/*}/$link ;; *) self=$link ;; esac ;;
+  esac
+done
+case $self in
+  /* | ?:*) ;;
+  *) self=${PWD:-.}/$self ;;
+esac
+# No subshell, no cygpath: each process start costs time in Git Bash. The "..": the OS resolves it; Git Bash
+# converts a POSIX-style PYTHONPATH (/c/...) for the native Python on its own.
+case $self in */*) bin_dir=${self%/*} ;; *) bin_dir=. ;; esac
+scripts=$bin_dir/../scripts
+
+PYTHONPATH=$scripts
+PYTHONDONTWRITEBYTECODE=1
+PYTHONUTF8=1
+export PYTHONPATH PYTHONDONTWRITEBYTECODE PYTHONUTF8
+
+if [ "${have_input:-}" = 1 ]; then
+  # the input was read for the fast path: hand the same text on
+  printf '%s' "$input" | $py -m sdd_amber "$@"
+  exit $?
+fi
+# shellcheck disable=SC2086
+exec $py -m sdd_amber "$@"

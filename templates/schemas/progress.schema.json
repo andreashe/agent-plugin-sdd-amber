@@ -1,0 +1,643 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/progress",
+  "title": "Run progress (.amber/progress.json)",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "sdd-amber/progress"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "run": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "implement",
+            "rebuild"
+          ]
+        },
+        "scope": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ref": {
+                "type": "string",
+                "pattern": "^(area|layer|rule|rationale|decision|event|req|question|comparison|finding|golden|file):.+$"
+              },
+              "path": {
+                "type": "string"
+              },
+              "line": {
+                "type": "integer"
+              },
+              "anchor": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ref"
+            ]
+          }
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "running",
+            "paused",
+            "blocked",
+            "done",
+            "aborted"
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "endedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "elapsedSeconds": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "scope",
+        "state",
+        "reason",
+        "startedAt",
+        "updatedAt",
+        "endedAt",
+        "elapsedSeconds"
+      ]
+    },
+    "current": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "phase": {
+              "type": "string",
+              "enum": [
+                "setup",
+                "arch-variants",
+                "arch-judge",
+                "architecture",
+                "pause",
+                "skeleton",
+                "red",
+                "green",
+                "promote",
+                "refactor",
+                "verify",
+                "review",
+                "docs",
+                "done"
+              ]
+            },
+            "area": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^(area|layer|rule|rationale|decision|event|req|question|comparison|finding|golden|file):.+$"
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "line": {
+                      "type": "integer"
+                    },
+                    "anchor": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ref"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "step": {
+              "type": "integer"
+            },
+            "attempt": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "agent": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "model": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "startedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "phase",
+            "step"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "percent": {
+      "type": "object",
+      "properties": {
+        "steps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "rules": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "steps",
+        "rules"
+      ]
+    },
+    "counts": {
+      "type": "object",
+      "properties": {
+        "steps": {
+          "type": "object",
+          "properties": {
+            "done": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "done",
+            "total"
+          ]
+        },
+        "rules": {
+          "type": "object",
+          "properties": {
+            "done": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "blocked": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "done",
+            "total",
+            "blocked"
+          ]
+        },
+        "areas": {
+          "type": "object",
+          "properties": {
+            "done": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "blocked": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "done",
+            "total",
+            "blocked"
+          ]
+        },
+        "attemptsFailed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "assumptions": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "steps",
+        "rules",
+        "areas",
+        "attemptsFailed",
+        "assumptions"
+      ]
+    },
+    "phases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "setup",
+              "arch-variants",
+              "arch-judge",
+              "architecture",
+              "pause",
+              "skeleton",
+              "red",
+              "green",
+              "promote",
+              "refactor",
+              "verify",
+              "review",
+              "docs",
+              "done"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "running",
+              "done",
+              "failed",
+              "blocked",
+              "skipped"
+            ]
+          },
+          "startedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "endedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "durationSeconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "areas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "area": {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^(area|layer|rule|rationale|decision|event|req|question|comparison|finding|golden|file):.+$"
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "line": {
+                      "type": "integer"
+                    },
+                    "anchor": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ref"
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "running",
+                    "done",
+                    "failed",
+                    "blocked",
+                    "skipped"
+                  ]
+                },
+                "durationSeconds": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "attempt": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "area",
+                "state"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "state"
+        ]
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "n": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "setup",
+              "arch-variants",
+              "arch-judge",
+              "architecture",
+              "pause",
+              "skeleton",
+              "red",
+              "green",
+              "promote",
+              "refactor",
+              "verify",
+              "review",
+              "docs",
+              "done"
+            ]
+          },
+          "area": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "ref": {
+                    "type": "string",
+                    "pattern": "^(area|layer|rule|rationale|decision|event|req|question|comparison|finding|golden|file):.+$"
+                  },
+                  "path": {
+                    "type": "string"
+                  },
+                  "line": {
+                    "type": "integer"
+                  },
+                  "anchor": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "ref"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "running",
+              "done",
+              "failed",
+              "blocked",
+              "skipped"
+            ]
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "startedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "endedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "durationSeconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastFailure": {
+            "type": "string"
+          },
+          "repair": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "n",
+          "phase",
+          "area",
+          "state",
+          "attempts",
+          "startedAt",
+          "endedAt",
+          "durationSeconds"
+        ]
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^(area|layer|rule|rationale|decision|event|req|question|comparison|finding|golden|file):.+$"
+          },
+          "area": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "planned",
+              "red",
+              "done",
+              "blocked"
+            ]
+          }
+        },
+        "required": [
+          "ref",
+          "area",
+          "state"
+        ]
+      }
+    },
+    "rulesOmitted": {
+      "type": "boolean"
+    },
+    "estimate": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "remainingSeconds": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "finishAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "method": {
+              "type": "string"
+            },
+            "basis": {
+              "type": "string"
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "low",
+                "medium",
+                "high"
+              ]
+            }
+          },
+          "required": [
+            "remainingSeconds",
+            "finishAt",
+            "method",
+            "basis",
+            "confidence"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "schemaVersion",
+    "run",
+    "current",
+    "percent",
+    "counts",
+    "phases",
+    "steps",
+    "estimate"
+  ]
+}

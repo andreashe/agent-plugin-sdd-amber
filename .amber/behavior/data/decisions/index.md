@@ -15,3 +15,7 @@
 | D00034 | An immutable, numbered audit trail records feature requests (as summary and requirements, never verbatim) and architecture decisions; status is computed | accepted | unreleased |
 | D00037 | The audit trail never contains the user's wording, only summaries, requirements and references | accepted | unreleased |
 | D00038 | Business reasons are kept: a `Rationale` section in every spec, business reasons in audit events | accepted | unreleased |
+| D00060 | Layer description in the README is the first sentence of the layer purpose | accepted | unreleased |
+| D00062 | Audit event details: requirement extras, prompt sources, out of scope, architecture rows | accepted | unreleased |
+| D00097 | Inbox sources implement and architect | accepted | unreleased |
+| D00102 | Decision ID allocation counts every mention in the blueprint | accepted | unreleased |

@@ -11,3 +11,5 @@
 | D00051 | Explicit `setting_sources=["project"]` in the AgentCore example | accepted | unreleased |
 | D00052 | AgentCore container and runtime conventions | accepted | unreleased |
 | D00053 | Pin Bedrock models in the AgentCore example | accepted | unreleased |
+| D00103 | Root CLAUDE.md is kept for dogfooding although validate --strict warns | accepted | unreleased |
+| D00104 | A generated amber PNG is the manifest icon | accepted | unreleased |

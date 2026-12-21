@@ -1,0 +1,6 @@
+{
+  "name": "linting",
+  "layer": "linting",
+  "version": "1.0.0",
+  "description": "Linter and formatter after every edit, no warnings; tools chosen per detected language."
+}

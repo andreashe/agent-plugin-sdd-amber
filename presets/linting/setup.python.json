@@ -1,0 +1,44 @@
+{
+  "tools": "Ruff (lint and format), installed as a dev dependency with uv",
+  "setup": [
+    {
+      "description": "Add Ruff as a dev dependency",
+      "command": [
+        "uv",
+        "add",
+        "--dev",
+        "ruff"
+      ]
+    }
+  ],
+  "amberJson": {
+    "lintOnEdit": true,
+    "lintRules": [
+      {
+        "glob": "**/*.py",
+        "format": [
+          "uv",
+          "run",
+          "ruff",
+          "format",
+          "{file}"
+        ],
+        "lint": [
+          "uv",
+          "run",
+          "ruff",
+          "check",
+          "--no-fix",
+          "{file}"
+        ]
+      }
+    ],
+    "lintCheckCommand": [
+      "uv",
+      "run",
+      "ruff",
+      "check",
+      "."
+    ]
+  }
+}

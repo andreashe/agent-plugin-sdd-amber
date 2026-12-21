@@ -14,33 +14,33 @@ The skill `/sdd-amber:architect` designs up to three variants for a hard-to-undo
 | architect-4 | A comparison starts when persisted data or a contract would change incompatibly with existing data or consumers (T4). | planned | — | test | — |
 | architect-5 | A comparison starts when the change introduces a new top-level module or layer or changes the communication between existing ones (T5). | planned | — | test | — |
 | architect-6 | No comparison runs when the user prescribed the solution literally; instead a decision with origin user and an architecture event stating 'prescribed by the user' are recorded. | planned | — | test | — |
-| architect-7 | No comparison runs when an existing decision with origin user already settles the question, or when the same topic has a comparison from less than 30 days ago whose winner still applies. | planned | — | test | — |
+| architect-7 | No comparison runs when an existing decision with origin user already settles the question, or when the same topic has a comparison from less than 30 days ago whose winner still applies. | implemented | unreleased | test | — |
 | architect-8 | Claude starts the comparison on its own when a trigger applies and continues the feature with the winner's decision afterwards, without asking the user. | planned | — | test | — |
 | architect-9 | The skill asks the user nothing and ends with the winner, the scores of all variants and the path of the decision record. | planned | — | test | — |
-| architect-10 | A comparison gets the next comparison ID (five digits) with a folder containing the brief and the state, and the models to use are printed. | planned | — | test | — |
-| architect-11 | The brief states the problem, the rules and fixed requirements in scope, the constraints and three to five change scenarios. | planned | — | test | — |
-| architect-12 | The designer writes at most the configured number of variants (1 to 3), fewer when there are fewer genuinely different options, and no near-duplicates. | planned | — | test | — |
-| architect-13 | With only one viable variant the judging steps are skipped and the decision records 'no real alternative'. | planned | — | test | — |
-| architect-14 | A variant is excluded when a non-removed rule or fixed requirement in scope is assigned to no component. | planned | — | test | — |
-| architect-15 | When all variants are excluded, the designer gets one repair attempt with the list of uncovered rules; if they fail again the comparison ends as blocked and an inbox item is written. | planned | — | test | — |
-| architect-16 | The metrics are computed by the command line: counts of components, interfaces and dependencies, fan-in and fan-out, new components and interfaces, dependency cycles, layer violations, touched components per scenario and the ratio of components to rules in scope. | planned | — | test | — |
-| architect-17 | A variant file is limited to about 150 lines of content and the brief to about 100. | planned | — | test | — |
+| architect-10 | A comparison gets the next comparison ID (five digits) with a folder containing the brief and the state, and the models to use are printed. | implemented | unreleased | test | — |
+| architect-11 | The brief states the problem, the rules and fixed requirements in scope, the constraints and three to five change scenarios. | implemented | unreleased | test | — |
+| architect-12 | The designer writes at most the configured number of variants (1 to 3), fewer when there are fewer genuinely different options, and no near-duplicates. | implemented | unreleased | test | — |
+| architect-13 | With only one viable variant the judging steps are skipped and the decision records 'no real alternative'. | implemented | unreleased | test | — |
+| architect-14 | A variant is excluded when a non-removed rule or fixed requirement in scope is assigned to no component. | implemented | unreleased | test | — |
+| architect-15 | When all variants are excluded, the designer gets one repair attempt with the list of uncovered rules; if they fail again the comparison ends as blocked and an inbox item is written. | implemented | unreleased | test | — |
+| architect-16 | The metrics are computed by the command line: counts of components, interfaces and dependencies, fan-in and fan-out, new components and interfaces, dependency cycles, layer violations, touched components per scenario and the ratio of components to rules in scope. | implemented | unreleased | test | — |
+| architect-17 | A variant file is limited to about 150 lines of content and the brief to about 100. | implemented | unreleased | test | — |
 | architect-18 | The judges read only the rubric, the brief, the surviving variants and the metrics, never code or the whole blueprint. | planned | — | test | — |
 | architect-19 | The rubric has the criteria coupling, cohesion, complexity, dependency structure, change effort, testability and build effort on a scale of 1 to 5, with requirement coverage as a knock-out and not scored. | planned | — | test | D00033 |
-| architect-20 | The default weights are 15, 15, 15, 10, 20, 15 and 10 for the criteria above, configurable as non-negative integers. | planned | — | test | — |
-| architect-21 | Each score carries one or two sentences of evidence naming components, interfaces or dependencies of the variant. | planned | — | test | — |
-| architect-22 | A score file in which a cited name does not exist in the variant is rejected and the judge is run again once. | planned | — | test | — |
-| architect-23 | Dependency structure, change effort and build effort follow the computed metrics, and the judge may deviate by at most one point and must say why. | planned | — | test | — |
-| architect-24 | The weighted score of a variant in one pass is the sum of weight times score divided by the sum of the weights, and its final score is the average over the passes. | planned | — | test | — |
-| architect-25 | The second judging pass receives the same input with the variants in reverse order and is run by a fresh agent. | planned | — | test | — |
-| architect-26 | The passes agree when they have the same winner; otherwise a third pass runs with the architect model and the order b, c, a, and the final score averages all three passes. | planned | — | test | D00033 |
-| architect-27 | When the two best final scores differ by less than the tie margin (default 0.25), the variant without cycles and layer violations wins, then the lower build effort, then the lower average scenario count, then variant a. | planned | — | test | — |
-| architect-28 | The designer uses the model configured for architect (default opus) and the judges the model configured for judge (default sonnet). | planned | — | test | — |
-| architect-29 | Recording a comparison writes `result.md` with all scores per criterion and pass, the evidence, the metrics, whether the passes agreed and the tie-break used. | planned | — | test | — |
-| architect-30 | Recording creates a decision record in the technology layer with the winner, the scores and the rejected variants under alternatives considered, with origin user only when the user started the comparison and the winner matches their stated preference, and links the comparison folder. | planned | — | test | — |
-| architect-31 | When the winner supersedes an existing technology decision, the supersede links are set. | planned | — | test | — |
-| architect-32 | Recording creates an architecture audit event. | planned | — | test | — |
-| architect-33 | An interrupted comparison continues from its state file with the next `/sdd-amber:architect` or the next trigger. | planned | — | test | — |
+| architect-20 | The default weights are 15, 15, 15, 10, 20, 15 and 10 for the criteria above, configurable as non-negative integers. | implemented | unreleased | test | — |
+| architect-21 | Each score carries one or two sentences of evidence naming components, interfaces or dependencies of the variant. | implemented | unreleased | test | — |
+| architect-22 | A score file in which a cited name does not exist in the variant is rejected and the judge is run again once. | implemented | unreleased | test | — |
+| architect-23 | Dependency structure, change effort and build effort follow the computed metrics, and the judge may deviate by at most one point and must say why. | implemented | unreleased | test | — |
+| architect-24 | The weighted score of a variant in one pass is the sum of weight times score divided by the sum of the weights, and its final score is the average over the passes. | implemented | unreleased | test | — |
+| architect-25 | The second judging pass receives the same input with the variants in reverse order and is run by a fresh agent. | implemented | unreleased | test | — |
+| architect-26 | The passes agree when they have the same winner; otherwise a third pass runs with the architect model and the order b, c, a, and the final score averages all three passes. | implemented | unreleased | test | D00033 |
+| architect-27 | When the two best final scores differ by less than the tie margin (default 0.25), the variant without cycles and layer violations wins, then the lower build effort, then the lower average scenario count, then variant a. | implemented | unreleased | test | — |
+| architect-28 | The designer uses the model configured for architect (default opus) and the judges the model configured for judge (default sonnet). | implemented | unreleased | test | — |
+| architect-29 | Recording a comparison writes `result.md` with all scores per criterion and pass, the evidence, the metrics, whether the passes agreed and the tie-break used. | implemented | unreleased | test | — |
+| architect-30 | Recording creates a decision record in the technology layer with the winner, the scores and the rejected variants under alternatives considered, with origin user only when the user started the comparison and the winner matches their stated preference, and links the comparison folder. | implemented | unreleased | test | — |
+| architect-31 | When the winner supersedes an existing technology decision, the supersede links are set. | implemented | unreleased | test | — |
+| architect-32 | Recording creates an architecture audit event. | implemented | unreleased | test | — |
+| architect-33 | An interrupted comparison continues from its state file with the next `/sdd-amber:architect` or the next trigger. | implemented | unreleased | test | — |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -48,8 +48,8 @@ Explicitly demanded by the user. A rebuild must keep these EXACTLY.
 | ID | Requirement | Status | Since | Verify | Source |
 |---|---|---|---|---|---|
 | architect-F1 | The skill is named `architect`, is started as `/sdd-amber:architect`, may also be started by the model, and accepts the optional argument `[topic]`. | planned | — | test | build-instructions-v2.md section 5.0 and 5.11 |
-| architect-F2 | Coverage of requirements is a knock-out criterion, and a variant that fails it is excluded before judging. | planned | — | test | build-instructions-v2.md section 6.2.2 |
-| architect-F3 | The judge scores in two passes with swapped order, and the strong model judges only when the passes disagree. | planned | — | test | build-instructions-v2.md section 6.2.2 |
+| architect-F2 | Coverage of requirements is a knock-out criterion, and a variant that fails it is excluded before judging. | implemented | unreleased | test | build-instructions-v2.md section 6.2.2 |
+| architect-F3 | The judge scores in two passes with swapped order, and the strong model judges only when the passes disagree. | implemented | unreleased | test | build-instructions-v2.md section 6.2.2 |
 
 ## Rationale
 Why the rules exist: the business reason behind them. One entry per reason; an entry may cover several rules.

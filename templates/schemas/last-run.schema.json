@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/last-run",
+  "title": "Skill result (.amber/.state/last-run/<skill>.json)",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "sdd-amber/last-run"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "skill": {
+      "type": "string"
+    },
+    "startedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "endedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "result": {
+      "type": "string",
+      "enum": [
+        "ok",
+        "partial",
+        "blocked",
+        "stopped"
+      ]
+    },
+    "summary": {
+      "type": "string"
+    },
+    "changed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "questionsAsked": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "nextAction": {
+      "type": "object",
+      "properties": {
+        "who": {
+          "type": "string"
+        },
+        "what": {
+          "type": "string",
+          "enum": [
+            "none",
+            "answer-questions",
+            "run-resolve",
+            "run-implement",
+            "resume-run",
+            "fix-blocked",
+            "run-migrate",
+            "update-plugin",
+            "trust-commands",
+            "fix-validation"
+          ]
+        },
+        "command": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "who",
+        "what"
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "schemaVersion",
+    "skill",
+    "startedAt",
+    "endedAt",
+    "result",
+    "summary",
+    "changed",
+    "questionsAsked",
+    "nextAction"
+  ]
+}

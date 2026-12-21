@@ -1,0 +1,517 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/audit-index",
+  "title": "Audit index (.amber/audit/index.json, sdd-amber audit status --json)",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "sdd-amber/audit-index"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "blueprintRoot": {
+      "type": "string"
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "pattern": "^E\\d{5,}$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "source": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "businessReason": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "basis": {
+                "type": "string",
+                "enum": [
+                  "stated",
+                  "derived",
+                  "not stated"
+                ]
+              }
+            },
+            "required": [
+              "text",
+              "basis"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path"
+              ]
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "done",
+              "partial",
+              "planned",
+              "dropped",
+              "done-with-shortcuts"
+            ]
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "requirements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^E\\d{5,}\\.R\\d+$"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "from": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "source": {
+                          "type": "integer"
+                        },
+                        "lines": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer"
+                          }
+                        }
+                      },
+                      "required": [
+                        "source",
+                        "lines"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "rules": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "covered": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "done",
+                    "partial",
+                    "planned",
+                    "dropped",
+                    "covered"
+                  ]
+                },
+                "anchor": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "text",
+                "reason",
+                "from",
+                "rules",
+                "status",
+                "anchor"
+              ]
+            }
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "planned",
+                    "implemented",
+                    "shortcut",
+                    "removed"
+                  ]
+                },
+                "since": {
+                  "type": "string"
+                },
+                "verify": {
+                  "type": "string",
+                  "enum": [
+                    "test",
+                    "review"
+                  ]
+                },
+                "spec": {
+                  "type": "string"
+                },
+                "anchor": {
+                  "type": "string"
+                },
+                "requirements": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "rationale": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "status",
+                "since",
+                "verify",
+                "spec",
+                "anchor"
+              ]
+            }
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "implemented": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "shortcut": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "planned": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "removed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reviewOnly": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "implemented",
+              "shortcut",
+              "planned",
+              "removed",
+              "reviewOnly"
+            ]
+          },
+          "decisions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "releasedIn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "event",
+          "title",
+          "date",
+          "source",
+          "path",
+          "summary",
+          "businessReason",
+          "sources",
+          "status",
+          "changes",
+          "requirements",
+          "rules",
+          "counts",
+          "decisions",
+          "releasedIn"
+        ]
+      }
+    },
+    "architecture": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "trigger": {
+            "type": "string"
+          },
+          "comparison": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "winner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "score": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "excluded": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "score",
+                "excluded"
+              ]
+            }
+          },
+          "passesAgreed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "title",
+          "date",
+          "trigger",
+          "comparison",
+          "decision",
+          "winner",
+          "variants",
+          "path"
+        ]
+      }
+    },
+    "baselines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string"
+          },
+          "rules": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "rules",
+          "path"
+        ]
+      }
+    },
+    "rebuilds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "path"
+        ]
+      }
+    },
+    "rulesWithoutOrigin": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "features": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "done": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "partial": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "planned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dropped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "architectureDecisions": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "features",
+        "done",
+        "partial",
+        "planned",
+        "dropped",
+        "architectureDecisions"
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "schemaVersion",
+    "blueprintRoot",
+    "features",
+    "architecture",
+    "baselines",
+    "rebuilds",
+    "rulesWithoutOrigin",
+    "summary"
+  ]
+}

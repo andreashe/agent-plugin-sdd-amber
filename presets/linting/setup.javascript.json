@@ -1,0 +1,41 @@
+{
+  "tools": "ESLint (lint) and Prettier (format), installed as npm dev dependencies",
+  "setup": [
+    {
+      "description": "Install ESLint and Prettier as dev dependencies",
+      "command": [
+        "npm",
+        "install",
+        "--save-dev",
+        "eslint",
+        "prettier"
+      ]
+    }
+  ],
+  "amberJson": {
+    "lintOnEdit": true,
+    "lintRules": [
+      {
+        "glob": "**/*.{ts,tsx,js,jsx}",
+        "format": [
+          "npx",
+          "prettier",
+          "--write",
+          "{file}"
+        ],
+        "lint": [
+          "npx",
+          "eslint",
+          "--max-warnings",
+          "0",
+          "{file}"
+        ]
+      }
+    ],
+    "lintCheckCommand": [
+      "npm",
+      "run",
+      "lint"
+    ]
+  }
+}

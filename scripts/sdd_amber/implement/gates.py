@@ -1,0 +1,160 @@
+"""The gate of every implement step (section 5.12; implement-7 .. implement-11). Gates are deterministic: they run
+the test command and compare, never a model. Reuses :class:`sdd_amber.rebuild.gates.Gate` and the test evaluation of
+:mod:`sdd_amber.rebuild.testing`.
+
+Precise mode (JUnit report) checks single test cases and regressions. Coarse mode (only the exit code of the test
+command) cannot tell a regression from a red test of the current area, so the regression check is skipped there and
+"none passes" means "the command fails".
+"""
+from __future__ import annotations
+
+from typing import Any, Callable, Dict, List, Optional
+
+from sdd_amber.blueprint.model import Blueprint
+from sdd_amber.checks import fingerprint
+from sdd_amber.implement import locks
+from sdd_amber.platform.testresults import PASS, TestRun, compile_tag_pattern, rules_in_text
+from sdd_amber.rebuild import testing
+from sdd_amber.rebuild.gates import Gate, fail, ok
+from sdd_amber.runs import engine
+
+__all__ = ["Gate", "Context", "GATES", "area_rules", "passing_rules"]
+
+
+class Context:
+    def __init__(self, bp: Blueprint, state: Dict[str, Any], step: Dict[str, Any]) -> None:
+        self.bp = bp
+        self.state = state
+        self.step = step
+
+    @property
+    def area(self) -> str:
+        return engine.area_id(self.step) or ""
+
+    def fresh(self) -> Blueprint:
+        self.bp = Blueprint(self.bp.root)
+        return self.bp
+
+
+def area_rules(state: Dict[str, Any], area: str) -> List[str]:
+    """Rule IDs of the area in scope (testable, planned when the run started)."""
+    return [r for r, item in (state.get("rules") or {}).items() if item.get("area") == "area:" + area]
+
+
+def passing_rules(run: TestRun) -> List[str]:
+    return sorted(testing.passing(run))
+
+
+def _problem(run: TestRun) -> Optional[str]:
+    if run.unverified:
+        return "the tests could not run: %s" % run.unverified
+    if run.report_problem:
+        return "no usable test results: %s" % run.report_problem
+    return None
+
+
+def _cases(bp: Blueprint, run: TestRun, rules: List[str]) -> List[Dict[str, Any]]:
+    """Report cases tagged with one of ``rules`` (precise mode)."""
+    regex = compile_tag_pattern(bp.config.get("testRuleTagPattern"))
+    wanted = set(rules)
+    found = []
+    for case in run.cases:
+        tagged = rules_in_text(regex, case.name) or rules_in_text(regex, case.classname + "." + case.name)
+        mine = [r for r in tagged if r in wanted]
+        if mine:
+            found.append({"name": case.full_name, "status": case.status, "rules": mine})
+    return found
+
+
+def _regressions(run: TestRun, state: Dict[str, Any]) -> List[str]:
+    return testing.regressions(run, state.get("passing") or []) if run.mode == "precise" else []
+
+
+def _locked_lines(ctx: Context) -> List[str]:
+    problems = locks.changed_files(ctx.bp, ctx.state)
+    return ["Locked test files changed: %s" % ", ".join(problems)] if problems else []
+
+
+def gate_red(ctx: Context) -> Gate:
+    bp = ctx.fresh()
+    area = ctx.area
+    rules = area_rules(ctx.state, area)
+    run = testing.execute(bp)
+    problem = _problem(run)
+    if problem:
+        return fail(problem)
+    lines = []  # type: List[str]
+    missing = [r for r in rules if r not in run.tags]
+    if missing:
+        lines.append("Rules of %s without a tagged test: %s" % (area, ", ".join(missing)))
+    if run.mode == "precise":
+        passed = [c for c in _cases(bp, run, rules) if c["status"] == "passed"]
+        if passed:
+            lines.append("%d tagged test(s) of %s pass without code; a test that passes before the code exists is "
+                         "invalid and must be fixed: %s" % (len(passed), area, ", ".join(
+                             str(c["name"]) for c in passed[:20])))
+    else:
+        passing = [r for r in rules if run.outcome(r).state == PASS]
+        if passing:
+            lines.append("The test command succeeds although no code exists yet for: %s" % ", ".join(passing))
+    regressed = _regressions(run, ctx.state)
+    if regressed:
+        lines.append("Tests that passed before fail now: %s" % testing.describe_rules(run, regressed))
+    lines += _locked_lines(ctx)
+    if lines:
+        return fail("The red proof of %s failed:" % area, *["- " + line for line in lines])
+    files = [f for f in fingerprint.test_files_of_area(bp, area)]
+    locked = locks.lock(bp, ctx.state, area, files)
+    for rule_id in rules:
+        ctx.state["rules"][rule_id]["state"] = "red"
+    ctx.state["passing"] = passing_rules(run) if run.mode == "precise" else []
+    return ok(changed=[".amber/.lock-tests"] if locked else [], data={"locked": files}, rules=len(rules))
+
+
+def gate_green(ctx: Context) -> Gate:
+    bp = ctx.fresh()
+    area = ctx.area
+    rules = area_rules(ctx.state, area)
+    run = testing.execute(bp)
+    problem = _problem(run)
+    if problem:
+        return fail(problem)
+    lines = []  # type: List[str]
+    failing = [r for r in rules if run.outcome(r).state != PASS]
+    if failing:
+        lines.append("%d tagged rule(s) of %s do not pass: %s" % (len(failing), area, testing.describe_rules(
+            run, failing)))
+    regressed = [r for r in _regressions(run, ctx.state) if r not in failing]
+    if regressed:
+        lines.append("Previously passing tests fail now: %s" % testing.describe_rules(run, regressed))
+    lines += _locked_lines(ctx)
+    if lines:
+        return fail("The green gate of %s failed:" % area, *["- " + line for line in lines])
+    ctx.state["passing"] = passing_rules(run) if run.mode == "precise" else []
+    return ok(rules=len(rules))
+
+
+def gate_docs(ctx: Context) -> Gate:
+    bp = ctx.fresh()
+    run = testing.execute(bp)
+    problem = _problem(run)
+    if problem:
+        return fail(problem)
+    lines = []  # type: List[str]
+    blocked = bool(ctx.state.get("blocked"))
+    done = [r for r, item in (ctx.state.get("rules") or {}).items() if item.get("state") == "done"]
+    if run.mode == "precise" or not blocked:
+        broken = [r for r in done if run.outcome(r).state != PASS]
+        if broken:
+            lines.append("Implemented rules fail now: %s" % testing.describe_rules(run, broken))
+        regressed = [r for r in _regressions(run, ctx.state) if r not in broken]
+        if regressed:
+            lines.append("Previously passing tests fail now: %s" % testing.describe_rules(run, regressed))
+    lines += _locked_lines(ctx)
+    if lines:
+        return fail("The documentation gate failed:", *["- " + line for line in lines])
+    ctx.state["passing"] = passing_rules(run) if run.mode == "precise" else []
+    return ok()
+
+
+GATES = {"red": gate_red, "green": gate_green, "docs": gate_docs}  # type: Dict[str, Callable[[Context], Gate]]

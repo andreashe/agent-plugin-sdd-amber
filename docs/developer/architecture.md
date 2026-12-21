@@ -1,5 +1,200 @@
 # Architecture
 
+This page explains how sdd-amber is built: the parts, who owns what, how data flows, and where the implementation differs from the original instructions. The platform facts the design rests on are in "Verified platform facts" at the end.
+
+## Overview
+
+```
+ user / other system
+        |
+        |  /sdd-amber:<skill>                       claude -p "/sdd-amber:<skill>"
+        v
+ +----------------+   Agent tool    +------------------+
+ |  skills/*.md   |---------------->|  agents/*.md     |
+ |  (model loop)  |  model alias    |  (one job each)  |
+ +-------+--------+                 +--------+---------+
+         |  Bash: sdd-amber <cmd>            |  Bash / Write / Edit
+         v                                   v
+ +--------------------------------------------------------------+
+ |  bin/sdd-amber  ->  python -m sdd_amber  (scripts/sdd_amber) |
+ |  deterministic CLI: parse, validate, gates, state machines   |
+ +------+-----------------------------+-------------------------+
+        ^                             |
+        | hook <name>                 |  reads / writes (atomic)
+ +------+-----------+                 v
+ |  hooks/hooks.json|        +---------------------------+
+ |  4 hooks         |        |  .amber/  (the blueprint) |
+ |  (guard, stop,   |<------>|  spec.md, decisions/,     |
+ |   post-edit,     |        |  inbox/, audit/, state    |
+ |   session-start) |        +---------------------------+
+ +------------------+
+```
+
+Three kinds of code work together:
+
+| Part | Lives in | Does what | Never does |
+|---|---|---|---|
+| **Skills** | `skills/<name>/SKILL.md` | Short instructions for the main conversation: ask the user, start agents, call the CLI. | Decide which rebuild step is next. Edit decision indexes by hand. |
+| **Agents** | `agents/amber-*.md` | One job each in a fresh context (extract a chunk, write tests, score variants). | Ask the user. Write outside their area. Commit. |
+| **CLI + hooks** | `scripts/sdd_amber/` | All deterministic work. One program, one parser for the blueprint. | Call a model. Use the network. Run a git write. |
+
+## Principles
+
+1. **Deterministic work goes into the CLI, judgment goes to the model.** Parsing, numbering, hashing, running tests, deciding "passed or failed", computing status and scores are code. Reading code, writing a rule in new words, designing a variant are model work.
+2. **The model never moves a state machine.** A rebuild or an `implement` run is a list of steps stored on disk. The model calls `next`, does the step, calls `advance`. The CLI runs the gate and decides.
+3. **Files are the interface.** Markdown for people, JSON (with JSON Schema) for programs. Everything a skill needs survives context compaction because it is on disk.
+4. **A hook never breaks a session.** No blueprint, no Python, a broken `amber.json`, an internal error: do nothing. Hooks never exit with code 2.
+5. **No git writes, no network, no installs.** Python 3.9+ standard library only. The user commits.
+6. **Plugin files are read-only at runtime.** State goes into the project (`.amber/.state/`), never into the plugin folder.
+7. **A check that could not run is never "passed".** Results are `pass`, `fail` or `unverified`.
+
+## Package map
+
+`scripts/sdd_amber/` is one Python package. Each module folder belongs to one area of the plugin's own blueprint (decisions D00057 and D00064). Commands register themselves; the dispatcher finds `scripts/sdd_amber/<module>/commands.py` and `cli/commands/*.py` without a central list (see [scripts.md](scripts.md)).
+
+| Module | Responsibility | Blueprint area |
+|---|---|---|
+| `cli/` | argparse dispatcher, command registry, `rules promote`, `preflight`, `trust`, `validate`, `index`, `decision`, `status` entry points | api |
+| `machine/` | JSON output form, references (`rule:fees-7`), `get`, `export`, `last-run`, `log.jsonl`, minimal JSON Schema validator | api |
+| `checks/` | `fingerprint`, `progress`, `api-diff`, `golden`, `lock-tests`; the shared `CheckResult` (D00064) | api |
+| `blueprint/` | parsers and writers of every `.amber/` file, validation, index generation, decision allocation | data |
+| `platform/` | atomic writes, paths, globs, process execution without a shell, command trust, JUnit, test evaluation | integrations |
+| `init/` | `init-blueprint`, `area add`, `layer add`, `detect`, `CLAUDE.md` reference blocks | init |
+| `presets/` | `presets list`, `presets install`, preset sources | presets |
+| `extract/` | `inventory` (chunk plan), `history-extract` | extract |
+| `inbox/`, `audit/` | inbox status, answers, numbering; audit events and index, wording checks | resolve |
+| `status/` | `status` text, `status.json`, `nextAction` | status |
+| `release/` | `changelog` and `--apply` | release |
+| `migrate/` | format migrations with backup | migrate |
+| `rebuild_config/` | `rebuild.md` parser, `rebuild config`, `rebuild scaffold` | rebuild-config |
+| `runs/` | the shared run engine: step objects, state files, `progress.json`, history, live views | rebuild |
+| `rebuild/` | step list, gates, verification, restore of rule status | rebuild |
+| `implement/` | step list, gates, scope and preconditions, test lock of a run | implement |
+| `arch/` | architecture comparison: variants, metrics, scoring, record | architect |
+| `hooks/` | the four hooks; `hooks/guard/` holds policies A-D and the Bash reader | hooks |
+
+Other top-level folders:
+
+| Folder | Content |
+|---|---|
+| `bin/` | `sdd-amber` (POSIX launcher) and `sdd-amber.cmd` |
+| `hooks/hooks.json` | the four hook registrations |
+| `templates/blueprint/`, `templates/records/` | skeleton of `.amber/` and record templates |
+| `templates/schemas/` | JSON Schemas of every JSON file and `--json` output |
+| `presets/` | built-in presets (`docs-split`, `linting`) |
+| `examples/club-manager/` | complete example project with its own blueprint |
+| `.amber/` | the plugin's own blueprint (dogfooding) |
+| `tests/` | unit tests and `run.py` |
+
+## Data flow of the main workflows
+
+### Feature, path A (direct prompt)
+
+```
+user prompt
+   |
+   v  main conversation (rulebook from CLAUDE.md import)
+read overview.md -> route to area -> read spec.md
+   |
+   v
+write rule (planned) + Rationale --> sdd-amber decision new   (if a choice was made)
+   |                              --> sdd-amber audit new      (summary, atomic requirements)
+   v
+write tests (red) -> write code (green)
+   |
+   v
+sdd-amber rules promote <ids>   (CLI runs tests, sets "implemented" only when green)
+   |
+   v
+Stop hook: edit log vs. blueprint touched?  -> reminder at most once per turn
+```
+
+### Feature, path B (inbox, then implement)
+
+```
+requests.md --(resolve: take-requests)--> request-<date>-<n>.md
+   |  resolver agent: atomic requirements, readiness check
+   v
+questions.md  --(user answers, or `inbox answer`)--> resolver applies answers
+   |                                                  rules (planned), audit event
+   v
+/sdd-amber:implement
+   implement start  -> per area:  red (test-writer) -> green (implementer) -> promote (CLI)
+   -> docs -> done          every step: next -> agent -> advance (gate)
+```
+
+### Rebuild
+
+```
+source project                         target directory (new session)
+  /rebuild-config                        /rebuild
+    questions -> rebuild.md                rebuild next / advance  (loop)
+    rebuild scaffold  -------------->      0 setup -> 1 variants/judge -> 1 architecture
+      (copy .amber/, rules -> planned)     -> 1 skeleton -> per area: 2 red, 3 green
+                                           -> 4 refactor -> 5 verify -> 6 review -> 7 docs -> done
+```
+
+### Machine control
+
+```
+external system --reads--> status.json / inbox/status.json / audit/index.json / progress.json
+                --acts---> sdd-amber inbox answer | inbox add | pause ...   (no model)
+                --starts-> claude -p "/sdd-amber:resolve --answers f.json"  (model)
+                --reads--> .amber/.state/last-run/<skill>.json
+```
+
+## Deviations from `build-instructions-v2.md`
+
+Where the implementation does something other than the instructions, a decision record says why. All records are in the decision indexes under `.amber/behavior/*/decisions/` and `.amber/layers/*/decisions/`; open one with `sdd-amber decision show D000nn`.
+
+### From the platform check (B01)
+
+| ID | Deviation |
+|---|---|
+| D00042 | `agent_type` is plugin-namespaced (`sdd-amber:amber-x`) and also set for `--agent` main threads. The guard matches the part after the last `:` and uses `agent_id` to detect a subagent. |
+| D00043 | `AskUserQuestion` limits (4 questions, 4 options, header 12 characters) drive the batching rules. |
+| D00044 | Agent prompts call the launcher by absolute plugin path (`bin/` in subagents is undocumented). The exec bit is set by the user (`git update-index --chmod=+x`). |
+| D00045 | Minimum Claude Code version is **2.1.353** (instead of 2.1.323) and `plugin.json` declares it in `engines`. |
+| D00046 | Marketplace file for the same repository, with a `description` so `--strict` passes. |
+| D00047 | Hook output stays below 9,000 characters (the limit is 10,000). |
+| D00048 | Stop-block loop protection stays as designed. |
+| D00049 | Headless invocation: never `--bare`, wait ceiling for background agents. |
+| D00050 | `allowed-tools` clears after the invoking turn: do not rely on it in multi-turn skills. |
+| D00051-53 | AgentCore example: `setting_sources=["project"]`, ARM64 container, pinned Bedrock models. |
+| D00054 | History extraction finds transcripts by hook path, session ID or documented encoding. |
+| D00055 | Hooks are shell-form with a quoted absolute launcher path. |
+| D00056 | Documentation says the plugin targets Claude Code only. |
+
+### From the build
+
+| ID | Deviation |
+|---|---|
+| D00057 | Mapping of areas to source paths of the plugin's own blueprint (module map above). |
+| D00058 | The plugin's own `docs` and `linting` layers follow the built-in presets. |
+| D00059 | Order of `nextAction` in `status` (not given in the instructions). |
+| D00060 | The README layer description is the first sentence of the layer purpose. |
+| D00061 | Skills write their result through `sdd-amber last-run` (new subcommand). |
+| D00062-63 | Details of audit events and inbox commands the instructions left open. |
+| D00064 | Checks live in a shared `checks/` package under the api area. |
+| D00065 | `SDD_AMBER_HOME` overrides `~/.amber`. |
+| D00066 | Fingerprints are stored in `.amber/.state/fingerprints.json` (local state). |
+| D00067 | Chunk IDs are area-based (`<area>-<nn>`). |
+| D00068 | A missing migration step blocks the migration. |
+| D00069-75 | Architecture comparison: metric anchors, cited-name rules, tie margin, state machine, supersede links, knock-out reports, audit event timing. |
+| D00076-82 | Rebuild: fingerprints mirrored in `rebuild-state.json`, seed state from `scaffold`, optional steps always listed, verdict file and repair step, restart through `rebuild resume`, per-rule regressions, plain layer IDs in the JSON form. |
+| D00083-86 | Implement: readiness detection, scope selection, own lock entries, baseline of passing tests, assumptions counted by changed files. |
+| D00087-91 | Hooks: stop-progress marker, edit log cleared during a run, hooks skip the registry, lint failure handling, session line from the inbox summary. |
+| D00092-96 | Guard: `--agent` main thread, verdict file in policy C, Bash judged by write targets, direct state reads, `implement start` canary check. |
+| D00097 | Inbox `source` values `implement` and `architect` added. |
+| D00098 | `resolve` archives the chunk plan `extract-plan.md`. |
+| D00100-101 | Guard exceptions for `.amber/.state/audit-draft-source.md` and `.amber/.state/work/**`; resolver work files live there (replaces D00099). |
+
+### Differences without a new decision
+
+- **Time budgets** of hooks (50 ms / 300 ms) are not reachable on the test machine, where starting a process costs about 120 ms. See [hooks.md](hooks.md).
+- **Build order** of a rebuild is approximate: `data` first, then overview order, `api` and `integrations` last. The overview has no dependency data.
+- **Fixed requirement** `api-F4` lists the subcommands of the instructions and lacks `last-run`.
+
 ## Verified platform facts
 
 - **Date:** 2026-12-21
@@ -33,7 +228,7 @@
 | V4 | Bare `bin/` command found by Bash in main conversation, in subagents, on all platforms | not documented (subagents and Windows specifics). Documented: `bin/` is on the PATH "of the Bash tool's shell" while the plugin is enabled, after the user's own PATH entries; also found by the PowerShell tool outside the sandbox (not inside it). `chmod +x` is required. Windows: the Bash tool is Git Bash; an extensionless `sdd-amber` shell script is found there. Plugins with `bin/` are not installed on claude.ai/Cowork. Added in Claude Code 2.1.91 (per the 2026-W14 digest; not re-read in the changelog). | CC/plugins/components#executables, CC/plugins/manifest-reference (Standard layout) | Use the documented fallback where undocumented: skills may use the bare command (main conversation is documented); **agent prompts use `"${CLAUDE_PLUGIN_ROOT}/bin/sdd-amber"`** (substituted in agent Markdown bodies, documented). The exec bit must be set in the repository (`git update-index --chmod=+x`, a git write the user performs) and tested on Windows (P3, P15). |
 | V5 | `.claude-plugin/marketplace.json` schema for a same-repo marketplace | holds. Required: `name`, `owner` (`name` required), `plugins[]`; each entry needs `name` and `source`; `"source": "./"` points to the repository root (documented for publishing from the plugin repo); entry `name` must equal the manifest `name`; `description` is optional but its absence is a warning that fails `--strict` (tested). Local use: `claude plugin marketplace add ./path`, then `claude plugin install sdd-amber@<marketplace>`. Relative sources work only for git-hosted marketplaces, not for a bare URL to `marketplace.json`. Tested example passes `claude plugin validate . --strict`. | CC/plugins/publish#add-the-marketplace-file-to-your-repository, CC/plugins/marketplace-reference#top-level-fields, CC/plugins/create-marketplace, CC/plugins/troubleshooting | Write the marketplace file as in P5. `--plugin-dir` stays the quickest local method but is no longer the only one. |
 | V6 | Transcript record format and directory-name encoding | differs (more is documented, format is explicitly unstable): stored at `~/.claude/projects/<project>/<session-id>.jsonl` where `<project>` is the working directory with non-alphanumeric characters replaced by `-` (names over 200 characters are truncated to 200 and a hash of the full path is appended). "The entry format is internal to Claude Code and changes between versions, so scripts that parse these files directly can break on any release." New: `CLAUDE_CODE_PROJECT_DIR_NAME` (with `CLAUDE_CONFIG_DIR`), `transcript_path` field in hook input, `claude -p --resume <session-id>`. Sessions made by `-p`/SDK are not in the picker. | CC/sessions#where-transcripts-are-stored | Keep the defensive rules of 8.4; prefer `transcript_path` (hook input) or a session-id lookup over reconstructing the encoded name; apply the documented encoding only as fallback (P13). |
-| V7 | Minimum Claude Code version for all of 0.1; `engines` support | not documented as one number. Documented points: `bin/` on PATH 2.1.91; `engines` field 2.1.323 (versions 2.0.15–2.1.75 reject a manifest containing it with "Unrecognized key"; 2.1.76–2.1.322 are not stated); agent-view/other items irrelevant. No introduction version found for the Agent-tool `model` parameter, skill frontmatter fields, `claude plugin validate`, `agent_type` in hook input (changelog page only readable back to 2.1.345). Plugin `engines` **is** supported: `"engines": { "claude-code": ">=2.1.400" }` semver range. Tested: validate accepts it. | CC/plugins/manifest-reference (Fields table, `engines`), local `claude --version` 2.1.353 | Add `"engines": { "claude-code": ">=2.1.323" }` to `plugin.json`; README and `docs/user/configuration.md` state "developed and tested with 2.1.353; minimum declared 2.1.323" (P4). Open point for the user: raise the floor to 2.1.353 if older versions should be refused. |
+| V7 | Minimum Claude Code version for all of 0.1; `engines` support | not documented as one number. Documented points: `bin/` on PATH 2.1.91; `engines` field 2.1.323 (versions 2.0.15–2.1.75 reject a manifest containing it with "Unrecognized key"; 2.1.76–2.1.322 are not stated); agent-view/other items irrelevant. No introduction version found for the Agent-tool `model` parameter, skill frontmatter fields, `claude plugin validate`, `agent_type` in hook input (changelog page only readable back to 2.1.345). Plugin `engines` **is** supported: `"engines": { "claude-code": ">=2.1.400" }` semver range. Tested: validate accepts it. | CC/plugins/manifest-reference (Fields table, `engines`), local `claude --version` 2.1.353 | Decision D00045 (orchestrator): the floor is raised to the tested version. `plugin.json` declares `"engines": { "claude-code": ">=2.1.353" }`; README and `docs/user/configuration.md` state "developed and tested with 2.1.353; minimum 2.1.353" (P4, superseded by D00045). |
 | V8 | Headless `claude -p "/sdd-amber:<skill> <args>"` and `--output-format json` | holds. Documented: "User-invoked skills and custom commands work. To run one, start the prompt with `/skill-name`." Through `claude -p` only the first skill of the prompt is loaded, the rest of the line is its argument. Smoke test (2.1.353): `claude -p "/sdd-amber:demo hello" --plugin-dir <dir> --output-format json --max-turns 3 --permission-mode dontAsk` returned one JSON object with `type`, `subtype:"success"`, `is_error:false`, `result` (the final text), `session_id`, `total_cost_usd`, `num_turns`, `terminal_reason`, `permission_denials`; `${CLAUDE_PLUGIN_ROOT}` was substituted. Caveats: **`--bare` skips plugin hooks** (also with `--plugin-dir`), so never use it for sdd-amber runs; `-p` starts in Manual mode (2.1.302+) so allow rules or `--permission-mode` are needed; a `-p` run waits for background subagents only until a 10-minute idle ceiling (`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS`, `0` = no ceiling), then exits 0 with a warning on stderr; `earlier_results[]` (2.1.353+) holds text of earlier turns; check `is_error` before `result`. | CC/headless (all sections), CC/skills, CC/agent-sdk/plugins; local smoke test | Document exactly this invocation in `docs/integration/*` (P8). Skill results are read from `.amber/.state/last-run/<skill>.json`, never from `result`. Long runs: export `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`. |
 | V9a | Agent SDK options: `plugins` `{"type":"local","path":…}`, `cwd`, `setting_sources`, `permission_mode`, `allowed_tools`, `max_turns`, `model` | holds (Python `ClaudeAgentOptions`). `plugins: list[SdkPluginConfig]`, `type` must be `"local"`, path relative to `cwd` or absolute, no `~` expansion, a nonexistent path is skipped silently. `permission_mode` values: `default`, `acceptEdits`, `plan`, `dontAsk`, `bypassPermissions`, `auto`. `allowed_tools` "does not restrict Claude to only these tools" (use `disallowed_tools`). `model` takes an alias or full name. Also: `env`, `skills`, `system_prompt`. Skills run via prompt `/sdd-amber:<skill> <args>`. | CC/agent-sdk/python#claudeagentoptions, CC/agent-sdk/plugins | Check the init message (`plugins`, `plugin_errors`, `skills`) after start-up; refuse to run if `sdd-amber` is missing. |
 | V9b | `setting_sources` must include `"project"` for `CLAUDE.md` | differs: omitted or `None` means all of `user`, `project`, `local` (CLI behaviour); `[]` disables them; an explicit list must include `"project"` for `CLAUDE.md`, rules and project settings. `~/.claude.json`, managed policy and auto memory are read regardless. | CC/agent-sdk/claude-code-features, CC/agent-sdk/python | Pass `setting_sources=["project"]` explicitly (deterministic, keeps user settings of the container out) (P10). |
@@ -54,5 +249,5 @@ Each difference, with the fallback to apply. Proposed decision records are in `.
 3. **V9c Python version:** the SDK needs Python 3.10+, the plugin 3.9+. Fallback: the container image uses 3.10+ (P11).
 4. **V9e AgentCore platform:** ARM64 container by default; CLI-first workflow; documented port/paths as in 11.1. Fallback: Dockerfile for `linux/arm64`, README uses the `agentcore` CLI and notes the starter toolkit as alternative (P11).
 5. **V4 `bin/` in subagents and on Windows is undocumented:** fallback is the absolute `"${CLAUDE_PLUGIN_ROOT}/bin/sdd-amber"` form in all agent prompts; skills use the bare command (P3).
-6. **V7 minimum version has no single documented value:** state "tested with 2.1.353, declared minimum 2.1.323" and add `engines` (P4).
+6. **V7 minimum version has no single documented value:** declare the tested version 2.1.353 as the minimum in `engines` (P4; decision D00045).
 7. **Nuances that change behaviour although the fact holds:** `allowed-tools` clears after the invoking turn (P9); `--bare` disables plugin hooks, so headless runs must not use it, and `-p` waits at most 10 minutes for background subagents (P8); agent type is plugin-namespaced and also set for `--agent` main threads (P1); hook output over 10,000 characters is replaced by a file path (P6); shell-form hooks only, because exec form needs a real executable (P14); plugins with `bin/` cannot be installed on claude.ai/Cowork (P15); a marketplace `description` is needed for `--strict` (P5).

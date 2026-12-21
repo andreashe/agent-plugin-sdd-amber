@@ -81,6 +81,7 @@
     "api": [
       "scripts/sdd_amber/cli/**",
       "scripts/sdd_amber/machine/**",
+      "scripts/sdd_amber/checks/**",
       "templates/schemas/**"
     ],
     "integrations": [

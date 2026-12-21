@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/preflight",
+  "title": "Start check of a skill (sdd-amber preflight --skill <name> --json)",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "sdd-amber/preflight"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "skill": {
+      "type": "string"
+    },
+    "pluginVersion": {
+      "type": "string"
+    },
+    "python": {
+      "type": "object",
+      "properties": {
+        "found": {
+          "type": "boolean"
+        },
+        "version": {
+          "type": "string"
+        },
+        "ok": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "found",
+        "version",
+        "ok"
+      ]
+    },
+    "blueprint": {
+      "type": "object",
+      "properties": {
+        "found": {
+          "type": "boolean"
+        },
+        "root": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "formatVersion": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "formatCheck": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "ok",
+                "needs-migrate",
+                "too-new"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "found",
+        "root",
+        "formatVersion",
+        "formatCheck"
+      ]
+    },
+    "referenceBlock": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "claude": {
+              "type": "string"
+            },
+            "agents": {
+              "type": "string"
+            },
+            "rulebookImport": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "claude",
+            "agents",
+            "rulebookImport"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "trust": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "none",
+                "trusted",
+                "untrusted"
+              ]
+            },
+            "configured": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "state",
+            "configured"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "inbox": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "needs-user",
+                "needs-resolve",
+                "empty",
+                "idle"
+              ]
+            },
+            "questionsUnanswered": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "questionsAnswered": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "questionsInvalid": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "questionsSkipped": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "itemsUnprocessed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "requestsPending": {
+              "type": "boolean"
+            },
+            "openItems": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "state",
+            "openItems"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "run": {
+      "type": "object",
+      "properties": {
+        "inProgress": {
+          "type": "boolean"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "step": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "inProgress"
+      ]
+    },
+    "models": {
+      "anyOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "proceed": {
+      "type": "object",
+      "properties": {
+        "allowed": {
+          "type": "boolean"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "proceed",
+            "init",
+            "migrate",
+            "update-plugin",
+            "validate"
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "readRulebook": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "allowed",
+        "action",
+        "reason",
+        "readRulebook"
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "schemaVersion",
+    "skill",
+    "pluginVersion",
+    "python",
+    "blueprint",
+    "referenceBlock",
+    "trust",
+    "inbox",
+    "run",
+    "models",
+    "proceed"
+  ]
+}

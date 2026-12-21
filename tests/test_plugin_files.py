@@ -1,0 +1,180 @@
+"""The skill and agent files of the plugin: frontmatter, size limits, tools, no model names, existing CLI commands."""
+import re
+import sys
+import unittest
+
+from helpers import ROOT
+
+from sdd_amber import cli
+from sdd_amber.cli import registry
+
+SKILLS_DIR = ROOT / "skills"
+AGENTS_DIR = ROOT / "agents"
+
+# disable-model-invocation and argument-hint per skill (section 5.0); None = no argument hint
+SKILLS = {
+    "init": ("true", "[project description]"),
+    "presets": ("true", "[preset-name …]"),
+    "extract": ("true", "[area] [--no-history]"),
+    "resolve": ("false", None),
+    "status": ("false", "[--area <name>]"),
+    "review": ("false", "[--area <name>] [--model <alias>]"),
+    "release": ("true", "[version]"),
+    "migrate": ("true", None),
+    "rebuild-config": ("true", None),
+    "rebuild": ("true", None),
+    "architect": ("false", "[topic]"),
+    "implement": ("true", "[--area <id>] [--feature <E-id>] [<rule-id> …]"),
+}
+SKILL_KEYS = {"name", "description", "when_to_use", "disable-model-invocation", "allowed-tools"}
+SKILLS_WITH_ANSWERS = {"init", "presets", "extract", "resolve", "release", "rebuild-config"}
+AGENTS = {
+    "amber-extractor": ("Read, Grep, Glob, Write", "40"),
+    "amber-resolver": ("Read, Grep, Glob, Write, Edit, Bash", "150"),
+    "amber-architect": ("Read, Grep, Glob, Write, Edit, Bash, WebSearch, WebFetch", "150"),
+    "amber-test-writer": ("Read, Grep, Glob, Write, Edit, Bash", "150"),
+    "amber-implementer": ("Read, Grep, Glob, Write, Edit, Bash", "150"),
+    "amber-verifier": ("Read, Grep, Glob, Write, Bash", "150"),
+    "amber-reviewer": ("Read, Grep, Glob, Write, Bash", "150"),
+    "amber-judge": ("Read, Write", "150"),
+}
+# rebuild-config lets the user choose model aliases, so it names them as the allowed values
+MODEL_NAME_EXEMPT = {"rebuild-config"}
+MODEL_NAMES = re.compile(r"\b(haiku|sonnet|opus|fable)\b|claude-(haiku|sonnet|opus|fable)", re.IGNORECASE)
+COMMAND_USE = re.compile(r'(?m)(?:`|bin/|^[\s>$*-]*)sdd-amber"?[ \t]+([a-z][a-z0-9-]*)(?:[ \t]+([a-z][a-z0-9-]*))?')
+
+
+def split_file(path):
+    text = path.read_text(encoding="utf-8")
+    lines = text.split("\n")
+    assert lines[0] == "---", "%s must start with frontmatter" % path
+    end = lines.index("---", 1)
+    front = {}
+    for line in lines[1:end]:
+        key, _, value = line.partition(":")
+        value = value.strip()
+        if len(value) > 1 and value[0] == value[-1] and value[0] in "'\"":
+            value = value[1:-1]
+        front[key.strip()] = value
+    return front, "\n".join(lines[end + 1:]), text.count("\n") + (0 if text.endswith("\n") else 1)
+
+
+class FileBase(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cli.discover_commands()
+        cls.commands = set(registry.REGISTRY)
+        cls.groups = {name.split(" ")[0] for name in cls.commands if " " in name}
+
+
+class SkillFileTests(FileBase):
+    def test_every_skill_exists_with_its_frontmatter(self):
+        """[integrations-12] Every skill of section 5.0 exists with exactly the documented frontmatter."""
+        found = {p.name for p in SKILLS_DIR.iterdir() if p.is_dir()}
+        self.assertEqual(found, set(SKILLS))
+        for name, (invocation, hint) in SKILLS.items():
+            front, _, _ = split_file(SKILLS_DIR / name / "SKILL.md")
+            expected = set(SKILL_KEYS) | ({"argument-hint"} if hint else set())
+            self.assertEqual(set(front), expected, name)
+            self.assertEqual(front["name"], name)
+            self.assertEqual(front["disable-model-invocation"], invocation, name)
+            self.assertEqual(front["allowed-tools"], "Bash(sdd-amber *)", name)
+            if hint:
+                self.assertEqual(front["argument-hint"], hint, name)
+            self.assertTrue(0 < len(front["description"]) <= 300, "%s: description has %d characters" % (
+                name, len(front["description"])))
+            self.assertTrue(front["when_to_use"], name)
+            self.assertNotIn("context", front)
+
+    def test_skill_size_limit(self):
+        """[integrations-13] Every SKILL.md has fewer than 200 lines."""
+        for name in SKILLS:
+            _, _, count = split_file(SKILLS_DIR / name / "SKILL.md")
+            self.assertLess(count, 200, name)
+
+    def test_skills_start_with_preflight_and_end_with_last_run(self):
+        """[api-14] Every skill names the preflight and the last-run file; asking skills accept --answers."""
+        for name in SKILLS:
+            _, body, _ = split_file(SKILLS_DIR / name / "SKILL.md")
+            self.assertIn("sdd-amber preflight --skill %s --json" % name, body, name)
+            self.assertIn("sdd-amber last-run --skill %s " % name, body, name)
+            if name in SKILLS_WITH_ANSWERS:
+                self.assertIn("--answers", body, name)
+                self.assertTrue((ROOT / "templates" / "schemas" / ("answers-%s.schema.json" % name)).is_file(), name)
+
+    def test_skills_use_no_model_names(self):
+        """[integrations-13] No model name appears in a skill file; models come from the configuration."""
+        for name in SKILLS:
+            if name in MODEL_NAME_EXEMPT:
+                continue
+            for path in (SKILLS_DIR / name).rglob("*.md"):
+                _, body, _ = split_file(path) if path.name == "SKILL.md" else ({}, path.read_text(encoding="utf-8"), 0)
+                self.assertIsNone(MODEL_NAMES.search(body), "%s names a model" % path)
+
+    def test_status_runs_only_the_status_command(self):
+        """[status-1] The status skill's only job is running the status command with the user's arguments."""
+        _, body, _ = split_file(SKILLS_DIR / "status" / "SKILL.md")
+        self.assertIn("sdd-amber status $ARGUMENTS", body)
+
+    def test_review_checklist_exists(self):
+        """[review-5] The review checklist lies next to the skill and the skill names it."""
+        self.assertTrue((SKILLS_DIR / "review" / "checklist.md").is_file())
+        _, body, _ = split_file(SKILLS_DIR / "review" / "SKILL.md")
+        self.assertIn("skills/review/checklist.md", body)
+
+    def test_commands_mentioned_exist(self):
+        """[api-14] Every `sdd-amber <command>` mentioned in a skill, a phase file or an agent exists in the CLI."""
+        paths = list(SKILLS_DIR.rglob("*.md")) + list(AGENTS_DIR.glob("*.md"))
+        self.assertTrue(paths)
+        for path in paths:
+            text = split_file(path)[1] if path.read_text(encoding="utf-8").startswith("---\n") else path.read_text(encoding="utf-8")
+            for match in COMMAND_USE.finditer(text):
+                first, second = match.group(1), match.group(2)
+                if first in ("is", "to", "and", "or", "the", "command", "program", "cli", "by", "in", "when", "project", "blueprint", "plugin"):
+                    continue
+                if first in self.groups:
+                    if second is None:
+                        continue
+                    self.assertIn("%s %s" % (first, second), self.commands,
+                                  "%s: unknown command `sdd-amber %s %s`" % (path.name, first, second))
+                else:
+                    self.assertIn(first, self.commands, "%s: unknown command `sdd-amber %s`" % (path.name, first))
+
+
+class AgentFileTests(FileBase):
+    def test_agent_frontmatter(self):
+        """[integrations-13] Every agent has exactly name, description, tools, model inherit and maxTurns."""
+        found = {p.stem for p in AGENTS_DIR.glob("*.md")}
+        self.assertEqual(found, set(AGENTS))
+        for name, (tools, turns) in AGENTS.items():
+            front, _, _ = split_file(AGENTS_DIR / (name + ".md"))
+            self.assertEqual(set(front), {"name", "description", "tools", "model", "maxTurns"}, name)
+            self.assertEqual(front["name"], name)
+            self.assertEqual(front["tools"], tools, name)
+            self.assertEqual(front["model"], "inherit", name)
+            self.assertEqual(front["maxTurns"], turns, name)
+            self.assertTrue(0 < len(front["description"]) <= 400, name)
+
+    def test_agent_size_and_result_block(self):
+        """[integrations-13] Every agent prompt has fewer than 150 lines, forbids git writes and ends with the result block."""
+        for name in AGENTS:
+            _, body, count = split_file(AGENTS_DIR / (name + ".md"))
+            self.assertLess(count, 150, name)
+            self.assertIn("RESULT: ok | partial | blocked", body, name)
+            self.assertIn("Open points:", body, name)
+            self.assertIn("git write", body, name)
+            self.assertIsNone(MODEL_NAMES.search(body), "%s names a model" % name)
+
+    def test_agents_call_the_launcher_by_absolute_path(self):
+        """[hooks-F2] Agents call the CLI through the plugin-root path and never use hooks in frontmatter."""
+        for name in AGENTS:
+            front, body, _ = split_file(AGENTS_DIR / (name + ".md"))
+            self.assertNotIn("hooks", front, name)
+            for line in body.split("\n"):
+                if re.search(r"(?<![\"/])\bsdd-amber (inbox|decision|audit|arch|area|rules|status|validate|index) ", line):
+                    # allowed only as a continuation of a quoted launcher call or as a prose name in backticks
+                    self.assertTrue('bin/sdd-amber"' in line or "`" in line, "%s: %s" % (name, line))
+
+
+if __name__ == "__main__":
+    unittest.main()

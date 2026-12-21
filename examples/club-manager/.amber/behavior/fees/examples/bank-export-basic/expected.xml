@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bankexport format="xyz" version="1">
+  <payment>
+    <name>Anna Berg</name>
+    <iban>DE02120300000000202051</iban>
+    <amount currency="EUR">60.00</amount>
+    <reference>FEE-2026-0001</reference>
+  </payment>
+  <payment>
+    <name>Ben Berg</name>
+    <iban>DE02120300000000202051</iban>
+    <amount currency="EUR">30.00</amount>
+    <reference>FEE-2026-0002</reference>
+  </payment>
+  <payment>
+    <name>Carla Voss &amp; Sohn</name>
+    <iban>DE89370400440532013000</iban>
+    <amount currency="EUR">30.00</amount>
+    <reference>FEE-2026-0003</reference>
+  </payment>
+  <total count="3" currency="EUR">120.00</total>
+</bankexport>

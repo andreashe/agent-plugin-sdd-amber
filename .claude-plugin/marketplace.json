@@ -1,0 +1,12 @@
+{
+  "name": "sdd-amber-marketplace",
+  "description": "Marketplace for the sdd-amber plugin: spec-driven development with a .amber/ blueprint.",
+  "owner": { "name": "Andreas Hernitscheck" },
+  "plugins": [
+    {
+      "name": "sdd-amber",
+      "source": "./",
+      "description": "Spec-driven development: keeps the what and why of a project in .amber/ and can rebuild the software from it."
+    }
+  ]
+}

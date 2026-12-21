@@ -1,0 +1,9 @@
+{
+  "name": "sdd-amber",
+  "version": "0.1.0",
+  "description": "Spec-driven development: keeps the what and why of a project in .amber/ and can rebuild the software from it.",
+  "author": { "name": "Andreas Hernitscheck" },
+  "license": "MIT",
+  "keywords": ["spec-driven-development", "blueprint", "adr", "tdd", "rebuild"],
+  "engines": { "claude-code": ">=2.1.353" }
+}

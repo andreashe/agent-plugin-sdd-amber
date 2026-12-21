@@ -1,0 +1,9 @@
+{
+  "schema": "sdd-amber/answers-resolve",
+  "schemaVersion": 1,
+  "answers": [
+    { "question": "Q1", "keys": ["b"] },
+    { "question": "Q2", "keys": ["a", "b"] },
+    { "question": "Q3", "text": "Street, number, postcode and city as separate fields" }
+  ]
+}

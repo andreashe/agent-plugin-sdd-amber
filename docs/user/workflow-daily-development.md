@@ -1,0 +1,152 @@
+# Workflow: daily development
+
+This is how you add and change behavior once the blueprint exists. It starts with a file, `requests.md`, where your wishes go.
+
+## Where wishes go: requests.md
+
+`.amber/inbox/requests.md` is a plain file for your wishes. It is created by `init` and looks like this:
+
+```
+# Requests
+
+<!-- Write new features, changes or corrections below this line, in your own words.
+     Several wishes are fine. Then run /sdd-amber:resolve.
+     This file is emptied again once its content has been taken over. -->
+```
+
+Write below the comment, in your own words. Several wishes are fine, and they may repeat or contradict each other. Example:
+
+```
+Families with three or more members should get 20% off their yearly fee.
+Children count as family members. We lost families because it got too expensive.
+```
+
+You can also say it to Claude ("put a family discount into the inbox"), or add a note file to `.amber/inbox/` by hand.
+
+## Step 1: resolve clarifies the wish
+
+```
+/sdd-amber:resolve
+```
+
+`resolve` first takes over `requests.md` (it becomes `request-<date>-<n>.md`, and `requests.md` is reset). Then it clarifies the feature. Clarifying means:
+
+1. The wish is split into **atomic requirements**: one checkable expectation each, in new words.
+2. Each requirement is checked against the **readiness check**:
+
+| # | The rule must say |
+|---|---|
+| 1 | the expected result, with concrete values (amounts, limits, formats, texts) |
+| 2 | the inputs, and what triggers the behavior |
+| 3 | error and edge behavior (invalid input, empty data, limits) |
+| 4 | permissions and roles, where the area has any |
+| 5 | how it interacts with existing rules (order, priority) |
+| 6 | the effect on stored data and contracts, including migration |
+| 7 | enough to write a behavior test without asking anyone |
+| 8 | whether an architecture trigger applies (then a comparison runs now) |
+| 9 | the business reason (a missing reason is recorded as `not stated`, and is not a question) |
+
+3. For every open point it looks for a **defensible default** that follows from existing rules and the obvious intent. Defaults are written into the rules and listed in the audit event under `Readiness`. They need no question.
+4. It asks a question only when there is no defensible default, and always when the wish has several readings, contradicts an existing rule or fixed requirement, changes stored data or a contract incompatibly, or needs a literal wording that is missing.
+
+**If no question is needed, the feature is applied in the same round, without confirmation.** The rules are written as `planned` and the request is recorded in the audit trail (E00002 in the example). If questions are needed, only those are asked. Answer them in `.amber/inbox/questions.md` and run `/sdd-amber:resolve` again. Set `resolve.confirmFeatures` to `true` in `amber.json` if you want a confirmation of every feature first.
+
+`resolve` builds nothing.
+
+## Step 2: implement builds it
+
+```
+/sdd-amber:implement
+```
+
+`implement` builds all planned rules of ready features. Narrow it with `--area fees`, `--feature E00002` or rule IDs (`fees-7 fees-8`).
+
+It asks you nothing. For each area, in dependency order:
+
+```
+ red     tests are written for the rules, tagged with the rule ID, and must FAIL
+ green   code is written until they pass; test files are locked
+ promote the CLI sets the rules to implemented, only where tests pass
+```
+
+After all areas, the docs are updated according to `layers/docs`. Where a point is unclear, the agents follow the rule text most literally and write `inbox/implement-assumption-<date>.md`. Each assumption means the readiness check missed something. `status` counts them.
+
+If an area fails after `rebuild.maxAttempts` attempts (default 3), it is marked blocked, its rules stay `planned`, an inbox item explains why, and the run continues with the next area.
+
+While the run is active, only the agent named by the CLI writes files. The Stop hook keeps the loop going as long as it makes progress. See [configuration.md](configuration.md#hooks-and-their-switches).
+
+### Resume
+
+If the session closes or the run stops, type `/sdd-amber:implement` again, without arguments. The run continues from its state file. The session start line tells you when a run is paused:
+
+```
+sdd-amber: implement paused: run /sdd-amber:implement to resume
+```
+
+Pause by hand with `sdd-amber implement pause` when you want to edit files yourself. Abort with `sdd-amber implement abort`.
+
+## When to prompt directly instead
+
+For small, clear changes, just ask Claude. This is **path A**.
+
+| | Path A: direct prompt | Path B: requests.md, resolve, implement |
+|---|---|---|
+| Good for | small, clear features | larger features, anything with open questions |
+| Questions | never asked; Claude assumes reasonably and records the assumption in the inbox | all asked before building, in one place |
+| Spec and audit | written by Claude right away | written by `resolve` |
+| Build | in the same conversation | by `implement`, without questions |
+| Context | your conversation grows | each step has a fresh agent |
+
+Both end the same way: rules `implemented`, tests tagged, audit event written.
+
+## The threshold: when the full workflow applies
+
+The full workflow (rule `planned`, tests red, code green, `promote`) costs time. It applies only where it protects behavior.
+
+| Change | Workflow |
+|---|---|
+| A rule or fixed requirement in `behavior/` is added, replaced or removed | Full workflow. |
+| A bug fix where the code violates an existing rule | Light: one tagged test that shows the bug (red), then the fix (green). No rule change. |
+| A layer rule changes (design, copy, docs, operations, linting) | Rule in the layer spec, decision if a choice was made. No red tests; these use `Verify: review`. |
+| A technology choice in `layers/tech` | Decision record. Comparison only if a trigger T1-T5 applies. |
+| Refactoring, renaming, performance work without a rule, dependency updates, formatting, comments, tests only, docs | No workflow. Claude ends its answer with `Blueprint unchanged: <reason>`. |
+
+Doubt? Ask the litmus question about the observable result. If what users observe changes, it is behavior.
+
+### Blueprint unchanged:
+
+When you refactor, Claude ends its answer with a line such as:
+
+```
+Blueprint unchanged: pure refactoring, observable behavior is the same.
+```
+
+The Stop hook looks for the phrase `Blueprint unchanged:`. Without it, and with edited code in an area whose blueprint was not touched, the hook asks Claude once to check. Edits to tests, docs and files outside any area never trigger a reminder.
+
+## Notes and findings
+
+Write notes into `.amber/inbox/` at any time, or tell Claude. A note that is a clear instruction needs no question. A new rule replaces an old one: the old rule is struck through, the new one gets a new ID, and a decision links them.
+
+## Check progress
+
+```
+/sdd-amber:status
+```
+
+Real output for the example (`examples/club-manager`, work on a copy):
+
+```
+Next action: answer-questions - Answer the open questions in .amber/inbox/questions.md, then run /sdd-amber:resolve.
+
+Area          planned  impl  short  removed  review  no test  no why  not stated
+fees          2        7     0      1        1       2        0       2
+...
+Features: done 0, partial 1, planned 0, dropped 0
+  E00002 Family discount [partial]
+```
+
+Here the family discount is `partial`: `fees-7` and `fees-8` are still planned. See [traceability.md](traceability.md).
+
+## Review and release
+
+After a larger feature, run `/sdd-amber:review`, then `/sdd-amber:resolve` for its findings. To ship, run `/sdd-amber:release`. See [skills-reference.md](skills-reference.md).

@@ -1,0 +1,246 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/arch-state",
+  "title": "State of an architecture comparison (layers/tech/comparisons/A<nnnnn>/state.json)",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "sdd-amber/arch-state"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^A\\d{5,}$"
+    },
+    "topic": {
+      "type": "string"
+    },
+    "areas": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "trigger": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "T1",
+            "T2",
+            "T3",
+            "T4",
+            "T5"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "startedBy": {
+      "type": "string",
+      "enum": [
+        "ai",
+        "user"
+      ]
+    },
+    "preference": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "supersedes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "created": {
+      "type": "string",
+      "format": "date"
+    },
+    "updated": {
+      "type": "string"
+    },
+    "step": {
+      "type": "string",
+      "enum": [
+        "design",
+        "repair",
+        "judge",
+        "record",
+        "done",
+        "blocked"
+      ]
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "models": {
+      "type": "object",
+      "properties": {
+        "architect": {
+          "type": "string"
+        },
+        "judge": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "amber.json",
+            "rebuild.md"
+          ]
+        }
+      },
+      "required": [
+        "architect",
+        "judge",
+        "source"
+      ]
+    },
+    "repairUsed": {
+      "type": "boolean"
+    },
+    "viable": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "excluded": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "type": "string",
+        "enum": [
+          "invalid",
+          "knock-out"
+        ]
+      }
+    },
+    "rejections": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "passes": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3
+      }
+    },
+    "thirdPass": {
+      "type": "boolean"
+    },
+    "scoring": {
+      "anyOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "record": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "winner": {
+              "type": "string"
+            },
+            "decision": {
+              "type": "string"
+            },
+            "decisionPath": {
+              "type": "string"
+            },
+            "event": {
+              "type": "string"
+            },
+            "eventPath": {
+              "type": "string"
+            },
+            "origin": {
+              "type": "string",
+              "enum": [
+                "ai",
+                "user"
+              ]
+            },
+            "supersedes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "inbox": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "schemaVersion",
+    "id",
+    "topic",
+    "areas",
+    "rules",
+    "trigger",
+    "startedBy",
+    "supersedes",
+    "created",
+    "updated",
+    "step",
+    "models",
+    "repairUsed",
+    "viable",
+    "excluded",
+    "rejections",
+    "passes",
+    "thirdPass",
+    "scoring",
+    "record"
+  ]
+}

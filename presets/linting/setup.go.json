@@ -1,0 +1,40 @@
+{
+  "tools": "golangci-lint (lint) and gofmt (format), golangci-lint pinned as a tool dependency in go.mod",
+  "setup": [
+    {
+      "description": "Add golangci-lint as a tool dependency of the module",
+      "command": [
+        "go",
+        "get",
+        "-tool",
+        "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest"
+      ]
+    }
+  ],
+  "amberJson": {
+    "lintOnEdit": true,
+    "lintRules": [
+      {
+        "glob": "**/*.go",
+        "format": [
+          "gofmt",
+          "-w",
+          "{file}"
+        ],
+        "lint": [
+          "go",
+          "tool",
+          "golangci-lint",
+          "run"
+        ]
+      }
+    ],
+    "lintCheckCommand": [
+      "go",
+      "tool",
+      "golangci-lint",
+      "run",
+      "./..."
+    ]
+  }
+}

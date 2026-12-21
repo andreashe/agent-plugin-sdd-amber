@@ -1,0 +1,45 @@
+{
+  "tools": "Clippy (lint) and rustfmt (format), rustup components of the project toolchain",
+  "setup": [
+    {
+      "description": "Add the clippy and rustfmt components to the toolchain",
+      "command": [
+        "rustup",
+        "component",
+        "add",
+        "clippy",
+        "rustfmt"
+      ]
+    }
+  ],
+  "amberJson": {
+    "lintOnEdit": true,
+    "lintRules": [
+      {
+        "glob": "**/*.rs",
+        "format": [
+          "rustfmt",
+          "--edition",
+          "2021",
+          "{file}"
+        ],
+        "lint": [
+          "cargo",
+          "clippy",
+          "--all-targets",
+          "--",
+          "-D",
+          "warnings"
+        ]
+      }
+    ],
+    "lintCheckCommand": [
+      "cargo",
+      "clippy",
+      "--all-targets",
+      "--",
+      "-D",
+      "warnings"
+    ]
+  }
+}

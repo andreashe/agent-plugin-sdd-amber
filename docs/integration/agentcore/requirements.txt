@@ -1,0 +1,5 @@
+# Minimum versions, checked against the package indexes' documentation on 2026-12-21.
+# They were NOT installed while this example was written: build the image once and run the tests in it.
+claude-agent-sdk>=0.2.200      # bundles the Claude Code CLI (platform wheels); needs Python >= 3.10
+bedrock-agentcore>=0.1.0       # BedrockAgentCoreApp, add_async_task / complete_async_task
+boto3>=1.39.0                  # client "bedrock-agentcore", operation invoke_agent_runtime (client.py only)

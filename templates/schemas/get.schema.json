@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/get",
+  "title": "Resolved reference (sdd-amber get <ref> --json)",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "sdd-amber/get"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "ref": {
+      "type": "string",
+      "pattern": "^(area|layer|rule|rationale|decision|event|req|question|comparison|finding|golden|file):.+$"
+    },
+    "path": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "line": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "anchor": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "area",
+        "layer",
+        "rule",
+        "rationale",
+        "decision",
+        "event",
+        "requirement",
+        "question",
+        "comparison",
+        "finding",
+        "golden",
+        "file"
+      ]
+    },
+    "data": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "schemaVersion",
+    "ref",
+    "kind",
+    "data"
+  ]
+}

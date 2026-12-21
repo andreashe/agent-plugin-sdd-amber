@@ -1,0 +1,50 @@
+---
+name: resolve
+description: Processes the sdd-amber inbox in rounds - takes over requests.md, applies answered questions and ready features to specs, decisions and audit events, then writes new questions. Clarifies features but builds nothing.
+when_to_use: When the inbox has notes, requests, extract or review findings, or answered questions. Also when the status says run-resolve or answer-questions, or after the user wrote wishes into .amber/inbox/requests.md.
+disable-model-invocation: false
+allowed-tools: Bash(sdd-amber *)
+---
+
+# resolve — process the inbox
+
+## The most important rules (keep them even after compaction)
+- **First action:** `sdd-amber preflight --skill resolve --json`. Then **always** `sdd-amber inbox take-requests --json` before anything else.
+- **Order of a round:** take over requests → apply answered questions and ready features → ask new questions → archive → report. Apply first, ask second; either may have nothing to do.
+- **All reading and writing of inbox content is done by `sdd-amber:amber-resolver` agents** (model alias `models.resolve` from preflight as the Agent tool's `model` parameter; `inherit` → omit it). Run them **one at a time** (they share `questions.md`, indexes and the audit counter). You never read inbox files, findings or specs into this conversation and never ask an agent for file contents; you only see its short result.
+- **Resolve builds nothing.** Features are clarified (atomic requirements, readiness check, defaults, questions) and written as `planned` rules; `/sdd-amber:implement` builds them. Features that need no question are applied in the same round **without confirmation** (unless `resolve.confirmFeatures` is true in `amber.json`).
+- **You never number questions or archive by hand:** `sdd-amber inbox number` assigns `Q?` → `Q<n>`; `sdd-amber inbox archive` archives. Nothing in `inbox/archive/` is read by anyone.
+- **Asking:** the question tool takes at most 4 questions per call, 2–4 options each, header ≤ 12 characters, labels 1–5 words (the tool adds "Other"). Everything longer or nuanced stays in `questions.md` for inline answers; long option lists as numbered text. Free text as a plain question. Answers given interactively are written with `sdd-amber inbox answer`.
+- **Headless / answers file:** with `--answers <path>` in the arguments (schema `templates/schemas/answers-resolve.schema.json`: `answers` = list of `{question, keys | none | text | other | skip | drop}`) or without the question tool, never call the question tool: apply the answers file through `inbox answer`; unanswered questions stay.
+- A refused permission to run `sdd-amber` is an operator error: say so clearly (allow `Bash(sdd-amber *)` permanently) and stop. Never perform git write operations.
+
+## Step 0 — preflight and take-over
+1. `sdd-amber preflight --skill resolve --json`: no blueprint → stop, point to `/sdd-amber:init`; `needs-migrate` → `/sdd-amber:migrate`; `too-new` → update the plugin; `referenceBlock.rulebookImport` false → read `.amber/README.md`. Remember `models.resolve`. A rebuild or implement run in progress (`run.inProgress`) → say so and stop; the run owns the blueprint.
+2. `sdd-amber inbox take-requests --json` (a pending `requests.md` becomes `request-<date>-<n>.md` and is reset).
+3. `sdd-amber inbox status --json`: note `counts`, `questions` (with `answerState`) and `items` (path, source, kind, areas). Nothing in the inbox and nothing answered → report "inbox is empty", write last-run and stop.
+4. With an `--answers` file: `sdd-amber inbox answer Q7 --select a,c Q8 --none Q9 --text "<t>" Q10 --skip Q11 --drop` (one call; flags as in the file entries). An exit code 1 names the invalid answers: report them, do not guess.
+
+## Step 1 — apply (when `questionsAnswered` > 0 or ready features exist)
+For each area with answered questions (take the area from the question's `[area]`; free-standing notes with no open question are handled in step 2) start one resolver, then wait for its result before the next:
+> Mode: apply. Area: `<area>`. Answered questions: <Q ids>. Settings: confirmFeatures=<bool>, requireReasons=<bool>, projectVersion=<value>. Apply the answers to the specs, rationale, decisions and audit events as your instructions say; write the list of fully settled inbox files.
+
+Afterwards: `sdd-amber index`, `sdd-amber validate`; errors are shown and fixed by one more resolver (mode apply, task: "fix these validation errors: …") at most once. Then archive: `sdd-amber inbox archive --answered-questions` and `sdd-amber inbox archive <names>` for the file names in the `.amber/.state/work/resolved-apply-*.txt` lists the resolvers reported (read these tiny lists). `skip` questions and unanswered questions stay.
+
+## Step 2 — ask (when unprocessed inbox files exist)
+1. Group `items` by their first area (no area → `general`). One resolver per group, one at a time, with the remaining question budget (at most **25 new questions in the whole round**; stop starting resolvers when it is used up and count what remains):
+> Mode: ask. Area: `<area>`. Inbox files: <names>. Question budget: <n>. Settings: confirmFeatures=<bool>, requireReasons=<bool>, projectVersion=<value>. Group and de-duplicate, derive atomic requirements, run the readiness check, apply what needs no question, write the questions with `Q?`.
+2. After the resolvers: `sdd-amber inbox number --json` (assigns the final IDs), then `sdd-amber index`, `sdd-amber validate` (fix once as in step 1) and archive the files of `.amber/.state/work/resolved-ask-*.txt`.
+3. **Architecture trigger.** A resolver result `Open points:` line starting `Architecture trigger:` (`T-id | topic | areas | rules`) means: invoke the `sdd-amber:architect` skill (Skill tool, arguments: the topic, plus the areas, rules and trigger in the same text). It runs without asking the user and records a decision. Afterwards start one more resolver in mode apply for that feature ("the architecture decision `<D-id>` exists; apply the feature"). If the comparison is blocked, say so in the summary: the feature stays in the inbox.
+4. **Interactive quick questions** (only when the question tool is available and no answers file is given): take up to 4 of the new questions that fit the tool (`Select: one` with 2–4 options, `many` with 2–4 options, or a clear yes/no) and ask them in one call; use the question's text as the question, its option labels (shortened to 1–5 words) as options. Write each reply with `sdd-amber inbox answer`. Leave the other questions for inline answering. If you answered some questions, run **one** more apply pass (step 1) for them; new questions from that pass wait for the next round.
+5. Extract plan: once no other file with source `extract` is left in the inbox, and `inbox/extract-plan.md` has no row with status `todo` or `failed` (look with Grep), archive it: `sdd-amber inbox archive extract-plan.md`. If chunks are still open, leave it: `/sdd-amber:extract` continues from it.
+
+## Step 3 — finish
+1. `sdd-amber inbox status --json`. Summary in a few lines, no file contents: questions answered and applied, features applied (with their event IDs from the resolvers' counts), rules added, decisions created, new questions asked, **how many items and questions remain** and what the user must do.
+2. Next step as a concrete command or action: unanswered questions → "answer them in `.amber/inbox/questions.md` (edit the `Answer:` lines) and run `/sdd-amber:resolve` again"; ready planned rules → `/sdd-amber:implement`; empty inbox → "everything resolved".
+3. `sdd-amber last-run --skill resolve --result <ok|partial|blocked> --summary "<summary>" --changed <specs, decisions, events> --questions <Q ids asked>`.
+
+## Notes
+- A note that is a clear instruction needs no question; the resolver applies it directly (with a decision record where a rule is removed or replaced).
+- `Answer: skip` defers a question, `Answer: drop` discards its items without a blueprint change.
+- Bundled questions ("Accept these N rules as written?"): unticked rules come back as individual questions in the next round.
+- A feature is clarified only here; `implement` never asks.

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/answers-resolve",
+  "title": "--answers file of /sdd-amber:resolve",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "sdd-amber/answers-resolve"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "answers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "pattern": "^Q\\d+$"
+          },
+          "keys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "none": {
+            "type": "boolean"
+          },
+          "text": {
+            "type": "string"
+          },
+          "other": {
+            "type": "string"
+          },
+          "skip": {
+            "type": "boolean"
+          },
+          "drop": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "question"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "schemaVersion",
+    "answers"
+  ]
+}

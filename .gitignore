@@ -19,3 +19,7 @@ dataSources.local.xml
 # Planning / todo notes
 TODO*.md
 PLAN*.md
+
+# sdd-amber build artifacts
+tests/reports/
+__pycache__/

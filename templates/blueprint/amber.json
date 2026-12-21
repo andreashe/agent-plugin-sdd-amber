@@ -1,0 +1,68 @@
+{
+  "formatVersion": 1,
+  "projectVersion": "0.0.0",
+  "layers": [
+    "design",
+    "tech",
+    "copy",
+    "operations",
+    "docs",
+    "linting"
+  ],
+  "areaPaths": {},
+  "testPaths": [],
+  "testCommand": null,
+  "testReport": null,
+  "testRuleTagPattern": "\\[(?P<rule>[a-z][a-z0-9-]*-F?[0-9]+)\\]",
+  "models": {
+    "extract": "haiku",
+    "resolve": "sonnet",
+    "review": "opus",
+    "architect": "opus",
+    "judge": "sonnet",
+    "tests": "sonnet",
+    "implement": "sonnet"
+  },
+  "architecture": {
+    "maxVariants": 3,
+    "areaSpread": 3,
+    "weights": {
+      "coupling": 15,
+      "cohesion": 15,
+      "complexity": 15,
+      "dependencies": 10,
+      "changeEffort": 20,
+      "testability": 15,
+      "buildEffort": 10
+    },
+    "tieMargin": 0.25
+  },
+  "lintOnEdit": false,
+  "lintRules": [],
+  "lintCheckCommand": null,
+  "goldenCommand": null,
+  "apiExportCommand": null,
+  "presetSources": [],
+  "installedPresets": {},
+  "hooks": {
+    "sessionStart": true,
+    "stopCheck": true,
+    "testGuard": true
+  },
+  "extract": {
+    "chunkTokens": 50000,
+    "parallel": 4,
+    "exclude": []
+  },
+  "rebuild": {
+    "maxAttempts": 3,
+    "protectedPaths": []
+  },
+  "resolve": {
+    "confirmFeatures": false,
+    "requireReasons": false
+  },
+  "counters": {
+    "question": 0
+  }
+}

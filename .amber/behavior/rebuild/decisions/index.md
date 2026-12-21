@@ -8,3 +8,8 @@
 | D00027 | The rebuild is a CLI state machine with deterministic gates | accepted | unreleased |
 | D00028 | Tests red and code green alternate per area | accepted | unreleased |
 | D00030 | Old code may be read by the architect only, never used as a template | accepted | unreleased |
+| D00076 | Rebuild fingerprints are mirrored into rebuild-state.json | accepted | unreleased |
+| D00078 | Optional rebuild steps are always listed and skipped when unused | accepted | unreleased |
+| D00079 | Verification failures, repair steps and the verdict file | accepted | unreleased |
+| D00080 | A restarted rebuild resumes through rebuild resume | accepted | unreleased |
+| D00081 | Regressions are tracked per rule, and estimates fall back to the median of all steps | accepted | unreleased |

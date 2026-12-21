@@ -1,0 +1,339 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/run-step",
+  "title": "One step of a build run: sdd-amber rebuild next|advance|pause|resume --json (and implement, B09)",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "sdd-amber/run-step"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "rebuild",
+        "implement"
+      ]
+    },
+    "command": {
+      "type": "string",
+      "enum": [
+        "next",
+        "advance",
+        "pause",
+        "resume",
+        "start",
+        "abort"
+      ]
+    },
+    "status": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "running",
+            "paused",
+            "blocked",
+            "done",
+            "aborted"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "step": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "n": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "id": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "phase": {
+              "type": "string",
+              "enum": [
+                "setup",
+                "arch-variants",
+                "arch-judge",
+                "architecture",
+                "pause",
+                "skeleton",
+                "red",
+                "green",
+                "promote",
+                "refactor",
+                "verify",
+                "review",
+                "docs",
+                "done"
+              ]
+            },
+            "area": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "running",
+                "done",
+                "failed",
+                "blocked",
+                "skipped"
+              ]
+            },
+            "attempt": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "maxAttempts": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "n",
+            "total",
+            "id",
+            "label",
+            "phase",
+            "area",
+            "state",
+            "attempt",
+            "maxAttempts"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "agent": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^sdd-amber:amber-[a-z-]+$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "model": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "haiku",
+            "sonnet",
+            "opus",
+            "fable"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "modelAlias": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "haiku",
+            "sonnet",
+            "opus",
+            "fable",
+            "inherit"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "instructionFile": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "instruction": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "lastFailure": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "inputs": {
+      "type": "object"
+    },
+    "gate": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "step": {
+              "type": "string"
+            },
+            "area": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "passed": {
+              "type": "boolean"
+            },
+            "failure": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "data": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "step",
+            "area",
+            "passed",
+            "failure"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "summary": {
+      "type": "object"
+    },
+    "result": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "passed",
+            "passed-with-unverified",
+            "failed"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "report": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "progress": {
+      "anyOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "changed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "then": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "schemaVersion",
+    "kind",
+    "command",
+    "status",
+    "reason",
+    "step",
+    "agent",
+    "model",
+    "instruction",
+    "lastFailure",
+    "inputs",
+    "gate",
+    "changed",
+    "then"
+  ]
+}

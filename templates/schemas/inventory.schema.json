@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/inventory",
+  "title": "sdd-amber inventory --json",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "sdd-amber/inventory"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "git",
+        "walk"
+      ]
+    },
+    "files": {
+      "type": "integer"
+    },
+    "tokens": {
+      "type": "integer"
+    },
+    "chunkTokens": {
+      "type": "integer"
+    },
+    "summaryOnly": {
+      "type": "boolean"
+    },
+    "excluded": {
+      "type": "object",
+      "properties": {
+        "folders": {
+          "type": "integer"
+        },
+        "lockFiles": {
+          "type": "integer"
+        },
+        "binary": {
+          "type": "integer"
+        },
+        "tooLarge": {
+          "type": "integer"
+        },
+        "patterns": {
+          "type": "integer"
+        },
+        "missing": {
+          "type": "integer"
+        }
+      }
+    },
+    "plan": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "counts": {
+      "type": "object",
+      "properties": {
+        "todo": {
+          "type": "integer"
+        },
+        "done": {
+          "type": "integer"
+        },
+        "failed": {
+          "type": "integer"
+        }
+      }
+    },
+    "filter": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "chunks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "area": {
+            "type": "string"
+          },
+          "tokens": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "todo",
+              "done",
+              "failed"
+            ]
+          },
+          "hash": {
+            "type": "string"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "lines": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "integer"
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "tokens": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "tokens"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "area",
+          "tokens",
+          "status",
+          "hash",
+          "files"
+        ]
+      }
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "files": {
+            "type": "integer"
+          },
+          "bytes": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "structure": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "files": {
+            "type": "integer"
+          },
+          "bytes": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "bytes": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema",
+    "schemaVersion",
+    "source",
+    "files",
+    "tokens",
+    "chunkTokens",
+    "summaryOnly",
+    "chunks",
+    "excluded"
+  ]
+}

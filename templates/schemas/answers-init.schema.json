@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/answers-init",
+  "title": "--answers file of /sdd-amber:init",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "sdd-amber/answers-init"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "areas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+          },
+          "description": {
+            "type": "string"
+          },
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "description"
+        ]
+      }
+    },
+    "testCommand": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "testPaths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "testReport": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "format": {
+              "type": "string",
+              "enum": [
+                "junit"
+              ]
+            },
+            "path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "format",
+            "path"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "areaPaths": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "trustCommands": {
+      "type": "boolean"
+    },
+    "addMissing": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema",
+    "schemaVersion"
+  ]
+}

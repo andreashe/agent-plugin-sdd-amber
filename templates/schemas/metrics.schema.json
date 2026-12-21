@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/metrics",
+  "title": "Structural metrics (metrics.json of a comparison)",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "sdd-amber/metrics"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "comparison": {
+      "type": "string",
+      "pattern": "^A\\d{5,}$"
+    },
+    "variants": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "excluded": {
+            "type": "boolean"
+          },
+          "uncoveredRules": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "components": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "interfaces": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "dependencies": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "fanIn": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "fanOut": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "newComponents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "newInterfaces": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cycles": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "layerViolations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "from",
+                "to"
+              ]
+            }
+          },
+          "scenarios": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "scenarioAverage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "componentsPerRule": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "excludedReason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "invalid",
+                  "knock-out"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "maxFanIn": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "maxFanOut": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "buildEffort": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "anchors": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "K5": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "K6": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "K8": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  }
+                },
+                "required": [
+                  "K5",
+                  "K6",
+                  "K8"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "excluded",
+          "uncoveredRules",
+          "components",
+          "interfaces",
+          "dependencies",
+          "newComponents",
+          "newInterfaces",
+          "cycles",
+          "layerViolations",
+          "scenarios",
+          "scenarioAverage",
+          "componentsPerRule"
+        ]
+      }
+    },
+    "rulesInScope": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "viable": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "briefProblems": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "schemaVersion",
+    "comparison",
+    "variants",
+    "rulesInScope",
+    "scenarios",
+    "viable"
+  ]
+}

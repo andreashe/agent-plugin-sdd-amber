@@ -1,0 +1,323 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/status",
+  "title": "Project status (.amber/status.json, sdd-amber status --json)",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "sdd-amber/status"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "pluginVersion": {
+      "type": "string"
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "blueprint": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string"
+        },
+        "formatVersion": {
+          "type": "integer"
+        },
+        "projectVersion": {
+          "type": "string"
+        },
+        "valid": {
+          "type": "boolean"
+        },
+        "trusted": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "root",
+        "formatVersion",
+        "projectVersion",
+        "valid",
+        "trusted"
+      ]
+    },
+    "nextAction": {
+      "type": "object",
+      "properties": {
+        "who": {
+          "type": "string"
+        },
+        "what": {
+          "type": "string",
+          "enum": [
+            "none",
+            "answer-questions",
+            "run-resolve",
+            "run-implement",
+            "resume-run",
+            "fix-blocked",
+            "run-migrate",
+            "update-plugin",
+            "trust-commands",
+            "fix-validation"
+          ]
+        },
+        "command": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "who",
+        "what"
+      ]
+    },
+    "inbox": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "needs-user",
+            "needs-resolve",
+            "empty",
+            "idle"
+          ]
+        },
+        "questionsUnanswered": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "details": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "state",
+        "questionsUnanswered",
+        "details"
+      ]
+    },
+    "rules": {
+      "type": "object",
+      "properties": {
+        "planned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "implemented": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "shortcut": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "removed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "withoutTest": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "withoutRationale": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "planned",
+        "implemented",
+        "shortcut",
+        "removed",
+        "withoutTest",
+        "withoutRationale"
+      ]
+    },
+    "features": {
+      "type": "object",
+      "properties": {
+        "done": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "partial": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "planned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dropped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "details": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "done",
+        "partial",
+        "planned",
+        "dropped",
+        "details"
+      ]
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "implement",
+              "rebuild"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "running",
+              "paused",
+              "blocked",
+              "done",
+              "aborted"
+            ]
+          },
+          "step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "progress": {
+            "type": "object",
+            "properties": {
+              "done": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "done",
+              "total"
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "details": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "state",
+          "progress",
+          "details"
+        ]
+      }
+    },
+    "lastRuns": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "partial",
+              "blocked",
+              "stopped"
+            ]
+          },
+          "details": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "at",
+          "result",
+          "details"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "schemaVersion",
+    "pluginVersion",
+    "generatedAt",
+    "blueprint",
+    "nextAction",
+    "inbox",
+    "rules",
+    "features",
+    "runs",
+    "lastRuns"
+  ]
+}

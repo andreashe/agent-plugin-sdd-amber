@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/agentcore-response",
+  "title": "Response of the AgentCore reference integration",
+  "type": "object",
+  "properties": {
+    "schema": { "const": "sdd-amber/agentcore-response" },
+    "schemaVersion": { "const": 1 },
+    "action": { "type": "string" },
+    "ok": { "type": "boolean" },
+    "result": { "anyOf": [{ "type": "object" }, { "type": "null" }] },
+    "status": { "anyOf": [{ "type": "object" }, { "type": "null" }] },
+    "progress": { "anyOf": [{ "type": "object" }, { "type": "null" }] },
+    "workspace": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "strategy": { "enum": ["git", "volume"] },
+            "path": { "type": "string" },
+            "commit": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+            "ref": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+            "pushed": { "anyOf": [{ "type": "object" }, { "type": "null" }] }
+          },
+          "required": ["strategy", "path", "commit"]
+        },
+        { "type": "null" }
+      ]
+    },
+    "error": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "schema": { "const": "sdd-amber/error" },
+            "schemaVersion": { "const": 1 },
+            "error": {
+              "type": "object",
+              "properties": {
+                "code": { "type": "string" },
+                "message": { "type": "string" },
+                "ref": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
+              },
+              "required": ["code", "message", "ref"]
+            }
+          },
+          "required": ["schema", "schemaVersion", "error"]
+        },
+        { "type": "null" }
+      ]
+    }
+  },
+  "required": ["schema", "schemaVersion", "action", "ok", "result", "status", "progress", "workspace", "error"],
+  "additionalProperties": false
+}

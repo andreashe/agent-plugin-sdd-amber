@@ -8,30 +8,30 @@ The skill `/sdd-amber:status` shows the state of the blueprint without model rea
 ## Rules
 | ID | Rule | Status | Since | Verify | Decision |
 |---|---|---|---|---|---|
-| status-1 | The skill runs only the `status` command and shows its output unchanged, without further reading. | planned | — | test | — |
+| status-1 | The skill runs only the `status` command and shows its output unchanged, without further reading. | implemented | unreleased | test | — |
 | status-2 | The skill still works when the blueprint's format is outdated. | planned | — | test | — |
-| status-3 | Without an area argument, only the summary table and the list of problems are printed; with `--area <name>` the details of that area are printed. | planned | — | test | — |
-| status-4 | The command can print the same information as JSON. | planned | — | test | — |
-| status-5 | The command never changes any blueprint file except the generated `status.json`. | planned | — | test | — |
-| status-6 | The command that only rewrites `status.json` changes no other file. | planned | — | test | — |
-| status-7 | For every area the status shows the number of rules per status and the number of rules that are verified by review only. | planned | — | test | — |
-| status-8 | The status lists the non-removed rules marked for tests that have no tagged test. | planned | — | test | — |
-| status-9 | The status lists tests that reference unknown rule IDs. | planned | — | test | — |
-| status-10 | The status lists rules marked implemented or shortcut whose tests fail, but only when asked to run the tests and the test command is trusted; in precise mode per rule, in coarse mode as one overall result. | planned | — | test | — |
-| status-11 | The status says which test result mode is active and recommends a test report when only the coarse mode is possible. | planned | — | test | — |
-| status-12 | The status lists superseded decisions that non-removed rules still reference. | planned | — | test | — |
-| status-13 | The status counts per area the rules without a rationale entry and the rules whose reason is not stated. | planned | — | test | — |
-| status-14 | The status warns about spec files longer than 300 lines. | planned | — | test | — |
-| status-15 | The status shows features by computed status (done, partial, planned, dropped) and lists the features that are not done. | planned | — | test | — |
-| status-16 | The status shows the number of architecture decisions, the rules without origin, the open inbox items and the unanswered questions. | planned | — | test | — |
-| status-17 | When area paths are configured, the status lists changed files that belong to no area. | planned | — | test | — |
-| status-18 | The status shows validation errors, the format version, the command trust state, a rebuild or implement run in progress, and the number of implement assumptions. | planned | — | test | — |
-| status-19 | The project overview states one next action out of: none, answer-questions, run-resolve, run-implement, resume-run, fix-blocked, run-migrate, update-plugin, trust-commands, fix-validation. | planned | — | test | — |
-| status-20 | The audit status command prints all features with their computed status, can restrict the output to features that are not done, and can print the live index as JSON. | planned | — | test | — |
+| status-3 | Without an area argument, only the summary table and the list of problems are printed; with `--area <name>` the details of that area are printed. | implemented | unreleased | test | — |
+| status-4 | The command can print the same information as JSON. | implemented | unreleased | test | — |
+| status-5 | The command never changes any blueprint file except the generated `status.json`. | implemented | unreleased | test | — |
+| status-6 | The command that only rewrites `status.json` changes no other file. | implemented | unreleased | test | — |
+| status-7 | For every area the status shows the number of rules per status and the number of rules that are verified by review only. | implemented | unreleased | test | — |
+| status-8 | The status lists the non-removed rules marked for tests that have no tagged test. | implemented | unreleased | test | — |
+| status-9 | The status lists tests that reference unknown rule IDs. | implemented | unreleased | test | — |
+| status-10 | The status lists rules marked implemented or shortcut whose tests fail, but only when asked to run the tests and the test command is trusted; in precise mode per rule, in coarse mode as one overall result. | implemented | unreleased | test | — |
+| status-11 | The status says which test result mode is active and recommends a test report when only the coarse mode is possible. | implemented | unreleased | test | — |
+| status-12 | The status lists superseded decisions that non-removed rules still reference. | implemented | unreleased | test | — |
+| status-13 | The status counts per area the rules without a rationale entry and the rules whose reason is not stated. | implemented | unreleased | test | — |
+| status-14 | The status warns about spec files longer than 300 lines. | implemented | unreleased | test | — |
+| status-15 | The status shows features by computed status (done, partial, planned, dropped) and lists the features that are not done. | implemented | unreleased | test | — |
+| status-16 | The status shows the number of architecture decisions, the rules without origin, the open inbox items and the unanswered questions. | implemented | unreleased | test | — |
+| status-17 | When area paths are configured, the status lists changed files that belong to no area. | implemented | unreleased | test | — |
+| status-18 | The status shows validation errors, the format version, the command trust state, a rebuild or implement run in progress, and the number of implement assumptions. | implemented | unreleased | test | — |
+| status-19 | The project overview states one next action out of: none, answer-questions, run-resolve, run-implement, resume-run, fix-blocked, run-migrate, update-plugin, trust-commands, fix-validation. | implemented | unreleased | test | — |
+| status-20 | The audit status command prints all features with their computed status, can restrict the output to features that are not done, and can print the live index as JSON. | implemented | unreleased | test | — |
 | status-21 | Showing an audit event prints the event together with its computed status. | planned | — | test | — |
-| status-22 | The status of a feature is never stored; it is computed from the current status of the rules of its event and of every feature-change event that relates to it. | planned | — | test | D00034 |
-| status-23 | A feature is done when every non-removed rule is implemented or shortcut, partial when at least one but not all are, planned when none is, and dropped when every rule is removed or a feature-change event drops it. | planned | — | test | — |
-| status-24 | A done feature with at least one shortcut rule is reported as done with shortcuts. | planned | — | test | — |
+| status-22 | The status of a feature is never stored; it is computed from the current status of the rules of its event and of every feature-change event that relates to it. | implemented | unreleased | test | D00034 |
+| status-23 | A feature is done when every non-removed rule is implemented or shortcut, partial when at least one but not all are, planned when none is, and dropped when every rule is removed or a feature-change event drops it. | implemented | unreleased | test | — |
+| status-24 | A done feature with at least one shortcut rule is reported as done with shortcuts. | implemented | unreleased | test | — |
 | status-25 | A rule that was replaced counts through its replacement, found through the decision that removed it. | planned | — | test | — |
 | status-26 | A requirement's status is computed from its rules as done, partial, planned, dropped, or covered when all its rules existed before the request and are implemented. | planned | — | test | — |
 | status-27 | Requirements that existing rules already cover count with those rules. | planned | — | test | — |

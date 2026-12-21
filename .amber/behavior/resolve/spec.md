@@ -8,17 +8,17 @@ The skill `/sdd-amber:resolve` is the only place where inbox content is processe
 ## Rules
 | ID | Rule | Status | Since | Verify | Decision |
 |---|---|---|---|---|---|
-| resolve-1 | At the start of every round, a pending `requests.md` is moved into a new inbox note `request-<date>-<n>.md` of source human and kind note with the text unchanged, and `requests.md` is reset to the template. | planned | — | test | D00010 |
-| resolve-2 | `requests.md` is pending when its content differs from the template after normalizing whitespace, and blank otherwise. | planned | — | test | — |
-| resolve-3 | Taking over a blank `requests.md` changes nothing, and a missing `requests.md` is recreated from the template. | planned | — | test | — |
-| resolve-4 | A blank `requests.md` does not make the inbox non-empty. | planned | — | test | — |
+| resolve-1 | At the start of every round, a pending `requests.md` is moved into a new inbox note `request-<date>-<n>.md` of source human and kind note with the text unchanged, and `requests.md` is reset to the template. | implemented | unreleased | test | D00010 |
+| resolve-2 | `requests.md` is pending when its content differs from the template after normalizing whitespace, and blank otherwise. | implemented | unreleased | test | — |
+| resolve-3 | Taking over a blank `requests.md` changes nothing, and a missing `requests.md` is recreated from the template. | implemented | unreleased | test | — |
+| resolve-4 | A blank `requests.md` does not make the inbox non-empty. | implemented | unreleased | test | — |
 | resolve-5 | One note that contains several features is split into one feature per group of related wishes, each with its own audit event. | planned | — | test | — |
 | resolve-6 | Only `resolve` processes and archives inbox content; other skills only add to it. | planned | — | test | D00010 |
 | resolve-7 | Reading and writing of inbox content is done by a resolver agent, so the main conversation receives only short results. | planned | — | test | — |
 | resolve-8 | Findings and notes are grouped by area and de-duplicated before questions are written. | planned | — | test | — |
-| resolve-9 | New questions are written with a placeholder number and receive their final number from the command `inbox number` right after. | planned | — | test | — |
-| resolve-10 | Question numbers are unique for the whole lifetime of the blueprint and are never reused, also not after archiving. | planned | — | test | — |
-| resolve-11 | Question numbers are allocated only from the blueprint's question counter. | planned | — | test | — |
+| resolve-9 | New questions are written with a placeholder number and receive their final number from the command `inbox number` right after. | implemented | unreleased | test | — |
+| resolve-10 | Question numbers are unique for the whole lifetime of the blueprint and are never reused, also not after archiving. | implemented | unreleased | test | — |
+| resolve-11 | Question numbers are allocated only from the blueprint's question counter. | implemented | unreleased | test | — |
 | resolve-12 | Items classified intended with evidence are bundled into one many-choice question per area, with one option per rule, all suggested; bundles of more than 26 rules are split. | planned | — | test | — |
 | resolve-13 | Rules that are not ticked in a bundle become individual questions in the next round. | planned | — | test | — |
 | resolve-14 | Individual questions are written only for unclear and suspicious items, contradictions between items, preset conflicts and human notes that leave something open. | planned | — | test | — |
@@ -27,12 +27,12 @@ The skill `/sdd-amber:resolve` is the only place where inbox content is processe
 | resolve-17 | Where the interactive question tool is suitable the skill uses it for quick multiple-choice questions and writes the answers into `questions.md` itself; in a non-interactive run it reads the answers file. | planned | — | test | — |
 | resolve-18 | Answered questions are applied per area: rules and their rationale entries are written, decisions are created through the command line, fixed requirements are marked and the overview is updated. | planned | — | test | — |
 | resolve-19 | Rules for behavior that already exists (confirmed items from extraction) are written as implemented with the current project version as `Since` (`unreleased` while it is `0.0.0`), and all new rules otherwise as planned. | planned | — | test | — |
-| resolve-20 | All rules confirmed from extraction in one round are listed in one baseline event. | planned | — | test | — |
+| resolve-20 | All rules confirmed from extraction in one round are listed in one baseline event. | implemented | unreleased | test | — |
 | resolve-21 | After applying, the skill refreshes the indexes, validates the blueprint and archives the processed material. | planned | — | test | — |
-| resolve-22 | Answered questions are removed from `questions.md` and moved to the archive; inbox files whose items are all resolved are moved to `inbox/archive/<date>/`; `questions.md` itself is archived when no question is left. | planned | — | test | — |
-| resolve-23 | Unanswered questions and questions answered with `skip` stay in `questions.md`. | planned | — | test | — |
-| resolve-24 | A question answered with `drop` discards its underlying items without changing the blueprint. | planned | — | test | — |
-| resolve-25 | Nothing in `inbox/archive/` is read by any skill, agent or script. | planned | — | test | — |
+| resolve-22 | Answered questions are removed from `questions.md` and moved to the archive; inbox files whose items are all resolved are moved to `inbox/archive/<date>/`; `questions.md` itself is archived when no question is left. | implemented | unreleased | test | — |
+| resolve-23 | Unanswered questions and questions answered with `skip` stay in `questions.md`. | implemented | unreleased | test | — |
+| resolve-24 | A question answered with `drop` discards its underlying items without changing the blueprint. | implemented | unreleased | test | — |
+| resolve-25 | Nothing in `inbox/archive/` is read by any skill, agent or script. | implemented | unreleased | test | — |
 | resolve-26 | Every request is turned into atomic requirements automatically and without asking the user: split, de-duplicated, rewritten in new words, classified and mapped to rules. | planned | — | test | D00035 |
 | resolve-27 | Notes that describe the same feature become one feature before its requirements are derived. | planned | — | test | — |
 | resolve-28 | A feature is applied only when every point of the readiness check is settled by the request, a default or an answer. | planned | — | test | D00036 |
@@ -44,15 +44,15 @@ The skill `/sdd-amber:resolve` is the only place where inbox content is processe
 | resolve-34 | When the project setting `confirmFeatures` is on, one many-choice question per feature with one option per drafted rule is written before the feature is applied. | planned | — | test | — |
 | resolve-35 | A missing business reason is recorded as not stated and does not cause a question, unless the project setting `requireReasons` is on; then one question per feature asks for it. | planned | — | test | — |
 | resolve-36 | Every reason given in the source is written into the rationale of the affected specs in new words with its full substance. | planned | — | test | — |
-| resolve-37 | Applying a feature writes its rules as planned, creates decision records where a choice was made and creates a feature event with a fresh summary; the user's wording is not copied. | planned | — | test | — |
-| resolve-38 | A note that changes an earlier feature produces a feature-change event that names the earlier event. | planned | — | test | — |
+| resolve-37 | Applying a feature writes its rules as planned, creates decision records where a choice was made and creates a feature event with a fresh summary; the user's wording is not copied. | implemented | unreleased | test | — |
+| resolve-38 | A note that changes an earlier feature produces a feature-change event that names the earlier event. | implemented | unreleased | test | — |
 | resolve-39 | When an architecture trigger applies, the architecture comparison runs during resolve, before anything is built. | planned | — | test | — |
 | resolve-40 | Resolve builds nothing. | planned | — | test | — |
-| resolve-41 | The answer command validates an answer against the question's kind and options, writes the answer line atomically and refreshes the inbox status; an unknown ID or invalid answer changes nothing and exits with code 1. | planned | — | test | — |
-| resolve-42 | One call of the answer command can answer several questions, including many-choice questions with several keys. | planned | — | test | — |
-| resolve-43 | The command to add a note from outside creates an inbox note with a correct header, uses `external` as source unless another is given, and returns the note's reference. | planned | — | test | — |
-| resolve-44 | The inbox status command exits with 0 when the inbox is empty or idle, 10 when the user has to answer questions, 11 when `resolve` should run, and 2 when it could not run. | planned | — | test | — |
-| resolve-45 | The archive command moves given files to `inbox/archive/<date>/` and moves answered questions out of `questions.md`. | planned | — | test | — |
+| resolve-41 | The answer command validates an answer against the question's kind and options, writes the answer line atomically and refreshes the inbox status; an unknown ID or invalid answer changes nothing and exits with code 1. | implemented | unreleased | test | — |
+| resolve-42 | One call of the answer command can answer several questions, including many-choice questions with several keys. | implemented | unreleased | test | — |
+| resolve-43 | The command to add a note from outside creates an inbox note with a correct header, uses `external` as source unless another is given, and returns the note's reference. | implemented | unreleased | test | — |
+| resolve-44 | The inbox status command exits with 0 when the inbox is empty or idle, 10 when the user has to answer questions, 11 when `resolve` should run, and 2 when it could not run. | implemented | unreleased | test | — |
+| resolve-45 | The archive command moves given files to `inbox/archive/<date>/` and moves answered questions out of `questions.md`. | implemented | unreleased | test | — |
 | resolve-46 | Skills ask at most 4 questions per call with 2 to 4 options, headers of at most 12 characters and labels of one to five words, and show longer lists as numbered text. | planned | — | test | D00043 |
 | resolve-47 | A skill never calls the question tool when an answers file is given or the run is headless. | planned | — | test | D00043 |
 | resolve-48 | A refusal of the permission to run `sdd-amber` is reported as an operator error with a clear message. | planned | — | test | D00050 |

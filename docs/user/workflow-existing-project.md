@@ -1,0 +1,91 @@
+# Workflow: existing project
+
+Use this when code already exists and was written without sdd-amber. The goal is a blueprint that records what the software should do, without inheriting its accidents.
+
+## Overview
+
+```
+init → presets → extract → resolve (questions) → resolve (apply) → develop
+```
+
+## Step 1: init and presets
+
+```
+/sdd-amber:init
+/sdd-amber:presets docs-split
+```
+
+`init` looks at your project files (it does not run anything) and proposes areas based on the folder structure and `detect` results. You confirm. See [workflow-new-project.md](workflow-new-project.md) for the details of both steps.
+
+## Step 2: extract
+
+```
+/sdd-amber:extract
+```
+
+Before it starts, `extract` shows:
+
+- the number of chunks and the estimated input tokens, and the model (`models.extract`, default `haiku`). With more than 20 chunks it asks for confirmation.
+- a question about your session history. Claude Code keeps your past conversations under `~/.claude/projects/`. Your own past instructions are the most reliable source of fixed requirements ("the export must use format XYZ"). The skill extracts only your messages, masks values that look like credentials, and writes them to `.amber/.state/history/` (never committed). Say no, or use `--no-history`, to skip this source.
+- a warning: Claude Code deletes old sessions after `cleanupPeriodDays` (30 by default). Raise it in `~/.claude/settings.json` (for example to `365`) before you extract, if you want older history. See [configuration.md](configuration.md#cleanupperioddays).
+
+Then it:
+
+1. inventories the repository (`git ls-files` when it is a git repository; otherwise a directory walk) and writes `inbox/extract-plan.md`, a table of chunks.
+2. proposes the areas and creates missing ones.
+3. starts one extractor agent per chunk, at most four at the same time. Each agent writes `inbox/extract-<chunk>.md`. You only see short results.
+
+Every finding is classified as:
+
+| Class | Meaning |
+|---|---|
+| intended | There is evidence: your instruction, a comment, a test, documentation. |
+| unclear | Plausible, but no evidence. |
+| suspicious | Looks accidental, a workaround or a bug. |
+
+Nothing is written into a spec yet.
+
+You can run `extract fees` for one area. A later run processes only new or changed chunks, and it also continues an interrupted run.
+
+## Step 3: resolve
+
+```
+/sdd-amber:resolve
+```
+
+`resolve` groups the findings per area, merges duplicates and writes questions into `.amber/inbox/questions.md`. A question looks like this (from the example):
+
+```
+## Q1 [events] Should a member be told when they move up from the waiting list?
+- Select: one
+- Context: events-5 moves the first waiting member up when a participant cancels (D00008). The decision does not say whether the member is informed.
+- Options:
+  - a: no notice, the board tells the member by hand
+  - b: a line is printed by the cancel command
+  - c: a mail is sent
+- Suggested: b
+- Answer:
+```
+
+Answer by editing the `Answer:` line (`b`; several keys for `Select: many`; free text for `Select: text`). Or let Claude ask the quick ones interactively. Other answers: `skip` defers the question, `drop` discards its items.
+
+Run `/sdd-amber:resolve` again. It writes the confirmed rules into the specs. Rules that describe existing behavior get the status `implemented`. They show up in `status` as "no test" until a tagged test exists. Decisions are recorded, and one `baseline` event lists everything accepted in the round.
+
+Repeat until `sdd-amber inbox status` says the inbox is empty or `status` says nothing is left to do.
+
+## Step 4: close the gaps
+
+`status` lists rules without a tagged test. Ask Claude to write the tests, tagged with the rule IDs. Suspicious findings you accepted as deliberate become `shortcut` rules with a decision. Findings you rejected disappear.
+
+## Step 5: develop
+
+Continue with [workflow-daily-development.md](workflow-daily-development.md).
+
+## Cost and time
+
+Chunk size is `extract.chunkTokens` (default 50,000 tokens). A repository of 500,000 tokens makes about ten chunks. Use a cheap model for extraction. Use `resolve` with a mid-tier model. See [configuration.md](configuration.md#models-and-cost).
+
+## Common problems
+
+- Extract finds too much: see [troubleshooting.md](troubleshooting.md#extract-finds-too-much).
+- You get hundreds of questions: `resolve` asks at most 25 new questions per round. Answer them and run it again.

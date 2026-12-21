@@ -1,0 +1,8 @@
+{
+  "description": "Bank export for 2026: a child, adults, a late joiner, a member who left in 2025 and a member without IBAN.",
+  "rules": ["fees-F1", "fees-9"],
+  "input": "input.csv",
+  "expected": "expected.xml",
+  "compare": "text",
+  "args": { "format": "xyz", "year": 2026 }
+}

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/trust",
+  "title": "Command trust (sdd-amber trust --json)",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "sdd-amber/trust"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "trusted": {
+      "type": "boolean"
+    },
+    "configured": {
+      "type": "boolean"
+    },
+    "hash": {
+      "type": "string"
+    },
+    "storedHash": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "commands": {
+      "type": "object"
+    },
+    "stored": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema",
+    "schemaVersion",
+    "trusted",
+    "configured",
+    "hash",
+    "storedHash",
+    "commands",
+    "stored"
+  ]
+}

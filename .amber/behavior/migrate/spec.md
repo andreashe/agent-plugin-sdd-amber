@@ -8,14 +8,14 @@ The skill `/sdd-amber:migrate` brings a blueprint written in an older format up 
 ## Rules
 | ID | Rule | Status | Since | Verify | Decision |
 |---|---|---|---|---|---|
-| migrate-1 | Before changing anything the command copies `.amber/` (without `.state/` and `inbox/archive/`) to `.amber/.state/backup-<timestamp>/` and prints that path. | planned | — | test | — |
-| migrate-2 | A dry run prints the planned changes and writes nothing. | planned | — | test | — |
-| migrate-3 | Migration steps are applied in order, one per format version, and the changes are reported. | planned | — | test | — |
-| migrate-4 | Anything ambiguous is written to `inbox/migrate-<date>.md` instead of being guessed. | planned | — | test | — |
-| migrate-5 | When the blueprint's format version is higher than the plugin supports, the command stops and says the plugin must be updated, and every skill stops likewise. | planned | — | test | — |
+| migrate-1 | Before changing anything the command copies `.amber/` (without `.state/` and `inbox/archive/`) to `.amber/.state/backup-<timestamp>/` and prints that path. | implemented | unreleased | test | — |
+| migrate-2 | A dry run prints the planned changes and writes nothing. | implemented | unreleased | test | — |
+| migrate-3 | Migration steps are applied in order, one per format version, and the changes are reported. | implemented | unreleased | test | — |
+| migrate-4 | Anything ambiguous is written to `inbox/migrate-<date>.md` instead of being guessed. | implemented | unreleased | test | — |
+| migrate-5 | When the blueprint's format version is higher than the plugin supports, the command stops and says the plugin must be updated, and every skill stops likewise. | implemented | unreleased | test | — |
 | migrate-6 | When the blueprint's format version is lower, every skill except `migrate` and `status` stops and points to `/sdd-amber:migrate`. | planned | — | test | — |
-| migrate-7 | The managed block of `.amber/README.md` is replaced when the plugin ships a newer rulebook, even if the format version is unchanged, and the rest of the file stays untouched. | planned | — | test | — |
-| migrate-8 | The first release contains the migration framework with no steps, proven by a test with a synthetic version-0 fixture. | planned | — | test | — |
+| migrate-7 | The managed block of `.amber/README.md` is replaced when the plugin ships a newer rulebook, even if the format version is unchanged, and the rest of the file stays untouched. | implemented | unreleased | test | — |
+| migrate-8 | The first release contains the migration framework with no steps, proven by a test with a synthetic version-0 fixture. | implemented | unreleased | test | — |
 | migrate-9 | The session start line mentions an outdated format. | planned | — | test | — |
 
 ## Fixed requirements

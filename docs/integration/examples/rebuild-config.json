@@ -1,0 +1,16 @@
+{
+  "schema": "sdd-amber/rebuild-config",
+  "schemaVersion": 1,
+  "layers": { "design": "keep", "tech": "free", "copy": "keep", "operations": "keep", "docs": "keep", "linting": "keep" },
+  "models": { "architect": "opus", "judge": "opus", "tests": "sonnet", "implement": "sonnet", "verify": "sonnet", "review": "sonnet" },
+  "options": {
+    "source": ".",
+    "oldCode": "reference-only",
+    "target": "../club-v2",
+    "pauseAfterArchitect": true,
+    "reviewAtEnd": true,
+    "shortcuts": "keep",
+    "inboxOverride": true
+  },
+  "buildOrder": ["data", "members", "fees", "events", "api", "integrations"]
+}

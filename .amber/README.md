@@ -77,12 +77,12 @@ Areas (`behavior/<area>/spec.md`):
 - `api` – The command-line contract, machine interface, JSON documents and the hook input and output contract.
 - `integrations` – External things the plugin uses: Claude Code mechanics, read-only git, Python, project commands.
 Layers (`layers/<layer>/spec.md`):
-- `design` – How things look; for the plugin only the plain-text output form.
-- `tech` – Language, platforms, structure and the reasons for them (the architecture decisions).
-- `copy` – Language, tone and wording of messages and documentation.
-- `operations` – Distribution, versioning and release checks.
-- `docs` – Rules for how the documentation in `docs/` is structured.
-- `linting` – Linter, formatter and static-analysis rules and the current tools.
+- `design` – Not applicable in the visual sense: the plugin has no graphical interface.
+- `tech` – The language, structure and platform choices of the plugin and the reasons for them.
+- `copy` – Language, tone and wording of everything people read: skill texts, messages, documentation.
+- `operations` – How the plugin is distributed, versioned and tested for release.
+- `docs` – Rules for how the plugin's documentation is structured.
+- `linting` – Language-independent quality rules for the plugin's code and the tools currently chosen for them.
 <!-- amber:generated:end -->
 
 ## Project-specific rules

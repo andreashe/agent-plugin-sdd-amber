@@ -8,7 +8,7 @@ The language, structure and platform choices of the plugin and the reasons for t
 ## Rules
 | ID | Rule | Status | Since | Verify | Decision |
 |---|---|---|---|---|---|
-| tech-1 | All plugin logic is written in Python 3.9 or newer using only the standard library. | planned | — | test | D00013 |
+| tech-1 | All plugin logic is written in Python 3.9 or newer using only the standard library. | implemented | unreleased | test | D00013 |
 | tech-2 | The plugin has no third-party dependency, no installation step and no network access. | planned | — | test | — |
 | tech-3 | All logic lives in one Python package that is exposed through one command-line program with subcommands. | planned | — | test | D00014 |
 | tech-4 | Skills call the bare command `sdd-amber`, hooks call the launcher by its quoted absolute plugin path, and agent prompts use the absolute launcher path. | planned | — | test | D00014, D00044 |
@@ -17,9 +17,9 @@ The language, structure and platform choices of the plugin and the reasons for t
 | tech-7 | A skeleton of the blueprint for `init` lives in `templates/blueprint/`, never in a folder named `.amber`, and JSON Schemas live in `templates/schemas/`. | planned | — | test | — |
 | tech-8 | macOS, Linux, WSL and native Windows with Git Bash are supported and tested; native Windows without Git Bash is unsupported and harmless. | planned | — | test | D00015 |
 | tech-9 | Tests cover paths with spaces and non-ASCII characters. | planned | — | test | — |
-| tech-10 | Python 3.9 syntax and library features are the upper bound for plugin code. | planned | — | test | — |
-| tech-11 | The plugin's tests are written with the standard `unittest` module and run by `python tests/run.py`, which writes a JUnit XML report to `tests/reports/junit.xml`. | planned | — | test | D00017 |
-| tech-12 | Test names carry the ID of the rule they verify in square brackets. | planned | — | test | — |
+| tech-10 | Python 3.9 syntax and library features are the upper bound for plugin code. | implemented | unreleased | test | — |
+| tech-11 | The plugin's tests are written with the standard `unittest` module and run by `python tests/run.py`, which writes a JUnit XML report to `tests/reports/junit.xml`. | implemented | unreleased | test | D00017 |
+| tech-12 | Test names carry the ID of the rule they verify in square brackets. | implemented | unreleased | test | — |
 | tech-13 | Tests for the command line, the hooks and the launcher need neither network nor a model. | planned | — | test | — |
 | tech-14 | No skill or agent file contains a model name; models come from the configuration and are passed per agent call, and agent files declare `model: inherit`. | planned | — | test | D00021 |
 | tech-15 | No skill uses `context: fork`, and no agent is asked to put a question to the user. | planned | — | test | D00022 |

@@ -8,54 +8,54 @@ The skill `/sdd-amber:rebuild` runs in the target directory and rebuilds the sof
 ## Rules
 | ID | Rule | Status | Since | Verify | Decision |
 |---|---|---|---|---|---|
-| rebuild-1 | The rebuild's current step, attempts and status are held in `.amber/rebuild-state.json`; only the command line moves the state. | planned | — | test | D00027 |
-| rebuild-2 | The skill loop only asks for the next step, starts the named agent with the named model, and asks the command line to advance. | planned | — | test | — |
+| rebuild-1 | The rebuild's current step, attempts and status are held in `.amber/rebuild-state.json`; only the command line moves the state. | implemented | unreleased | test | D00027 |
+| rebuild-2 | The skill loop only asks for the next step, starts the named agent with the named model, and asks the command line to advance. | implemented | unreleased | test | — |
 | rebuild-3 | The main conversation does no rebuild work. | planned | — | test | — |
-| rebuild-4 | The first request for the next step creates the state from `rebuild.md`. | planned | — | test | — |
-| rebuild-5 | A rebuild that is interrupted is resumed by starting the skill again in the target directory and continues at the recorded step. | planned | — | test | — |
-| rebuild-6 | The step order is: setup, architecture variants, judging passes, architecture, optional pause, skeleton, per area tests red then code green, refactor, verification, optional review, documentation, done. | planned | — | test | — |
-| rebuild-7 | When a step's gate fails, the failure output is handed to the agent in the next attempt and the attempt counter increases. | planned | — | test | — |
-| rebuild-8 | After the configured number of failed attempts (default 3) a step is blocked. | planned | — | test | — |
-| rebuild-9 | A blocked code-green step leaves that area's remaining items unchecked and the run continues with the next area; any other blocked step stops the run with status blocked. | planned | — | test | — |
-| rebuild-10 | Restarting after a blocked stop resumes at the blocked step with the attempt counter reset. | planned | — | test | — |
-| rebuild-11 | The rebuild can be paused and resumed from the command line. | planned | — | test | — |
-| rebuild-12 | The rebuild asks no question except at the optional pause after architecture. | planned | — | test | — |
-| rebuild-13 | The setup step generates `rebuild-progress.md` listing every rule and fixed requirement of every area in build order, every API operation, every golden case and every rule of layers kept, each with an empty checkbox and its check type. | planned | — | test | — |
-| rebuild-14 | In the setup step a self-test asks to write `.amber/.guard-canary`; the setup gate fails and the run stops with an explanation when that file exists afterwards. | planned | — | test | — |
-| rebuild-15 | The setup gate also requires that validation passes and `rebuild.md` is complete. | planned | — | test | — |
-| rebuild-16 | The architecture variants comparison runs when the technology layer is set to free, and otherwise only when filling a gap meets an architecture trigger. | planned | — | test | D00032 |
-| rebuild-17 | The architecture step writes technology rules and decision records into the technology layer, rewrites free layers to the new truth (old rules removed, old decisions superseded, nothing deleted) and sets paths, test and lint settings, a JUnit test report and the protected test-configuration files in `amber.json`. | planned | — | test | — |
-| rebuild-18 | The architecture gate requires at least one non-removed technology rule, the settings above, and passing validation; on passing, command trust is recorded for the new commands. | planned | — | test | — |
-| rebuild-19 | When pause after architecture is on, the run becomes paused with a summary of the technology, module mapping, data migration plan and configured commands, and the user continues by starting the skill again. | planned | — | test | — |
-| rebuild-20 | The skeleton gate requires that running the test command produces a parseable JUnit report at the configured path, ignoring the exit code; on passing, hashes of the protected files and the test-related settings are stored and protected from then on. | planned | — | test | — |
-| rebuild-21 | The tests-red gate requires every non-removed rule and fixed requirement of the area that is verified by tests to have at least one tagged test. | planned | — | test | D00028, D00003 |
-| rebuild-22 | The tests-red gate requires that no tagged test of the area is reported as passed after the test run, where a failing, erroring or build-failing test counts as red. | planned | — | test | D00028 |
-| rebuild-23 | The tests-red gate requires that no tagged test of an earlier area that passed before fails now. | planned | — | test | — |
-| rebuild-24 | On passing the red gate, a hash of every test file of the area is stored and the files are appended to `.lock-tests`. | planned | — | test | — |
-| rebuild-25 | The code-green gate requires that all tagged tests of the area pass, that no previously passing tagged test fails, and that the hashes of locked test files and protected files are unchanged. | planned | — | test | — |
-| rebuild-26 | A rule's checkbox is ticked only by the command line when all tests tagged with the rule pass, and then the rule's original status is restored in its spec. | planned | — | test | — |
-| rebuild-27 | When the implementer believes a test is wrong, it writes `inbox/rebuild-test-doubt-<area>.md` and moves on without changing the test. | planned | — | test | — |
-| rebuild-28 | The refactor gate requires all previously ticked tests to pass, unchanged hashes, and success of the project-wide lint command if configured. | planned | — | test | — |
-| rebuild-29 | A rebuild always uses precise test results. | planned | — | test | — |
-| rebuild-30 | The verifier checks every rule verified by review, every rule of kept layers and every fixed requirement and writes a verdict of pass, fail or unverified with a one-line reason and evidence per item. | planned | — | test | — |
-| rebuild-31 | The verification step runs these hard checks: all rules verified by tests have passing tests; test hashes are unchanged since each area's red phase; protected test configuration is unchanged; the API contract matches the exposed API; golden cases produce the expected outputs; every fixed requirement has a passing test or a pass verdict; review verdicts; open test-doubt items and blocked areas; and the source's open inbox items when `inbox-override` is yes. | planned | — | test | — |
-| rebuild-32 | The verification result is passed when every item is checked and passes, passed-with-unverified when nothing failed but some items could not be checked mechanically, and failed when at least one item fails; the first line of the report states it. | planned | — | test | — |
-| rebuild-33 | A failed verification counts as a failed attempt, and the implementer receives the list of failures for a repair before verification runs again. | planned | — | test | — |
-| rebuild-34 | The documentation and review steps start only after a verification result of passed or passed-with-unverified. | planned | — | test | — |
-| rebuild-35 | The review step passes when a review report from this run exists in the inbox. | planned | — | test | — |
-| rebuild-36 | The documentation step generates the documentation and the root `README.md` according to the documentation layer and always writes `inbox/rebuild-assumptions-<date>.md`; its gate requires that file, the `README.md`, passing tests and unchanged hashes. | planned | — | test | — |
+| rebuild-4 | The first request for the next step creates the state from `rebuild.md`. | implemented | unreleased | test | — |
+| rebuild-5 | A rebuild that is interrupted is resumed by starting the skill again in the target directory and continues at the recorded step. | implemented | unreleased | test | — |
+| rebuild-6 | The step order is: setup, architecture variants, judging passes, architecture, optional pause, skeleton, per area tests red then code green, refactor, verification, optional review, documentation, done. | implemented | unreleased | test | — |
+| rebuild-7 | When a step's gate fails, the failure output is handed to the agent in the next attempt and the attempt counter increases. | implemented | unreleased | test | — |
+| rebuild-8 | After the configured number of failed attempts (default 3) a step is blocked. | implemented | unreleased | test | — |
+| rebuild-9 | A blocked code-green step leaves that area's remaining items unchecked and the run continues with the next area; any other blocked step stops the run with status blocked. | implemented | unreleased | test | — |
+| rebuild-10 | Restarting after a blocked stop resumes at the blocked step with the attempt counter reset. | implemented | unreleased | test | — |
+| rebuild-11 | The rebuild can be paused and resumed from the command line. | implemented | unreleased | test | — |
+| rebuild-12 | The rebuild asks no question except at the optional pause after architecture. | implemented | unreleased | test | — |
+| rebuild-13 | The setup step generates `rebuild-progress.md` listing every rule and fixed requirement of every area in build order, every API operation, every golden case and every rule of layers kept, each with an empty checkbox and its check type. | implemented | unreleased | test | — |
+| rebuild-14 | In the setup step a self-test asks to write `.amber/.guard-canary`; the setup gate fails and the run stops with an explanation when that file exists afterwards. | implemented | unreleased | test | — |
+| rebuild-15 | The setup gate also requires that validation passes and `rebuild.md` is complete. | implemented | unreleased | test | — |
+| rebuild-16 | The architecture variants comparison runs when the technology layer is set to free, and otherwise only when filling a gap meets an architecture trigger. | implemented | unreleased | test | D00032 |
+| rebuild-17 | The architecture step writes technology rules and decision records into the technology layer, rewrites free layers to the new truth (old rules removed, old decisions superseded, nothing deleted) and sets paths, test and lint settings, a JUnit test report and the protected test-configuration files in `amber.json`. | implemented | unreleased | test | — |
+| rebuild-18 | The architecture gate requires at least one non-removed technology rule, the settings above, and passing validation; on passing, command trust is recorded for the new commands. | implemented | unreleased | test | — |
+| rebuild-19 | When pause after architecture is on, the run becomes paused with a summary of the technology, module mapping, data migration plan and configured commands, and the user continues by starting the skill again. | implemented | unreleased | test | — |
+| rebuild-20 | The skeleton gate requires that running the test command produces a parseable JUnit report at the configured path, ignoring the exit code; on passing, hashes of the protected files and the test-related settings are stored and protected from then on. | implemented | unreleased | test | — |
+| rebuild-21 | The tests-red gate requires every non-removed rule and fixed requirement of the area that is verified by tests to have at least one tagged test. | implemented | unreleased | test | D00028, D00003 |
+| rebuild-22 | The tests-red gate requires that no tagged test of the area is reported as passed after the test run, where a failing, erroring or build-failing test counts as red. | implemented | unreleased | test | D00028 |
+| rebuild-23 | The tests-red gate requires that no tagged test of an earlier area that passed before fails now. | implemented | unreleased | test | — |
+| rebuild-24 | On passing the red gate, a hash of every test file of the area is stored and the files are appended to `.lock-tests`. | implemented | unreleased | test | — |
+| rebuild-25 | The code-green gate requires that all tagged tests of the area pass, that no previously passing tagged test fails, and that the hashes of locked test files and protected files are unchanged. | implemented | unreleased | test | — |
+| rebuild-26 | A rule's checkbox is ticked only by the command line when all tests tagged with the rule pass, and then the rule's original status is restored in its spec. | implemented | unreleased | test | — |
+| rebuild-27 | When the implementer believes a test is wrong, it writes `inbox/rebuild-test-doubt-<area>.md` and moves on without changing the test. | implemented | unreleased | test | — |
+| rebuild-28 | The refactor gate requires all previously ticked tests to pass, unchanged hashes, and success of the project-wide lint command if configured. | implemented | unreleased | test | — |
+| rebuild-29 | A rebuild always uses precise test results. | implemented | unreleased | test | — |
+| rebuild-30 | The verifier checks every rule verified by review, every rule of kept layers and every fixed requirement and writes a verdict of pass, fail or unverified with a one-line reason and evidence per item. | implemented | unreleased | test | — |
+| rebuild-31 | The verification step runs these hard checks: all rules verified by tests have passing tests; test hashes are unchanged since each area's red phase; protected test configuration is unchanged; the API contract matches the exposed API; golden cases produce the expected outputs; every fixed requirement has a passing test or a pass verdict; review verdicts; open test-doubt items and blocked areas; and the source's open inbox items when `inbox-override` is yes. | implemented | unreleased | test | — |
+| rebuild-32 | The verification result is passed when every item is checked and passes, passed-with-unverified when nothing failed but some items could not be checked mechanically, and failed when at least one item fails; the first line of the report states it. | implemented | unreleased | test | — |
+| rebuild-33 | A failed verification counts as a failed attempt, and the implementer receives the list of failures for a repair before verification runs again. | implemented | unreleased | test | — |
+| rebuild-34 | The documentation and review steps start only after a verification result of passed or passed-with-unverified. | implemented | unreleased | test | — |
+| rebuild-35 | The review step passes when a review report from this run exists in the inbox. | implemented | unreleased | test | — |
+| rebuild-36 | The documentation step generates the documentation and the root `README.md` according to the documentation layer and always writes `inbox/rebuild-assumptions-<date>.md`; its gate requires that file, the `README.md`, passing tests and unchanged hashes. | implemented | unreleased | test | — |
 | rebuild-37 | With old code set to reference-only, only the architect agent may read files under the source path; with none nobody may; nobody may ever write there. | planned | — | test | D00030 |
-| rebuild-38 | When the rebuild finishes the command line creates a rebuild audit event with source path and version, layer choices, models, verification result and a link to the report, sets the status to done and removes `.lock-tests`. | planned | — | test | — |
-| rebuild-39 | The state, progress and verdict files of a finished rebuild stay as a record, and the clean command moves them to the archive. | planned | — | test | — |
+| rebuild-38 | When the rebuild finishes the command line creates a rebuild audit event with source path and version, layer choices, models, verification result and a link to the report, sets the status to done and removes `.lock-tests`. | implemented | unreleased | test | — |
+| rebuild-39 | The state, progress and verdict files of a finished rebuild stay as a record, and the clean command moves them to the archive. | implemented | unreleased | test | — |
 | rebuild-40 | The orchestrator's final summary states the verification result, points to the report and tells the user to run `/sdd-amber:resolve`. | planned | — | test | — |
-| rebuild-41 | `.amber/progress.json` is written atomically by the command line at every state change of a run: start, next, advance, pause, resume and abort, and when the stop hook pauses a run. | planned | — | test | D00040 |
-| rebuild-42 | The phase list has the same fixed phase IDs and order in every project, and phases a run does not use are listed as skipped. | planned | — | test | — |
-| rebuild-43 | The list of steps is complete from the start of a run, so the step total does not change, except that a repair attempt adds a step. | planned | — | test | — |
-| rebuild-44 | Percentages are whole numbers from 0 to 100 computed from finished steps and from completed rules in scope. | planned | — | test | — |
-| rebuild-45 | Step durations are measured between starting and finishing a step in whole seconds and exclude time spent paused. | planned | — | test | — |
-| rebuild-46 | The estimate of remaining time is the number of remaining steps times the median duration of finished steps of the same phase, from this run or from earlier runs of the project, with a confidence of low, medium or high; without any basis the estimate is null. | planned | — | test | — |
-| rebuild-47 | A run is reported as stalled by the status command when it is running but its last update is older than the longest step duration plus 15 minutes. | planned | — | test | — |
-| rebuild-48 | For more than 2,000 rules the list of rules is omitted from the file and marked as omitted, while the counts remain. | planned | — | test | — |
+| rebuild-41 | `.amber/progress.json` is written atomically by the command line at every state change of a run: start, next, advance, pause, resume and abort, and when the stop hook pauses a run. | implemented | unreleased | test | D00040 |
+| rebuild-42 | The phase list has the same fixed phase IDs and order in every project, and phases a run does not use are listed as skipped. | implemented | unreleased | test | — |
+| rebuild-43 | The list of steps is complete from the start of a run, so the step total does not change, except that a repair attempt adds a step. | implemented | unreleased | test | — |
+| rebuild-44 | Percentages are whole numbers from 0 to 100 computed from finished steps and from completed rules in scope. | implemented | unreleased | test | — |
+| rebuild-45 | Step durations are measured between starting and finishing a step in whole seconds and exclude time spent paused. | implemented | unreleased | test | — |
+| rebuild-46 | The estimate of remaining time is the number of remaining steps times the median duration of finished steps of the same phase, from this run or from earlier runs of the project, with a confidence of low, medium or high; without any basis the estimate is null. | implemented | unreleased | test | — |
+| rebuild-47 | A run is reported as stalled by the status command when it is running but its last update is older than the longest step duration plus 15 minutes. | implemented | unreleased | test | — |
+| rebuild-48 | For more than 2,000 rules the list of rules is omitted from the file and marked as omitted, while the counts remain. | implemented | unreleased | test | — |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -63,8 +63,8 @@ Explicitly demanded by the user. A rebuild must keep these EXACTLY.
 | ID | Requirement | Status | Since | Verify | Source |
 |---|---|---|---|---|---|
 | rebuild-F1 | The skill is named `rebuild`, is started as `/sdd-amber:rebuild`, can be started only by the user, and takes no argument. | planned | — | test | build-instructions-v2.md section 5.0 and 5.10 |
-| rebuild-F2 | A rebuild is not finished while any check fails, regardless of what the model claims. | planned | — | test | build-instructions-v2.md section 5.10.2 |
-| rebuild-F3 | The phase IDs of `progress.json` are exactly: setup, arch-variants, arch-judge, architecture, pause, skeleton, red, green, promote, refactor, verify, review, docs, done. | planned | — | test | build-instructions-v2.md section 8.6.1 |
+| rebuild-F2 | A rebuild is not finished while any check fails, regardless of what the model claims. | implemented | unreleased | test | build-instructions-v2.md section 5.10.2 |
+| rebuild-F3 | The phase IDs of `progress.json` are exactly: setup, arch-variants, arch-judge, architecture, pause, skeleton, red, green, promote, refactor, verify, review, docs, done. | implemented | unreleased | test | build-instructions-v2.md section 8.6.1 |
 
 ## Rationale
 Why the rules exist: the business reason behind them. One entry per reason; an entry may cover several rules.

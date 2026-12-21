@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/history-extract",
+  "title": "sdd-amber history-extract --json",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "sdd-amber/history-extract"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "foundBy": {
+      "type": "string",
+      "enum": [
+        "explicit",
+        "session",
+        "encoded-folder",
+        "search-by-cwd"
+      ]
+    },
+    "transcripts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "counts": {
+      "type": "object",
+      "properties": {
+        "records": {
+          "type": "integer"
+        },
+        "interpreted": {
+          "type": "integer"
+        },
+        "kept": {
+          "type": "integer"
+        },
+        "unreadable": {
+          "type": "integer"
+        },
+        "notUser": {
+          "type": "integer"
+        },
+        "toolResult": {
+          "type": "integer"
+        },
+        "subagent": {
+          "type": "integer"
+        },
+        "injected": {
+          "type": "integer"
+        },
+        "empty": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "records",
+        "interpreted",
+        "kept",
+        "unreadable"
+      ]
+    },
+    "messages": {
+      "type": "integer"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "result": {
+      "type": "string",
+      "enum": [
+        "ok",
+        "unverified"
+      ]
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "schemaVersion",
+    "foundBy",
+    "transcripts",
+    "counts",
+    "messages",
+    "files",
+    "result",
+    "reason"
+  ]
+}

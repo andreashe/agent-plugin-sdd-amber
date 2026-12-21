@@ -1,0 +1,335 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/inbox-status",
+  "title": "Inbox state (.amber/inbox/status.json, sdd-amber inbox status --json)",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "sdd-amber/inbox-status"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "blueprintRoot": {
+      "type": "string"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "needs-user",
+        "needs-resolve",
+        "empty",
+        "idle"
+      ]
+    },
+    "counts": {
+      "type": "object",
+      "properties": {
+        "questionsUnanswered": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "questionsAnswered": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "questionsInvalid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "questionsSkipped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "itemsUnprocessed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "requestsPending": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "questionsUnanswered",
+        "questionsAnswered",
+        "questionsInvalid",
+        "questionsSkipped",
+        "itemsUnprocessed",
+        "requestsPending"
+      ]
+    },
+    "nextAction": {
+      "type": "object",
+      "properties": {
+        "who": {
+          "type": "string"
+        },
+        "what": {
+          "type": "string",
+          "enum": [
+            "none",
+            "answer-questions",
+            "run-resolve",
+            "run-implement",
+            "resume-run",
+            "fix-blocked",
+            "run-migrate",
+            "update-plugin",
+            "trust-commands",
+            "fix-validation"
+          ]
+        },
+        "command": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "who",
+        "what"
+      ]
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^Q\\d+$"
+          },
+          "area": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "select": {
+            "type": "string",
+            "enum": [
+              "one",
+              "many",
+              "text"
+            ]
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[a-z]$"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "label"
+              ]
+            }
+          },
+          "suggested": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "keys": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "other": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "skip",
+                  "drop"
+                ]
+              }
+            ]
+          },
+          "answerState": {
+            "type": "string",
+            "enum": [
+              "unanswered",
+              "answered",
+              "invalid",
+              "skipped",
+              "dropped"
+            ]
+          },
+          "context": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": "integer"
+                },
+                "anchor": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path"
+              ]
+            }
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "line": {
+                "type": "integer"
+              },
+              "anchor": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path"
+            ]
+          },
+          "answerCommand": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "area",
+          "title",
+          "select",
+          "answer",
+          "answerState"
+        ]
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "human",
+              "extract",
+              "review",
+              "rebuild",
+              "presets",
+              "migrate",
+              "resolve",
+              "hook",
+              "implement",
+              "architect",
+              "external"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "note",
+              "feature",
+              "finding",
+              "question",
+              "report"
+            ]
+          },
+          "areas": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "processed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "path",
+          "source",
+          "kind",
+          "areas",
+          "date",
+          "processed"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "schemaVersion",
+    "generatedAt",
+    "blueprintRoot",
+    "state",
+    "counts",
+    "nextAction",
+    "questions",
+    "items"
+  ]
+}

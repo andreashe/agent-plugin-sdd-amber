@@ -1,0 +1,4 @@
+.state/
+status.json
+progress.json
+inbox/status.json

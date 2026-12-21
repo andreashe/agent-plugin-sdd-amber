@@ -8,30 +8,30 @@ The skill `/sdd-amber:presets` lets a user adopt ready-made practices (a documen
 ## Rules
 | ID | Rule | Status | Since | Verify | Decision |
 |---|---|---|---|---|---|
-| presets-1 | The list of presets combines three sources in this order: user presets in `~/.amber/presets/`, team presets from the local directories named in `presetSources`, and the presets shipped with the plugin. | planned | — | test | — |
-| presets-2 | When the same preset name exists in several sources, the first source in that order is used and the others are shown as shadowed. | planned | — | test | — |
-| presets-3 | The plugin never clones, fetches or downloads a preset. | planned | — | test | — |
-| presets-4 | The list shows for each preset its name, target layer, description, version, source and whether it is already installed, and can be printed as JSON. | planned | — | test | D00023 |
-| presets-5 | Variants of a preset are listed under their base preset. | planned | — | test | — |
+| presets-1 | The list of presets combines three sources in this order: user presets in `~/.amber/presets/`, team presets from the local directories named in `presetSources`, and the presets shipped with the plugin. | implemented | unreleased | test | — |
+| presets-2 | When the same preset name exists in several sources, the first source in that order is used and the others are shown as shadowed. | implemented | unreleased | test | — |
+| presets-3 | The plugin never clones, fetches or downloads a preset. | implemented | unreleased | test | — |
+| presets-4 | The list shows for each preset its name, target layer, description, version, source and whether it is already installed, and can be printed as JSON. | implemented | unreleased | test | D00023 |
+| presets-5 | Variants of a preset are listed under their base preset. | implemented | unreleased | test | — |
 | presets-6 | Preset names given as skill arguments skip the selection question. | planned | — | test | — |
-| presets-7 | When the target layer is empty, installation writes the preset's rules into the layer, creates a decision record 'Adopted from preset <name> v<version>' with origin user, and records the preset as installed in `amber.json`. | planned | — | test | D00024 |
-| presets-8 | When the target layer already has content, installation never overwrites or merges it and writes `inbox/preset-<name>-conflict.md` of kind question describing the differences. | planned | — | test | D00024 |
-| presets-9 | When the same preset in the same version is already installed, installation does nothing. | planned | — | test | — |
-| presets-10 | When the same preset is installed in a different version, installation is treated like a filled layer and writes a conflict file. | planned | — | test | D00024 |
-| presets-11 | Installing a variant while its base or another variant is installed follows the rule for a different installed version. | planned | — | test | — |
-| presets-12 | Running the skill twice with the same selection changes nothing. | planned | — | test | — |
-| presets-13 | A dry run prints what installation would do and writes nothing. | planned | — | test | — |
-| presets-14 | Setup steps and file copies never run without the user's confirmation, and the user sees the exact commands and target paths first. | planned | — | test | — |
-| presets-15 | Setup commands are stored as argument lists, never as shell strings. | planned | — | test | — |
-| presets-16 | A preset never overwrites an existing project file; a conflicting file is reported and skipped. | planned | — | test | — |
-| presets-17 | Settings a preset adds to `amber.json` replace only top-level keys, and existing values are shown to the user before they are replaced. | planned | — | test | — |
-| presets-18 | When a preset's setup depends on the project language, the steps are chosen by the detected language. | planned | — | test | — |
-| presets-19 | A preset without the required fields `name`, `layer`, `version` (semantic version) and `description` is rejected with a message naming the missing field. | planned | — | test | — |
-| presets-20 | The skill can be run at any time, not only directly after `init`. | planned | — | test | — |
-| presets-21 | The plugin ships the presets `docs-split` for the layer `docs` and `linting` for the layer `linting`. | planned | — | test | — |
-| presets-22 | Installing `linting` enables lint on edit, stores lint rules and a project-wide lint command in `amber.json`, and records command trust only after the user confirmed the commands. | planned | — | test | — |
-| presets-23 | When no supported language is detected, installing `linting` still installs the rules, states 'none chosen yet' for the tools and writes an inbox question. | planned | — | test | — |
-| presets-24 | Linting tools are installed as project dev dependencies of the language's package manager, never globally. | planned | — | test | — |
+| presets-7 | When the target layer is empty, installation writes the preset's rules into the layer, creates a decision record 'Adopted from preset <name> v<version>' with origin user, and records the preset as installed in `amber.json`. | implemented | unreleased | test | D00024 |
+| presets-8 | When the target layer already has content, installation never overwrites or merges it and writes `inbox/preset-<name>-conflict.md` of kind question describing the differences. | implemented | unreleased | test | D00024 |
+| presets-9 | When the same preset in the same version is already installed, installation does nothing. | implemented | unreleased | test | — |
+| presets-10 | When the same preset is installed in a different version, installation is treated like a filled layer and writes a conflict file. | implemented | unreleased | test | D00024 |
+| presets-11 | Installing a variant while its base or another variant is installed follows the rule for a different installed version. | implemented | unreleased | test | — |
+| presets-12 | Running the skill twice with the same selection changes nothing. | implemented | unreleased | test | — |
+| presets-13 | A dry run prints what installation would do and writes nothing. | implemented | unreleased | test | — |
+| presets-14 | Setup steps and file copies never run without the user's confirmation, and the user sees the exact commands and target paths first. | implemented | unreleased | test | — |
+| presets-15 | Setup commands are stored as argument lists, never as shell strings. | implemented | unreleased | test | — |
+| presets-16 | A preset never overwrites an existing project file; a conflicting file is reported and skipped. | implemented | unreleased | test | — |
+| presets-17 | Settings a preset adds to `amber.json` replace only top-level keys, and existing values are shown to the user before they are replaced. | implemented | unreleased | test | — |
+| presets-18 | When a preset's setup depends on the project language, the steps are chosen by the detected language. | implemented | unreleased | test | — |
+| presets-19 | A preset without the required fields `name`, `layer`, `version` (semantic version) and `description` is rejected with a message naming the missing field. | implemented | unreleased | test | — |
+| presets-20 | The skill can be run at any time, not only directly after `init`. | implemented | unreleased | test | — |
+| presets-21 | The plugin ships the presets `docs-split` for the layer `docs` and `linting` for the layer `linting`. | implemented | unreleased | test | — |
+| presets-22 | Installing `linting` enables lint on edit, stores lint rules and a project-wide lint command in `amber.json`, and records command trust only after the user confirmed the commands. | implemented | unreleased | test | — |
+| presets-23 | When no supported language is detected, installing `linting` still installs the rules, states 'none chosen yet' for the tools and writes an inbox question. | implemented | unreleased | test | — |
+| presets-24 | Linting tools are installed as project dev dependencies of the language's package manager, never globally. | implemented | unreleased | test | — |
 | presets-25 | Heavy analysis tools are not run on every edit; their findings may be put into the inbox. | planned | — | test | — |
 
 ## Fixed requirements

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/answers-extract",
+  "title": "--answers file of /sdd-amber:extract",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "sdd-amber/answers-extract"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "useHistory": {
+      "type": "boolean"
+    },
+    "areas": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+      }
+    },
+    "confirmCost": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema",
+    "schemaVersion"
+  ]
+}

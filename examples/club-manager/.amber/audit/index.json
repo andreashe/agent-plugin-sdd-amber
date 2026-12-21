@@ -1,0 +1,126 @@
+{
+  "schema": "sdd-amber/audit-index",
+  "schemaVersion": 1,
+  "blueprintRoot": ".",
+  "features": [
+    {
+      "event": "E00002",
+      "title": "Family discount",
+      "date": "2026-12-21",
+      "source": "prompt",
+      "path": ".amber/audit/E00002-feature-family-discount.md",
+      "summary": "A discount for large families on the yearly fee, where children count towards the family size.",
+      "businessReason": {
+        "text": "The club wants to keep large families as members; several families left because the total fee was too high.",
+        "basis": "stated"
+      },
+      "sources": [],
+      "status": "partial",
+      "changes": [],
+      "requirements": [
+        {
+          "id": "E00002.R1",
+          "text": "A family of at least three members receives a 20% reduction of its total yearly fee.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "fees-7"
+          ],
+          "status": "planned",
+          "anchor": "E00002.R1"
+        },
+        {
+          "id": "E00002.R2",
+          "text": "Children are members of the family for this reduction.",
+          "reason": "Families with children are the group that left because of cost.",
+          "from": null,
+          "rules": [
+            "members-4"
+          ],
+          "status": "done",
+          "anchor": "E00002.R2"
+        },
+        {
+          "id": "E00002.R3",
+          "text": "The reduction is calculated after the half-year reduction of members who joined late in the year.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "fees-8"
+          ],
+          "status": "planned",
+          "anchor": "E00002.R3"
+        }
+      ],
+      "rules": [
+        {
+          "id": "fees-7",
+          "status": "planned",
+          "since": "—",
+          "verify": "test",
+          "spec": ".amber/behavior/fees/spec.md",
+          "anchor": "fees-7",
+          "requirements": [
+            "E00002.R1"
+          ],
+          "rationale": "The club wants to keep large families as members; families had left because the total cost was too high."
+        },
+        {
+          "id": "fees-8",
+          "status": "planned",
+          "since": "—",
+          "verify": "test",
+          "spec": ".amber/behavior/fees/spec.md",
+          "anchor": "fees-8",
+          "requirements": [
+            "E00002.R3"
+          ],
+          "rationale": "The club wants to keep large families as members; families had left because the total cost was too high."
+        },
+        {
+          "id": "members-4",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/members/spec.md",
+          "anchor": "members-4",
+          "requirements": [
+            "E00002.R2"
+          ],
+          "rationale": "The club wants to give families with several members a discount and needs a clear definition of a family."
+        }
+      ],
+      "counts": {
+        "implemented": 1,
+        "shortcut": 0,
+        "planned": 2,
+        "removed": 0,
+        "reviewOnly": 0
+      },
+      "decisions": [
+        "D00006"
+      ],
+      "releasedIn": null
+    }
+  ],
+  "architecture": [],
+  "baselines": [
+    {
+      "event": "E00001",
+      "rules": 38,
+      "path": ".amber/audit/E00001-baseline-from-extract.md"
+    }
+  ],
+  "rebuilds": [],
+  "rulesWithoutOrigin": [
+    "events-5"
+  ],
+  "summary": {
+    "features": 1,
+    "done": 0,
+    "partial": 1,
+    "planned": 0,
+    "dropped": 0,
+    "architectureDecisions": 0
+  }
+}

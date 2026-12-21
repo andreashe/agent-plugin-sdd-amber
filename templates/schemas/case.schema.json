@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/case",
+  "title": "Golden case (behavior/<area>/examples/<case>/case.json)",
+  "type": "object",
+  "properties": {
+    "description": {
+      "type": "string"
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "input": {
+      "type": "string"
+    },
+    "expected": {
+      "type": "string"
+    },
+    "compare": {
+      "type": "string",
+      "enum": [
+        "bytes",
+        "text",
+        "json"
+      ]
+    },
+    "args": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "description",
+    "rules"
+  ]
+}

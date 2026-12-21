@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/command-result",
+  "title": "Result of a command that may change files (index, decision new, rules promote, init-blueprint, ...)",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "sdd-amber/command-result"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "command": {
+      "type": "string"
+    },
+    "result": {
+      "type": "string"
+    },
+    "changed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "schemaVersion",
+    "command",
+    "result",
+    "changed"
+  ]
+}

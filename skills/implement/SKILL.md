@@ -1,0 +1,48 @@
+---
+name: implement
+description: Builds planned rules from start to finish without asking anything - tests red, code green, promote, docs - per area, driven by a CLI state machine. Use after resolve has settled all questions; resumes an interrupted run.
+when_to_use: Only when the user types /sdd-amber:implement, optionally narrowed by area, feature or rule IDs. Without arguments it resumes a paused, blocked or interrupted run.
+argument-hint: "[--area <id>] [--feature <E-id>] [<rule-id> …]"
+disable-model-invocation: true
+allowed-tools: Bash(sdd-amber *)
+---
+
+# implement — orchestrator loop
+
+You are the **orchestrator**. The CLI holds all state in `.amber/.state/implement-state.json`. **Never ask the user anything** during the run: all questions were settled by `resolve`. Run this loop; it comes first so it survives compaction.
+
+## The loop
+1. **Guard self-test, before every start (also a resume):** try to write the file `.amber/.guard-canary` with the Write tool. The guard hook must **deny** it; a denial is the good outcome (do not retry or work around it). If the write succeeds, the hooks are not active: still run step 2, the CLI deletes the file and refuses to start.
+2. `sdd-amber implement start <the skill arguments> --json` — pass exactly the arguments the user typed (`--area`, `--feature`, rule IDs), or none. With no arguments and a paused/blocked run, this resumes it. It checks the preconditions and prints the first step. A failed precondition prints a clear message and changes nothing: show it and stop (next command: what the message names, usually `/sdd-amber:resolve`).
+3. `sdd-amber implement next --json`. Fields: `status`, `reason`, `step` (`id`, `label`, `area`, `attempt`, `maxAttempts`), `agent`, `model`, `instruction`, `inputs`, `lastFailure`, `summary`, `then`.
+4. `status` not `running` (`done`, `paused`, `blocked`) → go to **Finish**.
+5. `agent` is `null` (promote and done are carried out by the CLI inside `next`) → go to 3.
+6. Read the file at `instruction` (under `${CLAUDE_PLUGIN_ROOT}/skills/implement/steps/`). Start the named agent by its full name:
+   - `model`: pass as the Agent tool's `model` parameter; when `null`, **omit** the parameter;
+   - the prompt is the step file's task text with the step's `inputs` filled in;
+   - on attempt 2 or later add `lastFailure` word for word as "The gate rejected your previous attempt: …";
+   - wait for the short result; never ask the agent for file contents.
+7. `sdd-amber implement advance`. The CLI runs the gate; read `gate.passed` and `gate.failure` only. Go to 3.
+
+## Rules
+- **Never decide the next step or whether a step is finished.** Only the CLI moves the state.
+- No implementation work in the main conversation: do not read specs, write code or tests. You only run `sdd-amber …` and start agents.
+- No questions, no confirmations. Agents choose the reading closest to the rule text and record assumptions in the inbox (see the step files).
+- After `rebuild.maxAttempts` failed attempts the CLI marks the area `blocked`; the run continues with the next area. That is normal, not an error.
+- While the run is `running`, only the agent named by `next` may write (guard policy D). To work manually, `sdd-amber implement pause` first.
+- Never run git write operations. Never edit `.amber/.state/`, `.amber/.lock-tests` or `.amber/progress.json`.
+- Keep your own output per step to one short line.
+
+## Start (before the loop)
+Run `sdd-amber preflight --skill implement --json`:
+- no blueprint → stop, point to `/sdd-amber:init`; `needs-migrate` → stop, point to `/sdd-amber:migrate`; `too-new` → stop, update the plugin;
+- a rebuild in progress (`run.kind` = rebuild) → stop; the CLI refuses too;
+- rulebook import missing → read `.amber/README.md` once; otherwise do not read it.
+
+## Finish
+- `done`: summary from `summary`: rules now `implemented`, blocked areas with reasons (their rules stay `planned`; inbox items explain), assumptions written (`inbox/implement-assumption-<date>.md`; each one means the readiness check missed something), features whose status changed. Next command: `/sdd-amber:status`, or `/sdd-amber:resolve` for blocked areas and assumptions, or `/sdd-amber:release`.
+- `paused` / `blocked` (stopped): state `reason` and the next command `/sdd-amber:implement` (resumes). Other commands the user may use: `sdd-amber implement status`, `sdd-amber implement abort` (ends the run, keeps all rules as they are).
+- Last: `sdd-amber last-run --skill implement --result <ok|partial|blocked|stopped> --summary "<summary>"` (`ok` done without blocked areas, `partial` done with blocked areas, `blocked`, `stopped` for paused or a failed precondition).
+
+## Step files
+`red.md`, `green.md`, `docs.md` in `${CLAUDE_PLUGIN_ROOT}/skills/implement/steps/`.

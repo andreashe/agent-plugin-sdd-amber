@@ -10,3 +10,6 @@
 | D00039 | Everything is readable as versioned JSON with schemas, references use one format, and every step can be driven from outside | accepted | unreleased |
 | D00040 | Build runs publish their progress, phases, durations and an estimate in `progress.json` | accepted | unreleased |
 | D00041 | The reference integration uses the Claude Agent SDK on Amazon Bedrock AgentCore: CLI for deterministic actions, skills through the SDK | accepted | unreleased |
+| D00061 | Skills write their result through the last-run command | accepted | unreleased |
+| D00064 | Checks live in a shared checks package under the api area | accepted | unreleased |
+| D00066 | Fingerprints are stored in the local state folder | accepted | unreleased |

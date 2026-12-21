@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/rebuild-verdicts",
+  "title": "Verdicts of the rebuild verifier (.amber/rebuild-verdicts.json, written by amber-verifier)",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "sdd-amber/rebuild-verdicts"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*-F?[1-9][0-9]*$"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "unverified"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "verdict",
+          "reason"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "schemaVersion",
+    "items"
+  ]
+}

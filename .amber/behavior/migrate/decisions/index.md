@@ -4,3 +4,4 @@
 
 | ID | Title | Status | Version |
 |---|---|---|---|
+| D00068 | A missing migration step blocks the migration | accepted | unreleased |
