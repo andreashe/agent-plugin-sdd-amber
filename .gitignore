@@ -1,0 +1,21 @@
+# JetBrains IDEs (IntelliJ IDEA, PyCharm, WebStorm, Rider, GoLand, CLion, RubyMine, PhpStorm, DataGrip, Android Studio)
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+cmake-build-*/
+.idea_modules/
+.shelf/
+*.ids
+*.xml.bak
+.fleet/
+.run/
+usage.statistics.xml
+httpRequests/
+dataSources/
+dataSources.local.xml
+
+# Planning / todo notes
+TODO*.md
+PLAN*.md
