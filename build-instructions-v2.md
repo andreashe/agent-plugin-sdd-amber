@@ -79,6 +79,7 @@ Check each item, and record the result in `docs/developer/architecture.md` (sect
 | V4 | A bare command from the plugin's `bin/` directory is found by the Bash tool in the main conversation and inside subagents, on every supported platform. | Use the absolute form `"${CLAUDE_PLUGIN_ROOT}/bin/sdd-amber"` in skills and agent prompts. |
 | V5 | The schema of `.claude-plugin/marketplace.json` for a marketplace that contains the plugin in the same repository. | Document `--plugin-dir` as the only local installation method. |
 | V6 | The record format of session transcripts (`*.jsonl`) and the directory-name encoding. | See the defensive rules in section 8.4 (`history-extract`). |
+| V8 | Skills can be started headless with `claude -p "/sdd-amber:<skill> <args>"`, and the run ends with the skill's summary as output; `--output-format json` returns a parseable result. | Document the exact headless invocation that works; if skills cannot be invoked headless, external systems use the CLI for all deterministic actions and start skills only interactively. |
 | V7 | The minimum Claude Code version that provides everything in section 0.1. | State it in `README.md` and `docs/user/configuration.md`; add `engines` to the manifest only if the documentation still supports that field. |
 
 ### 0.3 Supported platforms
@@ -170,7 +171,8 @@ my-project/
     │
     ├── README.md                 ← ALL rules for working with the blueprint (≤ 150 lines)
     ├── amber.json                ← format version + settings (machine-readable)
-    ├── .gitignore                ← exactly two entries: .state/ and inbox/status.json
+    ├── status.json               ← generated project status for other software (section 8.6); never committed
+    ├── .gitignore                ← exactly three entries: .state/, status.json and inbox/status.json
     ├── .state/                   ← local runtime state of hooks and scripts; never committed
     │
     ├── rebuild.md                ← only created by `rebuild-config`
@@ -792,7 +794,7 @@ Rules for the file:
 ### 3.12 `.amber/.state/` (local runtime state)
 
 - Contains only data that can be thrown away at any time: the trust hash, the edit log of the Stop hook, the lint retry counter, extracted session history, backups made by `migrate`.
-- It is ignored by git through `.amber/.gitignore` (content: the two lines `.state/` and `inbox/status.json`). Creating that file is not a git write operation.
+- It is ignored by git through `.amber/.gitignore` (content: the three lines `.state/`, `status.json` and `inbox/status.json`). Creating that file is not a git write operation.
 - Everything else in `.amber/`, including the rebuild files and `.lock-tests`, is meant to be committed by the user, so that an interrupted rebuild can be continued from another clone.
 
 ### 3.13 Format version
@@ -993,16 +995,27 @@ sdd-amber/
 │   │   ├── configuration.md       ← amber.json, models, permissions, hooks
 │   │   ├── faq.md
 │   │   └── troubleshooting.md
-│   └── developer/
+│   ├── developer/
+│   │   ├── index.md
+│   │   ├── architecture.md
+│   │   ├── blueprint-format.md    ← exact file formats, format version
+│   │   ├── hooks.md
+│   │   ├── scripts.md
+│   │   ├── agents.md
+│   │   ├── writing-presets.md
+│   │   ├── testing.md
+│   │   └── contributing.md
+│   └── integration/               ← control by other systems, no human in the loop (section 8.6)
 │       ├── index.md
-│       ├── architecture.md
-│       ├── blueprint-format.md    ← exact file formats, format version
-│       ├── hooks.md
-│       ├── scripts.md
-│       ├── agents.md
-│       ├── writing-presets.md
-│       ├── testing.md
-│       └── contributing.md
+│       ├── overview.md
+│       ├── files.md
+│       ├── references.md
+│       ├── cli.md
+│       ├── headless-skills.md
+│       ├── recipes.md
+│       ├── schemas.md
+│       ├── troubleshooting.md
+│       └── examples/              ← runnable example scripts, tested against examples/club-manager
 ├── skills/
 │   ├── init/SKILL.md
 │   ├── presets/SKILL.md
@@ -1039,7 +1052,7 @@ sdd-amber/
 │   └── sdd_amber/                 ← Python package: the CLI and all hook logic (section 8)
 ├── templates/
 │   ├── blueprint/                 ← skeleton of .amber/ used by init (NOT named .amber)
-│   └── schemas/                   ← JSON Schemas of generated files (inbox-status, audit-index)
+│   └── schemas/                   ← JSON Schemas of every JSON file and every --json output (section 8.6)
 ├── presets/
 │   ├── docs-split/
 │   └── linting/
@@ -1142,7 +1155,8 @@ The skill then acts on the result:
 - Use Claude Code's interactive question tool for choices. Respect its limits (expected: at most 4 questions per call and 2–4 options per question, see V3): ask long lists in several calls, and when a list has more options than fit, show the list as numbered text and ask for the numbers.
 - Free-text input (for example the project description) is asked as a plain question in the conversation, not as multiple choice.
 - **Only the skill itself (the main conversation) asks questions.** Subagents cannot ask; they return open points in their result or write them to the inbox.
-- If the question tool is not available (non-interactive run), use the skill's arguments, otherwise the documented default, and say in the summary which defaults were used. Never invent an answer about *meaning*; write an inbox item instead.
+- If the question tool is not available (non-interactive run, for example started headless by another system, section 8.6), use the skill's arguments, otherwise the documented default, and say in the summary which defaults were used. Never invent an answer about *meaning*; write an inbox item instead. Every skill that asks questions accepts its answers as a JSON file instead (`--answers <path>`, schema per skill in `templates/schemas/`), so another system can run it without a dialog.
+- Every skill ends by writing its machine-readable result to `.amber/.state/last-run/<skill>.json` (section 8.6) in addition to the text summary.
 
 **Subagents.** A skill starts a plugin agent by its full name (`sdd-amber:amber-…`) and passes the configured model as the `model` parameter of the Agent tool call (section 8.5). Every agent returns a short result (section 9); the skill never asks an agent to return file contents.
 
@@ -1408,6 +1422,8 @@ inbox-override:        no
 5. api
 6. integrations
 ```
+
+**Machine use.** `rebuild.md` stays the human-readable file. For other systems: `sdd-amber rebuild config --json` prints it as JSON, and `sdd-amber rebuild config --from <file.json>` writes `rebuild.md` from a JSON document with the same keys (validated against `rebuild-config.schema.json`), after running the same preconditions as the skill. `/sdd-amber:rebuild-config --answers <file.json>` does the same inside Claude Code.
 
 **Creating the target.** After the user confirmed the summary, `sdd-amber rebuild scaffold` creates the target directory and:
 
@@ -1757,7 +1773,7 @@ One hook (`sdd-amber hook pre-tool`) enforces every write and read restriction o
 
 "Write" below means the tools `Write`, `Edit`, `MultiEdit`, `NotebookEdit`. Policies are checked in this order; the first that denies wins.
 
-**A. Script-owned files (always).** Writes are denied to: `.amber/.guard-canary`, `.amber/.state/**`, `.amber/rebuild-state.json`, `.amber/rebuild-progress.md`, `.amber/.lock-tests`, `.amber/inbox/status.json`, `.amber/audit/**` (events are created only by the CLI and are immutable), and every `decisions/index.md`. Reason text names the CLI command to use instead (e.g. "generated file; run `sdd-amber index`").
+**A. Script-owned files (always).** Writes are denied to: `.amber/.guard-canary`, `.amber/.state/**`, `.amber/rebuild-state.json`, `.amber/rebuild-progress.md`, `.amber/.lock-tests`, `.amber/inbox/status.json`, `.amber/status.json`, `.amber/audit/**` (events are created only by the CLI and are immutable), and every `decisions/index.md`. Reason text names the CLI command to use instead (e.g. "generated file; run `sdd-amber index`").
 
 **B. Test protection (if `.amber/.lock-tests` exists and `hooks.testGuard` is not `false`).**
 - `.lock-tests` is a text file with one project-relative path or glob per line. **An empty file locks everything under `testPaths`.**
@@ -1794,7 +1810,7 @@ If a blueprint exists and `hooks.sessionStart` is not `false`: prints **at most 
 
 `sdd-amber: 3 open inbox items (2 unanswered questions) · 4 planned rules · blueprint format outdated, run /sdd-amber:migrate · project commands not trusted, run "sdd-amber trust" · rebuild in progress: 3 green (fees) · implement paused: run /sdd-amber:implement to resume`
 
-It also deletes edit logs older than 7 days from `.amber/.state/` and regenerates `inbox/status.json`. Keep it to one line to save tokens.
+It also deletes edit logs older than 7 days from `.amber/.state/` and regenerates `inbox/status.json` and `.amber/status.json`. Keep it to one line to save tokens.
 
 ### 6.7 `hooks/hooks.json`
 
@@ -1908,7 +1924,7 @@ Warnings:
 - a stale `decisions/index.md` or generated README block (fixed by `sdd-amber index`);
 - `.amber/README.md` above 150 lines; a `spec.md` above 300 lines;
 - a non-removed rule that references a superseded decision;
-- a missing `CLAUDE.md`/`AGENTS.md` reference block; a missing `.amber/.gitignore` or one without the `inbox/status.json` entry;
+- a missing `CLAUDE.md`/`AGENTS.md` reference block; a missing `.amber/.gitignore` or one without the `status.json` or `inbox/status.json` entry;
 - an answer in `questions.md` that does not match the answer grammar;
 - a missing `inbox/requests.md`;
 - a stale `audit/index.json` or `audit/index.md`; non-removed `behavior/` rules that no audit event mentions (rules without origin); non-removed rules without a `Rationale` entry; a `Rationale` entry that names an unknown rule;
@@ -1948,6 +1964,11 @@ Names in parentheses are the script names used in revision 1 of this document.
 - `validate` — blueprint consistency check (section 8.1).
 - `index` — regenerates every `decisions/index.md`, `audit/index.json`, `audit/index.md` and the generated block of `.amber/README.md`.
 
+**Machine interface** (section 8.6)
+- `get <ref>` — resolves any reference and prints the parsed entry.
+- `export` — prints the whole blueprint as one JSON document.
+- `status --write` — rewrites `.amber/status.json` only.
+
 **Audit**
 - `audit new --kind feature|feature-change|baseline|architecture --title "<title>" --rules <ids> [--areas <ids>] [--decisions <ids>] [--relates <E-ids>] [--source prompt|inbox:<path>|extract] [--source-file <path>[,<path>…]] --summary "<text>" [--reason "<text>" --reason-basis stated|derived|not-stated] [--requirements-file <path>] [--readiness-file <path>] [--assumptions-file <path>]` — allocates the next event ID, reads the atomic requirements from a JSON file (`[{ "text", "reason": "<text>" | null, "from": { "source": <index>, "lines": [n…] } | null, "type": "rule|fixed|layer:<id>|out-of-scope", "rules": [...], "covered": [...] }]`), assigns the requirement IDs, freezes the current rule texts, writes the event atomically and regenerates the audit index. The source files (inbox notes; for a prompt the model writes it to `.amber/.state/audit-draft-source.md`, which is deleted afterwards) are used **only for checks and line references, never copied**. It refuses unknown rule or decision IDs, line numbers that do not exist in the source, a requirement without rules (unless out of scope), a new rule that no requirement maps to, a `feature-change` without `--relates`, and any summary or requirement that reuses the user's wording (section 3.14.1, rule 3). `--print-lines` prints the numbered source to the terminal, so the model can refer to line numbers.
 - `audit show <E-id>` — prints the event and its computed status.
@@ -1963,6 +1984,7 @@ Names in parentheses are the script names used in revision 1 of this document.
 **Inbox**
 - `inbox status [--write]` — lists the inbox files with header data, grouped by area, and counts answered, unanswered and invalid questions. With `--json` it prints the document of section 3.8.1 (computed live) and also rewrites `inbox/status.json`; `--write` only rewrites the file. Exit codes (an exception to section 8.3, so that scripts can branch on them): `0` the inbox is empty or idle, `10` the user has to answer questions (`needs-user`), `11` `resolve` should run (`needs-resolve`), `2` the command could not run.
 - `inbox answer <question-id> (--select <key>[,<key>…] | --none | --text "<text>" | --other "<text>" | --skip | --drop | --clear)` — validates the answer against the question's `Select` kind and options, writes the `Answer:` line in `questions.md` atomically, and regenerates `status.json`. Several questions can be answered in one call by repeating the group (`Q7 --select a Q8 --select a,c`). `--json` prints the updated question objects. Unknown IDs or invalid answers change nothing and exit with `1`.
+- `inbox add (--text "<text>" | --file <path>) [--kind note|feature] [--areas <ids>] [--source <name>]` — creates an inbox note from outside (section 8.6).
 - `inbox number` — assigns IDs to new `Q?` questions from `counters.question` (section 3.8).
 - `inbox take-requests` — moves the content of a pending `requests.md` into `request-<date>-<n>.md` and resets `requests.md` to the template (section 3.8); does nothing when it is blank; recreates it when it is missing.
 - `inbox archive [<file> …] [--answered-questions]` — moves files to `inbox/archive/<date>/`; removes answered questions from `questions.md` (moving them to the archive).
@@ -2007,6 +2029,7 @@ Names in parentheses are the script names used in revision 1 of this document.
 - `implement status`, `implement pause`, `implement resume`, `implement abort` — `abort` ends the run, removes this run's test lock entries and leaves all rules as they are.
 
 **Rebuild**
+- `rebuild config [--from <file.json>]` — prints `rebuild.md` as JSON, or writes it from JSON (section 5.9).
 - `rebuild scaffold` — creates the rebuild target from `rebuild.md` (section 5.9).
 - `rebuild next` — prints the current step and what to do (section 5.10.1); creates the state on the first call.
 - `rebuild advance` — runs the gate of the current step and moves the state (section 5.10.2).
@@ -2031,6 +2054,82 @@ The model configuration of revision 1's `apply-models` script is part of `rebuil
 - Allowed values are the aliases `haiku`, `sonnet`, `opus`, `fable` and `inherit` (the per-invocation parameter accepts aliases only). `validate` rejects anything else. When Claude Code adds or removes aliases, only the list in the CLI changes.
 - The plugin never creates or modifies agent files in the project and never modifies files inside the installed plugin directory.
 - `docs/user/configuration.md` explains that an organization's model restrictions (`availableModels`) or the environment variables `CLAUDE_CODE_SUBAGENT_MODEL` / `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` can override the configured models, and gives cost guidance: cheap model for extraction, strong model for architecture and review.
+
+### 8.6 Machine interface (control from other systems)
+
+Everything a person can do with the plugin can also be done by another system (a dashboard, a ticket system, a CI job, a bot), and everything the plugin knows can be read as JSON. The Markdown files stay the place where people read and write; JSON is the stable interface for programs.
+
+**Four ways in:**
+
+| Purpose | How |
+|---|---|
+| **Read** state without running anything | Generated JSON files: `.amber/status.json` (project overview), `.amber/inbox/status.json` (inbox and questions, section 3.8.1), `.amber/audit/index.json` (features, requirements, architecture decisions, section 3.14). |
+| **Read** live and in detail | `sdd-amber <subcommand> --json`, in particular `status`, `get <ref>`, `export`, `inbox status`, `audit status`, `implement status`, `rebuild status`, `arch status`, `validate`. |
+| **Act** deterministically | CLI subcommands without a model: `inbox add`, `inbox answer`, `inbox take-requests`, `implement pause\|resume\|abort`, `rebuild pause\|resume`, `rebuild config --from`, `lock-tests`, `trust`, `index`, `validate`. |
+| **Act** with a model | Start a skill headless: `claude -p "/sdd-amber:<skill> [args]"` in the project directory (verify V8), with `--answers <file>` where the skill would ask. The skill's result is then read from `.amber/.state/last-run/<skill>.json`. |
+
+**`.amber/status.json` (project overview).** Generated, never committed, written atomically by every CLI subcommand that changes the blueprint, by every skill at its end, and by the `SessionStart` and `Stop` hooks. It contains no details, only counts, states and links to the detailed documents:
+
+```json
+{
+  "schema": "sdd-amber/status",
+  "schemaVersion": 1,
+  "pluginVersion": "0.1.0",
+  "generatedAt": "2026-12-21T09:03:00+01:00",
+  "blueprint": { "root": "/home/me/work/club-manager", "formatVersion": 1, "projectVersion": "1.2.0", "valid": true, "trusted": true },
+  "nextAction": { "who": "user", "what": "answer-questions", "command": "/sdd-amber:resolve", "ref": "file:.amber/inbox/questions.md" },
+  "inbox": { "state": "needs-user", "questionsUnanswered": 2, "details": "file:.amber/inbox/status.json" },
+  "rules": { "planned": 3, "implemented": 41, "shortcut": 2, "removed": 5, "withoutTest": 1, "withoutRationale": 4 },
+  "features": { "done": 6, "partial": 1, "planned": 1, "dropped": 0, "details": "file:.amber/audit/index.json" },
+  "runs": [
+    { "kind": "implement", "state": "paused", "step": "green", "area": "area:fees", "progress": { "done": 2, "total": 3 }, "reason": "stopped without progress", "details": "file:.amber/.state/implement-state.json" }
+  ],
+  "lastRuns": { "resolve": { "at": "2026-12-21T08:58:00+01:00", "result": "ok", "details": "file:.amber/.state/last-run/resolve.json" } }
+}
+```
+
+`nextAction.what` is one of: `none`, `answer-questions`, `run-resolve`, `run-implement`, `resume-run`, `fix-blocked`, `run-migrate`, `update-plugin`, `trust-commands`, `fix-validation`. A controlling system can loop on this one field.
+
+**One reference format everywhere.** All JSON documents, and all CLI input that names an entry, use the same reference strings. In Markdown files the plain IDs are used (`fees-7`, `D0003`, …), because every ID pattern is unambiguous:
+
+| Kind | Reference | ID pattern | Unique within |
+|---|---|---|---|
+| area / layer | `area:fees`, `layer:tech` | `[a-z][a-z0-9]*(-[a-z0-9]+)*` | blueprint |
+| rule / fixed requirement | `rule:fees-7`, `rule:fees-F1` | `<area-or-layer>-F?<n>` | blueprint |
+| rationale entry | `rationale:fees-7` (the entry covering that rule) | — | blueprint |
+| decision | `decision:D0003` | `D\d{4,}` | blueprint |
+| audit event | `event:E0002` | `E\d{4,}` | blueprint |
+| requirement | `req:E0002.R1` | `E\d{4,}\.R\d+` | blueprint |
+| question | `question:Q7` | `Q\d+` | blueprint lifetime |
+| comparison | `comparison:A0001` | `A\d{4,}` | blueprint |
+| finding | `finding:extract-fees-02.md#F-fees-02-014` | `F-[a-z0-9-]+-\d+` | its inbox file |
+| golden case | `golden:fees/bank-export-basic` | `<area>/<case>` | blueprint |
+| file | `file:.amber/behavior/fees/spec.md` (optionally `#<anchor>` or `:<line>`) | path relative to the blueprint root, forward slashes | — |
+
+- Wherever a JSON document points to something, it uses a **reference object**: `{ "ref": "rule:fees-7", "path": ".amber/behavior/fees/spec.md", "line": 23, "anchor": "fees-7" }`. `ref` is always present; `path`, `line` and `anchor` are added where known. `line` is informative (it changes when files are edited); `ref` is the stable key. Shorthand fields that hold only a reference string (like `"details"` above) use the same strings.
+- `sdd-amber get <ref> --json` resolves any reference and returns `{ "ref", "path", "line", "anchor", "kind", "data" }`, where `data` is the parsed entry (a rule with status, since, verify, decisions, rationale and requirements; a decision with all header fields and sections; an event; a question with options and answer; …). An unknown reference exits with `1`.
+- `sdd-amber export --json` prints the whole blueprint as one document: areas, layers, rules with rationale, decisions, events, requirements, questions, comparisons, and all reference links in both directions. It is the bulk interface for systems that mirror the blueprint.
+
+**Consistent JSON.** All JSON the plugin writes or prints:
+- starts with `schema` (`sdd-amber/<name>`) and `schemaVersion`; within a `schemaVersion` fields are only added, never removed or renamed;
+- has a JSON Schema in `templates/schemas/<name>.schema.json` (status, inbox-status, audit-index, export, get, rebuild-config, rebuild-state, implement-state, last-run, log-entry, variant, metrics, scores, and the `--answers` schema of every skill); `docs/integration/schemas.md` lists them;
+- uses camelCase keys, ISO 8601 timestamps with offset, paths relative to the blueprint root with forward slashes, `null` for "not known", and the enum values written in this document;
+- is UTF-8 with two-space indentation, keys in a fixed order; documents that are committed (`audit/index.json`) contain no timestamps, so they only change when their content changes.
+
+**Markdown formats are fixed.** Every Markdown file the CLI parses (specs, decisions, events, questions, inbox headers, findings, `rebuild.md`, `overview.md`) has exactly the structure given in this document: headings, header keys and table columns in the given order. `validate` reports deviations. When a format changes, `formatVersion` increases and `migrate` converts it (section 3.13), so programs that read the JSON views are not affected by Markdown changes.
+
+**Writing from outside.**
+- `sdd-amber inbox add (--text "<text>" | --file <path>) [--kind note|feature] [--areas <ids>] [--source <name>]` — creates a new inbox note with a correct header (`source` is the name of the calling system, default `external`), so a ticket system can hand over a wish without editing `requests.md`. Returns the note's reference.
+- `sdd-amber inbox answer` (section 8.4) answers questions, including multi-select.
+- Rules, decisions and events are never written from outside directly; they come from `resolve`, `implement` and the other skills, so the readiness check, the audit and the validation always run.
+
+**Run state files.** `.amber/rebuild-state.json` and `.amber/.state/implement-state.json` have fixed schemas: `schema`, `schemaVersion`, `kind`, `state` (`running` | `paused` | `blocked` | `done` | `aborted`), `reason`, `step`, `area`, `attempt`, `startedAt`, `updatedAt`, `scope` (references), `progress` (`done`, `total`, per area), `blocked` (references with reasons), `assumptions` (references to inbox files).
+
+**Last-run results.** Every skill writes `.amber/.state/last-run/<skill>.json` at its end: `schema`, `schemaVersion`, `skill`, `startedAt`, `endedAt`, `result` (`ok` | `partial` | `blocked` | `stopped`), `summary` (the text summary), `changed` (references of everything created or changed), `questionsAsked` (references), `nextAction` (as in `status.json`).
+
+**Change log for integrations.** Every CLI subcommand that changes the blueprint appends one line to `.amber/.state/log.jsonl`: `{ "at", "command", "skill", "changed": [refs], "result" }`. A system that wants to react to changes reads new lines from it (the file is rotated at 5 MB; old parts get a numeric suffix). It is local runtime data, not an audit: the audit trail of section 3.14 remains the record of what was decided.
+
+**Exit codes** are the same everywhere (section 8.3; `inbox status` additionally `10`/`11`). With `--json`, a command that fails still prints a JSON document: `{ "schema": "sdd-amber/error", "schemaVersion": 1, "error": { "code", "message", "ref" } }`.
 
 ---
 
@@ -2080,6 +2179,8 @@ Rules for all agents:
   - validation: every error and warning of section 8.1, including supersede links;
   - decision ID allocation, renumbering, index generation;
   - `history-extract` with fixture transcripts, including unknown records and credential masking;
+  - integration examples: every script in `docs/integration/examples/` runs against a copy of `examples/club-manager` and produces the documented output;
+  - machine interface: every JSON output and generated file validates against its shipped schema; every reference kind resolves with `get`; `export` contains every entry and both link directions; `inbox add`; `rebuild config --from`; `--answers` files for every asking skill; last-run files; `log.jsonl` lines; error documents with `--json`; `status.json` `nextAction` for every state;
   - rationale: parsing of the `Rationale` table, basis values, warnings for rules without an entry, entries naming unknown rules, struck-through entries of removed rules, `requireReasons`, reasons in `index.json`;
   - readiness check: features with an open checklist point are not applied; defaults are recorded; all questions of a feature in one round;
   - implement: preconditions (unanswered questions, not-ready features, untrusted commands, a running rebuild), the per-area loop and gates, promote only on green, blocked areas, resume after interruption, assumptions file;
@@ -2104,9 +2205,9 @@ Rules for all agents:
 
 ## 11. Documentation requirements (very important)
 
-Write the documentation as carefully as the code. Follow the `docs-split` preset for the plugin itself.
+Write the documentation as carefully as the code. Follow the `docs-split` preset for the plugin itself, with one addition: a third folder `docs/integration/` for control by other systems (below). It has its own `index.md` like the other two.
 
-1. **Root `README.md`** — short: one paragraph on what sdd-amber is and the problem it solves; requirements (Claude Code version, Python 3.9+, Git Bash on Windows); installation; a 5-line quick start for a new and for an existing project; the list of skills with one line each; links to `docs/user/index.md` and `docs/developer/index.md`.
+1. **Root `README.md`** — short: one paragraph on what sdd-amber is and the problem it solves; requirements (Claude Code version, Python 3.9+, Git Bash on Windows); installation; a 5-line quick start for a new and for an existing project; the list of skills with one line each; links to `docs/user/index.md`, `docs/developer/index.md` and `docs/integration/index.md` (one line: "Driving sdd-amber from another system").
 2. **`docs/user/`** — written for someone who has never heard of spec-driven development:
    - `concepts.md`: what/why vs. how, the `Rationale` section and where business reasons are kept, the litmus test, areas, layers, rules and IDs, statuses, `Verify`, fixed requirements, decisions and superseding, `Origin`, inbox, precedence. Use the club-manager example throughout.
    - `phases.md`: the lifecycle diagram from section 7 and the "which skill when" table, with one detailed walkthrough per phase.
@@ -2118,9 +2219,20 @@ Write the documentation as carefully as the code. Follow the `docs-split` preset
    - `traceability.md`: the audit trail — what an event is, the five kinds, why it never contains the user's wording, atomic requirements and the chain source line → requirement → rule → test, how feature status is computed, how to answer "what did I ask for, and is it done?" and "why this architecture?", and how other software reads `audit/index.json` (with a short example script).
    - `architecture-comparison.md`: when comparisons run (triggers T1–T5), the eight criteria with their anchors, how weights and the two passes work, how to read `result.md`, and the model and cost choices.
    - `faq.md` and `troubleshooting.md` (e.g. "the Stop hook keeps nagging during a refactoring", "extract finds too much", "a test was changed during rebuild", "hooks do nothing on Windows", "Python not found", "commands not trusted", "the rebuild is blocked").
-3. **`docs/developer/`** — architecture (including the verified platform facts of section 0), exact blueprint file formats and format versioning, how hooks/CLI/agents interact, the guard policies and their limits, the rebuild state machine, how to write presets, how to test, how to contribute.
-4. Each `index.md` lists all documents of its folder with one-line descriptions.
-5. Use ASCII diagrams and concrete examples; keep sentences short; no marketing language.
+3. **`docs/integration/`** — for people who let another system (a dashboard, a ticket system, a CI job, a bot) read and drive sdd-amber without a human in the loop. "Integration" is the term used throughout the documentation for this kind of use. Written for a developer who knows JSON and the command line but not the plugin's internals. Every page has at least one small, complete example with real input and output from the `examples/club-manager` project.
+   - `index.md`: what integration means here, which page answers which question, and a ten-line quick start (read `status.json`, act on `nextAction`).
+   - `overview.md`: the four ways in (generated files, live CLI output, deterministic CLI actions, headless skills) with a decision table "I want to … → use …"; what may be changed from outside and what never (rules, decisions and events only through skills); the lifecycle of section 7 seen from an external system.
+   - `files.md`: one section per JSON file (`.amber/status.json`, `inbox/status.json`, `audit/index.json`, `.amber/.state/last-run/<skill>.json`, the run state files, `log.jsonl`): purpose, who writes it and when, whether it is committed, how fresh it is, its schema name, and a short annotated example. A table at the top answers "which file for which question" (e.g. "Must a human answer something?" → `status.json` → `nextAction`; "Which questions are open?" → `inbox/status.json` → `questions`; "Is feature E0002 done?" → `audit/index.json` → `features`; "Why was this architecture chosen?" → `audit/index.json` → `architecture`; "What changed since I last looked?" → `log.jsonl`).
+   - `references.md`: the reference format of section 8.6, every reference kind with an example, reference objects, how to resolve a reference with `sdd-amber get`, and why `ref` is stable while `line` is not.
+   - `cli.md`: every CLI command useful from outside, grouped into reading and acting, with arguments, a JSON output example, exit codes, and the JSON error document.
+   - `headless-skills.md`: how to start a skill without a human (`claude -p`, as verified in V8), the `--answers` file of every asking skill with a complete example, permissions needed for unattended runs, how to read the result from the last-run file, and what happens when a skill would need a human (it stops and `nextAction` says so).
+   - `recipes.md`: step-by-step scenarios, each with the full sequence of commands and the JSON seen at every step: (1) a polling loop that keeps a project moving (`nextAction` → act → repeat), (2) a ticket system that submits a wish with `inbox add` and follows it to "done" through the audit index, (3) a bot that shows open questions to a person and writes the answers back with `inbox answer`, including multi-select, (4) a dashboard that mirrors `export` and refreshes on `log.jsonl`, (5) a CI job that fails when `validate` fails or features are not done, (6) configuring and starting a rebuild from JSON.
+   - `schemas.md`: the list of all JSON Schemas with their names, versions and paths, and the versioning rule (fields are only added within a version).
+   - `troubleshooting.md`: stale files (when to call the CLI instead), untrusted commands, a run paused without progress, permission prompts that block unattended runs, headless invocation not available.
+   - `examples/`: the example scripts used in the recipes, in POSIX shell (with `jq`) and in Python (standard library only). They are part of the plugin's tests: `tests/` runs every example against a copy of `examples/club-manager` and checks its output, so the documentation cannot drift from the interface.
+4. **`docs/developer/`** — architecture (including the verified platform facts of section 0), exact blueprint file formats and format versioning, how hooks/CLI/agents interact, the guard policies and their limits, the rebuild state machine, how to write presets, how to test, how to contribute.
+5. Each `index.md` lists all documents of its folder with one-line descriptions.
+6. Use ASCII diagrams and concrete examples; keep sentences short; no marketing language.
 
 ---
 
@@ -2140,7 +2252,7 @@ Write the documentation as carefully as the code. Follow the `docs-split` preset
 
 ## Appendix A — Seed decisions for the plugin's own blueprint
 
-Create these records first, with exactly these IDs and titles (`Origin: user`, `Status: accepted`, `Version: unreleased`). Each record's Context/Decision/Consequences is taken from the section named in the last column. Decisions made while building continue with `D0039`.
+Create these records first, with exactly these IDs and titles (`Origin: user`, `Status: accepted`, `Version: unreleased`). Each record's Context/Decision/Consequences is taken from the section named in the last column. Decisions made while building continue with `D0040`.
 
 | ID | Title | Area or layer | Section |
 |---|---|---|---|
@@ -2182,6 +2294,7 @@ Create these records first, with exactly these IDs and titles (`Origin: user`, `
 | D0036 | `resolve` settles everything with a readiness check; `implement` builds planned rules without asking | implement | 5.4, 5.12 |
 | D0037 | The audit trail never contains the user's wording, only summaries, requirements and references | data | 3.14 |
 | D0038 | Business reasons are kept: a `Rationale` section in every spec, business reasons in audit events | data | 3.3, 3.14.1 |
+| D0039 | Everything is readable as versioned JSON with schemas, references use one format, and every step can be driven from outside | api | 8.6 |
 
 ---
 
@@ -2253,6 +2366,8 @@ This section explains how revision 2 differs from revision 1 (`build-instruction
 | 5.12 (new), 4.1, 5.0, 3.11, 5.4, 6.2, 6.3, 6.5, 6.6, 7, 8.4, 9, 10, 11, Appendix A | New skill `implement`: builds the planned rules of ready features per area (red, green, promote, docs) as a CLI-driven loop without questions; resumes after interruption. `resolve` gained a readiness check with eight points and defensible defaults, and runs architecture comparisons before anything is built. The Stop hook keeps a running rebuild or implement loop going while it makes progress. | User request: an explicit command to build instead of a free-text prompt; everything must be clarified in `resolve`, so that no question comes up later; the build should run to the end without input. |
 | 3.14, 3.14.1, 3.8, 3.9, 5.4, 6.2, 6.3, 8.4, 10, 11 | The audit trail no longer contains the user's wording: `Request` replaced by a fresh `Summary` and line references to the archived source note; requirements must use new wording (checked by the CLI); literal values are kept. | User request: the audit must contain what was asked for, but not in the user's exact words. |
 | 3.3, 3.8, 3.11, 3.14, 3.14.1, 5.3, 5.4, 5.5, 5.6, 5.10, 6.2, 8.1, 8.4, 10, 11, Appendix A | Business reasons: new `Rationale` section in every `spec.md` (reason, basis `stated`/`derived`/`not stated`, origin); `Business reason` in feature events and reasons per requirement; capturing reasons is a rule of the atomic requirement procedure and point 9 of the readiness check; extract findings carry reasons; `index.json`, `status`, `validate` and `review` use them. | User request: the business justification given with a request must never be lost; it must be recorded next to what the system does. |
+| 8.6 (new), 0.2, 3, 3.12, 4.1, 5.0, 5.9, 6.5, 6.6, 8.4, 10, 11, Appendix A | Machine interface: generated `.amber/status.json` with `nextAction`; one reference format with reference objects for all entries; `get <ref>` and `export`; JSON Schemas for every JSON file and output, with versioning and fixed conventions; `inbox add` for wishes from other systems; `--answers` files and headless skill runs; JSON for `rebuild.md`; fixed run-state schemas; last-run results; a change log `log.jsonl`; JSON error documents. | User request: every step must be readable and controllable from another system, with consistent structures and uniform references between files and entries. |
+| 4.1, 8.6, 10, 11 | New documentation folder `docs/integration/` (term: "integration") with overview, per-file reference, references, CLI, headless skills, recipes, schemas, troubleshooting and runnable, tested example scripts; replaces the single page `docs/developer/machine-interface.md`. | User request: the documentation must explain in its own place how other systems control the plugin, which file serves which purpose, with small examples. |
 
 ### 13.2 Decisions on ambiguous points
 
