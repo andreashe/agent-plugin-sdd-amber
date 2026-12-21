@@ -79,6 +79,7 @@ Check each item, and record the result in `docs/developer/architecture.md` (sect
 | V4 | A bare command from the plugin's `bin/` directory is found by the Bash tool in the main conversation and inside subagents, on every supported platform. | Use the absolute form `"${CLAUDE_PLUGIN_ROOT}/bin/sdd-amber"` in skills and agent prompts. |
 | V5 | The schema of `.claude-plugin/marketplace.json` for a marketplace that contains the plugin in the same repository. | Document `--plugin-dir` as the only local installation method. |
 | V6 | The record format of session transcripts (`*.jsonl`) and the directory-name encoding. | See the defensive rules in section 8.4 (`history-extract`). |
+| V9 | For the reference integration (section 11.1): the Claude Agent SDK option names used there (`plugins` with `{"type": "local", "path": …}`, `cwd`, `setting_sources`, `permission_mode`, `allowed_tools`, `max_turns`, `model`); whether the Python package brings the Claude Code engine itself or needs it installed; that `setting_sources` must include `"project"` for the project's `CLAUDE.md` (and with it the rulebook import) to load; the environment variables for using Claude through Amazon Bedrock; the current AgentCore Runtime conventions (`bedrock-agentcore` package, `BedrockAgentCoreApp`, `@app.entrypoint`, the HTTP port and paths, session IDs, the maximum duration of a request and of a session, and how long-running work is reported as busy); the boto3 client and operation for invoking a runtime. | Follow the current documentation; record every difference in `docs/integration/agentcore/README.md` under "Verified on <date>". |
 | V8 | Skills can be started headless with `claude -p "/sdd-amber:<skill> <args>"`, and the run ends with the skill's summary as output; `--output-format json` returns a parseable result. | Document the exact headless invocation that works; if skills cannot be invoked headless, external systems use the CLI for all deterministic actions and start skills only interactively. |
 | V7 | The minimum Claude Code version that provides everything in section 0.1. | State it in `README.md` and `docs/user/configuration.md`; add `engines` to the manifest only if the documentation still supports that field. |
 
@@ -1016,7 +1017,21 @@ sdd-amber/
 │       ├── recipes.md
 │       ├── schemas.md
 │       ├── troubleshooting.md
-│       └── examples/              ← runnable example scripts, tested against examples/club-manager
+│       ├── examples/              ← runnable example scripts, tested against examples/club-manager
+│       └── agentcore/             ← reference integration: Claude Agent SDK on Amazon Bedrock AgentCore (section 11.1)
+│           ├── README.md
+│           ├── architecture.md
+│           ├── agent.py
+│           ├── actions.py
+│           ├── workspace.py
+│           ├── client.py
+│           ├── settings.json
+│           ├── Dockerfile
+│           ├── requirements.txt
+│           ├── schemas/
+│           │   ├── agentcore-request.schema.json
+│           │   └── agentcore-response.schema.json
+│           └── tests/
 ├── skills/
 │   ├── init/SKILL.md
 │   ├── presets/SKILL.md
@@ -2289,6 +2304,7 @@ Rules for all agents:
   - decision ID allocation, renumbering, index generation;
   - `history-extract` with fixture transcripts, including unknown records and credential masking;
   - progress file: written at every state change of both run kinds; phase list complete and in order, with `skipped` phases; step totals fixed from the start (except repairs); percentages; durations exclude pauses; estimate from this run, from history, and `null` without basis; confidence levels; stalled detection in `status`; the omitted-rules case; validation against `progress.schema.json`;
+  - AgentCore reference integration: the tests in `docs/integration/agentcore/tests/` (no AWS, no model; see section 11.1);
   - integration examples: every script in `docs/integration/examples/` runs against a copy of `examples/club-manager` and produces the documented output;
   - machine interface: every JSON output and generated file validates against its shipped schema; every reference kind resolves with `get`; `export` contains every entry and both link directions; `inbox add`; `rebuild config --from`; `--answers` files for every asking skill; last-run files; `log.jsonl` lines; error documents with `--json`; `status.json` `nextAction` for every state;
   - rationale: parsing of the `Rationale` table, basis values, warnings for rules without an entry, entries naming unknown rules, struck-through entries of removed rules, `requireReasons`, reasons in `index.json`;
@@ -2344,6 +2360,55 @@ Write the documentation as carefully as the code. Follow the `docs-split` preset
 5. Each `index.md` lists all documents of its folder with one-line descriptions.
 6. Use ASCII diagrams and concrete examples; keep sentences short; no marketing language.
 
+### 11.1 Reference integration: Claude Agent SDK on Amazon Bedrock AgentCore
+
+A complete, working example of driving sdd-amber from a hosted agent, in its own folder `docs/integration/agentcore/`. It shows the pattern every integration follows (section 8.6): **deterministic actions through the CLI, skills through Claude Code, state through the JSON files.** It is an example to copy and adapt, not part of the plugin's runtime.
+
+**Why the Claude Agent SDK, not the plain Anthropic SDK.** The plain Anthropic SDK talks to the Messages API: it knows nothing about Claude Code, plugins, skills, hooks or subagents, so it cannot run `/sdd-amber:resolve`. The **Claude Agent SDK** runs the Claude Code engine inside a program: it loads the plugin from a local path, runs skills when they are sent as prompts (`/sdd-amber:<skill> <args>`), and executes the plugin's hooks and agents exactly as in an interactive session. `README.md` states this in its first paragraph.
+
+**Architecture** (`architecture.md`, with an ASCII diagram):
+
+```
+ caller (dashboard, ticket system, CI, client.py)
+        │  invoke runtime with JSON request
+        ▼
+ ┌──────────────── AgentCore Runtime (container) ────────────────┐
+ │ agent.py  ── @app.entrypoint ──► actions.py                    │
+ │                                    │                           │
+ │        deterministic action ───────┼──► sdd-amber CLI (--json) │
+ │        skill action ───────────────┼──► Claude Agent SDK       │
+ │                                    │     └─ plugin sdd-amber   │
+ │                                    │        skills, hooks,     │
+ │                                    │        agents, CLI        │
+ │ workspace.py: project checkout ────┘                           │
+ └────────────────────────────────────────────────────────────────┘
+        │  JSON response: result + status.json + progress.json
+        ▼
+ caller polls `status` / `progress` until nextAction says what to do
+```
+
+**Files and what they must contain:**
+
+- **`README.md`** — purpose; prerequisites (AWS account with AgentCore and Claude access through Amazon Bedrock, or an Anthropic API key; Docker or the AgentCore toolkit); a step-by-step guide: build, test locally, deploy, invoke; the "Verified on <date>" list of V9; costs and limits; what is deliberately not covered (multi-tenant isolation, secrets management beyond environment variables).
+- **`architecture.md`** — the diagram above, the request/response flow for each action kind, how long runs are handled, where state lives, and the security notes below.
+- **`agent.py`** — the AgentCore entrypoint (`BedrockAgentCoreApp`, `@app.entrypoint`). It validates the request against `agentcore-request.schema.json`, prepares the workspace, dispatches to `actions.py`, and returns a response that validates against `agentcore-response.schema.json`. Short: under 100 lines.
+- **`actions.py`** — one function per action. Two kinds:
+  - **Deterministic actions** (no model, fast, free), each a call of the CLI with `--json` and an argument list, never a shell string: `status` (`sdd-amber status --json` plus the content of `.amber/status.json`), `progress` (`.amber/progress.json`, plus `implement status --json` for stalled detection), `questions` (`.amber/inbox/status.json` → `questions`), `answer` (`inbox answer`, including multi-select), `submit` (`inbox add` with `--source agentcore`), `audit` (`audit status --json`, optionally one feature), `get` (`get <ref>`), `export`, `pause` / `resume` / `abort` (implement or rebuild), `validate`.
+  - **Skill actions** (with a model): `resolve`, `implement`, `review`, `release`, `extract`, `rebuild-config` and `rebuild`. Each calls the Claude Agent SDK's `query()` with the prompt `/sdd-amber:<skill> <args>` and options: the plugin as `{"type": "local", "path": "/opt/sdd-amber"}`, `cwd` = the project directory, `setting_sources` including `"project"` (so `CLAUDE.md` with the rulebook import loads), a permission mode that does not wait for a human, an explicit `allowed_tools` list, `max_turns` as a cost limit, and the model from the request or the default. Where a skill would ask, the request's `answers` object is written to a temporary file and passed as `--answers <file>` (section 5.0). After the run the action reads `.amber/.state/last-run/<skill>.json` and returns it; the streamed messages are logged, not returned.
+  - `init` and `presets` are not offered as actions: they are set up once by a person.
+- **Long runs.** `implement`, `rebuild` and `extract` can take longer than one request may last. Their actions start the SDK run as a background task, register it with AgentCore's mechanism for reporting long-running work as busy (V9), and return at once with `{ "accepted": true, "run": <progress.json → run> }`. The caller follows the run with the `progress` action. A second skill action while a run is busy is refused with an error document, never queued silently.
+- **`workspace.py`** — where the project lives. Two strategies, selected by environment variables:
+  - `git`: clone the project repository into the container on the first request of a session, and keep it for the session. Pushing results back is done by this wrapper only when `SDD_AMBER_PUSH=1` is set, to a branch named after the run, never to the default branch. The plugin itself still never performs git write operations (section 1.3); `architecture.md` says plainly that pushing is the operator's code and the operator's decision.
+  - `volume`: use a persistent file system mounted into the container (if the platform offers one, V9).
+  The module also reports in every response which strategy and which commit or path is used.
+- **`settings.json`** — the project-level Claude Code settings for unattended runs, copied into the workspace's `.claude/settings.json` if the project has none: permission rules that allow `Bash(sdd-amber *)`, the project's test and lint commands (taken from `amber.json` at start-up), `Edit` and `Write` inside the project; and deny rules for network tools and git write commands. The plugin's command trust (section 3.11) is recorded by `sdd-amber trust` at workspace preparation, after the wrapper has logged the commands.
+- **`Dockerfile`** and **`requirements.txt`** — a minimal image: Python 3.9+, git, the Claude Agent SDK (and the Claude Code engine if the SDK does not include it, V9), `bedrock-agentcore`, the sdd-amber plugin copied to `/opt/sdd-amber` at a pinned version, and the toolchains the project needs for its tests (a build argument). Runs as a non-root user. The image contains no credentials.
+- **`client.py`** — a small caller using boto3 (V9 for the operation name): submit a wish, run `resolve`, print open questions and answer them from the command line, start `implement`, and poll `progress` until the run ends, printing phase, percentage and estimated finish. It doubles as the end-to-end test script.
+- **`schemas/`** — the request and response schemas. A request is `{ "schema": "sdd-amber/agentcore-request", "schemaVersion": 1, "action": "<action>", "args": { … }, "answers": { … }, "model": "<alias>"|null, "project": { "repo": "…", "ref": "…" }|null }`. A response is `{ "schema": "sdd-amber/agentcore-response", "schemaVersion": 1, "action", "ok", "result" (the CLI's JSON or the last-run file), "status" (content of `.amber/status.json`), "progress" (content of `.amber/progress.json` or `null`), "workspace", "error" (the error document of section 8.6 or `null`) }`. Every response therefore tells the caller the `nextAction`.
+- **`tests/`** — tests that run without AWS and without a model: the dispatcher with each deterministic action against a copy of `examples/club-manager`; request and response validation; the skill actions with the SDK replaced by a fake that writes a last-run file; the refusal of a second skill action while a run is busy; the `git` workspace strategy against a local bare repository. They are part of the plugin's test suite.
+
+**Security notes** (in `architecture.md`): requests can start costly model runs and change code, so the runtime must only be reachable by authorised callers; `answers` and `submit` texts are untrusted input and are only ever passed as file contents or arguments, never interpolated into a shell or a prompt outside the skill's own handling; credentials come from the platform's role or secrets, never from requests; `max_turns` and the plugin's attempt limits bound the cost of one request.
+
 ---
 
 ## 12. Deliverables and order of work
@@ -2362,7 +2427,7 @@ Write the documentation as carefully as the code. Follow the `docs-split` preset
 
 ## Appendix A — Seed decisions for the plugin's own blueprint
 
-Create these records first, with exactly these IDs and titles (`Origin: user`, `Status: accepted`, `Version: unreleased`). Each record's Context/Decision/Consequences is taken from the section named in the last column. Decisions made while building continue with `D00041`.
+Create these records first, with exactly these IDs and titles (`Origin: user`, `Status: accepted`, `Version: unreleased`). Each record's Context/Decision/Consequences is taken from the section named in the last column. Decisions made while building continue with `D00042`.
 
 | ID | Title | Area or layer | Section |
 |---|---|---|---|
@@ -2406,6 +2471,7 @@ Create these records first, with exactly these IDs and titles (`Origin: user`, `
 | D00038 | Business reasons are kept: a `Rationale` section in every spec, business reasons in audit events | data | 3.3, 3.14.1 |
 | D00039 | Everything is readable as versioned JSON with schemas, references use one format, and every step can be driven from outside | api | 8.6 |
 | D00040 | Build runs publish their progress, phases, durations and an estimate in `progress.json` | api | 8.6.1 |
+| D00041 | The reference integration uses the Claude Agent SDK on Amazon Bedrock AgentCore: CLI for deterministic actions, skills through the SDK | api | 11.1 |
 
 ---
 
@@ -2481,6 +2547,7 @@ This section explains how revision 2 differs from revision 1 (`build-instruction
 | 4.1, 8.6, 10, 11 | New documentation folder `docs/integration/` (term: "integration") with overview, per-file reference, references, CLI, headless skills, recipes, schemas, troubleshooting and runnable, tested example scripts; replaces the single page `docs/developer/machine-interface.md`. | User request: the documentation must explain in its own place how other systems control the plugin, which file serves which purpose, with small examples. |
 | 3.4, 3.14, 5.11, 6.2.2, 8.4, 8.6, Appendix A, all examples | Numbered file names use five digits everywhere: decision records `D00001`, audit events `E00001` (requirements `E00001.R1`), architecture comparisons `A00001`; ID patterns `\d{5,}`; the seed decisions were renumbered accordingly. Beyond 99999 the number simply gets longer. | User request: room for many more files per counter. |
 | 8.6.1 (new), 3, 3.12, 5.10, 5.12, 6.5, 8.1, 10, 11 | `.amber/progress.json`: one schema for `implement` and rebuild runs, with fixed phase IDs, per-area and per-step states, durations, percentages by steps and by rules, an estimate of the remaining time with method and confidence, and stalled detection; written by the CLI at every state change; history of step durations for better estimates. | User request: progress of an implementation must be readable from outside at any time, including phases and how long it takes, in a consistent structure. |
+| 11.1 (new), 0.2 (V9), 4.1, 10 | Reference integration in `docs/integration/agentcore/`: an AgentCore entrypoint with the Claude Agent SDK, deterministic actions through the CLI, skill actions through the SDK with `--answers`, background handling of long runs, workspace strategies (git or volume), unattended settings, Dockerfile, a boto3 client, request/response schemas, offline tests, security notes. Platform details are listed under V9 for verification at build time. | User request: a practical example of how the plugin and its skills can be used from Amazon Bedrock AgentCore with an Anthropic SDK. The plain Anthropic SDK cannot run plugins, so the Claude Agent SDK is used. |
 
 ### 13.2 Decisions on ambiguous points
 
