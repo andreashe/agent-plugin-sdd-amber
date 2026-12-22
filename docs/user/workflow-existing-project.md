@@ -25,8 +25,8 @@ init → presets → extract → resolve (questions) → resolve (apply) → dev
 
 Before it starts, `extract` shows:
 
-- the number of chunks and the estimated input tokens, and the model (`models.extract`, default `haiku`). With more than 20 chunks it asks for confirmation.
-- a question about your session history. Claude Code keeps your past conversations under `~/.claude/projects/`. Your own past instructions are the most reliable source of fixed requirements ("the export must use format XYZ"). The skill extracts only your messages, masks values that look like credentials, and writes them to `.amber/.state/history/` (never committed). Say no, or use `--no-history`, to skip this source.
+- the number of chunks and the estimated input tokens, and the model (`models.extract`, default `haiku`). It only informs; extraction starts without asking.
+- your session history, only when you typed `--history`. Claude Code keeps your past conversations under `~/.claude/projects/`. Your own past instructions are the most reliable source of fixed requirements ("the export must use format XYZ"). The skill extracts only your messages, masks values that look like credentials, and writes them to `.amber/.state/history/` (never committed). Without `--history` this source is skipped.
 - a warning: Claude Code deletes old sessions after `cleanupPeriodDays` (30 by default). Raise it in `~/.claude/settings.json` (for example to `365`) before you extract, if you want older history. See [configuration.md](configuration.md#cleanupperioddays).
 
 Then it:
@@ -67,7 +67,7 @@ You can run `extract fees` for one area. A later run processes only new or chang
 - Answer:
 ```
 
-Answer by editing the `Answer:` line (`b`; several keys for `Select: many`; free text for `Select: text`). Or let Claude ask the quick ones interactively. Other answers: `skip` defers the question, `drop` discards its items.
+Answer by editing the `Answer:` line (`b`; several keys for `Select: many`; free text for `Select: text`). Other answers: `skip` defers the question, `drop` discards its items.
 
 Run `/sdd-amber:resolve` again. It writes the confirmed rules into the specs. Rules that describe existing behavior get the status `implemented`. They show up in `status` as "no test" until a tagged test exists. Decisions are recorded, and one `baseline` event lists everything accepted in the round.
 

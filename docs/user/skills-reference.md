@@ -48,8 +48,8 @@ Each skill ends by writing a small result file to `.amber/.state/last-run/<skill
 - **Prerequisites:** a blueprint, areas confirmed.
 - **Reads:** the repository in chunks (one extractor agent per chunk), optionally your own past messages from session history.
 - **Writes:** `inbox/extract-plan.md`, `inbox/extract-<chunk>.md`, `.amber/.state/history/` (local). Never a `spec.md`.
-- **Questions:** consent for session history, confirmation of areas, confirmation when there are more than 20 chunks.
-- **Example:** `/sdd-amber:extract fees` or `/sdd-amber:extract --no-history`
+- **Questions:** none. Session history is read only with `--history`; missing areas are created automatically.
+- **Example:** `/sdd-amber:extract fees` or `/sdd-amber:extract --history` (also reads your past messages)
 - **Common mistakes:** expecting specs right away: run `resolve` next. Running it with a huge repository and no `extract.exclude` for generated folders.
 
 ## resolve
@@ -59,7 +59,7 @@ Each skill ends by writing a small result file to `.amber/.state/last-run/<skill
 - **Prerequisites:** a blueprint. No `implement` or `rebuild` run in progress.
 - **Reads:** the inbox, through resolver agents (one at a time). Specs and decisions of the affected areas.
 - **Writes:** specs, `Rationale`, decisions, audit events, `questions.md`, archives processed files to `inbox/archive/<date>/`.
-- **Questions:** at most 25 new questions per round, in `questions.md`. Quick multiple-choice questions may be asked interactively, up to four at a time.
+- **Questions:** at most 25 new questions per round, in `questions.md`. Nothing is asked in the conversation: you answer in the file, between two runs. The resolver decides conventional choices itself, so few questions remain.
 - **Example:** write a wish into `requests.md`, then `/sdd-amber:resolve`. Answer `questions.md`. Run it again.
 - **Common mistakes:** editing the `Answer:` line of a question with a key that does not exist (the question becomes `invalid`). Expecting `resolve` to build code: it never does. Starting a rebuild with a non-empty inbox.
 
@@ -114,9 +114,9 @@ Answer values: option keys (`b`, or `a, c` for many), text, `skip` (ask again la
 - **When:** when you ship.
 - **Prerequisites:** a blueprint without validation errors.
 - **Reads:** unreleased rules and decisions (`sdd-amber changelog --json`).
-- **Writes:** `CHANGELOG.md` (Keep a Changelog, rule IDs in parentheses, grouped by feature), `Since` and `Version` values, `projectVersion` in `amber.json`. It never tags or commits and does not touch `package.json` unless you confirm.
-- **Questions:** the version (it proposes one; major when an API or integration rule was removed or replaced, minor for new rules, patch otherwise; below 1.0.0 breaking changes raise the minor version).
-- **Example:** `/sdd-amber:release 1.3.0`
+- **Writes:** `CHANGELOG.md` (Keep a Changelog, rule IDs in parentheses, grouped by feature), `Since` and `Version` values, `projectVersion` in `amber.json`. It never tags or commits and does not touch `package.json` unless you typed `--bump-files`.
+- **Questions:** none. It takes the version you typed, otherwise its proposal (major when an API or integration rule was removed or replaced, minor for new rules, patch otherwise; below 1.0.0 breaking changes raise the minor version).
+- **Example:** `/sdd-amber:release 1.3.0` or `/sdd-amber:release --bump-files`
 - **Common mistakes:** expecting planned rules in the changelog. They are not part of a release.
 
 ## migrate

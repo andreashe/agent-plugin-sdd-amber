@@ -1,11 +1,15 @@
 """Test runner: ``python tests/run.py [name-pattern] [--tests-dir DIR] [--report FILE]``.
 
+Test classes run in parallel worker processes (``--jobs N``, default: CPU count, at most 8; ``--jobs 1`` runs
+everything in this process). Most of the time of the suite is spent starting child processes, so this scales well.
+
 Discovers ``test_*.py`` with unittest and writes a JUnit XML report (default ``tests/reports/junit.xml``).
 The JUnit ``name`` of each test case is ``<method name> <first docstring line>``, so a rule tag at the start of
 the docstring (``[api-12] ...``) is part of the name that ``testRuleTagPattern`` reads. Exit code 0 when all
 tests pass, 1 otherwise.
 """
 import argparse
+import multiprocessing
 import os
 import sys
 import time
@@ -22,6 +26,8 @@ sys.path.insert(0, HERE)
 class CaseRecord:
     def __init__(self, test):
         self.test = test
+        self.classname = type(test).__module__ + "." + type(test).__name__
+        self.name = case_name(test)
         self.started = time.time()
         self.elapsed = 0.0
         self.problems = []   # (tag, message, text)
@@ -89,6 +95,26 @@ def flatten(suite):
             yield item
 
 
+HEAVY = ("test_implement", "test_rebuild", "test_integration_examples", "test_hooks", "test_arch", "test_agentcore",
+         "test_guard", "test_validate")
+
+
+def run_unit(job):
+    """Worker: run one test class and return its (picklable) records."""
+    directory, key, dirs = job
+    for entry in reversed(dirs):
+        if entry not in sys.path:
+            sys.path.insert(0, entry)
+    if ROOT not in sys.path:
+        sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    suite = unittest.defaultTestLoader.loadTestsFromName(key)
+    result = JUnitResult()
+    suite.run(result)
+    for record in result.records:
+        record.test = None
+    return result.records
+
+
 def write_report(result, path, elapsed):
     failures = sum(1 for r in result.records if any(p[0] == "failure" for p in r.problems))
     errors = sum(1 for r in result.records if any(p[0] == "error" for p in r.problems) and
@@ -97,9 +123,8 @@ def write_report(result, path, elapsed):
     suite = ET.Element("testsuite", name="sdd-amber", tests=str(len(result.records)), failures=str(failures),
                        errors=str(errors), skipped=str(skipped), time="%.3f" % elapsed)
     for record in result.records:
-        test = record.test
-        classname = type(test).__module__ + "." + type(test).__name__
-        case = ET.SubElement(suite, "testcase", classname=classname, name=case_name(test), time="%.3f" % record.elapsed)
+        case = ET.SubElement(suite, "testcase", classname=record.classname, name=record.name,
+                             time="%.3f" % record.elapsed)
         for kind, message, text in record.problems:
             node = ET.SubElement(case, kind, message=message[:500])
             node.text = text
@@ -122,25 +147,48 @@ def main(argv=None):
     parser.add_argument("--tests-dir", default=HERE)
     parser.add_argument("--report", default=os.path.join(HERE, "reports", "junit.xml"))
     parser.add_argument("-q", "--quiet", action="store_true")
+    parser.add_argument("--jobs", type=int, default=0, help="worker processes (default: CPU count, at most 8; 1 = serial)")
     args = parser.parse_args(argv)
     pattern = args.pattern if "*" in args.pattern or args.pattern.endswith(".py") else "*%s*.py" % args.pattern
     tests_dir = os.path.abspath(args.tests_dir)
     if tests_dir not in sys.path:
         sys.path.insert(0, tests_dir)
-    suite = unittest.defaultTestLoader.discover(tests_dir, pattern=pattern, top_level_dir=tests_dir)
     extra = os.path.join(ROOT, "docs", "integration", "agentcore", "tests")   # the AgentCore example's offline tests
+    dirs = [tests_dir]
     if tests_dir == HERE and os.path.isdir(extra):
         sys.path.insert(0, extra)
-        suite.addTests(unittest.defaultTestLoader.discover(extra, pattern=pattern, top_level_dir=extra))
-    result = JUnitResult()
+        dirs.append(extra)
+    units = []   # (tests dir, class or test id): a class with setUpClass runs as a whole
+    for directory in dirs:
+        suite = unittest.defaultTestLoader.discover(directory, pattern=pattern, top_level_dir=directory)
+        seen = []
+        for test in flatten(suite):
+            key = type(test).__module__ + "." + type(test).__name__
+            if type(test).setUpClass is unittest.TestCase.setUpClass:
+                key += "." + test._testMethodName      # no class-level setup: every test is its own unit
+            if key not in seen:
+                seen.append(key)
+        units += [(directory, key) for key in seen]
+    jobs = args.jobs if args.jobs else max(1, min(8, os.cpu_count() or 1))
+    jobs = max(1, min(jobs, len(units) or 1))
     started = time.time()
-    suite.run(result)
+    if jobs == 1:
+        done = [run_unit((d, k, dirs)) for d, k in units]
+    else:
+        # the biggest known classes first, so that the pool is not waiting for one slow class at the end
+        order = sorted(range(len(units)), key=lambda i: (0 if any(b in units[i][1] for b in HEAVY) else 1, i))
+        with multiprocessing.get_context("spawn").Pool(jobs) as pool:
+            finished = dict(zip(order, pool.imap(run_unit, [(units[i][0], units[i][1], dirs) for i in order])))
+        done = [finished[i] for i in range(len(units))]
+    result = JUnitResult()
+    for records in done:
+        result.records.extend(records)
     elapsed = time.time() - started
     write_report(result, args.report, elapsed)
     bad = [r for r in result.records if r.problems]
     for record in bad:
         print("=" * 70)
-        print("%s: %s" % (record.problems[0][0].upper(), case_name(record.test)))
+        print("%s: %s" % (record.problems[0][0].upper(), record.name))
         print(record.problems[0][2])
     skipped = sum(1 for r in result.records if r.skipped is not None and not r.problems)
     print("%d tests, %d failed, %d skipped, %.1fs; report: %s" % (len(result.records), len(bad), skipped, elapsed,

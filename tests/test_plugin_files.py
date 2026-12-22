@@ -15,11 +15,11 @@ AGENTS_DIR = ROOT / "agents"
 SKILLS = {
     "init": ("true", "[project description]"),
     "presets": ("true", "[preset-name …]"),
-    "extract": ("true", "[area] [--no-history]"),
+    "extract": ("true", "[area] [--history]"),
     "resolve": ("false", None),
     "status": ("false", "[--area <name>]"),
     "review": ("false", "[--area <name>] [--model <alias>]"),
-    "release": ("true", "[version]"),
+    "release": ("true", "[version] [--bump-files]"),
     "migrate": ("true", None),
     "rebuild-config": ("true", None),
     "rebuild": ("true", None),
@@ -91,6 +91,31 @@ class SkillFileTests(FileBase):
         text = (ROOT / "agents" / "amber-resolver.md").read_text(encoding="utf-8")
         self.assertIn("Decide, do not ask", text)
         self.assertIn("which linter or formatter", text)
+
+    def skill_text(self, name):
+        return (SKILLS_DIR / name / "SKILL.md").read_text(encoding="utf-8")
+
+    def test_resolve_never_asks_in_the_conversation(self):
+        """[resolve-50] The resolve skill has no question-tool step and says that the inbox is the dialog."""
+        text = self.skill_text("resolve")
+        self.assertIn("Never ask in the conversation", text)
+        self.assertNotIn("Interactive quick questions", text)
+        self.assertNotIn("the question tool takes", text)
+
+    def test_extract_uses_history_only_on_argument(self):
+        """[extract-28] [extract-29] Extract reads history only with --history, creates areas and starts without a question."""
+        text = self.skill_text("extract")
+        self.assertIn("--history", text)
+        self.assertNotIn("Read your past messages", text)
+        self.assertNotIn("ask \"Start extraction?\"", text)
+        self.assertNotIn("let the user confirm", text)
+
+    def test_release_takes_the_proposal_without_asking(self):
+        """[release-15] [release-16] Release asks nothing; project files change only with --bump-files."""
+        text = self.skill_text("release")
+        self.assertIn("**No questions.**", text)
+        self.assertIn("--bump-files", text)
+        self.assertNotIn("ask the user to confirm or change", text)
 
     def test_skill_size_limit(self):
         """[integrations-13] Every SKILL.md has fewer than 200 lines."""

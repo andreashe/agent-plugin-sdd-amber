@@ -1683,7 +1683,7 @@
         },
         {
           "id": "extract-7",
-          "status": "planned",
+          "status": "removed",
           "since": "—",
           "verify": "test",
           "spec": ".amber/behavior/extract/spec.md",
@@ -1839,7 +1839,7 @@
         },
         {
           "id": "extract-20",
-          "status": "planned",
+          "status": "removed",
           "since": "—",
           "verify": "test",
           "spec": ".amber/behavior/extract/spec.md",
@@ -1887,7 +1887,7 @@
         },
         {
           "id": "extract-24",
-          "status": "planned",
+          "status": "removed",
           "since": "—",
           "verify": "test",
           "spec": ".amber/behavior/extract/spec.md",
@@ -1949,8 +1949,8 @@
       "counts": {
         "implemented": 14,
         "shortcut": 0,
-        "planned": 14,
-        "removed": 0,
+        "planned": 11,
+        "removed": 3,
         "reviewOnly": 0
       },
       "decisions": [],
@@ -2730,7 +2730,7 @@
         },
         {
           "id": "resolve-17",
-          "status": "planned",
+          "status": "removed",
           "since": "—",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
@@ -3152,8 +3152,8 @@
       "counts": {
         "implemented": 19,
         "shortcut": 0,
-        "planned": 31,
-        "removed": 1,
+        "planned": 30,
+        "removed": 2,
         "reviewOnly": 0
       },
       "decisions": [],
@@ -4264,7 +4264,7 @@
           "rules": [
             "release-8"
           ],
-          "status": "done",
+          "status": "planned",
           "anchor": "E00007.R8"
         },
         {
@@ -4330,7 +4330,7 @@
           "rules": [
             "release-14"
           ],
-          "status": "done",
+          "status": "planned",
           "anchor": "E00007.R14"
         },
         {
@@ -4443,7 +4443,7 @@
         },
         {
           "id": "release-8",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/release/spec.md",
@@ -4467,7 +4467,7 @@
         },
         {
           "id": "release-10",
-          "status": "planned",
+          "status": "removed",
           "since": "—",
           "verify": "test",
           "spec": ".amber/behavior/release/spec.md",
@@ -4515,7 +4515,7 @@
         },
         {
           "id": "release-14",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/release/spec.md",
@@ -4551,10 +4551,10 @@
         }
       ],
       "counts": {
-        "implemented": 12,
+        "implemented": 10,
         "shortcut": 0,
-        "planned": 4,
-        "removed": 0,
+        "planned": 3,
+        "removed": 3,
         "reviewOnly": 1
       },
       "decisions": [],
@@ -13486,7 +13486,8 @@
       "status": "partial",
       "changes": [
         "E00032",
-        "E00033"
+        "E00033",
+        "E00034"
       ],
       "requirements": [
         {
@@ -13896,6 +13897,41 @@
           ],
           "status": "done",
           "anchor": "E00033.R6"
+        },
+        {
+          "id": "E00034.R1",
+          "text": "No skill asks in the conversation when resolving; questions and answers travel through the inbox file.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "resolve-50"
+          ],
+          "status": "planned",
+          "anchor": "E00034.R1"
+        },
+        {
+          "id": "E00034.R2",
+          "text": "Extract reads session history only on the argument and creates missing areas on its own.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "extract-28",
+            "extract-29"
+          ],
+          "status": "planned",
+          "anchor": "E00034.R2"
+        },
+        {
+          "id": "E00034.R3",
+          "text": "Release takes the proposed version and changes project files only on request.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "release-15",
+            "release-16"
+          ],
+          "status": "planned",
+          "anchor": "E00034.R3"
         }
       ],
       "rules": [
@@ -14354,12 +14390,72 @@
             "E00033.R6"
           ],
           "rationale": "The user wants few questions and good solutions found by the tool itself."
+        },
+        {
+          "id": "resolve-50",
+          "status": "planned",
+          "since": "—",
+          "verify": "test",
+          "spec": ".amber/behavior/resolve/spec.md",
+          "anchor": "resolve-50",
+          "requirements": [
+            "E00034.R1"
+          ],
+          "rationale": "The inbox is the dialog; the user does not want to be interrupted during a run."
+        },
+        {
+          "id": "extract-28",
+          "status": "planned",
+          "since": "—",
+          "verify": "test",
+          "spec": ".amber/behavior/extract/spec.md",
+          "anchor": "extract-28",
+          "requirements": [
+            "E00034.R2"
+          ],
+          "rationale": "Reading history outside the project needs consent, which an argument gives without a dialog."
+        },
+        {
+          "id": "extract-29",
+          "status": "planned",
+          "since": "—",
+          "verify": "test",
+          "spec": ".amber/behavior/extract/spec.md",
+          "anchor": "extract-29",
+          "requirements": [
+            "E00034.R2"
+          ],
+          "rationale": "Reading history outside the project needs consent, which an argument gives without a dialog."
+        },
+        {
+          "id": "release-15",
+          "status": "planned",
+          "since": "—",
+          "verify": "test",
+          "spec": ".amber/behavior/release/spec.md",
+          "anchor": "release-15",
+          "requirements": [
+            "E00034.R3"
+          ],
+          "rationale": "A release must run unattended; changing project files stays opt-in."
+        },
+        {
+          "id": "release-16",
+          "status": "planned",
+          "since": "—",
+          "verify": "test",
+          "spec": ".amber/behavior/release/spec.md",
+          "anchor": "release-16",
+          "requirements": [
+            "E00034.R3"
+          ],
+          "rationale": "A release must run unattended; changing project files stays opt-in."
         }
       ],
       "counts": {
         "implemented": 20,
         "shortcut": 0,
-        "planned": 18,
+        "planned": 23,
         "removed": 0,
         "reviewOnly": 4
       },
@@ -14369,7 +14465,8 @@
         "D00107",
         "D00108",
         "D00109",
-        "D00110"
+        "D00110",
+        "D00111"
       ],
       "releasedIn": null
     }

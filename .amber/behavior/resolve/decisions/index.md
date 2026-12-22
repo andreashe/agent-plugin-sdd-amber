@@ -12,3 +12,4 @@
 | D00099 | Resolver work files live in inbox/archive/work | superseded by D00101 | unreleased |
 | D00101 | Resolver work files live in the local state folder under work | accepted | unreleased |
 | D00110 | Resolve decides instead of asking | accepted | unreleased |
+| D00111 | No skill asks in the conversation: the inbox is the dialog | accepted | unreleased |

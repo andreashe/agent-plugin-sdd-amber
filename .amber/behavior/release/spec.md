@@ -15,13 +15,15 @@ The skill `/sdd-amber:release` determines what changed since the last release fr
 | release-5 | When the blueprint has validation errors, the release stops. | implemented | unreleased | test | — |
 | release-6 | The proposed bump is major when a non-removed rule or fixed requirement in `api` or `integrations` was removed or replaced, or a contract file changed incompatibly. | implemented | unreleased | test | — |
 | release-7 | The proposed bump is minor when new rules became implemented. | implemented | unreleased | test | — |
-| release-8 | The proposed bump is patch when nothing in the blueprint is unreleased; the skill then asks what was fixed and may offer read-only git subjects as suggestions for the user to confirm or edit. | implemented | unreleased | test | — |
+| release-8 | ~~The proposed bump is patch when nothing in the blueprint is unreleased; the skill then asks what was fixed and may offer read-only git subjects as suggestions for the user to confirm or edit.~~ | removed | unreleased | test | D00111 |
 | release-9 | While the version is below 1.0.0, breaking changes raise the minor version, and the first release is proposed as 0.1.0. | implemented | unreleased | test | — |
-| release-10 | The user can confirm or change the proposed version, or give it as the skill argument. | planned | — | test | — |
+| release-10 | ~~The user can confirm or change the proposed version, or give it as the skill argument.~~ | removed | — | test | D00111 |
 | release-11 | The new changelog section follows Keep a Changelog (Added, Changed, Deprecated, Removed, Fixed, Security), newest first, and the file is created with the standard header when it does not exist. | planned | — | test | — |
 | release-12 | Entries are written in user language from the rule texts, with the rule IDs in parentheses, and rules belonging to a feature event are grouped under the feature's title. | implemented | unreleased | test | — |
 | release-13 | Applying a version replaces `unreleased` in the `Since` column of the affected rules and the `Version` line of the affected decisions, regenerates the indexes and updates the project version in `amber.json`. | implemented | unreleased | test | — |
-| release-14 | The release never bumps version numbers in project files unless the user confirms, and never creates a tag or a commit. | implemented | unreleased | test | — |
+| release-14 | ~~The release never bumps version numbers in project files unless the user confirms, and never creates a tag or a commit.~~ | removed | unreleased | test | D00111 |
+| release-15 | The skill takes the proposed version or the argument without asking, and for a patch release lists the fixes from the blueprint and read-only git subjects. | planned | — | test | D00111 |
+| release-16 | Version numbers in project files change only with the argument `--bump-files`; the release never creates a tag or a commit. | planned | — | test | D00111 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -40,6 +42,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | release-6, release-7, release-8, release-9, release-10 | A version number must tell users how risky an update is. | stated | D00007 |
 | release-11, release-12, release-13, release-14 | The changelog is read by users of the software, so it speaks their language and is never a source. | stated | D00004 |
 | release-F1, release-F2 | Skill name and arguments are user mandates. | stated | D00001 |
+| release-15, release-16 | A release must run unattended; changing project files stays opt-in. | stated | D00111 |
 
 ## Out of scope
 Publishing, tagging, committing, and changing version numbers in project files without confirmation.

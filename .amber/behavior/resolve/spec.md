@@ -24,7 +24,7 @@ The skill `/sdd-amber:resolve` is the only place where inbox content is processe
 | resolve-14 | Individual questions are written only for unclear and suspicious items, contradictions between items, preset conflicts and human notes that leave something open. | planned | — | test | — |
 | resolve-15 | One round writes at most 25 questions and the summary says how many remain in the inbox. | planned | — | test | — |
 | resolve-16 | Clear human notes are applied in the same round without a question, with a decision record where a rule is removed or replaced. | planned | — | test | — |
-| resolve-17 | Where the interactive question tool is suitable the skill uses it for quick multiple-choice questions and writes the answers into `questions.md` itself; in a non-interactive run it reads the answers file. | planned | — | test | — |
+| resolve-17 | ~~Where the interactive question tool is suitable the skill uses it for quick multiple-choice questions and writes the answers into `questions.md` itself; in a non-interactive run it reads the answers file.~~ | removed | — | test | D00111 |
 | resolve-18 | Answered questions are applied per area: rules and their rationale entries are written, decisions are created through the command line, fixed requirements are marked and the overview is updated. | planned | — | test | — |
 | resolve-19 | Rules for behavior that already exists (confirmed items from extraction) are written as implemented with the current project version as `Since` (`unreleased` while it is `0.0.0`), and all new rules otherwise as planned. | planned | — | test | — |
 | resolve-20 | All rules confirmed from extraction in one round are listed in one baseline event. | implemented | unreleased | test | — |
@@ -44,6 +44,7 @@ The skill `/sdd-amber:resolve` is the only place where inbox content is processe
 | resolve-34 | When the project setting `confirmFeatures` is on, one many-choice question per feature with one option per drafted rule is written before the feature is applied. | planned | — | test | — |
 | resolve-35 | A missing business reason is recorded as not stated and does not cause a question, unless the project setting `requireReasons` is on; then one question per feature asks for it. | planned | — | test | — |
 | resolve-49 | The resolver decides every open point that has a conventional or simplest reading and records the decision; it writes a question only for readings that differ clearly and cannot be ranked, contradictions with existing rules or user decisions, incompatible data changes, and literal wording only the user can give. | implemented | unreleased | test | D00110 |
+| resolve-50 | The skill never asks the user in the conversation and never calls the question tool; new questions are written to `questions.md`, and answers are read from there or from an optional answers file. | planned | — | test | D00111 |
 | resolve-36 | Every reason given in the source is written into the rationale of the affected specs in new words with its full substance. | planned | — | test | — |
 | resolve-37 | Applying a feature writes its rules as planned, creates decision records where a choice was made and creates a feature event with a fresh summary; the user's wording is not copied. | implemented | unreleased | test | — |
 | resolve-38 | A note that changes an earlier feature produces a feature-change event that names the earlier event. | implemented | unreleased | test | — |
@@ -81,6 +82,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | resolve-46, resolve-47, resolve-48 | The question tool has hard limits and the skills' command permission does not last across turns. | stated | D00043 |
 | resolve-F1, resolve-F2, resolve-F3 | Skill name and the rule that building never asks questions are user mandates. | stated | D00036 |
 | resolve-49 | The user wants few questions and good solutions found by the tool itself. | stated | D00110 |
+| resolve-50 | The inbox is the dialog; the user does not want to be interrupted during a run. | stated | D00111 |
 
 ## Out of scope
 Building anything (that is `implement`), extracting from code (that is `extract`), and writing the audit event format itself (see `data`).
