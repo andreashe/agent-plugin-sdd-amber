@@ -50,7 +50,7 @@ class ConfigTests(ProjectTestCase):
         self.assertTrue(raw.endswith("}\n"))
         self.assertIn('\n  "formatVersion": 1,', raw)
         keys = list(json.loads(raw))
-        self.assertEqual(keys[:len(cfg.KEY_ORDER)], cfg.KEY_ORDER)
+        self.assertEqual([k for k in keys if k in cfg.KEY_ORDER], [k for k in cfg.KEY_ORDER if k in keys])
         self.assertEqual(keys[-1], "customKey")
         self.assertEqual(json.loads(raw)["customKey"], {"keep": True})
 

@@ -80,12 +80,16 @@ def summary(kind: str, data: Dict[str, Any]) -> Dict[str, Any]:
     if isinstance(area, dict):
         area = area.get("ref")
     counts = data.get("progress") if isinstance(data.get("progress"), dict) else {}
-    return {"kind": kind, "state": data["state"],
-            "step": data.get("step") if isinstance(data.get("step"), str) else None,
-            "area": area if isinstance(area, str) else None,
-            "progress": {"done": int(counts.get("done") or 0), "total": int(counts.get("total") or 0)},
-            "reason": data.get("reason") if isinstance(data.get("reason"), str) else None,
-            "details": "file:.amber/progress.json"}
+    result = {"kind": kind, "state": data["state"],
+              "step": data.get("step") if isinstance(data.get("step"), str) else None,
+              "area": area if isinstance(area, str) else None,
+              "progress": {"done": int(counts.get("done") or 0), "total": int(counts.get("total") or 0)},
+              "reason": data.get("reason") if isinstance(data.get("reason"), str) else None,
+              "details": "file:.amber/progress.json"}  # type: Dict[str, Any]
+    if kind == "implement" and isinstance(data.get("review"), dict):
+        from sdd_amber.implement import review as review_mod
+        result["review"] = review_mod.counts(data["review"])  # loop round and open points (D00116)
+    return result
 
 
 def run_summaries(root: Path) -> List[Dict[str, Any]]:

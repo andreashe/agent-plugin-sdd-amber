@@ -20,24 +20,27 @@ allowed-tools: Bash(sdd-amber *)
 
 ## Step 0 — preflight and take-over
 1. `sdd-amber preflight --skill resolve --json`: no blueprint → stop, point to `/sdd-amber:init`; `needs-migrate` → `/sdd-amber:migrate`; `too-new` → update the plugin; `referenceBlock.rulebookImport` false → read `.amber/README.md`. Remember `models.resolve`. A rebuild or implement run in progress (`run.inProgress`) → say so and stop; the run owns the blueprint.
-2. `sdd-amber inbox take-requests --json` (a pending `requests.md` becomes `request-<date>-<n>.md` and is reset).
+2. `sdd-amber phase step take-requests`, then `sdd-amber inbox take-requests --json` (a pending `requests.md` becomes `request-<date>-<n>.md` and is reset).
 3. `sdd-amber inbox status --json --exit-zero`: note `counts`, `questions` (with `answerState`) and `items` (path, source, kind, areas). Nothing in the inbox and nothing answered → report "inbox is empty", write last-run and stop.
 4. With an `--answers` file: `sdd-amber inbox answer Q7 --select a,c Q8 --none Q9 --text "<t>" Q10 --skip Q11 --drop` (one call; flags as in the file entries). An exit code 1 names the invalid answers: report them, do not guess.
 
 ## Step 1 — apply (when `questionsAnswered` > 0 or ready features exist)
+`sdd-amber phase step apply` (progress for other applications; never fails the skill).
 For each area with answered questions (take the area from the question's `[area]`; free-standing notes with no open question are handled in step 2) start one resolver, then wait for its result before the next:
 > Mode: apply. Area: `<area>`. Answered questions: <Q ids>. Settings: confirmFeatures=<bool>, requireReasons=<bool>, projectVersion=<value>. Apply the answers to the specs, rationale, decisions and audit events as your instructions say; write the list of fully settled inbox files.
 
 Afterwards: `sdd-amber index`, `sdd-amber validate`; errors are shown and fixed by one more resolver (mode apply, task: "fix these validation errors: …") at most once. Then archive: `sdd-amber inbox archive --answered-questions` and `sdd-amber inbox archive <names>` for the file names in the `.amber/.state/work/resolved-apply-*.txt` lists the resolvers reported (read these tiny lists). `skip` questions and unanswered questions stay.
 
 ## Step 2 — ask (when unprocessed inbox files exist)
+`sdd-amber phase step ask` (progress for other applications; never fails the skill).
 1. Group `items` by their first area (no area → `general`). **Fewer cold starts are faster:** when there are at most 12 inbox files in total, or at most 3 groups, start **one** resolver for all of them (name every area and file in the task); otherwise one resolver per group. Run them one at a time, with the remaining question budget (at most **25 new questions in the whole round**; stop starting resolvers when it is used up and count what remains):
 > Mode: ask. Area: `<area>`. Inbox files: <names>. Question budget: <n>. Settings: confirmFeatures=<bool>, requireReasons=<bool>, projectVersion=<value>. Group and de-duplicate, derive atomic requirements, run the readiness check, apply what needs no question, write the questions with `Q?`.
-2. After the resolvers: `sdd-amber inbox number --json` (assigns the final IDs), then `sdd-amber index`, `sdd-amber validate` (fix once as in step 1) and archive the files of `.amber/.state/work/resolved-ask-*.txt`.
+2. After the resolvers: `sdd-amber phase step archive`, `sdd-amber inbox number --json` (assigns the final IDs), then `sdd-amber index`, `sdd-amber validate` (fix once as in step 1) and archive the files of `.amber/.state/work/resolved-ask-*.txt`.
 3. **Architecture trigger.** A resolver result `Open points:` line starting `Architecture trigger:` (`T-id | topic | areas | rules`) means: invoke the `sdd-amber:architect` skill (Skill tool, arguments: the topic, plus the areas, rules and trigger in the same text). It runs without asking the user and records a decision. Afterwards start one more resolver in mode apply for that feature ("the architecture decision `<D-id>` exists; apply the feature"). If the comparison is blocked, say so in the summary: the feature stays in the inbox.
 4. Extract plan: once no other file with source `extract` is left in the inbox, and `inbox/extract-plan.md` has no row with status `todo` or `failed` (look with Grep), archive it: `sdd-amber inbox archive extract-plan.md`. If chunks are still open, leave it: `/sdd-amber:extract` continues from it.
 
 ## Step 3 — finish
+`sdd-amber phase step finish` (progress for other applications; never fails the skill).
 1. `sdd-amber inbox status --json --exit-zero`. Summary in a few lines, no file contents: questions answered and applied, features applied (with their event IDs from the resolvers' counts), rules added, decisions created, new questions asked, **how many items and questions remain** and what the user must do.
 2. Next step as a concrete command or action: unanswered questions → "answer them in `.amber/inbox/questions.md` (edit the `Answer:` lines) and run `/sdd-amber:resolve` again"; ready planned rules → `/sdd-amber:implement`; empty inbox → "everything resolved".
 3. `sdd-amber last-run --skill resolve --result <ok|partial|blocked> --summary "<summary>" --changed <specs, decisions, events> --questions <Q ids asked>`.

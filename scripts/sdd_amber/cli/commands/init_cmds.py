@@ -31,6 +31,14 @@ def init_blueprint(ctx, args) -> Outcome:
         # No dialog: store the detected test setup (if any) and trust it. The summary names what was chosen.
         setup = testsetup.configure(root, use_tech_layer=False)
         changed += setup["changed"]
+    if result["created"]:  # a repair or a second run changes nothing (init-22)
+        from sdd_amber.runs import skill_progress
+        try:
+            skill_progress.begin(root, "init")
+            skill_progress.step(root, "create")
+            skill_progress.step(root, "verify")
+        except (OSError, ValueError):
+            pass
     if result["existed"] and not args.repair:
         text = "a blueprint already exists here; nothing changed (use --repair to add missing standard files)"
     elif not changed:

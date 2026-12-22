@@ -23,7 +23,7 @@ SPEC_COMMANDS = ["preflight", "init-blueprint", "area add", "layer add", "detect
                  "implement start", "implement next", "implement advance", "implement status", "implement pause",
                  "implement resume", "implement abort", "rebuild config", "rebuild scaffold", "rebuild next",
                  "rebuild advance", "rebuild status", "rebuild pause", "rebuild resume", "rebuild clean",
-                 "hook session-start", "hook pre-tool", "hook post-edit", "hook stop", "last-run"]
+                 "hook session-start", "hook pre-tool", "hook post-edit", "hook stop", "last-run", "phase step"]
 BUILT_NOW = ["preflight", "init-blueprint", "area add", "layer add", "detect", "trust", "validate", "index", "status",
              "decision new", "decision show", "decision renumber", "rules promote", "get", "export", "audit new",
              "audit show", "audit status", "inbox status", "inbox answer", "inbox add", "inbox number",

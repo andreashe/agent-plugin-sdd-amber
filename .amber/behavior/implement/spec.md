@@ -31,6 +31,8 @@ The skill `/sdd-amber:implement` is the explicit 'now build it' command. It buil
 | implement-21 | When no test command is configured, the run chooses one itself from the project files, otherwise from the language named in the technology layer, stores it with test paths and records command trust for it without asking; the choice is named in the start summary. | implemented | unreleased | test | D00107 |
 | implement-22 | When a run ends, the assumptions the agents recorded become decision records with origin ai, linked to the rules they name, and the notes leave the inbox, so that they cause no questions. | implemented | unreleased | test | D00113 |
 | implement-23 | When a run ends done with no blocked area, the skill starts the release skill without arguments and reports its result in the summary. | implemented | unreleased | test | D00114 |
+| implement-24 | After the docs step a fresh reviewer checks the run and writes its findings to local state, never to the inbox; findings of severity high or medium that were never sent before go to a fix step followed by another review, while review rounds are left (default 2, configurable, 0 switches the loop off). | implemented | unreleased | test | D00116 |
+| implement-25 | A finding is sent to a fix at most once; findings that come back after their fix and new findings of the last round stay unresolved and become one decision with status shortcut when the run ends; the progress shows the review round, the maximum and the open, fixed and unresolved findings. | implemented | unreleased | test | D00116 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -53,6 +55,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | implement-21 | The user wants no interaction during implementation; a best choice is made and reported. | stated | D00107 |
 | implement-22 | Questions after a finished implementation annoy; the choices stay traceable as decisions. | stated | D00113 |
 | implement-23 | The user wants a stamped version and changelog without a further command. | stated | D00114 |
+| implement-24, implement-25 | An independent check improves the result without asking the user, and a bounded loop cannot run forever. | stated | D00116 |
 
 ## Out of scope
 Clarifying wishes (see `resolve`), choosing architecture (see `architect`), and rebuilding whole projects (see `rebuild`).

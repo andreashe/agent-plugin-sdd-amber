@@ -44,7 +44,8 @@ class ImplementBase(RebuildBase):
         config = self.config()
         config.update({"areaPaths": {"fees": ["src/fees/**"], "members": ["src/members/**"]},
                        "testPaths": ["tests/**"], "testCommand": [sys.executable, "runner.py"],
-                       "testReport": {"format": "junit", "path": "reports/junit.xml"}, "lintOnEdit": False})
+                       "testReport": {"format": "junit", "path": "reports/junit.xml"}, "lintOnEdit": False,
+                       "implement": {"reviewRounds": 0}})  # the review loop has its own tests (ReviewLoopTests)
         self.save_config(config)
         write(self.root / "runner.py", RUNNER)
         self.write_results()
@@ -128,6 +129,9 @@ class ImplementBase(RebuildBase):
             self.do_red(step["area"], [r["id"] for r in doc["inputs"]["rules"]])
         elif step["id"] == "green":
             self.do_green(step["area"], [r["id"] for r in doc["inputs"]["rules"]])
+        elif step["id"] == "review":
+            findings = getattr(self, "findings_by_round", {}).get(doc["inputs"]["round"], [])
+            write(self.root / doc["inputs"]["findingsFile"], json.dumps({"findings": findings}))
 
     def run_all(self, limit=60, seconds=30):
         """Loop next / play / advance until the run is no longer running; returns the last document."""

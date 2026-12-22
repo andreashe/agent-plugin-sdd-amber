@@ -291,5 +291,37 @@ class NextActionTests(ProjectTestCase):
         self.assertEqual(doc["lastRuns"]["resolve"]["details"], "file:.amber/.state/last-run/resolve.json")
 
 
+class SkillProgressTests(ProjectTestCase):
+    def progress(self):
+        data = json.loads(read(self.root / ".amber" / "progress.json"))
+        self.assertEqual(validator.validate_named(data, "progress"), [])
+        return data
+
+    def test_skill_progress_from_preflight_to_last_run(self):
+        """[status-29] preflight begins the progress of a skill, phase step moves it, last-run ends it."""
+        self.make_blueprint()
+        run_cli(["preflight", "--skill", "resolve", "--json"], self.root)
+        self.assertEqual(self.progress()["run"]["kind"], "resolve")
+        run_cli(["phase", "step", "apply"], self.root)
+        data = self.progress()
+        self.assertEqual((data["current"]["phase"], data["current"]["label"]), ("skill", "apply"))
+        run_cli(["last-run", "--skill", "resolve", "--result", "ok", "--summary", "done"], self.root)
+        data = self.progress()
+        self.assertEqual((data["run"]["state"], data["current"], data["percent"]["steps"]), ("done", None, 100))
+
+    def test_nested_skill_keeps_the_outer_progress_and_runs_own_the_file(self):
+        """[status-29] [status-30] A nested skill does not replace the open progress; an open run owns the file."""
+        self.make_blueprint()
+        run_cli(["preflight", "--skill", "resolve", "--json"], self.root)
+        run_cli(["preflight", "--skill", "architect", "--json"], self.root)
+        self.assertEqual(self.progress()["run"]["kind"], "resolve")
+        run_cli(["last-run", "--skill", "architect", "--result", "ok", "--summary", "x"], self.root)
+        self.assertEqual(self.progress()["run"]["state"], "running")
+        write(self.root / ".amber" / ".state" / "implement-state.json", json.dumps({"state": "running", "steps": []}))
+        before = read(self.root / ".amber" / "progress.json")
+        run_cli(["phase", "step", "ask"], self.root)
+        self.assertEqual(read(self.root / ".amber" / "progress.json"), before)
+
+
 if __name__ == "__main__":
     unittest.main()

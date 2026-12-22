@@ -227,3 +227,7 @@ Model for this round: sonnet, no subagents.
 - D00114/implement-23, release-17: a finished implement run starts `release` itself; `release` is model-invocable.
 - D00115/api-64, api-65: failed commands are logged to `.amber/.state/errors.jsonl`; `inbox status --exit-zero` (skills use it) avoids the false "1 failed".
 - Resolve starts one resolver for all groups when there are few files (fewer cold starts).
+
+### Repair round 4 (progress for every phase, implement review loop)
+- D00117/status-29, status-30: `progress.json` for every skill (`run.kind` = skill, phase `skill`, step `label`); `preflight` begins, `sdd-amber phase step <id>` moves, `last-run` ends; an open run owns the file; nested skills keep the outer progress. Module `runs/skill_progress.py`.
+- D00116/implement-24, implement-25, hooks-67: after `5 docs`, `6 review <n>` (fresh `amber-reviewer`, JSON findings in `.amber/.state/review/<run>/`) and `7 fix <n>` while new high/medium findings come back and rounds are left (`implement.reviewRounds`, default 2). Each finding is fixed at most once; open ones become one `shortcut` decision. `counts.review` in progress.json and status. Module `implement/review.py`.

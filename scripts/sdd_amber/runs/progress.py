@@ -177,6 +177,9 @@ def build(state: Dict[str, Any], root: Optional[Path] = None, full_rules: bool =
         "phases": _phases(state),
         "steps": [_step_entry(s) for s in steps],
     })  # type: Dict[str, Any]
+    if state.get("kind") == "implement" and isinstance(state.get("review"), dict):
+        from sdd_amber.implement import review as review_mod
+        document["counts"]["review"] = review_mod.counts(state["review"])
     if len(rules) > MAX_RULES_LISTED and not full_rules:
         document["rulesOmitted"] = True
     else:

@@ -25,7 +25,7 @@ Reading a file costs nothing and needs no Python. The plugin keeps a handful of 
 | `.amber/status.json` | CLI, skills, hooks | no | `sdd-amber/status` |
 | `.amber/inbox/status.json` | CLI, hooks | no | `sdd-amber/inbox-status` |
 | `.amber/audit/index.json` | `index` and every command that creates an event | **yes** | `sdd-amber/audit-index` |
-| `.amber/progress.json` | run engine | no | `sdd-amber/progress` |
+| `.amber/progress.json` | run engine and skill progress (every phase) | no | `sdd-amber/progress` |
 | `.amber/.state/last-run/<skill>.json` | each skill at its end (`last-run`) | no | `sdd-amber/last-run` |
 | `.amber/rebuild-state.json` | rebuild engine | no (it is the run's working state) | `sdd-amber/rebuild-state` |
 | `.amber/.state/implement-state.json` | implement engine | no | `sdd-amber/implement-state` |
@@ -235,7 +235,7 @@ Real output for the example (the feature's rule list cut to its first rule; the 
 
 ## `.amber/progress.json`
 
-**Purpose:** where an `implement` run or a rebuild stands: phase, steps, durations, percentage and an estimate. One structure for both kinds of run. **Writer:** only the CLI's run engine, atomically, at every state change (`start`/`next`, `advance`, `pause`, `resume`, `abort`, and the `Stop` hook when it pauses a run). **Committed:** no. **Freshness:** `run.updatedAt`; between two writes nothing changes. Before the first run the file does not exist; after a run ends it keeps the final state until the next run starts. **Schema:** `sdd-amber/progress`.
+**Purpose:** where an `implement` run, a rebuild **or any other skill** stands: phase, steps, durations, percentage and an estimate. One structure for every phase. Skills without a run (`init`, `resolve`, `extract`, `review`, `release`, `presets`, `migrate`, `architect`, `rebuild-config`) write it with `run.kind` set to the skill name, every step in the phase `skill` with a `label` (for example `take-requests`, `apply`, `ask`); `preflight` begins it, `sdd-amber phase step <id>` moves it, `last-run` ends it. While an implement or rebuild run is open, the run owns the file. An implement run adds `counts.review` (`round`, `maxRounds`, `open`, `fixed`, `unresolved`) for its review loop. **Writer:** only the CLI (the run engine and the skill progress), atomically, at every state change (`start`/`next`, `advance`, `pause`, `resume`, `abort`, and the `Stop` hook when it pauses a run). **Committed:** no. **Freshness:** `run.updatedAt`; between two writes nothing changes. Before the first run the file does not exist; after a run ends it keeps the final state until the next run starts. **Schema:** `sdd-amber/progress`.
 
 A rebuild that was just started (real output; `steps`, `rules` and the later phases are cut, marked `…`):
 

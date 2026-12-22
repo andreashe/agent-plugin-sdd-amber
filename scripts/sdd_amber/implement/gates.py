@@ -157,4 +157,30 @@ def gate_docs(ctx: Context) -> Gate:
     return ok()
 
 
-GATES = {"red": gate_red, "green": gate_green, "docs": gate_docs}  # type: Dict[str, Callable[[Context], Gate]]
+def gate_review(ctx: Context) -> Gate:
+    """``6 review <n>``: the reviewer wrote a valid findings file (D00116). Sorting the findings happens after the
+    pass (:func:`sdd_amber.implement.review.after_review`)."""
+    from sdd_amber.implement import review as review_mod
+    review = ctx.state.get("review")
+    if not review:
+        return ok()
+    round_no = int(ctx.step.get("round") or 1)
+    found, problem = review_mod.load(ctx.bp.root, review_mod.findings_file(review, round_no))
+    if problem:
+        return fail("The review gate failed:", "- " + problem,
+                    '- write {"findings": [{"id", "severity": "high|medium|low", "rule", "file", "line", "problem", '
+                    '"fix"}]} to that file (an empty list when nothing is wrong)')
+    review_mod.after_review(review, round_no, found or [])
+    return ok(data={"findings": len(found or []), "toFix": len(review["open"])})
+
+
+def gate_fix(ctx: Context) -> Gate:
+    """``7 fix <n>``: the same checks as the docs gate (implemented rules pass, no regression, locked tests unchanged)."""
+    gate = gate_docs(ctx)
+    if not gate.passed:
+        return fail((gate.failure or "").replace("The documentation gate failed:", "The fix gate failed:", 1))
+    return gate
+
+
+GATES = {"red": gate_red, "green": gate_green, "docs": gate_docs, "review": gate_review,
+         "fix": gate_fix}  # type: Dict[str, Callable[[Context], Gate]]

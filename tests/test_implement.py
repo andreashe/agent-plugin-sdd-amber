@@ -272,7 +272,7 @@ class RunTests(ImplementBase):
         self.assertEqual(red["step"]["area"], "fees")
         self.assertEqual([r["id"] for r in red["inputs"]["rules"]], ["fees-1", "fees-2", "fees-F1"])
         self.assertEqual(red["then"], "sdd-amber implement advance")
-        self.assertEqual(steps_mod.INSTRUCTION_FILES, ["docs.md", "green.md", "red.md"])
+        self.assertEqual(steps_mod.INSTRUCTION_FILES, ["docs.md", "fix.md", "green.md", "red.md", "review.md"])
         self.assertEqual(self.progress()["current"]["agent"], "amber-test-writer")
 
     def test_models_come_from_amber_json_at_the_start(self):
@@ -805,6 +805,85 @@ class ControlTests(ImplementBase):
         subprocess.run([sys.executable, "-m", "sdd_amber", "implement", "abort", "--json"], cwd=str(self.root),
                        env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
         self.assertIsNone(self.lock_lines())
+
+
+class ReviewLoopTests(ImplementBase):
+    def setUp(self):
+        super().setUp()
+        config = self.config()
+        config["implement"] = {"reviewRounds": 2}
+        self.save_config(config)
+        self.trust()
+
+    def finding(self, fid, problem, severity="high", rule="fees-1"):
+        return {"id": fid, "severity": severity, "rule": rule, "file": "src/fees/fees.py", "line": 1,
+                "problem": problem, "fix": "change it"}
+
+    def labels(self):
+        return [s["label"] for s in self.state()["steps"]]
+
+    def test_clean_review_ends_the_loop(self):
+        """[implement-24] One review round without findings; the run is done and progress shows the loop."""
+        self.start()
+        last = self.run_all()
+        self.assertEqual(last["status"], "done")
+        self.assertIn("6 review 1", self.labels())
+        self.assertNotIn("7 fix 1", self.labels())
+        self.assertEqual(last["summary"]["review"]["round"], 1)
+        progress = self.assert_progress_valid()
+        self.assertEqual(progress["counts"]["review"], {"round": 1, "maxRounds": 2, "open": 0, "fixed": 0,
+                                                       "unresolved": 0})
+        self.assertEqual(list((self.root / ".amber" / "inbox").glob("review-*.md")), [])
+
+    def test_findings_are_fixed_once_and_repeats_become_a_shortcut_decision(self):
+        """[implement-24] [implement-25] A finding goes to one fix; when it comes back it is not sent again and ends
+        in a shortcut decision; low findings are only recorded."""
+        self.findings_by_round = {1: [self.finding("F1", "Rounding is wrong for families."),
+                                      self.finding("F2", "Name could be clearer.", severity="low")],
+                                  2: [self.finding("F1", "Rounding is wrong for families.")]}
+        self.start()
+        last = self.run_all()
+        self.assertEqual(last["status"], "done")
+        self.assertEqual(self.labels()[-4:], ["6 review 1", "7 fix 1", "6 review 2", "done"])
+        review = last["summary"]["review"]
+        self.assertEqual((review["fixed"], review["unresolved"], review["low"]), (1, 1, 1))
+        decision = list((self.root / ".amber" / "behavior" / "fees" / "decisions").glob(review["decision"] + "-*.md"))
+        text = read(decision[0])
+        self.assertIn("Status: shortcut", text)
+        self.assertIn("Rounding is wrong for families.", text)
+        self.assertEqual(list((self.root / ".amber" / "inbox").glob("review-*.md")), [])
+
+    def test_last_round_findings_are_not_fixed(self):
+        """[implement-25] New findings of the last round stay unresolved instead of starting another round."""
+        self.findings_by_round = {1: [self.finding("F1", "First problem.")],
+                                  2: [self.finding("F2", "Second problem.")]}
+        self.start()
+        last = self.run_all()
+        self.assertEqual(self.labels().count("7 fix 1"), 1)
+        self.assertNotIn("7 fix 2", self.labels())
+        self.assertEqual(last["summary"]["review"]["unresolved"], 1)
+
+    def test_invalid_findings_file_retries_then_skips_the_review(self):
+        """[implement-24] An invalid findings file fails the gate; after the last attempt the loop ends, the run
+        is not blocked."""
+        self.start()
+        for _ in range(60):
+            doc = self.inext()
+            if doc["status"] != "running" or doc["step"]["id"] == "review":
+                break
+            self.play(doc)
+            self.iadvance()
+        self.assertEqual(doc["step"]["id"], "review")
+        for _ in range(6):
+            write(self.root / doc["inputs"]["findingsFile"], "not json")
+            self.iadvance()
+            current = [s for s in self.state()["steps"] if s["label"] == "6 review 1"][0]
+            if current["state"] not in ("failed", "running", "pending"):
+                break
+        self.assertEqual((current["state"], current["failures"]), ("skipped", 3))
+        last = self.inext()
+        self.assertEqual(last["status"], "done")
+        self.assertEqual(last["summary"]["blocked"], [])
 
 
 class AssumptionTests(ImplementBase):

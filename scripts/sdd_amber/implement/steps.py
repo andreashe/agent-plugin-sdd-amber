@@ -1,7 +1,8 @@
 """The step list of an implement run (section 5.12).
 
 ``0 setup`` (carried out by ``start``) -> per area in dependency order ``2 red`` -> ``3 green`` -> ``4 promote`` ->
-``5 docs`` -> ``done``. With two areas that are 9 steps, the example of section 8.6.1. ``promote`` and ``done`` are
+``5 docs`` -> ``6 review 1`` [-> ``7 fix 1`` -> ``6 review 2`` ...] -> ``done``. The review loop (D00116) adds a fix and
+another review only while the reviewer reports new findings and rounds are left (``implement.reviewRounds``). With two areas that are 9 steps, the example of section 8.6.1. ``promote`` and ``done`` are
 carried out by the CLI itself (``next``); the others name an agent.
 """
 from __future__ import annotations
@@ -13,6 +14,8 @@ from sdd_amber.runs import engine
 
 IMPLEMENTER = "sdd-amber:amber-implementer"
 TEST_WRITER = "sdd-amber:amber-test-writer"
+REVIEWER = "sdd-amber:amber-reviewer"
+DEFAULT_REVIEW_ROUNDS = 2
 
 # id -> (label, phase, agent, model key, instruction file)
 DEFINITIONS = {
@@ -21,22 +24,38 @@ DEFINITIONS = {
     "green": ("3 green", "green", IMPLEMENTER, "implement", "green.md"),
     "promote": ("4 promote", "promote", None, None, None),
     "docs": ("5 docs", "docs", IMPLEMENTER, "implement", "docs.md"),
+    "review": ("6 review", "review", REVIEWER, "review", "review.md"),
+    "fix": ("7 fix", "refactor", IMPLEMENTER, "implement", "fix.md"),
     "done": ("done", "done", None, None, None),
 }
-INSTRUCTION_FILES = ["docs.md", "green.md", "red.md"]
+INSTRUCTION_FILES = ["docs.md", "fix.md", "green.md", "red.md", "review.md"]
 INSTRUCTION_DIR = "skills/implement/steps"
 
 
-def step(step_id: str, area: Optional[str] = None) -> Dict[str, Any]:
+def step(step_id: str, area: Optional[str] = None, round_no: Optional[int] = None) -> Dict[str, Any]:
     label, phase, agent, model_key, instruction = DEFINITIONS[step_id]
-    return engine.make_step(step_id, label, phase, area, agent, model_key, instruction)
+    made = engine.make_step(step_id, label if round_no is None else "%s %d" % (label, round_no), phase, area, agent,
+                            model_key, instruction)
+    if round_no is not None:
+        made["round"] = round_no
+    return made
 
 
-def build(areas: List[str]) -> List[Dict[str, Any]]:
+def review_rounds(config: Dict[str, Any]) -> int:
+    """``amber.json`` -> ``implement.reviewRounds`` (default 2; 0 switches the review loop off)."""
+    section = config.get("implement") if isinstance(config.get("implement"), dict) else {}
+    value = section.get("reviewRounds", DEFAULT_REVIEW_ROUNDS)
+    return value if isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= 5 else DEFAULT_REVIEW_ROUNDS
+
+
+def build(areas: List[str], rounds: int = DEFAULT_REVIEW_ROUNDS) -> List[Dict[str, Any]]:
     steps = [step("setup")]
     for area in areas:
         steps += [step("red", area), step("green", area), step("promote", area)]
-    steps += [step("docs"), step("done")]
+    steps.append(step("docs"))
+    if rounds > 0:
+        steps.append(step("review", round_no=1))
+    steps.append(step("done"))
     return steps
 
 

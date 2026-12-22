@@ -39,10 +39,13 @@ Run `sdd-amber preflight --skill implement --json`:
 - rulebook import missing → read `.amber/README.md` once; otherwise do not read it.
 
 ## Finish
-- `done`: summary from `summary`: rules now `implemented`, blocked areas with reasons (their rules stay `planned`; inbox items explain), assumption decisions (`summary.assumptionDecisions`: the CLI turned the agents' notes into decision records and archived them; nothing to answer), features whose status changed. Next command: `/sdd-amber:status`, or `/sdd-amber:resolve` for blocked areas.
+- `done`: summary from `summary`: rules now `implemented`, blocked areas with reasons (their rules stay `planned`; inbox items explain), assumption decisions (`summary.assumptionDecisions`: the CLI turned the agents' notes into decision records and archived them; nothing to answer), features whose status changed, the review loop (`summary.review`: rounds, findings fixed, unresolved ones recorded as a `shortcut` decision). Next command: `/sdd-amber:status`, or `/sdd-amber:resolve` for blocked areas.
 - `paused` / `blocked` (stopped): state `reason` and the next command `/sdd-amber:implement` (resumes). Other commands the user may use: `sdd-amber implement status`, `sdd-amber implement abort` (ends the run, keeps all rules as they are).
 - **Release:** when the run is `done` and no area is blocked, start the `sdd-amber:release` skill now (Skill tool, no arguments). It asks nothing; add its one-line result (version, or why nothing was released) to the summary. A blocked release (validation errors) is reported, not retried.
 - Last: `sdd-amber last-run --skill implement --result <ok|partial|blocked|stopped> --summary "<summary>"` (`ok` done without blocked areas, `partial` done with blocked areas, `blocked`, `stopped` for paused or a failed precondition).
 
+## Review loop
+After `5 docs` the CLI names `6 review <n>` (a fresh `amber-reviewer`) and, while new findings come back and rounds are left, `7 fix <n>`. Treat them like every other step: start the named agent with the step file, then `advance`. Never fix findings yourself and never send a finding twice: the CLI decides.
+
 ## Step files
-`red.md`, `green.md`, `docs.md` in `${CLAUDE_PLUGIN_ROOT}/skills/implement/steps/`.
+`red.md`, `green.md`, `docs.md`, `review.md`, `fix.md` in `${CLAUDE_PLUGIN_ROOT}/skills/implement/steps/`.

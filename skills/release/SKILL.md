@@ -17,18 +17,18 @@ allowed-tools: Bash(sdd-amber *)
 
 ## Steps
 1. `sdd-amber preflight --skill release --json`: no blueprint → stop, point to `/sdd-amber:init`; `needs-migrate` → point to `/sdd-amber:migrate`; `too-new` → the plugin must be updated; rulebook import missing → read `.amber/README.md` first.
-2. `sdd-amber changelog --json`. Use `blocked`/`blockedReason`, `projectVersion`, `firstRelease`, `proposed` (`bump`, `version`, `reasons`), `added`, `removed`, `decisions`, `features` (grouped added rules), `ungrouped`, `breaking`, `contractFiles`. `blocked: true` → stop and tell the user to fix `sdd-amber validate` first.
+2. `sdd-amber phase step changelog`, then `sdd-amber changelog --json`. Use `blocked`/`blockedReason`, `projectVersion`, `firstRelease`, `proposed` (`bump`, `version`, `reasons`), `added`, `removed`, `decisions`, `features` (grouped added rules), `ungrouped`, `breaking`, `contractFiles`. `blocked: true` → stop and tell the user to fix `sdd-amber validate` first.
 3. **Version.** If the skill argument is a version, take it. Otherwise take `proposed.version` and name its reasons in the summary. Rules:
    - **major**: a non-removed rule or fixed requirement in `api/` or `integrations/` was removed or replaced, or a contract file changed incompatibly (`breaking`, `contractFiles`);
    - **minor**: new rules became implemented;
    - **patch**: nothing is unreleased in the blueprint (pure fixes) → list what was fixed from the subjects of `git log` since the last release (read-only git) and the `fixed` answers; none available → stop and say that there is nothing to release;
    - below `1.0.0` breaking changes raise the minor version; the first release is `0.1.0`.
-4. **CHANGELOG.md** (project root; create with the standard Keep a Changelog header if missing). Add the section `## [<version>] - <date>` above the newest one, with the groups Added / Changed / Deprecated / Removed / Fixed / Security (only non-empty ones):
+4. `sdd-amber phase step write`. **CHANGELOG.md** (project root; create with the standard Keep a Changelog header if missing). Add the section `## [<version>] - <date>` above the newest one, with the groups Added / Changed / Deprecated / Removed / Fixed / Security (only non-empty ones):
    - entries in user language from the rule texts, each ending with the rule IDs in parentheses, e.g. `Members can pause their membership (members-7).`;
    - rules of a feature event are grouped under the feature's title (`features[].title`); `ungrouped` rules go as plain entries;
    - `decisions` are classified by you from their text: Changed, Deprecated or Security; `removed` rules go to Removed; patch fixes to Fixed.
    The file is outside `.amber/` and is never a source.
-5. `sdd-amber changelog --apply <version>`: stamps `unreleased` in the `Since` column and the decisions' `Version` line, regenerates the indexes, sets `projectVersion` in `amber.json`.
+5. `sdd-amber phase step stamp`, then `sdd-amber changelog --apply <version>`: stamps `unreleased` in the `Since` column and the decisions' `Version` line, regenerates the indexes, sets `projectVersion` in `amber.json`.
 6. Project files with a version (`package.json`, `pyproject.toml`, …): change them only with `--bump-files` (or `bumpProjectFiles` true); otherwise name them in the summary.
 7. `sdd-amber validate` once; report errors if any.
 

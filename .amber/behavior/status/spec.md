@@ -36,6 +36,8 @@ The skill `/sdd-amber:status` shows the state of the blueprint without model rea
 | status-26 | A requirement's status is computed from its rules as done, partial, planned, dropped, or covered when all its rules existed before the request and are implemented. | planned | — | test | — |
 | status-27 | Requirements that existing rules already cover count with those rules. | planned | — | test | — |
 | status-28 | A feature reports as done even if some of its rules are verified by review only, and the index marks those rules separately. | planned | — | test | — |
+| status-29 | Every skill without a run state writes `.amber/progress.json` with the skill as kind, its steps and the current step, from its start check to its end, unless an implement or rebuild run is open. | implemented | unreleased | test | D00117 |
+| status-30 | A skill started by another skill while that skill's progress is open does not replace that progress. | implemented | unreleased | test | D00117 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -54,6 +56,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | status-15, status-16, status-17, status-18, status-19, status-20, status-21 | Project-level questions ('what did I ask for, is it done, does the user have to act?') must be answerable at any time. | stated | D00034 |
 | status-22, status-23, status-24, status-25, status-26, status-27, status-28 | Stored statuses go stale, so the state of a feature must always be derived from the current specs. | stated | D00034 |
 | status-F1 | Skill name, access and arguments are user mandates. | stated | D00014 |
+| status-29, status-30 | Other applications must see what is going on in every phase from one file. | stated | D00117 |
 
 ## Out of scope
 Changing any rule, decision or event; interpreting results with a model.

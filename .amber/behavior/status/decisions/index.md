@@ -5,3 +5,4 @@
 | ID | Title | Status | Version |
 |---|---|---|---|
 | D00059 | Order of the next action in status | accepted | unreleased |
+| D00117 | progress.json shows every phase, not only runs | accepted | unreleased |

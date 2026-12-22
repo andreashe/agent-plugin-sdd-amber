@@ -133,6 +133,11 @@ def preflight(ctx, args) -> Outcome:
             "models": None, "proceed": dict(_proceed(args.skill, False, "ok", True), readRulebook=False)})
         text = "no blueprint found\n" + document["proceed"]["reason"] if args.skill != "init" else "no blueprint yet"
         return Outcome(0, text, jsonio.document("preflight", document))
+    from sdd_amber.runs import skill_progress
+    try:
+        skill_progress.begin(ctx.root, args.skill, first="preflight")  # progress.json for every phase
+    except (OSError, ValueError):
+        pass
     bp = ctx.blueprint
     config_ok = bp.config_error is None
     format_state = cfg.format_check(bp.config) if config_ok else "needs-migrate"

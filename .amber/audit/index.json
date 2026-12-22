@@ -13488,7 +13488,8 @@
         "E00032",
         "E00033",
         "E00034",
-        "E00035"
+        "E00035",
+        "E00036"
       ],
       "requirements": [
         {
@@ -13979,6 +13980,61 @@
           ],
           "status": "done",
           "anchor": "E00035.R4"
+        },
+        {
+          "id": "E00036.R1",
+          "text": "After the documentation step an independent reviewer checks the run; its findings feed a bounded number of fix rounds and never reach the inbox.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "implement-24"
+          ],
+          "status": "done",
+          "anchor": "E00036.R1"
+        },
+        {
+          "id": "E00036.R2",
+          "text": "A finding is fixed at most once; open findings end up as one recorded shortcut decision, and the progress shows round and counts.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "implement-25"
+          ],
+          "status": "done",
+          "anchor": "E00036.R2"
+        },
+        {
+          "id": "E00036.R3",
+          "text": "Only the reviewer can write the review findings files.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "hooks-67"
+          ],
+          "status": "done",
+          "anchor": "E00036.R3"
+        },
+        {
+          "id": "E00036.R4",
+          "text": "Every skill reports its steps in the progress file from start to end.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "status-29"
+          ],
+          "status": "done",
+          "anchor": "E00036.R4"
+        },
+        {
+          "id": "E00036.R5",
+          "text": "A skill started by another skill keeps the outer skill's progress.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "status-30"
+          ],
+          "status": "done",
+          "anchor": "E00036.R5"
         }
       ],
       "rules": [
@@ -14569,10 +14625,70 @@
             "E00035.R4"
           ],
           "rationale": "A user must be able to find out why a command failed, and a waiting question is not a failure."
+        },
+        {
+          "id": "implement-24",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/implement/spec.md",
+          "anchor": "implement-24",
+          "requirements": [
+            "E00036.R1"
+          ],
+          "rationale": "An independent check improves the result without asking the user, and a bounded loop cannot run forever."
+        },
+        {
+          "id": "implement-25",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/implement/spec.md",
+          "anchor": "implement-25",
+          "requirements": [
+            "E00036.R2"
+          ],
+          "rationale": "An independent check improves the result without asking the user, and a bounded loop cannot run forever."
+        },
+        {
+          "id": "hooks-67",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/hooks/spec.md",
+          "anchor": "hooks-67",
+          "requirements": [
+            "E00036.R3"
+          ],
+          "rationale": "The review loop needs a place that is not the inbox and that no other agent can change."
+        },
+        {
+          "id": "status-29",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/status/spec.md",
+          "anchor": "status-29",
+          "requirements": [
+            "E00036.R4"
+          ],
+          "rationale": "Other applications must see what is going on in every phase from one file."
+        },
+        {
+          "id": "status-30",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/status/spec.md",
+          "anchor": "status-30",
+          "requirements": [
+            "E00036.R5"
+          ],
+          "rationale": "Other applications must see what is going on in every phase from one file."
         }
       ],
       "counts": {
-        "implemented": 31,
+        "implemented": 36,
         "shortcut": 0,
         "planned": 18,
         "removed": 0,
@@ -14589,7 +14705,9 @@
         "D00112",
         "D00113",
         "D00114",
-        "D00115"
+        "D00115",
+        "D00116",
+        "D00117"
       ],
       "releasedIn": null
     }

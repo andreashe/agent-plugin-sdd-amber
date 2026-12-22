@@ -342,6 +342,16 @@
       "required": [
         "question"
       ]
+    },
+    "implement": {
+      "type": "object",
+      "properties": {
+        "reviewRounds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        }
+      }
     }
   },
   "required": [

@@ -15,7 +15,7 @@ from sdd_amber.blueprint import index as index_mod
 from sdd_amber.blueprint.model import Blueprint
 from sdd_amber.cli import promote as promote_mod
 from sdd_amber.checks import locktests
-from sdd_amber.implement import gates, locks, scope as scope_mod, steps as steps_mod
+from sdd_amber.implement import gates, locks, review as review_mod, scope as scope_mod, steps as steps_mod
 from sdd_amber.init import testsetup
 from sdd_amber.inbox import ops as inbox_ops
 from sdd_amber.machine import jsonio
@@ -34,7 +34,7 @@ OPEN = ("running", "paused", "blocked")
 
 def _models(bp: Blueprint) -> Dict[str, Any]:
     models = bp.config.get("models") if isinstance(bp.config.get("models"), dict) else {}
-    return {key: models.get(key) or "inherit" for key in ("tests", "implement")}
+    return {key: models.get(key) or "inherit" for key in ("tests", "implement", "review")}
 
 
 def _assumption_signatures(bp: Blueprint) -> Dict[str, str]:
@@ -124,8 +124,11 @@ def _baseline(bp: Blueprint) -> List[str]:
 def _create(bp: Blueprint, scope: scope_mod.Scope, area: Optional[str], feature: Optional[str],
             rules: List[str]) -> Dict[str, Any]:
     rule_map = {e.id: {"area": "area:" + name, "state": "planned"} for name in scope.areas for e in scope.rules[name]}
-    state = engine.new_state(KIND, "implement-state", steps_mod.build(scope.areas), rule_map, scope.refs,
-                             engine.max_attempts(bp.config), run_state.new_run_id(KIND))
+    rounds = steps_mod.review_rounds(bp.config)
+    run_id = run_state.new_run_id(KIND)
+    state = engine.new_state(KIND, "implement-state", steps_mod.build(scope.areas, rounds), rule_map, scope.refs,
+                             engine.max_attempts(bp.config), run_id)
+    state["review"] = review_mod.new_state(run_id, rounds)
     state.update({"options": {"area": area, "feature": feature, "rules": rules}, "models": _models(bp),
                   "buildOrder": list(scope.areas), "events": list(scope.events), "skipped": scope.skipped,
                   "passing": _baseline(bp), "locked": {}, "lock": {"existed": None, "lockAll": False, "added": []},
@@ -147,7 +150,24 @@ def _inputs(bp: Blueprint, state: Dict[str, Any], step: Dict[str, Any]) -> Dict[
         return {"assumptionsFile": assumptions, "implemented": sorted(
             r for r, item in state["rules"].items() if item["state"] == "done"),
             "blocked": state.get("blocked") or []}
+    review = state.get("review")
+    if step["id"] == "review" and review:
+        round_no = int(step.get("round") or 1)
+        return {"round": round_no, "maxRounds": review["maxRounds"],
+                "findingsFile": review_mod.findings_file(review, round_no),
+                "implemented": sorted(r for r, item in state["rules"].items() if item["state"] == "done"),
+                "alreadyFixed": [{"id": i["id"], "problem": i["problem"]} for i in _sent_findings(state)],
+                "testPaths": bp.config.get("testPaths") or []}
+    if step["id"] == "fix" and review:
+        return {"round": int(step.get("round") or 1), "findings": [
+            {k: i.get(k) for k in ("id", "severity", "rule", "file", "line", "problem", "fix")} for i in review["open"]],
+            "testPaths": bp.config.get("testPaths") or []}
     return {}
+
+
+def _sent_findings(state: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Findings already sent to a fix in earlier rounds."""
+    return list((state.get("review") or {}).get("sent") or [])
 
 
 def output(bp: Blueprint, state: Dict[str, Any], command: str, gate: Optional[gates.Gate] = None,
@@ -240,10 +260,35 @@ def _block_area(bp: Blueprint, state: Dict[str, Any], step: Dict[str, Any], fail
         return []
 
 
+def _after_loop_step(state: Dict[str, Any], step: Dict[str, Any]) -> None:
+    """The review loop (D00116): after a review with findings to fix, a fix and the next review follow."""
+    review = state.get("review")
+    if not review:
+        return
+    if step["id"] == "review" and review["open"]:
+        round_no = int(step.get("round") or 1)
+        engine.insert_before_current(state, steps_mod.step("review", round_no=round_no + 1))
+        engine.insert_before_current(state, steps_mod.step("fix", round_no=round_no))
+    elif step["id"] == "fix":
+        review_mod.fix_passed(review)
+
+
 def _fail_step(bp: Blueprint, state: Dict[str, Any], step: Dict[str, Any], failure: str) -> List[str]:
     """Count a failed attempt of ``step``; block the area (or stop the run at ``docs``) after the last one."""
     outcome = engine.fail_current(state, failure)
     if outcome != "blocked":
+        return []
+    if step["id"] == "review":
+        # a review that cannot finish ends the loop; it never blocks the run (the code is green)
+        review_mod.give_up(state["review"], "the review of round %s could not be completed" % step.get("round"))
+        state["blocked"] = [b for b in state.get("blocked") or [] if b.get("ref") != "step:%s" % step["label"]]
+        step["state"] = "skipped"
+        engine.continue_after_block(state)
+        return []
+    if step["id"] == "fix":
+        review_mod.give_up(state["review"], "the fix of round %s did not pass its gate" % step.get("round"))
+        engine.stop_blocked(state, "%s blocked after %d failed attempts: %s" % (
+            step["label"], step["failures"], engine.first_line(failure)))
         return []
     if step["id"] == "docs":
         engine.stop_blocked(state, "%s blocked after %d failed attempts: %s" % (
@@ -289,6 +334,11 @@ def _finish_done(bp: Blueprint, state: Dict[str, Any]) -> List[str]:
     state["summary"] = summarise(bp, state)
     changed += fold_assumptions(bp, state)
     state["summary"]["assumptionDecisions"] = list(state.get("assumptionDecisions") or [])
+    review = state.get("review")
+    if review:
+        changed += review_mod.record_unresolved(bp, review, state.get("runId") or "", list(state["rules"]))
+        state["summary"]["review"] = dict(review_mod.counts(review) or {}, decision=review.get("decision"),
+                                          low=len(review.get("low") or []))
     engine.pass_current(state, bp.root)
     engine.finish(state, "done")
     return changed
@@ -326,7 +376,7 @@ def next_step(bp: Blueprint) -> Dict[str, Any]:
             if state["state"] == "running" and engine.current_step(state) is not step and gate.passed:
                 continue
             break
-        if step["id"] == "docs" and not any(i["state"] == "done" for i in state["rules"].values()):
+        if step["id"] in ("docs", "review") and not any(i["state"] == "done" for i in state["rules"].values()):
             engine.skip_step(step)
             engine.skip_to_active(state)
             continue
@@ -356,6 +406,7 @@ def advance(bp: Blueprint) -> Dict[str, Any]:
     changed = list(gate.changed)
     if gate.passed:
         engine.pass_current(state, bp.root, gate.rules)
+        _after_loop_step(state, step)
     else:
         changed += _fail_step(bp, state, step, gate.failure)
     changed += _save(bp, state)

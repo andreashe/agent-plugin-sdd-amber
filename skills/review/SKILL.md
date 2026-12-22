@@ -21,6 +21,7 @@ allowed-tools: Bash(sdd-amber *)
 `sdd-amber preflight --skill review --json`: no blueprint → stop, point to `/sdd-amber:init`; `needs-migrate` → `/sdd-amber:migrate`; `too-new` → update the plugin; `referenceBlock.rulebookImport` false → read `.amber/README.md`. A rebuild or implement run in progress (`run.inProgress`) → stop: review runs outside runs (the rebuild has its own review phase). Remember `models.review` and `trust.state`. Arguments: `--area <name>` (scope), `--model <alias>` (a model alias or `inherit`).
 
 ## Step 1 — hard checks (outside a rebuild)
+`sdd-amber phase step checks` (progress for other applications; never fails the skill).
 Run each, keep only `result` (`pass` | `fail` | `unverified`), the counts and a short list of failing items. Failing output goes into the task for the agent, trimmed to what is needed (at most ~30 lines per check).
 1. `sdd-amber validate --json`.
 2. `sdd-amber status --run-tests --json` (tests only run with a trusted `testCommand`; `trust.state` other than `trusted` → unverified: say "run `sdd-amber trust` after checking the commands").
@@ -35,6 +36,7 @@ A failed check does not stop the review.
 3. Report names: today's date `<d>`. Look in `.amber/inbox/` for `review-<d>.md` and `review-<d>-<n>.md`; use the first free name (`review-<d>.md`, then `review-<d>-2.md`, …). Every agent gets its own file name; never reuse a name.
 
 ## Step 3 — start the reviewer(s)
+`sdd-amber phase step review` (progress for other applications; never fails the skill).
 Task text per agent:
 > Scope: <whole project | area `<id>` and its mapped files: <patterns>>. Checklist: `${CLAUDE_PLUGIN_ROOT}/skills/review/checklist.md` (read it first). Report file: `.amber/inbox/<report name>`. Results of the hard checks (state, then failing items):
 > - validate: <pass|fail|unverified> <items>
@@ -44,6 +46,7 @@ Task text per agent:
 Wait for the result block(s). `partial` or `blocked` → say what is missing; do not retry more than once.
 
 ## Step 4 — finish
+`sdd-amber phase step finish` (progress for other applications; never fails the skill).
 1. Summary (a few lines): scope, model used, hard checks with their state, report file(s), findings by severity (sum of the agents' `Counts` lines), failed or unverified checks, defaults used.
 2. `sdd-amber inbox status --json --exit-zero` is refreshed automatically; mention that the report is now an inbox item.
 3. `sdd-amber last-run --skill review --result <ok|partial|blocked> --summary "<summary>" --changed <references as `kind:id`, e.g. `file:<report path>`>`.

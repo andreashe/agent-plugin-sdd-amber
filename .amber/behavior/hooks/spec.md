@@ -47,6 +47,7 @@ The plugin registers exactly four hooks (SessionStart, PreToolUse, PostToolUse, 
 | hooks-37 | An area counts as covered when the log contains a path under its behavior folder or any path under the inbox. | implemented | unreleased | test | — |
 | hooks-38 | ~~The stop check collects planned rules of areas whose source files or spec were edited, and the non-removed rules of those areas that no audit event mentions.~~ | removed | unreleased | test | D00112 |
 | hooks-66 | The stop check collects planned rules of areas whose source files were edited (not of areas whose spec alone was edited), and the non-removed rules of areas whose source files or spec were edited that no audit event mentions. | implemented | unreleased | test | D00112 |
+| hooks-67 | Only the reviewer may write the review findings files under `.amber/.state/review/`. | implemented | unreleased | test | D00116 |
 | hooks-39 | The edit log is cleared after each evaluation, so the same edits never cause a second reminder. | implemented | unreleased | test | — |
 | hooks-40 | The stop check blocks only when an edited area is not covered or planned or origin-less rules were collected, and its feedback names the areas and rule IDs and tells Claude how to proceed (update the spec, say 'Blueprint unchanged: <reason>', promote the rules, or record the request). | implemented | unreleased | test | — |
 | hooks-41 | The stop check neither runs tests nor reads git. | implemented | unreleased | test | — |
@@ -99,6 +100,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | hooks-F1, hooks-F2, hooks-F3, hooks-F4 | The hook registration, the phrase for unchanged blueprints and the exit-code behavior are user mandates. | stated | D00055 |
 | hooks-65 | A project can be reached under more than one path name (links, junctions, Git Bash drive forms); the guard must not call the project's own files foreign. | stated | D00105 |
 | hooks-66 | Planned rules are the normal result of resolve; reminding about them after a spec edit is noise. | stated | D00112 |
+| hooks-67 | The review loop needs a place that is not the inbox and that no other agent can change. | stated | D00116 |
 
 ## Out of scope
 Running tests, calling a model, reading git, editing code, and analysing shell commands completely.

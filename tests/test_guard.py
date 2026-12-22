@@ -175,6 +175,16 @@ class ScriptOwnedTests(GuardBase):
             self.assertIsNone(self.write_to(rel), rel)
 
 
+class ReviewFilesTests(GuardBase):
+    def test_only_the_reviewer_writes_review_findings(self):
+        """[hooks-67] `.amber/.state/review/**` is writable by amber-reviewer only."""
+        rel = ".amber/.state/review/implement-1/round-1.json"
+        self.assertIsNone(self.write_to(rel, agent="amber-reviewer"))
+        self.assertIsNotNone(self.write_to(rel, agent="amber-implementer"))
+        self.assertIsNotNone(self.write_to(rel))
+        self.assertIsNotNone(self.write_to(".amber/.state/other.json", agent="amber-reviewer"))
+
+
 class StateExceptionTests(GuardBase):
     DRAFT = ".amber/.state/audit-draft-source.md"
     WORK = ".amber/.state/work/resolved-apply-fees.txt"

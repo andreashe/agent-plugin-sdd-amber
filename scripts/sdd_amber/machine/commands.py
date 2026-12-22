@@ -90,6 +90,11 @@ def last_run_command(ctx, args) -> Outcome:
     except ValueError as exc:
         raise CommandError("usage", str(exc))
     rel = bp.rel(written)
+    from sdd_amber.runs import skill_progress
+    try:
+        skill_progress.end(bp.root, skill, args.result, summary.split("\n")[0][:300])
+    except (OSError, ValueError):
+        pass
     from sdd_amber.status.writer import write_status_json
     write_status_json(bp.root)  # a skill ends with a fresh project status (section 8.6)
     data = result_document("last-run", [rel], file=rel, skill=skill)

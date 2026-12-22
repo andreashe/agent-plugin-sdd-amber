@@ -19,6 +19,8 @@ AMBER_JSON = ".amber/amber.json"
 DRAFT_SOURCE = ".amber/.state/audit-draft-source.md"
 WORK_FILES = ".amber/.state/work/**"
 STATE_EXCEPTION_AGENT = "amber-resolver"
+# The findings files of the implement review loop (D00116): written only by `amber-reviewer`.
+REVIEW_FILES = ".amber/.state/review/**"
 NO_GIT = "The plugin never performs git write operations; committing is left to the user."
 
 # Policy A: (pattern, what it is, what to do instead)
@@ -44,7 +46,7 @@ SCRIPT_OWNED = [
 
 AGENT_AREAS = {
     "amber-extractor": "only `.amber/inbox/**`",
-    "amber-reviewer": "only `.amber/inbox/**`",
+    "amber-reviewer": "only `.amber/inbox/**` and `.amber/.state/review/**`",
     "amber-judge": "only `%s`" % JUDGE_SCORES,
     "amber-verifier": "only `.amber/inbox/**` and `%s`" % VERDICTS,
     "amber-resolver": "only inside `.amber/` (except script-owned files and `%s`)" % VERDICTS,
@@ -66,6 +68,8 @@ def shown(ctx: Context, target: Target) -> str:
 # --- A ------------------------------------------------------------------------------------------------------------
 
 def _state_exception(ctx: Context, rel: str) -> bool:
+    if ctx.matches([REVIEW_FILES], rel):
+        return ctx.agent == "amber-reviewer"
     if not ctx.matches([DRAFT_SOURCE, WORK_FILES], rel):
         return False
     if ctx.agent is not None and ctx.agent != STATE_EXCEPTION_AGENT:
@@ -106,7 +110,9 @@ def _agent_allows(ctx: Context, agent: str, rel: Optional[str]) -> bool:
         return False
     inbox = ctx.matches([INBOX], rel)
     amber = ctx.matches([".amber/**"], rel)
-    if agent in ("amber-extractor", "amber-reviewer"):
+    if agent == "amber-reviewer":
+        return inbox or ctx.matches([REVIEW_FILES], rel)
+    if agent == "amber-extractor":
         return inbox
     if agent == "amber-judge":
         return ctx.matches([JUDGE_SCORES], rel)

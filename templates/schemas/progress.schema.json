@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "sdd-amber/progress",
-  "title": "Run progress (.amber/progress.json)",
+  "title": "Progress of a run or a skill (.amber/progress.json)",
   "type": "object",
   "properties": {
     "schema": {
@@ -20,7 +20,16 @@
           "type": "string",
           "enum": [
             "implement",
-            "rebuild"
+            "rebuild",
+            "init",
+            "presets",
+            "extract",
+            "resolve",
+            "review",
+            "release",
+            "migrate",
+            "architect",
+            "rebuild-config"
           ]
         },
         "scope": {
@@ -124,7 +133,8 @@
                 "verify",
                 "review",
                 "docs",
-                "done"
+                "done",
+                "skill"
               ]
             },
             "area": {
@@ -192,6 +202,9 @@
                   "type": "null"
                 }
               ]
+            },
+            "label": {
+              "type": "string"
             }
           },
           "required": [
@@ -294,6 +307,38 @@
         "assumptions": {
           "type": "integer",
           "minimum": 0
+        },
+        "review": {
+          "type": "object",
+          "properties": {
+            "round": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxRounds": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "open": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "fixed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unresolved": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "round",
+            "maxRounds",
+            "open",
+            "fixed",
+            "unresolved"
+          ]
         }
       },
       "required": [
@@ -325,7 +370,8 @@
               "verify",
               "review",
               "docs",
-              "done"
+              "done",
+              "skill"
             ]
           },
           "state": {
@@ -460,7 +506,8 @@
               "verify",
               "review",
               "docs",
-              "done"
+              "done",
+              "skill"
             ]
           },
           "area": {
@@ -541,6 +588,9 @@
           },
           "repair": {
             "type": "boolean"
+          },
+          "label": {
+            "type": "string"
           }
         },
         "required": [

@@ -69,7 +69,7 @@ It asks you nothing. For each area, in dependency order:
  promote the CLI sets the rules to implemented, only where tests pass
 ```
 
-After all areas, the docs are updated according to `layers/docs`. Where a point is unclear, the agents follow the rule text most literally and write down the assumption. When the run ends, the CLI turns these notes into a decision record with origin `ai` ("Best-practice assumptions made while building <area>") and archives the notes, so they never come back as questions. At the end of a finished run the `release` skill runs by itself and stamps the version and the changelog.
+After all areas, the docs are updated according to `layers/docs`. Where a point is unclear, the agents follow the rule text most literally and write down the assumption. When the run ends, the CLI turns these notes into a decision record with origin `ai` ("Best-practice assumptions made while building <area>") and archives the notes, so they never come back as questions. Then an **independent review loop** runs (D00116): a fresh reviewer checks the code of the run and writes its findings to `.amber/.state/review/` (not to the inbox, so there is nothing for you to answer). New findings of severity high or medium go to one fix step, then the reviewer looks again; at most `implement.reviewRounds` rounds (default 2, `0` switches it off). A finding is sent to a fix only once, so the loop cannot run forever. Whatever is still open at the end becomes one decision with status `shortcut` (known debt) in the decision index; `progress.json` and `status` show the round and the open, fixed and unresolved findings. At the end of a finished run the `release` skill runs by itself and stamps the version and the changelog.
 
 If an area fails after `rebuild.maxAttempts` attempts (default 3), it is marked blocked, its rules stay `planned`, an inbox item explains why, and the run continues with the next area.
 
@@ -149,4 +149,4 @@ Here the family discount is `partial`: `fees-7` and `fees-8` are still planned. 
 
 ## Review and release
 
-After a larger feature, run `/sdd-amber:review`, then `/sdd-amber:resolve` for its findings. To ship, run `/sdd-amber:release`. See [skills-reference.md](skills-reference.md).
+Every implement run already ends with an automatic review loop (see Step 2). For a review of the whole project, run `/sdd-amber:review`, then `/sdd-amber:resolve` for its findings. To ship, run `/sdd-amber:release`. See [skills-reference.md](skills-reference.md).
