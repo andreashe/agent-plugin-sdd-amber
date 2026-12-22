@@ -30,6 +30,7 @@
       "enum": [
         "installed",
         "unchanged",
+        "completed",
         "conflict"
       ]
     },

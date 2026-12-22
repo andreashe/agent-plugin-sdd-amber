@@ -11,3 +11,4 @@
 | D00063 | Inbox command details: add sources, taking requests, archiving answered questions, exit code of write | accepted | unreleased |
 | D00099 | Resolver work files live in inbox/archive/work | superseded by D00101 | unreleased |
 | D00101 | Resolver work files live in the local state folder under work | accepted | unreleased |
+| D00110 | Resolve decides instead of asking | accepted | unreleased |

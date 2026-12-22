@@ -307,12 +307,11 @@ class LanguageTests(PresetBase):
         self.assertTrue(doc["trustRequired"])
 
     def test_no_supported_language(self):
-        """[presets-23] Without a supported language the rules are installed, the tools stay 'None chosen yet.' and a question is written."""
+        """[presets-26] Without a supported language the rules are installed, the tools stay 'None chosen yet.' and no question is written."""
         doc = self.install("linting")
         self.assertEqual((doc["action"], doc["noLanguage"]), ("installed", True))
         self.assertIn("None chosen yet.", self.layer_text("linting"))
-        note = read(self.root / ".amber" / "inbox" / "preset-linting-no-language.md")
-        self.assertIn("kind: question", note)
+        self.assertFalse((self.root / ".amber" / "inbox" / "preset-linting-no-language.md").exists())
         self.assertEqual(self.config()["lintRules"], [])
         self.assertEqual(self.validate_codes()[1], [])
 

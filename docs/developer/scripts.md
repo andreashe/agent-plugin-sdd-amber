@@ -211,10 +211,9 @@ The orchestrator loop (`skills/rebuild/SKILL.md`): `rebuild resume` once, then `
 
 `implement start [--area A] [--feature E] [rule-ids]` collects every failed precondition and reports them together; nothing is written before all pass:
 
-- `validate` passes; commands trusted; no rebuild in progress; a test command exists;
-- the guard self-test (canary) passes, before every start and resume (D00096);
+- `validate` passes; commands trusted; no rebuild in progress; a test command exists or is chosen by `implement start` from the project files or `layers/tech`, stored and trusted (D00107);
 - no unanswered question *concerns* a rule in scope;
-- every rule in scope belongs to a *ready* feature event: `Source: prompt`, or a `Readiness` section without a failed point (D00083). Without explicit selection not-ready rules are left out and reported; an explicit selection with a not-ready rule fails the start.
+- every rule in scope belongs to a *ready* feature event: `Source: prompt`, or a `Readiness` section without a failed point (D00083, D00106): a point fails only when a line (or the value after its label) starts with `not ready`, `not passed` or `failed`, or has an unticked `[ ]`; the same words inside a sentence do not count. Without explicit selection not-ready rules are left out and reported; an explicit selection with a not-ready rule fails the start.
 
 | Step | Gate |
 |---|---|

@@ -16,6 +16,7 @@ from sdd_amber.blueprint.model import Blueprint
 from sdd_amber.cli import promote as promote_mod
 from sdd_amber.checks import locktests
 from sdd_amber.implement import gates, locks, scope as scope_mod, steps as steps_mod
+from sdd_amber.init import testsetup
 from sdd_amber.inbox import ops as inbox_ops
 from sdd_amber.machine import jsonio
 from sdd_amber.rebuild import testing
@@ -27,11 +28,6 @@ USER_PAUSE = "paused by the user"
 ABORT_REASON = "aborted by the user"
 ASSUMPTION_GLOB = "implement-assumption-*.md"
 OPEN = ("running", "paused", "blocked")
-CANARY = ".amber/.guard-canary"
-CANARY_TEXT = ("The guard self-test failed: writing %s was not denied, so the plugin's hooks are not active in this "
-               "session (the plugin is not enabled for this directory, or hooks are disabled). Test protection would "
-               "not work, so the implement run does not start. The CLI deleted the file. Enable the plugin and its "
-               "hooks for this directory, then start /sdd-amber:implement again." % CANARY)
 
 
 # --- creating the run ----------------------------------------------------------------------------------------------
@@ -137,23 +133,12 @@ def _precondition_error(error: scope_mod.PreconditionError) -> RunError:
     return RunError(code, message, exit_code=1)
 
 
-def guard_self_test(bp: Blueprint) -> None:
-    """The guard self-test of ``0 setup`` (D-record of B11): the skill tries to write ``.amber/.guard-canary`` before
-    every ``implement start``; the guard must deny it. If the file exists, the hooks are not active: the CLI deletes it
-    and refuses to start or resume, because test protection would not work."""
-    canary = bp.root / CANARY
-    if canary.exists():
-        try:
-            canary.unlink()
-        except OSError:
-            pass
-        raise RunError("guard-inactive", CANARY_TEXT, CANARY, exit_code=1)
-
-
 def start(bp: Blueprint, area: Optional[str] = None, feature: Optional[str] = None,
           rules: Optional[List[str]] = None) -> Dict[str, Any]:
     rules = list(rules or [])
-    guard_self_test(bp)
+    setup = testsetup.configure(bp.root, use_tech_layer=True)
+    if setup["changed"]:
+        bp = Blueprint(bp.root)  # amber.json changed: read it again
     existing = run_state.load(bp.root, KIND)
     if existing is not None and existing["state"] in OPEN:
         if area or feature or rules:
@@ -173,6 +158,9 @@ def start(bp: Blueprint, area: Optional[str] = None, feature: Optional[str] = No
     changed = _save(bp, state)
     summary = {"areas": scope.areas, "rules": scope.rule_ids, "events": scope.events, "skipped": scope.skipped,
                "baselinePassing": len(state["passing"])}
+    if setup["changed"]:
+        summary["testSetup"] = {"source": setup["source"], "testCommand": setup["testCommand"],
+                                "testPaths": setup["testPaths"], "trusted": setup["trusted"]}
     return output(bp, state, "start", changed=changed, summary=summary)
 
 

@@ -30,9 +30,10 @@ The skill `/sdd-amber:presets` lets a user adopt ready-made practices (a documen
 | presets-20 | The skill can be run at any time, not only directly after `init`. | implemented | unreleased | test | — |
 | presets-21 | The plugin ships the presets `docs-split` for the layer `docs` and `linting` for the layer `linting`. | implemented | unreleased | test | — |
 | presets-22 | Installing `linting` enables lint on edit, stores lint rules and a project-wide lint command in `amber.json`, and records command trust only after the user confirmed the commands. | implemented | unreleased | test | — |
-| presets-23 | When no supported language is detected, installing `linting` still installs the rules, states 'none chosen yet' for the tools and writes an inbox question. | implemented | unreleased | test | — |
+| presets-23 | ~~When no supported language is detected, installing `linting` still installs the rules, states 'none chosen yet' for the tools and writes an inbox question.~~ | removed | unreleased | test | D00109 |
 | presets-24 | Linting tools are installed as project dev dependencies of the language's package manager, never globally. | implemented | unreleased | test | — |
 | presets-25 | Heavy analysis tools are not run on every edit; their findings may be put into the inbox. | planned | — | test | — |
+| presets-26 | When no supported language is known, installing `linting` installs the rules, states "none chosen yet" for the tools and writes no question; installing it again once a language is known (project files or the technology layer) fills in the tools. | implemented | unreleased | test | D00109 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -52,6 +53,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | presets-14, presets-15, presets-16, presets-17, presets-18, presets-19, presets-20 | Setup steps run commands and copy files into the user's project, so the user must see and approve exactly what happens. | derived | D00016 |
 | presets-21, presets-22, presets-23, presets-24, presets-25 | Standard documentation structure and consistent code quality are wanted in every project, with one place describing them. | stated | D00058 |
 | presets-F1, presets-F2 | Skill name, access and the built-in preset names are user mandates. | stated | D00058 |
+| presets-26 | Tools follow the language, which often is not known at the start; waiting needs no question. | stated | D00109 |
 
 ## Out of scope
 Cloning or updating team preset repositories, merging a preset into a filled layer, and writing the documentation itself.

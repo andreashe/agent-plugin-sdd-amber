@@ -58,7 +58,7 @@ A project with sdd-amber goes through up to four phases. This page shows them, t
 
 You start with an empty folder or a fresh repository.
 
-1. `/sdd-amber:init` creates `.amber/`, asks for a short project description, proposes areas, detects the test command, and adds a reference to `.amber/README.md` in `CLAUDE.md` or `AGENTS.md`. You see the exact commands before they are trusted.
+1. `/sdd-amber:init` creates `.amber/` and adds a reference to `.amber/README.md` in `CLAUDE.md` or `AGENTS.md`. It needs no argument and asks nothing. If the project files show a test command, it is stored and trusted; otherwise `implement` chooses one later from the language in `layers/tech`.
 2. `/sdd-amber:presets` lets you adopt standard practices, for example `docs-split` and `linting`.
 3. You develop. Claude reads the rulebook in every session and follows it.
 

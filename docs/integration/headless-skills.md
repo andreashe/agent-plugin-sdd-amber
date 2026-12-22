@@ -63,7 +63,11 @@ A program then shows the questions to a person ([recipes.md](recipes.md), recipe
 
 Six skills ask questions. Give each the answers as a JSON file and pass it as an argument: `claude -p "/sdd-amber:init --answers /work/answers-init.json" …` (use an absolute path). Each file starts with `schema` and `schemaVersion` and has a JSON Schema in `templates/schemas/answers-<skill>.schema.json`. Missing keys get the default named below, and the skill lists them in its summary. The other skills (`implement`, `rebuild`, `review`, `status`, `migrate`, `architect`) do not ask; `rebuild` pauses as a state instead (see `resume-run`).
 
-### `init` — `answers-init`
+### `init` — no answers needed
+
+`init` asks nothing since D00108, so it needs no answers file; the schema `answers-init` remains only for old callers and is ignored by the skill.
+
+#### Old format `answers-init`
 
 ```json
 {

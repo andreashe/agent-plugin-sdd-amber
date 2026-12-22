@@ -28,7 +28,11 @@ from sdd_amber.platform import trust
 from sdd_amber.rebuild_config import preconditions
 
 FEATURE_KINDS = ("feature", "feature-change")
-_NOT_READY = re.compile(r"\bnot ready\b|\bnot passed\b|\bfailed\b|^\s*(?:[-*]\s*)?\[ \]", re.I | re.M)
+# A point fails only when a line (or the value after its "Label:") STARTS with the marker. A word inside a sentence
+# ("a failed write ends with a non-zero status") describes behavior and is not a failed check.
+_NOT_READY = re.compile(
+    r"^\s*(?:[-*]\s*)?(?:[^:\n]{0,60}:\s*)?(?:not ready|not passed|failed)\b|^\s*(?:[-*]\s*)?\[ \]",
+    re.I | re.M)
 
 
 class PreconditionError(Exception):

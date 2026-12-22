@@ -74,7 +74,7 @@ Used when the steps depend on the project language. `<language>` is a value `sdd
 }
 ```
 
-`tools` text goes into the `Current tools (replaceable)` section. If no setup file matches the detected languages, the rules are installed, the tools section says "None chosen yet.", and an inbox question (`inbox/preset-<name>-no-language.md`) asks the user to choose.
+`tools` text goes into the `Current tools (replaceable)` section. If no setup file matches the detected languages, the rules are installed, the tools section says "None chosen yet.", and no question is written. Install the preset again once a language is known (project files or `layers/tech`): the tools are filled in (`action` `completed`).
 
 ### `files/`
 

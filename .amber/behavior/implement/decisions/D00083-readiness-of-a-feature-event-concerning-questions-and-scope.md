@@ -1,6 +1,6 @@
 # D00083 – Readiness of a feature event, concerning questions and scope selection
 
-- Status: accepted
+- Status: superseded by D00106
 - Date: 2026-12-21
 - Version: unreleased
 - Origin: ai

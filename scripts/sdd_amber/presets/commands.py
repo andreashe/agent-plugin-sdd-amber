@@ -51,14 +51,14 @@ def presets_install_command(ctx, args) -> Outcome:
         result = install_mod.install(bp, args.name, dry_run=args.dry_run, run_setup=args.run_setup)
     except install_mod.PresetError as exc:
         raise CommandError(exc.code, exc.message, exc.ref, exit_code=1)
-    lines = ["%s preset %s v%s (layer %s)%s" % ({"installed": "installed", "unchanged": "unchanged:",
+    lines = ["%s preset %s v%s (layer %s)%s" % ({"installed": "installed", "unchanged": "unchanged:", "completed": "completed",
                                                   "conflict": "conflict for"}[result["action"]], result["name"],
                                                  result["version"], result["layer"], " [dry run]" if args.dry_run else "")]
     if result["reason"]:
         lines.append("  " + result["reason"])
     if result["conflictFile"]:
         lines.append("  conflict note: %s%s" % (result["conflictFile"], "" if result["conflictCreated"] else " (exists)"))
-    if result["action"] == "installed":
+    if result["action"] in ("installed", "completed"):
         if result["decision"]:
             lines.append("  decision: %s" % result["decision"])
         for item in result["amberJson"]["replaced"]:
@@ -71,7 +71,8 @@ def presets_install_command(ctx, args) -> Outcome:
         for item in result["files"]:
             lines.append("  file: %s (%s)" % (item["to"], item["status"]))
         if result["noLanguage"]:
-            lines.append("  no supported language detected: tools stay 'None chosen yet.'; an inbox question was written")
+            lines.append("  no language known yet: tools stay 'None chosen yet.'; run this again once the language is known "
+                         "(project files or layers/tech); nothing to answer")
         if result["trustRequired"]:
             lines.append("  project commands changed: show them to the user, then run `sdd-amber trust`")
         if (result["setup"] or result["files"]) and not args.run_setup:

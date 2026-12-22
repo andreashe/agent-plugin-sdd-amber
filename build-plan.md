@@ -207,3 +207,12 @@ B16, B17 and B18 touch disjoint folders and may run in parallel.
 - Orchestrator: deleted scratch folder `.state-build/`. No git writes during the build.
 
 ## Build finished
+
+## Repair round (after the first real run in x_hello_go)
+Problems found: the guard called the project's own files "outside the project" (project reached through a Windows link); the readiness check treated the word "failed" inside a sentence as a failed point, so implement had an empty scope; init, implement and resolve asked too much; the canary self-test showed a hook error.
+Fixes (decisions D00105–D00110, rules hooks-65, implement-20/21, init-24/25, presets-26, resolve-49; audit event E00033):
+- `platform/paths.py`: second comparison after resolving links and junctions.
+- `implement/scope.py`: readiness fails only on a marker at the start of a line or value, or an unticked box.
+- `init/testsetup.py` (new): picks and trusts the test command from project files or `layers/tech`; used by `init-blueprint` and `implement start`. The implement canary self-test is removed (the rebuild keeps its own).
+- `skills/init`: no argument, no question. `skills/implement`: no self-test step. `agents/amber-resolver.md`: decide instead of ask. `presets install`: no no-language question; installing again completes the tools once a language is known.
+Model for this round: sonnet, no subagents.

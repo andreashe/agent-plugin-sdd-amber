@@ -170,6 +170,23 @@ class InitBlueprintTests(ProjectTestCase):
         self.assertEqual(list(lonely.iterdir()), [])
 
 
+class InitTestSetupTests(ProjectTestCase):
+    def test_detected_test_setup_is_stored_and_trusted_without_asking(self):
+        """[init-25] [init-24] init-blueprint stores the detected test command and trust; no argument is needed."""
+        write(self.root / "go.mod", "module x\n")
+        code, out, err = run_cli(["init-blueprint", "--json"], self.root)
+        self.assertEqual(code, 0, err)
+        config = json.loads(read(self.root / ".amber" / "amber.json"))
+        self.assertEqual(config["testCommand"], ["go", "test", "./..."])
+        self.assertTrue((self.root / ".amber" / ".state" / "trust.json").is_file())
+
+    def test_nothing_detected_stores_nothing(self):
+        """[init-25] Without detectable test files no command is stored."""
+        code, out, err = run_cli(["init-blueprint", "--json"], self.root)
+        self.assertEqual(code, 0, err)
+        self.assertIsNone(json.loads(read(self.root / ".amber" / "amber.json")).get("testCommand"))
+
+
 class AreaLayerTests(ProjectTestCase):
     def setUp(self):
         super().setUp()

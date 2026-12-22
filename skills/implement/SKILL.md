@@ -12,22 +12,21 @@ allowed-tools: Bash(sdd-amber *)
 You are the **orchestrator**. The CLI holds all state in `.amber/.state/implement-state.json`. **Never ask the user anything** during the run: all questions were settled by `resolve`. Run this loop; it comes first so it survives compaction.
 
 ## The loop
-1. **Guard self-test, before every start (also a resume):** try to write the file `.amber/.guard-canary` with the Write tool. The guard hook must **deny** it; a denial is the good outcome (do not retry or work around it). If the write succeeds, the hooks are not active: still run step 2, the CLI deletes the file and refuses to start.
-2. `sdd-amber implement start <the skill arguments> --json` — pass exactly the arguments the user typed (`--area`, `--feature`, rule IDs), or none. With no arguments and a paused/blocked run, this resumes it. It checks the preconditions and prints the first step. A failed precondition prints a clear message and changes nothing: show it and stop (next command: what the message names, usually `/sdd-amber:resolve`).
-3. `sdd-amber implement next --json`. Fields: `status`, `reason`, `step` (`id`, `label`, `area`, `attempt`, `maxAttempts`), `agent`, `model`, `instruction`, `inputs`, `lastFailure`, `summary`, `then`.
-4. `status` not `running` (`done`, `paused`, `blocked`) → go to **Finish**.
-5. `agent` is `null` (promote and done are carried out by the CLI inside `next`) → go to 3.
-6. Read the file at `instruction` (under `${CLAUDE_PLUGIN_ROOT}/skills/implement/steps/`). Start the named agent by its full name:
+1. `sdd-amber implement start <the skill arguments> --json` — pass exactly the arguments the user typed (`--area`, `--feature`, rule IDs), or none. With no arguments and a paused/blocked run, this resumes it. It checks the preconditions and prints the first step. The CLI chooses and stores the test command itself when none is set (from the project files, else from the language in `layers/tech`) and records trust: **never ask the user about it**; mention the choice in the summary (`summary.testSetup`). A failed precondition prints a clear message and changes nothing: show it and stop (next command: what the message names, usually `/sdd-amber:resolve`).
+2. `sdd-amber implement next --json`. Fields: `status`, `reason`, `step` (`id`, `label`, `area`, `attempt`, `maxAttempts`), `agent`, `model`, `instruction`, `inputs`, `lastFailure`, `summary`, `then`.
+3. `status` not `running` (`done`, `paused`, `blocked`) → go to **Finish**.
+4. `agent` is `null` (promote and done are carried out by the CLI inside `next`) → go to 2.
+5. Read the file at `instruction` (under `${CLAUDE_PLUGIN_ROOT}/skills/implement/steps/`). Start the named agent by its full name:
    - `model`: pass as the Agent tool's `model` parameter; when `null`, **omit** the parameter;
    - the prompt is the step file's task text with the step's `inputs` filled in;
    - on attempt 2 or later add `lastFailure` word for word as "The gate rejected your previous attempt: …";
    - wait for the short result; never ask the agent for file contents.
-7. `sdd-amber implement advance`. The CLI runs the gate; read `gate.passed` and `gate.failure` only. Go to 3.
+6. `sdd-amber implement advance`. The CLI runs the gate; read `gate.passed` and `gate.failure` only. Go to 2.
 
 ## Rules
 - **Never decide the next step or whether a step is finished.** Only the CLI moves the state.
 - No implementation work in the main conversation: do not read specs, write code or tests. You only run `sdd-amber …` and start agents.
-- No questions, no confirmations. Agents choose the reading closest to the rule text and record assumptions in the inbox (see the step files).
+- No questions, no confirmations, not even about permissions-like details such as the test command. When something is open, choose the best option yourself and say what you chose in the summary. Agents choose the reading closest to the rule text and record assumptions in the inbox (see the step files).
 - After `rebuild.maxAttempts` failed attempts the CLI marks the area `blocked`; the run continues with the next area. That is normal, not an error.
 - While the run is `running`, only the agent named by `next` may write (guard policy D). To work manually, `sdd-amber implement pause` first.
 - Never run git write operations. Never edit `.amber/.state/`, `.amber/.lock-tests` or `.amber/progress.json`.

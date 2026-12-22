@@ -94,7 +94,7 @@
           "rules": [
             "init-7"
           ],
-          "status": "planned",
+          "status": "done",
           "anchor": "E00001.R7"
         },
         {
@@ -105,7 +105,7 @@
           "rules": [
             "init-8"
           ],
-          "status": "planned",
+          "status": "done",
           "anchor": "E00001.R8"
         },
         {
@@ -116,7 +116,7 @@
           "rules": [
             "init-9"
           ],
-          "status": "planned",
+          "status": "done",
           "anchor": "E00001.R9"
         },
         {
@@ -160,7 +160,7 @@
           "rules": [
             "init-13"
           ],
-          "status": "planned",
+          "status": "done",
           "anchor": "E00001.R13"
         },
         {
@@ -182,7 +182,7 @@
           "rules": [
             "init-15"
           ],
-          "status": "planned",
+          "status": "done",
           "anchor": "E00001.R15"
         },
         {
@@ -382,7 +382,7 @@
         },
         {
           "id": "init-7",
-          "status": "planned",
+          "status": "removed",
           "since": "—",
           "verify": "test",
           "spec": ".amber/behavior/init/spec.md",
@@ -394,7 +394,7 @@
         },
         {
           "id": "init-8",
-          "status": "planned",
+          "status": "removed",
           "since": "—",
           "verify": "test",
           "spec": ".amber/behavior/init/spec.md",
@@ -406,7 +406,7 @@
         },
         {
           "id": "init-9",
-          "status": "planned",
+          "status": "removed",
           "since": "—",
           "verify": "test",
           "spec": ".amber/behavior/init/spec.md",
@@ -454,7 +454,7 @@
         },
         {
           "id": "init-13",
-          "status": "planned",
+          "status": "removed",
           "since": "—",
           "verify": "test",
           "spec": ".amber/behavior/init/spec.md",
@@ -478,7 +478,7 @@
         },
         {
           "id": "init-15",
-          "status": "planned",
+          "status": "removed",
           "since": "—",
           "verify": "test",
           "spec": ".amber/behavior/init/spec.md",
@@ -624,8 +624,8 @@
       "counts": {
         "implemented": 17,
         "shortcut": 0,
-        "planned": 9,
-        "removed": 0,
+        "planned": 4,
+        "removed": 5,
         "reviewOnly": 0
       },
       "decisions": [],
@@ -1213,7 +1213,7 @@
         },
         {
           "id": "presets-23",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/presets/spec.md",
@@ -1273,10 +1273,10 @@
         }
       ],
       "counts": {
-        "implemented": 23,
+        "implemented": 22,
         "shortcut": 0,
         "planned": 4,
-        "removed": 0,
+        "removed": 1,
         "reviewOnly": 0
       },
       "decisions": [],
@@ -2311,7 +2311,7 @@
           "rules": [
             "resolve-31"
           ],
-          "status": "planned",
+          "status": "done",
           "anchor": "E00004.R31"
         },
         {
@@ -2898,7 +2898,7 @@
         },
         {
           "id": "resolve-31",
-          "status": "planned",
+          "status": "removed",
           "since": "—",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
@@ -3152,8 +3152,8 @@
       "counts": {
         "implemented": 19,
         "shortcut": 0,
-        "planned": 32,
-        "removed": 0,
+        "planned": 31,
+        "removed": 1,
         "reviewOnly": 0
       },
       "decisions": [],
@@ -7862,7 +7862,7 @@
         },
         {
           "id": "implement-19",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
@@ -7898,10 +7898,10 @@
         }
       ],
       "counts": {
-        "implemented": 18,
+        "implemented": 17,
         "shortcut": 0,
         "planned": 3,
-        "removed": 0,
+        "removed": 1,
         "reviewOnly": 0
       },
       "decisions": [],
@@ -13485,7 +13485,8 @@
       "sources": [],
       "status": "partial",
       "changes": [
-        "E00032"
+        "E00032",
+        "E00033"
       ],
       "requirements": [
         {
@@ -13828,6 +13829,73 @@
           ],
           "status": "planned",
           "anchor": "E00032.R3"
+        },
+        {
+          "id": "E00033.R1",
+          "text": "A project reached through a folder link counts as the project for the write guard.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "hooks-65"
+          ],
+          "status": "done",
+          "anchor": "E00033.R1"
+        },
+        {
+          "id": "E00033.R2",
+          "text": "Words about error behavior inside a sentence do not fail the readiness check of a feature.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "implement-20"
+          ],
+          "status": "done",
+          "anchor": "E00033.R2"
+        },
+        {
+          "id": "E00033.R3",
+          "text": "An implement run picks and trusts its test command without any dialog.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "implement-21"
+          ],
+          "status": "done",
+          "anchor": "E00033.R3"
+        },
+        {
+          "id": "E00033.R4",
+          "text": "The init skill needs no argument and asks nothing, and stores a detected test setup with trust.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "init-24",
+            "init-25"
+          ],
+          "status": "done",
+          "anchor": "E00033.R4"
+        },
+        {
+          "id": "E00033.R5",
+          "text": "A language preset without a known language leaves no question behind and completes later.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "presets-26"
+          ],
+          "status": "done",
+          "anchor": "E00033.R5"
+        },
+        {
+          "id": "E00033.R6",
+          "text": "The resolver decides conventional choices itself and asks only about unrankable readings.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "resolve-49"
+          ],
+          "status": "done",
+          "anchor": "E00033.R6"
         }
       ],
       "rules": [
@@ -14202,16 +14270,107 @@
             "E00032.R3"
           ],
           "rationale": "Names and platform requirements are user mandates."
+        },
+        {
+          "id": "hooks-65",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/hooks/spec.md",
+          "anchor": "hooks-65",
+          "requirements": [
+            "E00033.R1"
+          ],
+          "rationale": "A project can be reached under more than one path name (links, junctions, Git Bash drive forms); the guard must not call the project's own files foreign."
+        },
+        {
+          "id": "implement-20",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/implement/spec.md",
+          "anchor": "implement-20",
+          "requirements": [
+            "E00033.R2"
+          ],
+          "rationale": "A sentence about error behavior must not stop a run; only a real gap may."
+        },
+        {
+          "id": "implement-21",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/implement/spec.md",
+          "anchor": "implement-21",
+          "requirements": [
+            "E00033.R3"
+          ],
+          "rationale": "The user wants no interaction during implementation; a best choice is made and reported."
+        },
+        {
+          "id": "init-24",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/init/spec.md",
+          "anchor": "init-24",
+          "requirements": [
+            "E00033.R4"
+          ],
+          "rationale": "Starting must be possible before anything is known about the project; details come from wishes and `resolve`."
+        },
+        {
+          "id": "init-25",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/init/spec.md",
+          "anchor": "init-25",
+          "requirements": [
+            "E00033.R4"
+          ],
+          "rationale": "Starting must be possible before anything is known about the project; details come from wishes and `resolve`."
+        },
+        {
+          "id": "presets-26",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/presets/spec.md",
+          "anchor": "presets-26",
+          "requirements": [
+            "E00033.R5"
+          ],
+          "rationale": "Tools follow the language, which often is not known at the start; waiting needs no question."
+        },
+        {
+          "id": "resolve-49",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/resolve/spec.md",
+          "anchor": "resolve-49",
+          "requirements": [
+            "E00033.R6"
+          ],
+          "rationale": "The user wants few questions and good solutions found by the tool itself."
         }
       ],
       "counts": {
-        "implemented": 13,
+        "implemented": 20,
         "shortcut": 0,
         "planned": 18,
         "removed": 0,
         "reviewOnly": 4
       },
-      "decisions": [],
+      "decisions": [
+        "D00105",
+        "D00106",
+        "D00107",
+        "D00108",
+        "D00109",
+        "D00110"
+      ],
       "releasedIn": null
     }
   ],

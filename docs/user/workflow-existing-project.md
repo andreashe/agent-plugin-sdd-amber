@@ -15,7 +15,7 @@ init → presets → extract → resolve (questions) → resolve (apply) → dev
 /sdd-amber:presets docs-split
 ```
 
-`init` looks at your project files (it does not run anything) and proposes areas based on the folder structure and `detect` results. You confirm. See [workflow-new-project.md](workflow-new-project.md) for the details of both steps.
+`init` looks at your project files (it does not run anything), stores the detected test command and creates the standard files. It asks nothing; areas appear when `resolve` or `extract` need them. See [workflow-new-project.md](workflow-new-project.md) for the details of both steps.
 
 ## Step 2: extract
 

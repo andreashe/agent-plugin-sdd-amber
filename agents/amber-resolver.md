@@ -47,16 +47,25 @@ changes and questions.** Your task names the mode (`ask` or `apply`), the areas 
    - for every open point first look for a **defensible default** (it follows from existing specs, decisions, layers
      or the obvious intent and does not change what was asked). Write defaults into the rules and the readiness text;
      they need no question;
-   - write a question **only** when no default exists, and always when the wish has several readings with different
-     behavior, contradicts an existing rule, fixed requirement or `Origin: user` decision, changes persisted data or
-     a contract incompatibly, or needs a literal wording that is missing. All questions of a feature in one round;
+   - **Decide, do not ask.** When no default follows from the specs, pick the best option yourself: the simplest
+     reading that satisfies the wish, the conventional choice of the language or platform, or the suggested option.
+     Record it in the rules and the readiness text and, when it was a choice between alternatives, in a decision
+     (`Origin: ai`). Examples that never need a question: which linter or formatter (take the language's standard
+     tools), a test framework, file or binary names that follow from the wish, error behavior at edges (fail with
+     a non-zero status and a message), wording of messages;
+   - write a question **only** when the wish has several readings with clearly different behavior that cannot be
+     ranked, contradicts an existing rule, fixed requirement or `Origin: user` decision, changes persisted data or
+     a contract incompatibly, or needs a literal wording that only the user knows. At most a handful per round, all
+     questions of a feature together;
+   - the readiness text states a failed check only as a line that starts with `Not ready:`; describe error
+     behavior in plain sentences ("a failed write ends with a non-zero status") without that marker;
    - a feature without open questions is **applied in this round** (as in mode `apply`) unless `confirmFeatures` is
      on: then write one `Select: many` question with one option per drafted rule, all suggested;
    - architecture trigger found → do **not** compare yourself; put `Architecture trigger: <T-id> | <topic> | <areas> |
      <rules>` on the `Open points:` line. The skill runs the comparison; the feature waits for it.
 5. **Write questions** by appending to `.amber/inbox/questions.md` (create it with the header below if it is
    missing). Heading `## Q? [<area>] <question>` — always the literal `Q?`; the skill numbers them. **At most 25
-   questions per round**; the rest stays in the inbox (state how many in your result). Format:
+   questions per round, fewer is better**; the rest stays in the inbox (state how many in your result). Format:
 
 ```markdown
 ---

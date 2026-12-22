@@ -1,6 +1,6 @@
 # D00096 – implement start runs the guard self-test before every start and resume
 
-- Status: accepted
+- Status: superseded by D00107
 - Date: 2026-12-21
 - Version: unreleased
 - Origin: ai

@@ -38,11 +38,12 @@ The skill `/sdd-amber:resolve` is the only place where inbox content is processe
 | resolve-28 | A feature is applied only when every point of the readiness check is settled by the request, a default or an answer. | planned | — | test | D00036 |
 | resolve-29 | The readiness check requires concrete expected results; named inputs and triggers; defined error and edge behavior; clear permissions and roles; clear interaction with existing rules; known effects on persisted data and contracts; a behavior test that can be written from the rule text alone; checked architecture triggers; and a recorded business reason. | planned | — | test | — |
 | resolve-30 | Where a defensible default exists that does not change what the user asked for, it is written into the rules and listed under Readiness in the audit event, without a question. | planned | — | test | — |
-| resolve-31 | A question is always written when a wish allows several readings with different behavior, contradicts an existing rule, fixed requirement or user decision, changes persisted data or a contract incompatibly, or needs a literal wording that is missing. | planned | — | test | — |
+| resolve-31 | ~~A question is always written when a wish allows several readings with different behavior, contradicts an existing rule, fixed requirement or user decision, changes persisted data or a contract incompatibly, or needs a literal wording that is missing.~~ | removed | — | test | D00110 |
 | resolve-32 | All questions of one feature are written in the same round. | planned | — | test | — |
 | resolve-33 | A feature without open questions is applied in the same round without any confirmation. | planned | — | test | D00035 |
 | resolve-34 | When the project setting `confirmFeatures` is on, one many-choice question per feature with one option per drafted rule is written before the feature is applied. | planned | — | test | — |
 | resolve-35 | A missing business reason is recorded as not stated and does not cause a question, unless the project setting `requireReasons` is on; then one question per feature asks for it. | planned | — | test | — |
+| resolve-49 | The resolver decides every open point that has a conventional or simplest reading and records the decision; it writes a question only for readings that differ clearly and cannot be ranked, contradictions with existing rules or user decisions, incompatible data changes, and literal wording only the user can give. | implemented | unreleased | test | D00110 |
 | resolve-36 | Every reason given in the source is written into the rationale of the affected specs in new words with its full substance. | planned | — | test | — |
 | resolve-37 | Applying a feature writes its rules as planned, creates decision records where a choice was made and creates a feature event with a fresh summary; the user's wording is not copied. | implemented | unreleased | test | — |
 | resolve-38 | A note that changes an earlier feature produces a feature-change event that names the earlier event. | implemented | unreleased | test | — |
@@ -79,6 +80,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | resolve-41, resolve-42, resolve-43, resolve-44, resolve-45 | Other systems and the user must be able to answer questions and add wishes reliably, without editing Markdown. | stated | D00039 |
 | resolve-46, resolve-47, resolve-48 | The question tool has hard limits and the skills' command permission does not last across turns. | stated | D00043 |
 | resolve-F1, resolve-F2, resolve-F3 | Skill name and the rule that building never asks questions are user mandates. | stated | D00036 |
+| resolve-49 | The user wants few questions and good solutions found by the tool itself. | stated | D00110 |
 
 ## Out of scope
 Building anything (that is `implement`), extracting from code (that is `extract`), and writing the audit event format itself (see `data`).

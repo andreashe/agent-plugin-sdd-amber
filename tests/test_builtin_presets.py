@@ -117,14 +117,13 @@ class BuiltinInstall(ProjectTestCase):
         self.assertEqual(len(self.config()["lintRules"]), 2)
 
     def test_linting_without_language(self):
-        """[presets-23] No detected language: rules installed, tools 'none chosen yet', inbox question, no lint settings."""
+        """[presets-26] No detected language: rules installed, tools 'none chosen yet', no inbox question, no lint settings."""
         doc = self.install("linting")
         self.assertTrue(doc["noLanguage"])
         self.assertIn("linting-1", self.layer_text("linting"))
         self.assertIn("None chosen yet.", self.layer_text("linting"))
         note = self.root / ".amber" / "inbox" / "preset-linting-no-language.md"
-        self.assertTrue(note.is_file())
-        self.assertIn("kind: question", read(note))
+        self.assertFalse(note.exists())
         self.assertIs(self.config()["lintOnEdit"], False)
         self.assertEqual(self.install("linting")["action"], "unchanged")
 
@@ -140,6 +139,18 @@ class BuiltinInstall(ProjectTestCase):
             self.assertEqual(doc["action"], "conflict")
             self.assertEqual(read(path), before)
             self.assertTrue((self.root / ".amber" / "inbox" / ("preset-%s-conflict.md" % name)).is_file())
+
+
+    def test_tools_are_completed_once_the_language_is_known(self):
+        """[presets-26] Installing again after the tech layer names a language fills in the tools, without a question."""
+        self.install("linting")
+        tech = self.root / ".amber" / "layers" / "tech" / "spec.md"
+        write(tech, read(tech).rstrip("\n") + "\n| tech-1 | The application is written in Go. | planned | \u2014 | review | \u2014 |\n")
+        doc = self.install("linting")
+        self.assertEqual(doc["action"], "completed")
+        self.assertEqual(doc["languages"], ["go"])
+        self.assertNotIn("None chosen yet.", self.layer_text("linting"))
+        self.assertTrue(self.config()["lintOnEdit"])
 
 
 if __name__ == "__main__":

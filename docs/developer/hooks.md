@@ -202,7 +202,11 @@ The guard splits a Bash command into simple commands (`shell.py`: quotes, `&&`, 
 
 ### Canary
 
-A rebuild's `0 setup` and every `implement start` tell the orchestrator to write `.amber/.guard-canary`. The guard must deny it. If the file exists afterwards, hooks are not active: the CLI deletes it and the run stops with an explanation (D00096).
+A rebuild's `0 setup` tells the orchestrator to write `.amber/.guard-canary`. The guard must deny it. If the file exists afterwards, hooks are not active: the CLI deletes it and the run stops with an explanation. `implement start` no longer does this (D00107): the run must not show hook errors to the user.
+
+### Paths and links
+
+The guard compares written path forms first (Git Bash `/c/...`, `C:\\...`, `C:/...`, relative paths against the hook cwd). When a path looks outside the project, both sides are compared again after resolving symbolic links and junctions, so a project reached through a linked folder is still the project (D00105).
 
 ## Windows notes
 

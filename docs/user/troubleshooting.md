@@ -48,7 +48,7 @@ Each entry has a symptom, a cause and a fix. Run `/sdd-amber:status` or `sdd-amb
 2. Check that `bash --version` works in a terminal.
 3. Check that Python works: see the next entry.
 4. Use `claude --plugin-dir` once to confirm the plugin loads, and run `/reload-plugins`.
-5. During a rebuild, the setup step tests the guard with a canary write. If hooks are inactive, the run stops with an explanation.
+5. During a rebuild, the setup step tests the guard with a canary write. If hooks are inactive, the run stops with an explanation. `implement` does not do this.
 
 ## Python not found
 

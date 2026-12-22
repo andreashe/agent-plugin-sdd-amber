@@ -184,7 +184,7 @@ Where the implementation does something other than the instructions, a decision 
 | D00076-82 | Rebuild: fingerprints mirrored in `rebuild-state.json`, seed state from `scaffold`, optional steps always listed, verdict file and repair step, restart through `rebuild resume`, per-rule regressions, plain layer IDs in the JSON form. |
 | D00083-86 | Implement: readiness detection, scope selection, own lock entries, baseline of passing tests, assumptions counted by changed files. |
 | D00087-91 | Hooks: stop-progress marker, edit log cleared during a run, hooks skip the registry, lint failure handling, session line from the inbox summary. |
-| D00092-96 | Guard: `--agent` main thread, verdict file in policy C, Bash judged by write targets, direct state reads, `implement start` canary check. |
+| D00092-96 | Guard: `--agent` main thread, verdict file in policy C, Bash judged by write targets, direct state reads, `implement start` canary check (removed by D00107). |
 | D00097 | Inbox `source` values `implement` and `architect` added. |
 | D00098 | `resolve` archives the chunk plan `extract-plan.md`. |
 | D00100-101 | Guard exceptions for `.amber/.state/audit-draft-source.md` and `.amber/.state/work/**`; resolver work files live there (replaces D00099). |

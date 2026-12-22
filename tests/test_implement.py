@@ -85,6 +85,33 @@ class PreconditionTests(ImplementBase):
         doc = self.start("fees-1")
         self.assertEqual(doc["summary"]["rules"], ["fees-1"])
 
+    def test_failed_in_a_sentence_is_not_a_failed_point(self):
+        """[implement-20] The word 'failed' inside a sentence about error behavior does not fail the readiness check."""
+        self.make_inbox_event("1. Errors and edges: a failed write ends with a non-zero status.\n"
+                              "2. Result: concrete.", rules=("fees-1",))
+        self.assertEqual(self.start("fees-1")["summary"]["rules"], ["fees-1"])
+
+    def test_marker_forms_fail_the_readiness_check(self):
+        """[implement-20] A line starting with a marker, a labelled marker or an unticked box fails the check."""
+        for text in ("Not ready: edge case missing", "- Errors: failed", "- [ ] permissions"):
+            event = self.make_inbox_event(text, rules=("fees-1",))
+            self.assert_refused("fees-1", fragment="did not pass")
+
+    def test_missing_test_command_is_chosen_from_the_technology_layer(self):
+        """[implement-21] Without a testCommand the run takes the language of layers/tech, stores it and trusts it."""
+        config = self.config()
+        config["testCommand"] = None
+        config["testPaths"] = []
+        self.save_config(config)
+        write(self.root / ".amber" / "layers" / "tech" / "spec.md",
+              "# Tech\n\n<!-- amber:layer id=tech -->\n\n## Rules\n| ID | Rule | Status | Since | Verify | Decision |\n"
+              "|---|---|---|---|---|---|\n| tech-1 | The application is written in Go. | planned | \u2014 | review | \u2014 |\n")
+        from sdd_amber.init import testsetup
+        result = testsetup.configure(self.root, use_tech_layer=True)
+        self.assertEqual(result["testCommand"], ["go", "test", "./..."])
+        self.assertTrue(result["trusted"])
+        self.assertEqual(self.config()["testCommand"], ["go", "test", "./..."])
+
     def test_rule_without_any_event_is_not_ready(self):
         """[implement-2] Rules planned outside resolve belong to no feature: refused when named, ignored by default."""
         self.set_spec("fees", rules=[rule("fees-1", "A child pays 30 EUR per year."),

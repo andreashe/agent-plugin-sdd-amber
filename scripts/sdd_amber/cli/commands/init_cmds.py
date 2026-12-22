@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import List
 
 from sdd_amber.cli.registry import CommandError, Outcome, command, result_document
-from sdd_amber.init import create, detect as detect_mod, refblocks
+from sdd_amber.init import create, detect as detect_mod, refblocks, testsetup
 from sdd_amber.machine import jsonio
 
 
@@ -26,14 +26,24 @@ def init_blueprint(ctx, args) -> Outcome:
     changed = list(result["changed"])  # type: List[str]
     if (result["created"] or args.repair) and not args.no_reference_blocks:
         changed += refblocks.write_reference_blocks(root, only_missing=not result["created"])
+    setup = {}  # type: dict
+    if (result["created"] or args.repair) and (root / ".amber" / "amber.json").is_file():
+        # No dialog: store the detected test setup (if any) and trust it. The summary names what was chosen.
+        setup = testsetup.configure(root, use_tech_layer=False)
+        changed += setup["changed"]
     if result["existed"] and not args.repair:
         text = "a blueprint already exists here; nothing changed (use --repair to add missing standard files)"
     elif not changed:
         text = "nothing to add: all standard files exist"
     else:
         text = "blueprint created" if result["created"] else "missing standard files added"
+    if setup.get("testCommand") and setup.get("changed"):
+        text += "; test command set to `%s` (%s)%s" % (" ".join(setup["testCommand"]), setup["source"],
+                                                          ", trusted" if setup["trusted"] else "")
     data = result_document("init-blueprint", changed, created=bool(result["created"]),
-                           existed=bool(result["existed"]), repair=bool(args.repair))
+                           existed=bool(result["existed"]), repair=bool(args.repair),
+                           testSetup={k: setup.get(k) for k in ("source", "testCommand", "testPaths", "trusted")}
+                           if setup.get("changed") else None)
     if not changed:
         ctx.root = root if (root / ".amber" / "amber.json").is_file() else None
     return Outcome(0, text, data, changed)

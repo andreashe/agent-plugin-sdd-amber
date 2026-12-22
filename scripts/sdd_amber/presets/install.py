@@ -20,7 +20,7 @@ from sdd_amber import PLUGIN_ROOT
 from sdd_amber.blueprint import config as cfg, spec as spec_mod
 from sdd_amber.blueprint.decision_ops import DecisionError, new_decision
 from sdd_amber.blueprint.model import Blueprint
-from sdd_amber.init import create, detect as detect_mod
+from sdd_amber.init import create, detect as detect_mod, testsetup
 from sdd_amber.init.templating import render
 from sdd_amber.platform import trust as trust_mod
 from sdd_amber.platform.fsio import atomic_write_text, read_text_lf
@@ -166,6 +166,66 @@ def _set_section(text: str, heading: str, body: str) -> str:
     return pattern.sub(lambda m: m.group(1) + body.strip() + "\n\n", text, count=1)
 
 
+def _known_languages(root: Path) -> List[str]:
+    """Languages found in the project files; when there are none yet, the language named in ``layers/tech``."""
+    languages = list(detect_mod.detect(root)["languages"])
+    if not languages:
+        named = testsetup.language_from_tech_layer(root)
+        if named:
+            languages.append(named)
+    return languages
+
+
+def _complete_languages(bp: Blueprint, preset: Preset, config: Dict[str, Any], result: Dict[str, Any],
+                        dry_run: bool, day: str) -> bool:
+    """A language preset installed before any language was known ("None chosen yet.") gets its tools as soon as a
+    language is known (project files or ``layers/tech``). No question is asked. Returns True when it did something."""
+    if not preset.language_setups:
+        return False
+    layer_path = bp.layers_dir / preset.layer / "spec.md"
+    text = read_text_lf(layer_path)
+    if section_text(text, TOOLS_HEADING).strip() != "None chosen yet.":
+        return False
+    chosen = _language_choice(preset, _known_languages(bp.root))
+    if not chosen:
+        result["noLanguage"] = True
+        return False
+    steps = list(preset.setup)
+    amber_extra = copy.deepcopy(preset.amber_json)
+    for lang in chosen:
+        body = preset.language_setups[lang]
+        steps += [s for s in body.get("setup", []) if isinstance(s, dict)]
+        if isinstance(body.get("amberJson"), dict):
+            amber_extra = _merge_amber_json(amber_extra, body["amberJson"])
+    for key in [k for k in amber_extra if k in PROTECTED_KEYS]:
+        del amber_extra[key]
+    result.update({"action": "completed", "languages": chosen, "noLanguage": False,
+                   "reason": "tools chosen for %s now that the language is known" % ", ".join(chosen),
+                   "setup": [{"description": str(s.get("description", "")), "command": list(s.get("command") or [])}
+                             for s in steps],
+                   "amberJson": {"apply": amber_extra, "replaced": []},
+                   "trustRequired": any(key in trust_mod.COMMAND_KEYS for key in amber_extra),
+                   "files": []})
+    if dry_run:
+        return True
+    atomic_write_text(layer_path, _set_section(text, TOOLS_HEADING, _tools_text(chosen, preset)))
+    result["changed"].append(bp.rel(layer_path))
+    try:
+        decision_path, decision_changed = new_decision(
+            bp, preset.layer, "Tools chosen for preset `%s`: %s" % (preset.name, ", ".join(chosen)), origin="ai",
+            rules=[], today=day)
+    except DecisionError as exc:
+        raise PresetError(exc.code, exc.message, exc.ref)
+    result["decision"] = decision_path.name.split("-", 1)[0]
+    result["changed"] += [p for p in decision_changed if p not in result["changed"]]
+    fresh = Blueprint(bp.root)
+    new_config = dict(fresh.config)
+    new_config.update(amber_extra)
+    cfg.write_config(bp.root, new_config)
+    result["changed"].append(".amber/amber.json")
+    return True
+
+
 def install(bp: Blueprint, name: str, dry_run: bool = False, run_setup: bool = False,
             env: Optional[Dict[str, str]] = None, runner: Callable[..., RunResult] = run_command,
             today: Optional[str] = None) -> Dict[str, Any]:
@@ -191,6 +251,9 @@ def install(bp: Blueprint, name: str, dry_run: bool = False, run_setup: bool = F
               "changed": []}  # type: Dict[str, Any]
     current = installed.get(preset.name) if isinstance(installed.get(preset.name), dict) else None
     if current is not None and current.get("version") == preset.version:
+        completed = _complete_languages(bp, preset, config, result, dry_run, day)
+        if completed:
+            return result
         result["action"] = "unchanged"
         result["reason"] = "preset %s v%s is already installed" % (preset.name, preset.version)
         return result
@@ -222,8 +285,7 @@ def install(bp: Blueprint, name: str, dry_run: bool = False, run_setup: bool = F
     if foreign or parsed.problems:
         raise PresetError("preset-invalid", "spec.md of preset %s is not a valid layer spec (%s)" % (
             preset.name, ", ".join(foreign) or parsed.problems[0].message))
-    detected = detect_mod.detect(root)["languages"]
-    chosen = _language_choice(preset, detected)
+    chosen = _language_choice(preset, _known_languages(root))
     result["languages"] = chosen
     result["noLanguage"] = bool(preset.language_setups) and not chosen
     spec_text = preset_text
@@ -246,8 +308,7 @@ def install(bp: Blueprint, name: str, dry_run: bool = False, run_setup: bool = F
     result["amberJson"] = {"apply": amber_extra, "replaced": replaced}
     result["trustRequired"] = any(key in trust_mod.COMMAND_KEYS for key in amber_extra)
     result["files"] = file_plan(preset, root)
-    no_language_path = bp.inbox_dir / ("preset-%s-no-language.md" % preset.name)
-    result["noLanguageFile"] = bp.rel(no_language_path) if result["noLanguage"] else None
+    result["noLanguageFile"] = None  # no question is written: tools are chosen once the language is known
     if dry_run:
         return result
     # --- write -------------------------------------------------------------------------------------------------
@@ -277,13 +338,6 @@ def install(bp: Blueprint, name: str, dry_run: bool = False, run_setup: bool = F
     config["installedPresets"] = registry
     cfg.write_config(root, config)
     changed.append(".amber/amber.json")
-    if result["noLanguage"]:
-        atomic_write_text(no_language_path, _header("presets", "question", [layer], day) + (
-            "# Preset `%s`: no supported language detected\n\nThe rules of layer `%s` are installed, but no tools were "
-            "chosen (`None chosen yet.`). Which language and tools should the project use? Detected languages: none. "
-            "Run `/sdd-amber:presets %s` again after adding source files, or choose the tools by hand and record the "
-            "choice as a decision.\n" % (preset.name, layer, preset.name)))
-        changed.append(bp.rel(no_language_path))
     if run_setup:
         for item in result["files"]:
             if item["status"] == "copy":

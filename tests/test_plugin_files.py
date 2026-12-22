@@ -27,7 +27,7 @@ SKILLS = {
     "implement": ("true", "[--area <id>] [--feature <E-id>] [<rule-id> …]"),
 }
 SKILL_KEYS = {"name", "description", "when_to_use", "disable-model-invocation", "allowed-tools"}
-SKILLS_WITH_ANSWERS = {"init", "presets", "extract", "resolve", "release", "rebuild-config"}
+SKILLS_WITH_ANSWERS = {"presets", "extract", "resolve", "release", "rebuild-config"}
 AGENTS = {
     "amber-extractor": ("Read, Grep, Glob, Write", "40"),
     "amber-resolver": ("Read, Grep, Glob, Write, Edit, Bash", "150"),
@@ -85,6 +85,12 @@ class SkillFileTests(FileBase):
                 name, len(front["description"])))
             self.assertTrue(front["when_to_use"], name)
             self.assertNotIn("context", front)
+
+    def test_resolver_decides_instead_of_asking(self):
+        """[resolve-49] The resolver prompt orders decisions for conventional choices and few questions."""
+        text = (ROOT / "agents" / "amber-resolver.md").read_text(encoding="utf-8")
+        self.assertIn("Decide, do not ask", text)
+        self.assertIn("which linter or formatter", text)
 
     def test_skill_size_limit(self):
         """[integrations-13] Every SKILL.md has fewer than 200 lines."""

@@ -42,7 +42,7 @@ Installing the same preset and version twice changes nothing.
 
 For Python, the commands use `uv run ruff ...`. Without `uv`, install Ruff with `python -m pip install ruff` into the project's virtual environment and replace `uv run ruff` by `python -m ruff` in `lintRules` and `lintCheckCommand`.
 
-If no supported language is found, the rules are installed and `inbox/preset-linting-no-language.md` asks which tools to use. Record the answer as a decision.
+If no supported language is found, the rules are installed and the tools stay "None chosen yet." without a question. Once a language is known (project files or the `layers/tech` decision), run `/sdd-amber:presets linting` again; it fills in the tools and records a decision.
 
 ## Your own presets
 

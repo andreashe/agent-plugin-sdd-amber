@@ -72,6 +72,7 @@ The plugin registers exactly four hooks (SessionStart, PreToolUse, PostToolUse, 
 | hooks-62 | Writes are always denied to `.amber/.guard-canary`, `.amber/.state/**` (except the two exceptions below), `.amber/rebuild-state.json`, `.amber/rebuild-progress.md`, `.amber/.lock-tests`, `.amber/inbox/status.json`, `.amber/status.json`, `.amber/progress.json`, `.amber/audit/**` and every `decisions/index.md`, with a reason naming the command to use instead. | implemented | unreleased | test | D00100 |
 | hooks-63 | The prompt source of `audit new` (`.amber/.state/audit-draft-source.md`) may be written by the main conversation and by the resolver, but never by other agents and never while a run is running. | implemented | unreleased | test | D00100 |
 | hooks-64 | The resolver's work files under `.amber/.state/work/` may be written by the main conversation and by the resolver, and by no other agent. | implemented | unreleased | test | D00100 |
+| hooks-65 | A path counts as outside the project only when it is outside both by its written form and after symbolic links and junctions are resolved. | implemented | unreleased | test | D00105 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -95,6 +96,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | hooks-29, hooks-30, hooks-31, hooks-32, hooks-33, hooks-34, hooks-35, hooks-36, hooks-37, hooks-38, hooks-39, hooks-40, hooks-41, hooks-42 | The stop check must be precise, fast and never nag twice for the same edits. | stated | D00019 |
 | hooks-43, hooks-44, hooks-45, hooks-46, hooks-47, hooks-48, hooks-49, hooks-50, hooks-51, hooks-52, hooks-53, hooks-54, hooks-55, hooks-56, hooks-57, hooks-58, hooks-59, hooks-60, hooks-61, hooks-62, hooks-63, hooks-64 | Restrictions that agent frontmatter cannot express must be enforced by one place that is easy to audit. | stated | D00020 |
 | hooks-F1, hooks-F2, hooks-F3, hooks-F4 | The hook registration, the phrase for unchanged blueprints and the exit-code behavior are user mandates. | stated | D00055 |
+| hooks-65 | A project can be reached under more than one path name (links, junctions, Git Bash drive forms); the guard must not call the project's own files foreign. | stated | D00105 |
 
 ## Out of scope
 Running tests, calling a model, reading git, editing code, and analysing shell commands completely.

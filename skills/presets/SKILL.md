@@ -31,7 +31,7 @@ Run `sdd-amber preflight --skill presets --json`:
    - `unchanged` → nothing to do ("already installed in this version").
    - `conflict` → run `sdd-amber presets install <name> --json` (it writes only `inbox/preset-<name>-conflict.md`), tell the user why (`reasons`) and that `/sdd-amber:resolve` handles it. Do not retry.
    - `installed` (planned) → continue.
-2. Show the plan from the dry run in plain words: the layer that will be filled and the decision that will be recorded ("Adopted from preset"); `amberJson.apply` and, for every entry of `amberJson.replaced`, the old and the new value; for `setup` the exact commands (argument lists as one command line each) with their descriptions; for `files` each target path and whether it will be copied or skipped because it exists. `noLanguage` → say that rules are installed, tools say "none chosen yet" and an inbox question is written.
+2. Show the plan from the dry run in plain words: the layer that will be filled and the decision that will be recorded ("Adopted from preset"); `amberJson.apply` and, for every entry of `amberJson.replaced`, the old and the new value; for `setup` the exact commands (argument lists as one command line each) with their descriptions; for `files` each target path and whether it will be copied or skipped because it exists. `noLanguage` → say that rules are installed and tools say "none chosen yet"; no question is written. Once a language is known (project files or the `layers/tech` decision) run `sdd-amber presets install <name>` again: it fills in the tools by itself (`action` `completed`).
 3. **Confirm.** If `setup` or `files` are non-empty ask: "Run these setup steps and copy these files now?" (options: run now / install the rules only). `amberJson.replaced` non-empty → name the replaced keys in the same question. Headless: `confirmSetup` of the answers file, default `false`.
 4. Install: `sdd-amber presets install <name> --run-setup --json` after a "run now"; otherwise `sdd-amber presets install <name> --json` (rules and settings are written, setup stays planned; tell the user the commands to run themselves). Read `setupRun`: a failed command is reported with its exit code and output tail, never retried silently.
 5. `trustRequired` true → show the project commands now in `.amber/amber.json` (for example `lintCheckCommand`, `lintRules`) and ask: "Trust these commands for this project?". Yes → `sdd-amber trust`. Headless: only with `trustCommands: true`. Otherwise tell the user to run `sdd-amber trust` after checking them.
@@ -39,7 +39,7 @@ Run `sdd-amber preflight --skill presets --json`:
 ## Step 3 — finish
 1. `sdd-amber validate` and `sdd-amber index`; mention any error.
 2. Summary: per preset one line (installed / unchanged / conflict, decision ID, setup run or planned, files copied or skipped), the trust state, the defaults used.
-3. Open conflict or no-language files → next step `/sdd-amber:resolve`. Otherwise name the next useful command (`/sdd-amber:extract` for an existing codebase, or writing wishes into `.amber/inbox/requests.md` followed by `/sdd-amber:resolve`).
+3. Open conflict files → next step `/sdd-amber:resolve`. Otherwise name the next useful command (`/sdd-amber:extract` for an existing codebase, or writing wishes into `.amber/inbox/requests.md` followed by `/sdd-amber:resolve`).
 4. `sdd-amber last-run --skill presets --result <ok|partial|blocked> --summary "<summary>" --changed <references as `kind:id`, e.g. `file:<path>` `decision:D00001`>`.
 
 ## Notes

@@ -62,4 +62,23 @@ def relative_to(root: str, path: str, windows: Optional[bool] = None) -> Optiona
         return ""
     if cmp_target.startswith(cmp_base + "/"):
         return target[len(base) + 1:]
+    return _relative_by_real_path(base, target, windows)
+
+
+def _relative_by_real_path(base: str, target: str, windows: bool) -> Optional[str]:
+    """Second chance for a path that looks outside the root: compare after resolving symbolic links and junctions.
+
+    One folder can have several names (on Windows ``C:/Users/me/development`` may be a link to ``D:/development``, and
+    a session can be started through either name). Only called when the plain comparison found no match.
+    """
+    try:
+        real_base = normalize(os.path.realpath(base), windows).rstrip("/")
+        real_target = normalize(os.path.realpath(target), windows)
+    except (OSError, ValueError):
+        return None
+    cmp_base, cmp_target = (real_base.lower(), real_target.lower()) if windows else (real_base, real_target)
+    if cmp_target == cmp_base:
+        return ""
+    if cmp_target.startswith(cmp_base + "/"):
+        return real_target[len(real_base) + 1:]
     return None

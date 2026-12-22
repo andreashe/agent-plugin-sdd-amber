@@ -8,7 +8,7 @@ The skill `/sdd-amber:implement` is the explicit 'now build it' command. It buil
 ## Rules
 | ID | Rule | Status | Since | Verify | Decision |
 |---|---|---|---|---|---|
-| implement-1 | A run starts only when validation passes, the project commands are trusted, no rebuild is in progress, no unanswered question concerns a rule in scope, and a test command is configured. | implemented | unreleased | test | — |
+| implement-1 | A run starts only when validation passes, the project commands are trusted, no rebuild is in progress, no unanswered question concerns a rule in scope, and a test command is configured or can be chosen by the run (rule implement-21). | implemented | unreleased | test | — |
 | implement-2 | A run starts only when every rule in scope belongs to a feature event whose readiness check passed; rules planned directly by a prompt are accepted. | implemented | unreleased | test | — |
 | implement-3 | Without arguments the scope is all planned rules of ready features; the arguments `--area`, `--feature` and a list of rule IDs narrow it. | implemented | unreleased | test | — |
 | implement-4 | The areas are ordered by dependency and the run state is written to `.amber/.state/implement-state.json`. | implemented | unreleased | test | — |
@@ -26,7 +26,9 @@ The skill `/sdd-amber:implement` is the explicit 'now build it' command. It buil
 | implement-16 | The run's progress is written to `.amber/progress.json` as described for runs in general. | implemented | unreleased | test | — |
 | implement-17 | The final summary lists the rules now implemented, blocked areas, the assumptions written and the features whose status changed. | implemented | unreleased | test | — |
 | implement-18 | If the session ends before the run is done, starting the skill without arguments resumes the run from its state file. | implemented | unreleased | test | — |
-| implement-19 | Before every start or resume the skill tries to write the guard self-test file; when that file exists afterwards, the hooks are not active, so the run deletes it and does not start. | implemented | unreleased | test | — |
+| implement-19 | ~~Before every start or resume the skill tries to write the guard self-test file; when that file exists afterwards, the hooks are not active, so the run deletes it and does not start.~~ | removed | unreleased | test | D00107 |
+| implement-20 | A readiness point fails only when a line, or the value after a label on a line, starts with "not ready", "not passed" or "failed", or when a task-list box is unticked; the same words inside a sentence do not fail it. | implemented | unreleased | test | D00106 |
+| implement-21 | When no test command is configured, the run chooses one itself from the project files, otherwise from the language named in the technology layer, stores it with test paths and records command trust for it without asking; the choice is named in the start summary. | implemented | unreleased | test | D00107 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -45,6 +47,8 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | implement-7, implement-8, implement-9, implement-10, implement-11, implement-19 | The same discipline as in a rebuild protects behavior while building rules. | stated | D00003 |
 | implement-12, implement-13, implement-14, implement-15, implement-16, implement-17, implement-18 | No dialogs during a build run, and the user must still learn what was assumed. | stated | D00036 |
 | implement-F1, implement-F2 | Skill name, access, arguments and the no-questions rule are user mandates. | stated | D00036 |
+| implement-20 | A sentence about error behavior must not stop a run; only a real gap may. | stated | D00106 |
+| implement-21 | The user wants no interaction during implementation; a best choice is made and reported. | stated | D00107 |
 
 ## Out of scope
 Clarifying wishes (see `resolve`), choosing architecture (see `architect`), and rebuilding whole projects (see `rebuild`).

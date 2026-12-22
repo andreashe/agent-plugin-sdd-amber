@@ -250,6 +250,19 @@ class PathTests(GuardBase):
         for rel in (".amber/audit-notes.md", ".amber/.state-old/x", ".amber/status.json.bak", ".amber/inboxes/x"):
             self.assertIsNone(self.write_to(rel), rel)
 
+    @unittest.skipUnless(hasattr(os, "symlink"), "needs symbolic links")
+    def test_project_reached_through_a_link_is_the_project(self):
+        """[hooks-65] A tool path that names the project through a link is not 'outside the project'."""
+        link = self.tmp / "link-to-project"
+        try:
+            os.symlink(str(self.root), str(link), target_is_directory=True)
+        except (OSError, NotImplementedError):
+            self.skipTest("cannot create a symbolic link here")
+        target = str(link / ".amber" / "status.json")
+        self.assertIsNotNone(self.call("Write", file_path=target))
+        self.assertIsNotNone(self.call("Write", agent="amber-resolver", file_path=str(link / ".amber" / "status.json")))
+        self.assertIsNone(self.call("Write", agent="amber-resolver", file_path=str(link / ".amber" / "behavior" / "x.md")))
+
     def test_outside_project_untouched_for_main_conversation(self):
         """[hooks-46] Files outside the project are not judged for the main conversation outside a run."""
         self.assertIsNone(self.write_to(str(self.tmp / "elsewhere.txt")))
@@ -640,16 +653,13 @@ class BashPolicyTests(GuardBase):
 
 # --- implement self-test ----------------------------------------------------------------------------------------------
 
-class ImplementSelfTest(GuardBase):
-    def test_implement_start_refuses_when_canary_exists(self):
-        """[implement-19] implement start deletes an existing canary and refuses to start: hooks are not active."""
+class ImplementNoSelfTest(GuardBase):
+    def test_implement_start_ignores_an_existing_canary(self):
+        """[implement-21] implement start no longer runs a guard self-test: an existing canary file is not an error."""
         write(self.root / CANARY, "")
         code, out, err = run_cli(["implement", "start", "--json"], self.root)
-        self.assertEqual(code, 1)
-        self.assertIn("guard-inactive", out + err)
-        self.assertFalse((self.root / CANARY).exists())
-        self.assertFalse((self.root / ".amber" / ".state" / "implement-state.json").exists())
-        self.assertEqual(implement_flow.CANARY, CANARY)
+        self.assertNotIn("guard-inactive", out + err)
+        self.assertFalse(hasattr(implement_flow, "guard_self_test"))
 
 
 # --- end to end -------------------------------------------------------------------------------------------------------

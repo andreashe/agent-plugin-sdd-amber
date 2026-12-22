@@ -13,16 +13,15 @@ Use this when the project is new or still small, so there is nothing to recover.
 Open Claude Code in the project folder and type:
 
 ```
-/sdd-amber:init a program for a sports club that manages members, yearly fees and events
+/sdd-amber:init
 ```
 
-What you will see:
+No argument and no questions: `init` does not need to know anything about the project yet. What you will see:
 
 1. A check of Python and of an existing blueprint.
-2. A proposal of areas, as a numbered list. For the example: `members`, `fees`, `events`. Together with the three standard areas `data`, `api` and `integrations`, which describe what must survive, which interfaces exist and which external things are used. Answer with numbers, or add your own.
-3. The detected test setup, for example `["python", "tests/run.py"]`, the test paths and a JUnit report path. In a new project there may be nothing to detect. Then you say what you plan to use, or leave it empty and add it later in `.amber/amber.json`.
-4. A list of the commands that would be trusted. Confirm them. Until you do, hooks and skills do not run project commands.
-5. A summary of the files created. `init` also adds a short reference to `.amber/README.md` in `CLAUDE.md` (and `AGENTS.md` if you use it), so that every session loads the rules.
+2. The creation of `.amber/` with the three standard areas `data`, `api` and `integrations`, the six layers and `inbox/requests.md`. Further areas are created later by `resolve` when your wishes need them.
+3. If the project files already show a test command (for example a `go.mod` gives `go test ./...`), it is stored in `.amber/amber.json` and trusted. In a new project there is usually nothing to detect; then `implement` chooses the command itself from the language in `layers/tech` and records trust.
+4. A summary of the files created. `init` also adds a short reference to `.amber/README.md` in `CLAUDE.md` (and `AGENTS.md` if you use it), so that every session loads the rules.
 
 Running `init` again only adds what is missing.
 
