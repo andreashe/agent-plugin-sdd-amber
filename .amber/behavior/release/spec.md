@@ -22,8 +22,8 @@ The skill `/sdd-amber:release` determines what changed since the last release fr
 | release-12 | Entries are written in user language from the rule texts, with the rule IDs in parentheses, and rules belonging to a feature event are grouped under the feature's title. | implemented | unreleased | test | — |
 | release-13 | Applying a version replaces `unreleased` in the `Since` column of the affected rules and the `Version` line of the affected decisions, regenerates the indexes and updates the project version in `amber.json`. | implemented | unreleased | test | — |
 | release-14 | ~~The release never bumps version numbers in project files unless the user confirms, and never creates a tag or a commit.~~ | removed | unreleased | test | D00111 |
-| release-15 | The skill takes the proposed version or the argument without asking, and for a patch release lists the fixes from the blueprint and read-only git subjects. | planned | — | test | D00111 |
-| release-16 | Version numbers in project files change only with the argument `--bump-files`; the release never creates a tag or a commit. | planned | — | test | D00111 |
+| release-15 | The skill takes the proposed version or the argument without asking, and for a patch release lists the fixes from the blueprint and read-only git subjects. | implemented | unreleased | test | D00111 |
+| release-16 | Version numbers in project files change only with the argument `--bump-files`; the release never creates a tag or a commit. | implemented | unreleased | test | D00111 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.

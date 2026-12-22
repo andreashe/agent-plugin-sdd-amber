@@ -8,11 +8,11 @@
 |---|---|---|---|---|---|
 | E00001 | Build the init area | 2026-12-21 | partial | 22 of 26 done | 26 |
 | E00002 | Build the presets area | 2026-12-21 | partial | 23 of 27 done | 27 |
-| E00003 | Build the extract area | 2026-12-21 | partial | 14 of 28 done | 28 |
-| E00004 | Build the resolve area | 2026-12-21 | partial | 20 of 51 done | 51 |
+| E00003 | Build the extract area | 2026-12-21 | partial | 17 of 28 done | 28 |
+| E00004 | Build the resolve area | 2026-12-21 | partial | 21 of 51 done | 51 |
 | E00005 | Build the status area | 2026-12-21 | partial | 22 of 29 done | 29 |
 | E00006 | Build the review area | 2026-12-21 | partial | 1 of 12 done | 12 |
-| E00007 | Build the release area | 2026-12-21 | partial | 10 of 16 done | 16 |
+| E00007 | Build the release area | 2026-12-21 | partial | 13 of 16 done | 16 |
 | E00008 | Build the migrate area | 2026-12-21 | partial | 7 of 10 done | 10 |
 | E00009 | Build the rebuild-config area | 2026-12-21 | partial | 16 of 21 done | 21 |
 | E00010 | Build the rebuild area | 2026-12-21 | partial | 47 of 51 done | 51 |
@@ -21,7 +21,7 @@
 | E00013 | Build the hooks area | 2026-12-21 | partial | 63 of 67 done | 67 |
 | E00014 | Build the data area | 2026-12-21 | partial | 78 of 100 done | 100 |
 | E00015 | Build the api area | 2026-12-21 | partial | 55 of 71 done | 71 |
-| E00016 | Build the integrations area | 2026-12-21 | partial | 19 of 40 done | 43 |
+| E00016 | Build the integrations area | 2026-12-21 | partial | 22 of 40 done | 43 |
 
 ## Architecture decisions
 

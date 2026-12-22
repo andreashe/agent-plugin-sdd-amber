@@ -216,3 +216,7 @@ Fixes (decisions D00105–D00110, rules hooks-65, implement-20/21, init-24/25, p
 - `init/testsetup.py` (new): picks and trusts the test command from project files or `layers/tech`; used by `init-blueprint` and `implement start`. The implement canary self-test is removed (the rebuild keeps its own).
 - `skills/init`: no argument, no question. `skills/implement`: no self-test step. `agents/amber-resolver.md`: decide instead of ask. `presets install`: no no-language question; installing again completes the tools once a language is known.
 Model for this round: sonnet, no subagents.
+
+### Repair round 2 (no dialog, faster tests)
+- D00111: `resolve`, `extract` and `release` never ask in the conversation; the inbox is the dialog. Rules resolve-50, extract-28/29, release-15/16 (audit event E00034). `extract` reads history only with `--history`; `release` bumps project files only with `--bump-files`.
+- `tests/run.py` runs tests in parallel worker processes (`--jobs N`, default CPU count up to 8; `--jobs 1` is serial). Full suite: about 12 min before, about 5 min now.

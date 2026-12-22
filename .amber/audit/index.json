@@ -1373,7 +1373,7 @@
           "rules": [
             "extract-7"
           ],
-          "status": "planned",
+          "status": "done",
           "anchor": "E00003.R7"
         },
         {
@@ -1516,7 +1516,7 @@
           "rules": [
             "extract-20"
           ],
-          "status": "planned",
+          "status": "done",
           "anchor": "E00003.R20"
         },
         {
@@ -1560,7 +1560,7 @@
           "rules": [
             "extract-24"
           ],
-          "status": "planned",
+          "status": "done",
           "anchor": "E00003.R24"
         },
         {
@@ -2157,7 +2157,7 @@
           "rules": [
             "resolve-17"
           ],
-          "status": "planned",
+          "status": "done",
           "anchor": "E00004.R17"
         },
         {
@@ -4264,7 +4264,7 @@
           "rules": [
             "release-8"
           ],
-          "status": "planned",
+          "status": "done",
           "anchor": "E00007.R8"
         },
         {
@@ -4286,7 +4286,7 @@
           "rules": [
             "release-10"
           ],
-          "status": "planned",
+          "status": "done",
           "anchor": "E00007.R10"
         },
         {
@@ -4330,7 +4330,7 @@
           "rules": [
             "release-14"
           ],
-          "status": "planned",
+          "status": "done",
           "anchor": "E00007.R14"
         },
         {
@@ -13906,7 +13906,7 @@
           "rules": [
             "resolve-50"
           ],
-          "status": "planned",
+          "status": "done",
           "anchor": "E00034.R1"
         },
         {
@@ -13918,7 +13918,7 @@
             "extract-28",
             "extract-29"
           ],
-          "status": "planned",
+          "status": "done",
           "anchor": "E00034.R2"
         },
         {
@@ -13930,7 +13930,7 @@
             "release-15",
             "release-16"
           ],
-          "status": "planned",
+          "status": "done",
           "anchor": "E00034.R3"
         }
       ],
@@ -14393,8 +14393,8 @@
         },
         {
           "id": "resolve-50",
-          "status": "planned",
-          "since": "—",
+          "status": "implemented",
+          "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
           "anchor": "resolve-50",
@@ -14405,8 +14405,8 @@
         },
         {
           "id": "extract-28",
-          "status": "planned",
-          "since": "—",
+          "status": "implemented",
+          "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/extract/spec.md",
           "anchor": "extract-28",
@@ -14417,8 +14417,8 @@
         },
         {
           "id": "extract-29",
-          "status": "planned",
-          "since": "—",
+          "status": "implemented",
+          "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/extract/spec.md",
           "anchor": "extract-29",
@@ -14429,8 +14429,8 @@
         },
         {
           "id": "release-15",
-          "status": "planned",
-          "since": "—",
+          "status": "implemented",
+          "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/release/spec.md",
           "anchor": "release-15",
@@ -14441,8 +14441,8 @@
         },
         {
           "id": "release-16",
-          "status": "planned",
-          "since": "—",
+          "status": "implemented",
+          "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/release/spec.md",
           "anchor": "release-16",
@@ -14453,9 +14453,9 @@
         }
       ],
       "counts": {
-        "implemented": 20,
+        "implemented": 25,
         "shortcut": 0,
-        "planned": 23,
+        "planned": 18,
         "removed": 0,
         "reviewOnly": 4
       },

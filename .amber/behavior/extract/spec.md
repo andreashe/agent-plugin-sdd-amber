@@ -35,8 +35,8 @@ The skill `/sdd-amber:extract` reconstructs a blueprint for a project developed 
 | extract-25 | Extracting for one area processes only the chunks whose likely area is that area. | implemented | unreleased | test | — |
 | extract-26 | A later run keeps done chunks whose content hash is unchanged and processes only new, changed, todo and failed chunks. | implemented | unreleased | test | — |
 | extract-27 | A chunk whose agent fails twice stays failed and is listed in the summary. | planned | — | test | — |
-| extract-28 | Session history is read only when the user typed the argument `--history`; the skill never asks about it. | planned | — | test | D00111 |
-| extract-29 | Areas that the chunks suggest and that do not exist yet are created without asking, and the cost notice never needs a confirmation. | planned | — | test | D00111 |
+| extract-28 | Session history is read only when the user typed the argument `--history`; the skill never asks about it. | implemented | unreleased | test | D00111 |
+| extract-29 | Areas that the chunks suggest and that do not exist yet are created without asking, and the cost notice never needs a confirmation. | implemented | unreleased | test | D00111 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
