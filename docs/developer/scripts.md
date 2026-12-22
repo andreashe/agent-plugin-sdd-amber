@@ -223,7 +223,7 @@ The orchestrator loop (`skills/rebuild/SKILL.md`): `rebuild resume` once, then `
 | `docs` | tests still green |
 | `done` / `abort` | remove exactly the lock lines this run added |
 
-Assumptions are `inbox/implement-assumption-<date>.md` files that appeared during the run (D00086). The skill loop: `implement start [args]`, then `next` → agent → `advance` until the state is not `running`; a paused or blocked run resumes with `start` and no arguments.
+Assumptions are `inbox/implement-assumption-<date>.md` files that appeared during the run (D00086); at the end the CLI folds them into `Origin: ai` decision records and archives them (D00113, `fold_assumptions`). The skill loop: `implement start [args]`, then `next` → agent → `advance` until the state is not `running`; a paused or blocked run resumes with `start` and no arguments.
 
 ## Architecture comparison
 

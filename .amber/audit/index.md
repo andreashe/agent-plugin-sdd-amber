@@ -21,7 +21,7 @@
 | E00013 | Build the hooks area | 2026-12-21 | partial | 63 of 67 done | 67 |
 | E00014 | Build the data area | 2026-12-21 | partial | 78 of 100 done | 100 |
 | E00015 | Build the api area | 2026-12-21 | partial | 55 of 71 done | 71 |
-| E00016 | Build the integrations area | 2026-12-21 | partial | 22 of 40 done | 43 |
+| E00016 | Build the integrations area | 2026-12-21 | partial | 26 of 44 done | 49 |
 
 ## Architecture decisions
 

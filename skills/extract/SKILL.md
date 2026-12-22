@@ -40,7 +40,7 @@ allowed-tools: Bash(sdd-amber *)
 4. Keep only the counts of each result (findings by class, test proposals) and its open points; discard the rest.
 
 ## Step 4 — finish
-1. Run `sdd-amber inbox status --json` for the open count.
+1. Run `sdd-amber inbox status --json --exit-zero` for the open count.
 2. Summary (few lines): chunks done / partial / failed (list the failed IDs), total findings by class, areas created, history used or not, defaults used. Open points of the agents go on as `sdd-amber inbox add --kind note --source extract --text "<point>"`.
 3. **The chunk plan stays in the inbox**; `/sdd-amber:resolve` archives it once no chunk is `todo` or `failed`. Do not archive it here. Tell the user: failed chunks are retried by running `/sdd-amber:extract` again.
 4. `sdd-amber last-run --skill extract --result <ok|partial|blocked> --summary "<summary>" --changed <references as `kind:id`, e.g. `area:x` `file:.amber/inbox/x.md`>`.

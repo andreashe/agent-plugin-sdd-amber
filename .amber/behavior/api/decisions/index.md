@@ -13,3 +13,4 @@
 | D00061 | Skills write their result through the last-run command | accepted | unreleased |
 | D00064 | Checks live in a shared checks package under the api area | accepted | unreleased |
 | D00066 | Fingerprints are stored in the local state folder | accepted | unreleased |
+| D00115 | Failed commands are logged and the inbox status can exit zero | accepted | unreleased |

@@ -24,3 +24,4 @@
 | D00095 | The guard reads run state and the test lock directly; an unreadable state is no run and the test guard switch covers policies B and C | accepted | unreleased |
 | D00100 | The guard opens the audit draft source and the resolver work folder inside the local state folder | accepted | unreleased |
 | D00105 | Guard compares paths after resolving links | accepted | unreleased |
+| D00112 | The stop check reminds about planned rules only after code was edited | accepted | unreleased |

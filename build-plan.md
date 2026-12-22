@@ -220,3 +220,10 @@ Model for this round: sonnet, no subagents.
 ### Repair round 2 (no dialog, faster tests)
 - D00111: `resolve`, `extract` and `release` never ask in the conversation; the inbox is the dialog. Rules resolve-50, extract-28/29, release-15/16 (audit event E00034). `extract` reads history only with `--history`; `release` bumps project files only with `--bump-files`.
 - `tests/run.py` runs tests in parallel worker processes (`--jobs N`, default CPU count up to 8; `--jobs 1` is serial). Full suite: about 12 min before, about 5 min now.
+
+### Repair round 3 (quieter runs)
+- D00112/hooks-66: stop check lists planned rules only after code edits (not after `resolve`).
+- D00113/implement-22: assumption notes of a run become `Origin: ai` decision records and are archived (no follow-up questions). Resolver prompt now settles layout, line endings, error form and platform differences in the rules.
+- D00114/implement-23, release-17: a finished implement run starts `release` itself; `release` is model-invocable.
+- D00115/api-64, api-65: failed commands are logged to `.amber/.state/errors.jsonl`; `inbox status --exit-zero` (skills use it) avoids the false "1 failed".
+- Resolve starts one resolver for all groups when there are few files (fewer cold starts).

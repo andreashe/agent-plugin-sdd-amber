@@ -12,3 +12,5 @@
 | D00096 | implement start runs the guard self-test before every start and resume | superseded by D00107 | unreleased |
 | D00106 | Readiness fails only on an explicit marker | accepted | unreleased |
 | D00107 | Implement picks and trusts the test command itself and drops the guard self-test | accepted | unreleased |
+| D00113 | Assumptions of implement agents become decision records, not inbox notes | accepted | unreleased |
+| D00114 | A finished implement run releases automatically | accepted | unreleased |

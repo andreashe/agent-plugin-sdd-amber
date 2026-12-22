@@ -53,6 +53,12 @@ changes and questions.** Your task names the mode (`ask` or `apply`), the areas 
      (`Origin: ai`). Examples that never need a question: which linter or formatter (take the language's standard
      tools), a test framework, file or binary names that follow from the wish, error behavior at edges (fail with
      a non-zero status and a message), wording of messages;
+   - **Settle in advance what the implementing agents would otherwise have to guess.** They cannot ask, and every
+     point they guess comes back as a note. So the rule text itself fixes: where the program or module lives, line
+     terminators and encodings, the exact form of error output and exit status, which platforms are covered and how
+     a platform difference is handled, what counts as a failure case, units, rounding, time zones, file and binary
+     names. Write the best-practice reading into the rule (or a fixed requirement) and add one decision with
+     `Origin: ai` titled "Best-practice assumptions for <feature>" listing them;
    - write a question **only** when the wish has several readings with clearly different behavior that cannot be
      ranked, contradicts an existing rule, fixed requirement or `Origin: user` decision, changes persisted data or
      a contract incompatibly, or needs a literal wording that only the user knows. At most a handful per round, all

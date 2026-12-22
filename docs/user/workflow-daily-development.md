@@ -69,7 +69,7 @@ It asks you nothing. For each area, in dependency order:
  promote the CLI sets the rules to implemented, only where tests pass
 ```
 
-After all areas, the docs are updated according to `layers/docs`. Where a point is unclear, the agents follow the rule text most literally and write `inbox/implement-assumption-<date>.md`. Each assumption means the readiness check missed something. `status` counts them.
+After all areas, the docs are updated according to `layers/docs`. Where a point is unclear, the agents follow the rule text most literally and write down the assumption. When the run ends, the CLI turns these notes into a decision record with origin `ai` ("Best-practice assumptions made while building <area>") and archives the notes, so they never come back as questions. At the end of a finished run the `release` skill runs by itself and stamps the version and the changelog.
 
 If an area fails after `rebuild.maxAttempts` attempts (default 3), it is marked blocked, its rules stay `planned`, an inbox item explains why, and the run continues with the next area.
 

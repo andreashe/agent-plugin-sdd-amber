@@ -56,6 +56,56 @@ def refresh_assumptions(bp: Blueprint, state: Dict[str, Any]) -> None:
     state["assumptions"] = sorted(mine)
 
 
+def fold_assumptions(bp: Blueprint, state: Dict[str, Any]) -> List[str]:
+    """Turn this run's assumption notes into decision records (``Origin: ai``) and archive the notes (D00113).
+
+    The agents record where a rule left a point open and which best-practice reading they took. Those notes must not
+    come back as inbox items and questions: the choice is made and written down as a decision. Returns the changed files.
+    """
+    import re
+    from sdd_amber.blueprint.decision_ops import DecisionError, new_decision
+    from sdd_amber.inbox import ops as inbox_ops_mod
+    changed = []  # type: List[str]
+    folded = []   # type: List[str]
+    entry_map = bp.entry_map()
+    for rel in list(state.get("assumptions") or []):
+        path = bp.root / rel
+        if not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8")
+        body = text
+        match = re.match(r"(?s)---\n(.*?)\n---\n(.*)", text)
+        areas = []  # type: List[str]
+        if match:
+            body = match.group(2).strip()
+            found = re.search(r"(?m)^areas:\s*\[?([^\]\n]*)\]?\s*$", match.group(1))
+            areas = [a.strip() for a in found.group(1).split(",") if a.strip()] if found else []
+        rule_ids = sorted({r for r in re.findall(r"(?m)^##\s+([a-z][a-z0-9-]*-F?\d+)\b", body) if r in entry_map})
+        area = next((a for a in areas if a in bp.specs), None)
+        if rule_ids or area:
+            try:
+                dpath, dchanged = new_decision(
+                    bp, area, "Best-practice assumptions made while building %s (%s)" % (
+                        area or ", ".join(rule_ids), clock.today()), origin="ai", rules=rule_ids)
+            except DecisionError:
+                dpath = None
+            if dpath is not None:
+                filled = dpath.read_text(encoding="utf-8")
+                filled = filled.replace(
+                    "## Context\n\n", "## Context\n\nWhere a rule left a point open, the implementing agents could not ask "
+                    "and took the best-practice reading below. Nothing here was asked of the user.\n\n", 1)
+                filled = filled.replace("## Decision\n\n", "## Decision\n\n%s\n\n" % re.sub(r"(?m)^#\s.*\n+", "", body, 1).strip(), 1)
+                filled = filled.replace("## Consequences\n\n", "## Consequences\n\nA reading that turns out to be wrong is changed by "
+                                        "a note in the inbox and `/sdd-amber:resolve`.\n\n", 1)
+                dpath.write_text(filled, encoding="utf-8")
+                changed += list(dchanged)
+                folded.append(dpath.name.split("-", 1)[0])
+        archived = inbox_ops_mod.archive(bp, [rel], False, bp.root)
+        changed += archived["changed"]
+    state["assumptionDecisions"] = folded
+    return changed
+
+
 def _feature_statuses(bp: Blueprint, rule_ids: List[str]) -> Dict[str, str]:
     wanted = set(rule_ids)
     entries, decisions = bp.entry_map(), bp.decision_map()
@@ -237,6 +287,8 @@ def _finish_done(bp: Blueprint, state: Dict[str, Any]) -> List[str]:
         changed.append(".amber/.lock-tests")
     refresh_assumptions(bp, state)
     state["summary"] = summarise(bp, state)
+    changed += fold_assumptions(bp, state)
+    state["summary"]["assumptionDecisions"] = list(state.get("assumptionDecisions") or [])
     engine.pass_current(state, bp.root)
     engine.finish(state, "done")
     return changed

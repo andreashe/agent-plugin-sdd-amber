@@ -45,7 +45,8 @@ The plugin registers exactly four hooks (SessionStart, PreToolUse, PostToolUse, 
 | hooks-35 | When the last assistant message contains `Blueprint unchanged:`, the stop check clears the edit log and allows the stop. | implemented | unreleased | test | — |
 | hooks-36 | Logged files are mapped to areas through the configured area paths or, without an entry, through a path segment equal to the area ID; test files, files under `docs/` and files that belong to no area are ignored. | implemented | unreleased | test | D00031 |
 | hooks-37 | An area counts as covered when the log contains a path under its behavior folder or any path under the inbox. | implemented | unreleased | test | — |
-| hooks-38 | The stop check collects planned rules of areas whose source files or spec were edited, and the non-removed rules of those areas that no audit event mentions. | implemented | unreleased | test | — |
+| hooks-38 | ~~The stop check collects planned rules of areas whose source files or spec were edited, and the non-removed rules of those areas that no audit event mentions.~~ | removed | unreleased | test | D00112 |
+| hooks-66 | The stop check collects planned rules of areas whose source files were edited (not of areas whose spec alone was edited), and the non-removed rules of areas whose source files or spec were edited that no audit event mentions. | implemented | unreleased | test | D00112 |
 | hooks-39 | The edit log is cleared after each evaluation, so the same edits never cause a second reminder. | implemented | unreleased | test | — |
 | hooks-40 | The stop check blocks only when an edited area is not covered or planned or origin-less rules were collected, and its feedback names the areas and rule IDs and tells Claude how to proceed (update the spec, say 'Blueprint unchanged: <reason>', promote the rules, or record the request). | implemented | unreleased | test | — |
 | hooks-41 | The stop check neither runs tests nor reads git. | implemented | unreleased | test | — |
@@ -97,6 +98,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | hooks-43, hooks-44, hooks-45, hooks-46, hooks-47, hooks-48, hooks-49, hooks-50, hooks-51, hooks-52, hooks-53, hooks-54, hooks-55, hooks-56, hooks-57, hooks-58, hooks-59, hooks-60, hooks-61, hooks-62, hooks-63, hooks-64 | Restrictions that agent frontmatter cannot express must be enforced by one place that is easy to audit. | stated | D00020 |
 | hooks-F1, hooks-F2, hooks-F3, hooks-F4 | The hook registration, the phrase for unchanged blueprints and the exit-code behavior are user mandates. | stated | D00055 |
 | hooks-65 | A project can be reached under more than one path name (links, junctions, Git Bash drive forms); the guard must not call the project's own files foreign. | stated | D00105 |
+| hooks-66 | Planned rules are the normal result of resolve; reminding about them after a spec edit is noise. | stated | D00112 |
 
 ## Out of scope
 Running tests, calling a model, reading git, editing code, and analysing shell commands completely.

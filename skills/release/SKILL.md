@@ -1,9 +1,9 @@
 ---
 name: release
 description: Proposes the next semantic version from the blueprint, writes the CHANGELOG.md section (Keep a Changelog, rule IDs, grouped by feature) and stamps the version into the unreleased rules and decisions. Never tags or commits.
-when_to_use: Only when the user types /sdd-amber:release to publish a version, optionally with the version as argument.
+when_to_use: When the user types /sdd-amber:release to publish a version, optionally with the version as argument, and automatically at the end of a finished /sdd-amber:implement run.
 argument-hint: "[version] [--bump-files]"
-disable-model-invocation: true
+disable-model-invocation: false
 allowed-tools: Bash(sdd-amber *)
 ---
 

@@ -14,7 +14,9 @@ Project commands from `amber.json` (test command, lint, golden, API export) run 
 | `3` | unverified: nothing failed, but something could not be checked (no adapter configured, command not trusted) |
 | `10`, `11` | **`inbox status` only:** `10` = `needs-user` (a question waits for a person), `11` = `needs-resolve`; `0` for `empty` and `idle` |
 
-So a loop around `inbox status` must accept 0, 10 and 11 as normal results.
+So a loop around `inbox status` must accept 0, 10 and 11 as normal results. With `--exit-zero` the command always exits 0 when it ran (the skills use this, because Claude Code shows every non-zero exit as a failed command).
+
+Every command that exits non-zero also appends a line to `.amber/.state/errors.jsonl` (`at`, `command`, `args`, `exitCode`, `message`).
 
 ## The error document
 
@@ -39,7 +41,7 @@ With `--json` a failing command still prints a JSON document (on standard output
 | Command | What it prints | Exit codes |
 |---|---|---|
 | `sdd-amber status --json [--area <id>] [--run-tests]` | the `status` document, computed now (`--write` only refreshes `.amber/status.json`) | 0; 2 |
-| `sdd-amber inbox status --json [--write]` | the `inbox-status` document, computed now; refreshes the file | 0 empty/idle, **10**, **11**; 2 |
+| `sdd-amber inbox status --json [--write] [--exit-zero]` | the `inbox-status` document, computed now; refreshes the file | 0 empty/idle, **10**, **11**; 2 |
 | `sdd-amber audit status --json [--feature E00002] [--open]` | the `audit-index` document, computed now; `--open` only features not done | 0; 2 |
 | `sdd-amber audit show E00002 --json` | one event as a `get` document | 0; 1 unknown event |
 | `sdd-amber get <ref> --json` | any reference resolved ([references.md](references.md)) | 0; 1 unknown ref |

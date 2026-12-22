@@ -126,7 +126,8 @@ def blueprint_check(root: Path, config: Dict[str, Any], hook_input: HookInput) -
             if item is None:
                 continue
             for entry in item.entries:
-                if entry.status == "planned":
+                # planned rules are the normal result of `resolve`; only code edited without promotion is news
+                if entry.status == "planned" and area in source_areas:
                     planned.append(entry.id)
                 if entry.id in without_origin:
                     originless.append(entry.id)

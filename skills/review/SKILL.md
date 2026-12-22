@@ -45,6 +45,6 @@ Wait for the result block(s). `partial` or `blocked` → say what is missing; do
 
 ## Step 4 — finish
 1. Summary (a few lines): scope, model used, hard checks with their state, report file(s), findings by severity (sum of the agents' `Counts` lines), failed or unverified checks, defaults used.
-2. `sdd-amber inbox status --json` is refreshed automatically; mention that the report is now an inbox item.
+2. `sdd-amber inbox status --json --exit-zero` is refreshed automatically; mention that the report is now an inbox item.
 3. `sdd-amber last-run --skill review --result <ok|partial|blocked> --summary "<summary>" --changed <references as `kind:id`, e.g. `file:<report path>`>`.
 4. End with the next command: `/sdd-amber:resolve` to turn the findings into questions and decisions.

@@ -19,7 +19,7 @@ SKILLS = {
     "resolve": ("false", None),
     "status": ("false", "[--area <name>]"),
     "review": ("false", "[--area <name>] [--model <alias>]"),
-    "release": ("true", "[version] [--bump-files]"),
+    "release": ("false", "[version] [--bump-files]"),
     "migrate": ("true", None),
     "rebuild-config": ("true", None),
     "rebuild": ("true", None),
@@ -78,7 +78,7 @@ class SkillFileTests(FileBase):
             self.assertEqual(set(front), expected, name)
             self.assertEqual(front["name"], name)
             self.assertEqual(front["disable-model-invocation"], invocation, name)
-            self.assertEqual(front["allowed-tools"], "Bash(sdd-amber *)", name)
+            self.assertEqual(front["allowed-tools"], "Bash(sdd-amber *)" + (" Skill(sdd-amber:release)" if name == "implement" else ""), name)
             if hint:
                 self.assertEqual(front["argument-hint"], hint, name)
             self.assertTrue(0 < len(front["description"]) <= 300, "%s: description has %d characters" % (
@@ -116,6 +116,12 @@ class SkillFileTests(FileBase):
         self.assertIn("**No questions.**", text)
         self.assertIn("--bump-files", text)
         self.assertNotIn("ask the user to confirm or change", text)
+
+    def test_implement_starts_release_at_the_end(self):
+        """[implement-23] [release-17] A finished implement run starts the release skill, which the model may invoke."""
+        self.assertIn("sdd-amber:release", self.skill_text("implement"))
+        front, _, _ = split_file(SKILLS_DIR / "release" / "SKILL.md")
+        self.assertEqual(front["disable-model-invocation"], "false")
 
     def test_skill_size_limit(self):
         """[integrations-13] Every SKILL.md has fewer than 200 lines."""

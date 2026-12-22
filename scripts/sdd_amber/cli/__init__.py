@@ -32,7 +32,7 @@ from sdd_amber.cli import registry
 from sdd_amber.cli.context import Context
 from sdd_amber.cli.registry import CommandError, Outcome
 from sdd_amber.machine import jsonio
-from sdd_amber.machine.log import append_log
+from sdd_amber.machine.log import append_error, append_log
 
 _DISCOVERED = []
 
@@ -139,13 +139,23 @@ def run(argv: List[str], cwd: Optional[Path] = None) -> int:
         if cmd.raw:
             return 0
         _print_error(ctx.json, exc.code, exc.message, exc.ref)
+        _log_failure(ctx, cmd, argv, exc.exit_code, "%s: %s" % (exc.code, exc.message))
         return exc.exit_code
     except Exception as exc:  # a bug must not look like a check result
         if cmd.raw:
             return 0
         _print_error(ctx.json, "internal-error", "%s: %s" % (type(exc).__name__, exc), None)
+        _log_failure(ctx, cmd, argv, registry.EXIT_CANNOT_RUN, "internal-error: %s: %s" % (type(exc).__name__, exc))
         return registry.EXIT_CANNOT_RUN
-    return _emit(ctx, cmd, outcome)
+    code = _emit(ctx, cmd, outcome)
+    if code != 0 and not cmd.raw:
+        _log_failure(ctx, cmd, argv, code, (outcome.text or outcome.result or "fail").strip().split("\n")[0])
+    return code
+
+
+def _log_failure(ctx: Context, cmd: registry.Command, argv: List[str], code: int, message: str) -> None:
+    if ctx.root is not None:
+        append_error(ctx.root, cmd.name, argv, code, message)
 
 
 def _emit(ctx: Context, cmd: registry.Command, outcome: Outcome) -> int:

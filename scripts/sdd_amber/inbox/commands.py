@@ -25,6 +25,9 @@ def _wrap(function):
 
 def _status_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--write", action="store_true", help="only rewrite .amber/inbox/status.json")
+    parser.add_argument("--exit-zero", action="store_true",
+                        help="always exit 0 on success (the state is in the output); skills use this so that Claude "
+                             "Code does not show a failed command for the states needs-user and needs-resolve")
 
 
 def _status_text(bp, document: Dict[str, Any]) -> str:
@@ -59,7 +62,7 @@ def inbox_status_command(ctx, args) -> Outcome:
         _, document = inbox_status.write_document(bp)
     else:
         document = inbox_status.build_document(bp)
-    code = 0 if args.write else inbox_status.exit_code_of(document["state"])
+    code = 0 if (args.write or args.exit_zero) else inbox_status.exit_code_of(document["state"])
     if args.write:
         return Outcome(0, "wrote .amber/inbox/status.json (%s)" % document["state"], document)
     return Outcome(code, _status_text(bp, document), document)

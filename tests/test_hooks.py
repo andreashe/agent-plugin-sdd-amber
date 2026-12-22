@@ -625,9 +625,10 @@ class StopTests(HookBase):
         self.assertNotIn("`fees`", reason.split("\n\n")[0])
 
     def test_planned_rules_of_edited_areas(self):
-        """[hooks-38][hooks-40] Planned rules of an area whose spec was edited are listed with the promote command."""
+        """[hooks-66][hooks-40] Planned rules of an area whose code was edited are listed with the promote command."""
         self.set_spec("fees", rules=[rule("fees-1"), rule("fees-2"), rule("fees-3", status="implemented")])
         self.set_spec("members", rules=[rule("members-1")])
+        self.code_edit()
         self.edit(".amber/behavior/fees/spec.md")
         reason = self.blocked(self.stop())
         self.assertIn("These rules are still `planned`: `fees-1, fees-2`. If their tests are green, run "
@@ -636,8 +637,14 @@ class StopTests(HookBase):
         self.assertNotIn("members-1", reason)
         self.assertNotIn("You changed code", reason)
 
+    def test_planned_rules_after_a_spec_edit_alone_are_not_reported(self):
+        """[hooks-66] A spec edited without code (the result of resolve) causes no planned-rule reminder."""
+        self.set_spec("fees", rules=[rule("fees-1"), rule("fees-2")])
+        self.edit(".amber/behavior/fees/spec.md")
+        self.assertNotIn("still `planned`", self.stop().stdout)
+
     def test_rules_without_audit_event(self):
-        """[hooks-38][hooks-40] Non-removed rules that no audit event mentions are listed."""
+        """[hooks-66][hooks-40] Non-removed rules that no audit event mentions are listed."""
         self.set_spec("fees", rules=[rule("fees-1", status="implemented"), rule("fees-2", status="removed",
                                                                              decision="D00001")])
         self.edit(".amber/behavior/fees/spec.md")
@@ -654,7 +661,7 @@ class StopTests(HookBase):
         self.assertEqual(len(reason.split("\n\n")), 3)
 
     def test_edited_area_with_clean_rules_passes(self):
-        """[hooks-38] Nothing planned and everything with an origin: the stop is allowed."""
+        """[hooks-66] Nothing planned and everything with an origin: the stop is allowed."""
         self.edit(".amber/behavior/members/spec.md")
         self.assertEqual(self.stop().stdout, "")
 

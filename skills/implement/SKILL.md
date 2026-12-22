@@ -4,7 +4,7 @@ description: Builds planned rules from start to finish without asking anything -
 when_to_use: Only when the user types /sdd-amber:implement, optionally narrowed by area, feature or rule IDs. Without arguments it resumes a paused, blocked or interrupted run.
 argument-hint: "[--area <id>] [--feature <E-id>] [<rule-id> …]"
 disable-model-invocation: true
-allowed-tools: Bash(sdd-amber *)
+allowed-tools: Bash(sdd-amber *) Skill(sdd-amber:release)
 ---
 
 # implement — orchestrator loop
@@ -39,8 +39,9 @@ Run `sdd-amber preflight --skill implement --json`:
 - rulebook import missing → read `.amber/README.md` once; otherwise do not read it.
 
 ## Finish
-- `done`: summary from `summary`: rules now `implemented`, blocked areas with reasons (their rules stay `planned`; inbox items explain), assumptions written (`inbox/implement-assumption-<date>.md`; each one means the readiness check missed something), features whose status changed. Next command: `/sdd-amber:status`, or `/sdd-amber:resolve` for blocked areas and assumptions, or `/sdd-amber:release`.
+- `done`: summary from `summary`: rules now `implemented`, blocked areas with reasons (their rules stay `planned`; inbox items explain), assumption decisions (`summary.assumptionDecisions`: the CLI turned the agents' notes into decision records and archived them; nothing to answer), features whose status changed. Next command: `/sdd-amber:status`, or `/sdd-amber:resolve` for blocked areas.
 - `paused` / `blocked` (stopped): state `reason` and the next command `/sdd-amber:implement` (resumes). Other commands the user may use: `sdd-amber implement status`, `sdd-amber implement abort` (ends the run, keeps all rules as they are).
+- **Release:** when the run is `done` and no area is blocked, start the `sdd-amber:release` skill now (Skill tool, no arguments). It asks nothing; add its one-line result (version, or why nothing was released) to the summary. A blocked release (validation errors) is reported, not retried.
 - Last: `sdd-amber last-run --skill implement --result <ok|partial|blocked|stopped> --summary "<summary>"` (`ok` done without blocked areas, `partial` done with blocked areas, `blocked`, `stopped` for paused or a failed precondition).
 
 ## Step files

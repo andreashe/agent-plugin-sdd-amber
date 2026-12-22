@@ -24,6 +24,7 @@ The skill `/sdd-amber:release` determines what changed since the last release fr
 | release-14 | ~~The release never bumps version numbers in project files unless the user confirms, and never creates a tag or a commit.~~ | removed | unreleased | test | D00111 |
 | release-15 | The skill takes the proposed version or the argument without asking, and for a patch release lists the fixes from the blueprint and read-only git subjects. | implemented | unreleased | test | D00111 |
 | release-16 | Version numbers in project files change only with the argument `--bump-files`; the release never creates a tag or a commit. | implemented | unreleased | test | D00111 |
+| release-17 | The release skill can be started by the model as well as by the user. | implemented | unreleased | test | D00114 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -43,6 +44,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | release-11, release-12, release-13, release-14 | The changelog is read by users of the software, so it speaks their language and is never a source. | stated | D00004 |
 | release-F1, release-F2 | Skill name and arguments are user mandates. | stated | D00001 |
 | release-15, release-16 | A release must run unattended; changing project files stays opt-in. | stated | D00111 |
+| release-17 | The implement skill starts the release automatically. | stated | D00114 |
 
 ## Out of scope
 Publishing, tagging, committing, and changing version numbers in project files without confirmation.

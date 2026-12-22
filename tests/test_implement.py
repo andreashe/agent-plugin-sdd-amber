@@ -827,6 +827,24 @@ class AssumptionTests(ImplementBase):
         last = self.run_all()
         self.assertEqual(last["summary"]["assumptions"], [self.file_name()])
 
+    def test_assumptions_become_a_decision_and_leave_the_inbox(self):
+        """[implement-22] At the end of a run the assumption note becomes an Origin: ai decision and is archived."""
+        self.start("--area", "fees")
+        doc = self.inext()
+        self.play(doc)
+        self.write_assumption("## fees-1: rounding\n- Open point: no rounding is named.\n- Reading: cents.\n")
+        self.iadvance(0)
+        last = self.run_all()
+        self.assertFalse((self.root / self.file_name()).exists())
+        folded = last["summary"]["assumptionDecisions"]
+        self.assertEqual(len(folded), 1)
+        found = list((self.root / ".amber" / "behavior" / "fees" / "decisions").glob(folded[0] + "-*.md"))
+        self.assertEqual(len(found), 1)
+        text = read(found[0])
+        self.assertIn("Origin: ai", text)
+        self.assertIn("Reading: cents.", text)
+        self.assertEqual(list((self.root / ".amber" / "inbox").glob("implement-assumption-*.md")), [])
+
     def test_an_older_assumption_file_is_not_counted(self):
         """[implement-12] A file that existed unchanged when the run started is not this run's assumption."""
         self.write_assumption("Old.")

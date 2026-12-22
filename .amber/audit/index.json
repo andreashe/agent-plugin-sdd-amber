@@ -9109,7 +9109,7 @@
         },
         {
           "id": "hooks-38",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
@@ -9469,10 +9469,10 @@
         }
       ],
       "counts": {
-        "implemented": 63,
+        "implemented": 62,
         "shortcut": 0,
         "planned": 4,
-        "removed": 0,
+        "removed": 1,
         "reviewOnly": 4
       },
       "decisions": [],
@@ -13487,7 +13487,8 @@
       "changes": [
         "E00032",
         "E00033",
-        "E00034"
+        "E00034",
+        "E00035"
       ],
       "requirements": [
         {
@@ -13932,6 +13933,52 @@
           ],
           "status": "done",
           "anchor": "E00034.R3"
+        },
+        {
+          "id": "E00035.R1",
+          "text": "The stop check reminds about planned rules only after source code was edited.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "hooks-66"
+          ],
+          "status": "done",
+          "anchor": "E00035.R1"
+        },
+        {
+          "id": "E00035.R2",
+          "text": "Assumptions of the implementing agents become decision records and leave the inbox when a run ends.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "implement-22"
+          ],
+          "status": "done",
+          "anchor": "E00035.R2"
+        },
+        {
+          "id": "E00035.R3",
+          "text": "A finished implement run starts the release by itself.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "implement-23",
+            "release-17"
+          ],
+          "status": "done",
+          "anchor": "E00035.R3"
+        },
+        {
+          "id": "E00035.R4",
+          "text": "Failed commands are logged to a file and inbox status can exit zero.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "api-64",
+            "api-65"
+          ],
+          "status": "done",
+          "anchor": "E00035.R4"
         }
       ],
       "rules": [
@@ -14450,10 +14497,82 @@
             "E00034.R3"
           ],
           "rationale": "A release must run unattended; changing project files stays opt-in."
+        },
+        {
+          "id": "hooks-66",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/hooks/spec.md",
+          "anchor": "hooks-66",
+          "requirements": [
+            "E00035.R1"
+          ],
+          "rationale": "Planned rules are the normal result of resolve; reminding about them after a spec edit is noise."
+        },
+        {
+          "id": "implement-22",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/implement/spec.md",
+          "anchor": "implement-22",
+          "requirements": [
+            "E00035.R2"
+          ],
+          "rationale": "Questions after a finished implementation annoy; the choices stay traceable as decisions."
+        },
+        {
+          "id": "implement-23",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/implement/spec.md",
+          "anchor": "implement-23",
+          "requirements": [
+            "E00035.R3"
+          ],
+          "rationale": "The user wants a stamped version and changelog without a further command."
+        },
+        {
+          "id": "release-17",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/release/spec.md",
+          "anchor": "release-17",
+          "requirements": [
+            "E00035.R3"
+          ],
+          "rationale": "The implement skill starts the release automatically."
+        },
+        {
+          "id": "api-64",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-64",
+          "requirements": [
+            "E00035.R4"
+          ],
+          "rationale": "A user must be able to find out why a command failed, and a waiting question is not a failure."
+        },
+        {
+          "id": "api-65",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-65",
+          "requirements": [
+            "E00035.R4"
+          ],
+          "rationale": "A user must be able to find out why a command failed, and a waiting question is not a failure."
         }
       ],
       "counts": {
-        "implemented": 25,
+        "implemented": 31,
         "shortcut": 0,
         "planned": 18,
         "removed": 0,
@@ -14466,7 +14585,11 @@
         "D00108",
         "D00109",
         "D00110",
-        "D00111"
+        "D00111",
+        "D00112",
+        "D00113",
+        "D00114",
+        "D00115"
       ],
       "releasedIn": null
     }

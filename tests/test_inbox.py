@@ -465,5 +465,21 @@ class ArchiveTests(InboxBase):
         self.assertEqual(self.status()[1]["questions"], [])
 
 
+class ExitZeroAndErrorLog(ProjectTestCase):
+    def test_exit_zero_option_and_error_log(self):
+        """[api-64] [api-65] inbox status --exit-zero exits 0; a failing command leaves a line in errors.jsonl."""
+        self.make_blueprint()
+        write(self.root / ".amber" / "inbox" / "note.md", "---\nsource: human\ndate: 2026-01-01\nkind: note\nareas: fees\n---\n\nA wish.\n")
+        code, _, _ = run_cli(["inbox", "status", "--json"], self.root)
+        self.assertEqual(code, 11)
+        code, _, _ = run_cli(["inbox", "status", "--json", "--exit-zero"], self.root)
+        self.assertEqual(code, 0)
+        log = self.root / ".amber" / ".state" / "errors.jsonl"
+        lines = [json.loads(line) for line in read(log).splitlines()]
+        self.assertEqual(lines[-1]["command"], "inbox status")
+        self.assertEqual(lines[-1]["exitCode"], 11)
+        self.assertEqual(len(lines), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
