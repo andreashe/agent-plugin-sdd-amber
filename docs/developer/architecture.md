@@ -66,7 +66,7 @@ Three kinds of code work together:
 | `status/` | `status` text, `status.json`, `nextAction` | status |
 | `release/` | `changelog` and `--apply` | release |
 | `migrate/` | format migrations with backup | migrate |
-| `rebuild_config/` | `rebuild.md` parser, `rebuild config`, `rebuild scaffold` | rebuild-config |
+| `rebuild_config/` | `rebuild.md` parser, `rebuild config`, `rebuild export`, `rebuild import`, aspects | rebuild-config |
 | `runs/` | the shared run engine: step objects, state files, `progress.json`, history, live views | rebuild |
 | `rebuild/` | step list, gates, verification, restore of rule status | rebuild |
 | `implement/` | step list, gates, scope and preconditions, test lock of a run | implement |
@@ -126,11 +126,15 @@ questions.md  --(user answers, or `inbox answer`)--> resolver applies answers
 ### Rebuild
 
 ```
-source project                         target directory (new session)
-  /rebuild-config                        /rebuild
-    questions -> rebuild.md                rebuild next / advance  (loop)
-    rebuild scaffold  -------------->      0 setup -> 1 variants/judge -> 1 architecture
-      (copy .amber/, rules -> planned)     -> 1 skeleton -> per area: 2 red, 3 green
+old project                            new project (own session)
+  /rebuild-export                        /init, copy the export into .amber/rebuild/import/
+    rebuild export                       /rebuild-import
+      -> .amber/rebuild/export/  ----->    one question -> rebuild import -> rebuild.md, choices.md
+                                             (blueprint taken over, rules -> planned)
+                                         /rebuild
+                                           rebuild next / advance  (loop)
+                                           0 setup -> 1 variants/judge -> 1 architecture
+                                           -> 1 skeleton -> per area: 2 red, 3 green
                                            -> 4 refactor -> 5 verify -> 6 review -> 7 docs -> done
 ```
 
@@ -181,7 +185,7 @@ Where the implementation does something other than the instructions, a decision 
 | D00067 | Chunk IDs are area-based (`<area>-<nn>`). |
 | D00068 | A missing migration step blocks the migration. |
 | D00069-75 | Architecture comparison: metric anchors, cited-name rules, tie margin, state machine, supersede links, knock-out reports, audit event timing. |
-| D00076-82 | Rebuild: fingerprints mirrored in `rebuild-state.json`, seed state from `scaffold`, optional steps always listed, verdict file and repair step, restart through `rebuild resume`, per-rule regressions, plain layer IDs in the JSON form. |
+| D00076-82 | Rebuild: fingerprints mirrored in `rebuild-state.json`, seed state (today written by `rebuild import`, D00121), optional steps always listed, verdict file and repair step, restart through `rebuild resume`, per-rule regressions, plain layer IDs in the JSON form. |
 | D00083-86 | Implement: readiness detection, scope selection, own lock entries, baseline of passing tests, assumptions counted by changed files. |
 | D00087-91 | Hooks: stop-progress marker, edit log cleared during a run, hooks skip the registry, lint failure handling, session line from the inbox summary. |
 | D00092-96 | Guard: `--agent` main thread, verdict file in policy C, Bash judged by write targets, direct state reads, `implement start` canary check (removed by D00107). |

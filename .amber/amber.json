@@ -48,7 +48,8 @@
       "scripts/sdd_amber/migrate/**"
     ],
     "rebuild-config": [
-      "skills/rebuild-config/**",
+      "skills/rebuild-export/**",
+      "skills/rebuild-import/**",
       "scripts/sdd_amber/rebuild_config/**"
     ],
     "rebuild": [

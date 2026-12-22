@@ -1,32 +1,30 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "sdd-amber/answers-rebuild-config",
-  "title": "--answers file of /sdd-amber:rebuild-config",
+  "$id": "sdd-amber/answers-rebuild-import",
+  "title": "--answers file of /sdd-amber:rebuild-import and sdd-amber rebuild import",
   "type": "object",
   "properties": {
     "schema": {
-      "const": "sdd-amber/answers-rebuild-config"
+      "const": "sdd-amber/answers-rebuild-import"
     },
     "schemaVersion": {
       "const": 1
     },
-    "layers": {
+    "change": {
       "type": "object",
-      "properties": {},
       "additionalProperties": {
-        "type": "string",
-        "enum": [
-          "keep",
-          "free"
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
         ]
       }
     },
-    "shortcuts": {
-      "type": "string",
-      "enum": [
-        "keep",
-        "stop"
-      ]
+    "replace": {
+      "type": "boolean"
     },
     "models": {
       "type": "object",
@@ -91,15 +89,7 @@
             "inherit"
           ]
         }
-      },
-      "required": [
-        "architect",
-        "judge",
-        "tests",
-        "implement",
-        "verify",
-        "review"
-      ]
+      }
     },
     "oldCode": {
       "type": "string",
@@ -107,9 +97,6 @@
         "reference-only",
         "none"
       ]
-    },
-    "target": {
-      "type": "string"
     },
     "buildOrder": {
       "type": "array",
@@ -123,19 +110,10 @@
     },
     "reviewAtEnd": {
       "type": "boolean"
-    },
-    "inboxOverride": {
-      "type": "boolean"
-    },
-    "confirm": {
-      "type": "boolean"
     }
   },
   "required": [
     "schema",
-    "schemaVersion",
-    "layers",
-    "models",
-    "target"
+    "schemaVersion"
   ]
 }

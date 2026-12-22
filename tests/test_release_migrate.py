@@ -321,5 +321,72 @@ class ManagedBlockTests(MigrateBase):
         self.assertIn("no managed block", read(self.root / doc["noteFile"]))
 
 
+class AutomaticMigrationTests(MigrateBase):
+    def outdate_rulebook(self):
+        path = self.root / ".amber" / "README.md"
+        write(path, read(path).replace("## Hard rules", "## Hard rules\nOLD LINE", 1))
+        return path
+
+    def preflight(self, skill="resolve"):
+        code, out, err = run_cli(["preflight", "--skill", skill, "--json"], self.root)
+        self.assertEqual(code, 0, err or out)
+        doc = json.loads(out)
+        self.assertEqual(validator.validate_named(doc, "preflight"), [])
+        return doc
+
+    def session_line(self):
+        from sdd_amber.hooks import dispatch
+        text = json.dumps({"session_id": "s", "cwd": str(self.root), "hook_event_name": "SessionStart"})
+        result = dispatch.execute("session-start", text, {}, cwd=str(self.root))
+        self.assertEqual((result.exit_code, result.stderr), (0, ""))
+        return result.stdout
+
+    def test_skill_start_migrates_the_format(self):
+        """[migrate-10] [migrate-11] [api-67] The start check of a skill migrates an older format, reports it once with
+        the backup, and the skill may go on."""
+        self.set_format(0)
+        steps.register_step(1, lambda ctx: ctx.write(".amber/behavior/marker.md", "x\n", "marker"))
+        doc = self.preflight()
+        self.assertEqual((doc["migrated"]["from"], doc["migrated"]["to"]), (0, 1))
+        self.assertTrue((self.root / doc["migrated"]["backup"] / "amber.json").is_file())
+        self.assertEqual((doc["blueprint"]["formatCheck"], doc["proceed"]["allowed"]), ("ok", True))
+        self.assertIsNone(self.preflight()["migrated"])
+
+    def test_session_start_refreshes_the_rulebook(self):
+        """[migrate-10] [migrate-11] [hooks-69] A session start replaces an outdated rulebook and says so once."""
+        path = self.outdate_rulebook()
+        line = self.session_line()
+        self.assertNotIn("OLD LINE", read(path))
+        self.assertIn("blueprint updated to the installed plugin (backup .amber/.state/backup-", line)
+        self.assertEqual(line.count("\n"), 1)
+        self.assertEqual(self.session_line(), "")
+
+    def test_impossible_migration_changes_nothing(self):
+        """[migrate-12] Without a migration step nothing changes, not even a note; skills stop, the session line says it."""
+        self.set_format(0)
+        before = self.tree()
+        doc = self.preflight()
+        self.assertIsNone(doc["migrated"])
+        self.assertEqual((doc["proceed"]["allowed"], doc["proceed"]["action"]), (False, "migrate"))
+        self.assertTrue(self.preflight("migrate")["proceed"]["allowed"])
+        self.assertTrue(self.preflight("status")["proceed"]["allowed"])
+        self.assertIn("/sdd-amber:migrate", self.session_line())
+        ignored = (".amber/status.json", ".amber/progress.json", ".amber/inbox/status.json")
+        self.assertEqual({k: v for k, v in self.tree().items() if k not in ignored},
+                         {k: v for k, v in before.items() if k not in ignored})
+
+    def test_migrate_skill_leaves_the_work_to_the_command(self):
+        """[migrate-10] The start check of `migrate` itself does not migrate, so the skill can show what it does."""
+        path = self.outdate_rulebook()
+        self.assertIsNone(self.preflight("migrate")["migrated"])
+        self.assertIn("OLD LINE", read(path))
+
+    def test_skill_does_not_ask(self):
+        """[migrate-13] The migrate skill has no confirmation."""
+        text = read(ROOT / "skills" / "migrate" / "SKILL.md")
+        self.assertIn("Do not ask for a confirmation", text)
+        self.assertNotIn("question tool", text)
+
+
 if __name__ == "__main__":
     unittest.main()

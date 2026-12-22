@@ -6,12 +6,10 @@ list ``1. <area>``). Every key is required; an unknown section or key is an erro
 only an HTML comment are ignored.
 
 The JSON form (``sdd-amber/rebuild-config``) uses camelCase option keys (``oldCode``, ``pauseAfterArchitect``,
-``reviewAtEnd``, ``inboxOverride``) and plain layer IDs as ``layers`` keys (``"tech": "free"``); ``layers/tech``
-is accepted on input.
+``reviewAtEnd``, ``inboxOverride``) and plain layer IDs as ``layers`` keys (``"tech": "free"``).
 """
 from __future__ import annotations
 
-import json
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -20,7 +18,6 @@ from sdd_amber import PLUGIN_ROOT
 from sdd_amber.blueprint.config import ALLOWED_MODELS
 from sdd_amber.init.templating import render
 from sdd_amber.machine import jsonio
-from sdd_amber.machine.validator import validate_named
 from sdd_amber.platform.fsio import atomic_write_text, read_text_lf
 
 TITLE = "# Rebuild configuration"
@@ -189,54 +186,9 @@ def read(root: Path) -> Dict[str, Any]:
     """Parse ``.amber/rebuild.md``. Raises :class:`ConfigError` (code ``rebuild-config-missing`` when absent)."""
     path = config_path(root)
     if not path.is_file():
-        raise ConfigError([".amber/rebuild.md is missing (run /sdd-amber:rebuild-config in the source project)"],
+        raise ConfigError([".amber/rebuild.md is missing: this project is not prepared for a rebuild"],
                           "rebuild-config-missing")
     return parse_text(read_text_lf(path))
-
-
-# --- JSON -> dict -------------------------------------------------------------------------------------------------
-
-def from_json(data: Any) -> Dict[str, Any]:
-    """Check a JSON document (schema plus unknown keys) and return the normalised JSON form."""
-    if not isinstance(data, dict):
-        raise ConfigError(["the document must be a JSON object"])
-    problems = ["$: unknown key %r" % key for key in data if key not in TOP_KEYS]
-    for name, allowed in (("models", MODEL_KEYS), ("options", [k for _, k, _ in OPTION_KEYS])):
-        part = data.get(name)
-        if isinstance(part, dict):
-            problems += ["$.%s: unknown key %r" % (name, key) for key in part if key not in allowed]
-    layers = data.get("layers")
-    if isinstance(layers, dict):
-        normal = {}
-        for key, value in layers.items():
-            name = key[7:] if key.startswith("layers/") else key
-            if not ID_RE.match(name):
-                problems.append("$.layers: %r is not a layer ID" % key)
-            normal[name] = value
-        data = dict(data, layers=normal)
-    problems += validate_named(data, "rebuild-config")
-    for key, value in (data.get("options") or {}).items() if isinstance(data.get("options"), dict) else []:
-        if key in ("source", "target") and isinstance(value, str) and not value.strip():
-            problems.append("$.options.%s must not be empty" % key)
-    order = data.get("buildOrder")
-    if isinstance(order, list):
-        if not order:
-            problems.append("$.buildOrder must not be empty")
-        if len(set(order)) != len(order):
-            problems.append("$.buildOrder contains an area twice")
-    if problems:
-        raise ConfigError(problems)
-    return jsonio.order_keys(data, TOP_KEYS)
-
-
-def load_json_file(path: Path) -> Dict[str, Any]:
-    try:
-        data = json.loads(read_text_lf(path))
-    except OSError as exc:
-        raise ConfigError(["cannot read %s: %s" % (path, exc)], "usage")
-    except ValueError as exc:
-        raise ConfigError(["%s is not valid JSON: %s" % (path, exc)])
-    return from_json(data)
 
 
 # --- dict -> rebuild.md --------------------------------------------------------------------------------------------

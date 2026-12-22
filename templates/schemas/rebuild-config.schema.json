@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "sdd-amber/rebuild-config",
-  "title": "Rebuild configuration (.amber/rebuild.md as JSON; sdd-amber rebuild config [--from])",
+  "title": "Rebuild configuration (.amber/rebuild.md as JSON; sdd-amber rebuild config)",
   "type": "object",
   "properties": {
     "schema": {

@@ -1,6 +1,6 @@
 # Starting skills without a person
 
-Skills use a model: `init`, `presets`, `extract`, `resolve`, `implement`, `review`, `release`, `migrate`, `architect`, `rebuild-config`, `rebuild`, `status`. An external system starts one with Claude Code in non-interactive mode and reads the outcome from a file. Whatever can be done with the CLI alone ([cli.md](cli.md)) should be — a skill costs time and money.
+Skills use a model: `init`, `presets`, `extract`, `resolve`, `implement`, `review`, `release`, `migrate`, `architect`, `rebuild-export`, `rebuild-import`, `rebuild`, `status`. An external system starts one with Claude Code in non-interactive mode and reads the outcome from a file. Whatever can be done with the CLI alone ([cli.md](cli.md)) should be — a skill costs time and money.
 
 ## The invocation (verified)
 
@@ -61,7 +61,7 @@ A program then shows the questions to a person ([recipes.md](recipes.md), recipe
 
 ## `--answers <file>`: skills that ask
 
-Six skills ask questions. Give each the answers as a JSON file and pass it as an argument: `claude -p "/sdd-amber:init --answers /work/answers-init.json" …` (use an absolute path). Each file starts with `schema` and `schemaVersion` and has a JSON Schema in `templates/schemas/answers-<skill>.schema.json`. Missing keys get the default named below, and the skill lists them in its summary. The other skills (`implement`, `rebuild`, `review`, `status`, `migrate`, `architect`) do not ask; `rebuild` pauses as a state instead (see `resume-run`).
+Six skills ask questions. Give each the answers as a JSON file and pass it as an argument: `claude -p "/sdd-amber:init --answers /work/answers-init.json" …` (use an absolute path). Each file starts with `schema` and `schemaVersion` and has a JSON Schema in `templates/schemas/answers-<skill>.schema.json`. Missing keys get the default named below, and the skill lists them in its summary. The other skills (`implement`, `rebuild`, `rebuild-export`, `review`, `status`, `migrate`, `architect`) do not ask; `rebuild` pauses as a state instead (see `resume-run`).
 
 ### `init` — no answers needed
 
@@ -151,26 +151,23 @@ Each answer has `question` and exactly one of `keys` (option keys; several for m
 
 Defaults: `version` — the proposal of `sdd-amber changelog`; `fixed` — (for a patch release) the list of what was fixed; `bumpProjectFiles` — `false`; `confirm` — with `false` the skill writes nothing and only prints the proposal. The skill never creates the git tag.
 
-### `rebuild-config` — `answers-rebuild-config`
+### `rebuild-import` — `answers-rebuild-import`
 
 ```json
 {
-  "schema": "sdd-amber/answers-rebuild-config",
+  "schema": "sdd-amber/answers-rebuild-import",
   "schemaVersion": 1,
-  "layers": { "design": "keep", "tech": "free", "copy": "keep", "operations": "keep", "docs": "keep", "linting": "keep" },
-  "shortcuts": "keep",
-  "models": { "architect": "opus", "judge": "opus", "tests": "sonnet", "implement": "sonnet", "verify": "sonnet", "review": "sonnet" },
-  "oldCode": "reference-only",
-  "target": "../club-v2",
+  "change": { "language": "Node.js with TypeScript", "framework": null },
+  "replace": false,
+  "models": { "architect": "opus", "implement": "sonnet" },
+  "oldCode": "none",
   "buildOrder": ["data", "members", "fees", "events", "api", "integrations"],
-  "pauseAfterArchitect": true,
-  "reviewAtEnd": true,
-  "inboxOverride": false,
-  "confirm": true
+  "pauseAfterArchitect": false,
+  "reviewAtEnd": true
 }
 ```
 
-`layers`, `models` and `target` are required. Defaults: `oldCode` — `reference-only`; `buildOrder` — the proposal of the precondition check; `pauseAfterArchitect` and `reviewAtEnd` — yes; `shortcuts` — `keep` (`stop` writes nothing); `inboxOverride` — `false`: a non-empty inbox stops the skill; `confirm: false` writes nothing. For a configuration without a model use `sdd-amber rebuild config --from` ([recipes.md](recipes.md), recipe 6) — it is the same operation as this skill.
+Every key is optional. `change` maps an aspect `id` (from `sdd-amber rebuild import --check --json`, for example `language`, `framework`, `tech`, `design`) to a wish, or to `null` when the architect decides; without it everything stays as it was. Defaults: `models` — those of the exported `amber.json`; `oldCode` — `none` (`reference-only` works only when the old project can be reached from here); `buildOrder` — the proposal in the export; `pauseAfterArchitect` — yes when technology changes; `reviewAtEnd` — yes; `replace` — `false`: a project with rules of its own is not touched. The same file works without a model: `sdd-amber rebuild import --answers <file>` ([recipes.md](recipes.md), recipe 6).
 
 ## Permissions for unattended runs
 
@@ -193,7 +190,8 @@ The same rules can be put once into the project's `.claude/settings.json` (`perm
 | `run-resolve` | `claude -p "/sdd-amber:resolve"` (add `--answers <file>` if questions will come up) |
 | `run-implement` | `claude -p "/sdd-amber:implement"` — consider limiting the scope: `/sdd-amber:implement --area fees` |
 | `resume-run` | `claude -p "/sdd-amber:implement"` or `"/sdd-amber:rebuild"` (in the rebuild target) — the skill resumes the paused run |
-| `run-migrate` | `claude -p "/sdd-amber:migrate"` after a person agreed (it takes a backup) |
+| `run-rebuild` | `claude -p "/sdd-amber:rebuild"` in the new project — a rebuild is prepared and not started yet |
+| `run-migrate` | a person looks first: the automatic migration was not possible. `claude -p "/sdd-amber:migrate"` shows why |
 | anything else | a person acts; there is no headless command |
 
 A complete loop is [examples/poll-next-action.sh](examples/poll-next-action.sh) ([.py](examples/poll-next-action.py)).

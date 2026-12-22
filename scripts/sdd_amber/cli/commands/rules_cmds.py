@@ -130,10 +130,14 @@ def preflight(ctx, args) -> Outcome:
             "blueprint": {"found": False, "root": None, "formatVersion": None, "formatCheck": None},
             "referenceBlock": None, "trust": None, "inbox": None, "run": {"inProgress": False, "kind": None,
                                                                          "state": None, "step": None},
-            "models": None, "proceed": dict(_proceed(args.skill, False, "ok", True), readRulebook=False)})
+            "models": None, "migrated": None, "proceed": dict(_proceed(args.skill, False, "ok", True), readRulebook=False)})
         text = "no blueprint found\n" + document["proceed"]["reason"] if args.skill != "init" else "no blueprint yet"
         return Outcome(0, text, jsonio.document("preflight", document))
     from sdd_amber.runs import skill_progress
+    migrated = None
+    if args.skill != "migrate":
+        from sdd_amber.migrate import auto
+        migrated = auto.migrate_if_needed(ctx.root)
     try:
         skill_progress.begin(ctx.root, args.skill, first="preflight")  # progress.json for every phase
     except (OSError, ValueError):
@@ -163,7 +167,7 @@ def preflight(ctx, args) -> Outcome:
         "referenceBlock": reference,
         "trust": {"state": trust_state, "configured": configured},
         "inbox": dict(inbox, openItems=open_items),
-        "run": run, "models": models, "proceed": proceed})
+        "run": run, "models": models, "migrated": migrated, "proceed": proceed})
     lines = ["blueprint: %s (format %s)" % (bp.root, format_state),
              "reference block: CLAUDE.md %s, AGENTS.md %s, rulebook import %s" % (
                  reference["claude"], reference["agents"], "yes" if reference["rulebookImport"] else "no"),
@@ -171,4 +175,6 @@ def preflight(ctx, args) -> Outcome:
              "inbox: %s (%d open)" % (inbox["state"], open_items),
              "run in progress: " + (run["kind"] + " " + run["state"] if run["inProgress"] else "no"),
              "proceed: %s" % ("yes" if proceed["allowed"] else "no - " + str(proceed["reason"]))]
-    return Outcome(0, "\n".join(lines), jsonio.document("preflight", document))
+    if migrated:
+        lines.insert(0, "blueprint updated to the installed plugin; backup: %s" % migrated["backup"])
+    return Outcome(0, "\n".join(lines), jsonio.document("preflight", document), migrated["changed"] if migrated else [])

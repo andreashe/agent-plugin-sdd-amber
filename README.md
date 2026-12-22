@@ -49,6 +49,20 @@ Allow the plugin's command once, so skills and hooks run without a prompt each t
 /sdd-amber:resolve     # answer .amber/inbox/questions.md, run it again
 ```
 
+## Quick start: rebuild with another technology
+
+```
+# old project
+/sdd-amber:rebuild-export
+# new, empty project
+/sdd-amber:init
+# copy the content of <old project>/.amber/rebuild/export/ into .amber/rebuild/import/
+/sdd-amber:rebuild-import      # "everything as it was" or e.g. "1 Node.js"
+/sdd-amber:rebuild
+```
+
+Step by step: [docs/user/example-rebuild-go-to-nodejs.md](docs/user/example-rebuild-go-to-nodejs.md).
+
 ## Skills
 
 | Skill | What it does |
@@ -62,9 +76,10 @@ Allow the plugin's command once, so skills and hooks run without a prompt each t
 | `/sdd-amber:review` | Quality review by a fresh agent, after hard checks. Writes findings to the inbox. |
 | `/sdd-amber:architect` | Compares up to three architecture variants and records the winner as a decision. |
 | `/sdd-amber:release` | Proposes a version and writes the `CHANGELOG.md` section from the blueprint. |
-| `/sdd-amber:migrate` | Upgrades the blueprint format after a plugin update. |
-| `/sdd-amber:rebuild-config` | Configures a rebuild and creates the target directory with a copy of the blueprint. |
-| `/sdd-amber:rebuild` | Rebuilds the software from the blueprint in the target directory. |
+| `/sdd-amber:migrate` | Upgrades the blueprint format. Runs by itself after a plugin update; the skill is for details and problems. |
+| `/sdd-amber:rebuild-export` | Old project: collects everything a rebuild needs in one folder. |
+| `/sdd-amber:rebuild-import` | New project: takes the export in, asks once what should change, prepares the rebuild. |
+| `/sdd-amber:rebuild` | Rebuilds the software from the blueprint in the new project. |
 
 ## Documentation
 

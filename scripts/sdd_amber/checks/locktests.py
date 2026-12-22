@@ -29,7 +29,7 @@ def rebuild_in_progress(root: Path) -> Optional[str]:
     except (OSError, ValueError):
         return "running"   # unreadable state file: be careful and treat the rebuild as unfinished
     if isinstance(data, dict) and "state" not in data:
-        return None        # a seed written by `rebuild scaffold`: the rebuild has not started yet
+        return None        # a seed written by `rebuild import`: the rebuild has not started yet
     state = data.get("state") if isinstance(data, dict) else None
     return state if state in RUNNING_STATES else (None if state in ("done", "aborted") else "running")
 

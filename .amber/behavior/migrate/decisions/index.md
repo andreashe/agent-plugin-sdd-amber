@@ -5,3 +5,4 @@
 | ID | Title | Status | Version |
 |---|---|---|---|
 | D00068 | A missing migration step blocks the migration | accepted | unreleased |
+| D00123 | Migration runs by itself when the plugin is newer than the blueprint | accepted | unreleased |

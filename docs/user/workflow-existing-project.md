@@ -20,7 +20,8 @@ init → presets → extract → resolve (questions) → resolve (apply) → dev
 ## Step 2: extract
 
 ```
-/sdd-amber:extract
+/sdd-amber:extract              # code only
+/sdd-amber:extract --history    # code and your past Claude Code sessions
 ```
 
 Before it starts, `extract` shows:
@@ -28,6 +29,8 @@ Before it starts, `extract` shows:
 - the number of chunks and the estimated input tokens, and the model (`models.extract`, default `haiku`). It only informs; extraction starts without asking.
 - your session history, only when you typed `--history`. Claude Code keeps your past conversations under `~/.claude/projects/`. Your own past instructions are the most reliable source of fixed requirements ("the export must use format XYZ"). The skill extracts only your messages, masks values that look like credentials, and writes them to `.amber/.state/history/` (never committed). Without `--history` this source is skipped.
 - a warning: Claude Code deletes old sessions after `cleanupPeriodDays` (30 by default). Raise it in `~/.claude/settings.json` (for example to `365`) before you extract, if you want older history. See [configuration.md](configuration.md#cleanupperioddays).
+
+Both sources in detail, with privacy, cost and what to do when no sessions are found: [extract-from-code-and-history.md](extract-from-code-and-history.md).
 
 Then it:
 

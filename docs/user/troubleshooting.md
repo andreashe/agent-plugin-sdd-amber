@@ -70,6 +70,28 @@ Each entry has a symptom, a cause and a fix. Run `/sdd-amber:status` or `sdd-amb
 
 **Fix:** Read the commands that `sdd-amber trust` prints. If they are what you expect, the same command stores the hash. If a command came from somewhere you do not know, do not trust it. See [configuration.md](configuration.md#command-trust).
 
+## "This project is not prepared for a rebuild"
+
+**Symptom:** `/sdd-amber:rebuild` stops at once.
+
+**Cause:** `.amber/rebuild.md` is missing. Either this is the old project, or the import has not run yet.
+
+**Fix:** In the old project run `/sdd-amber:rebuild-export`. Copy the content of its `.amber/rebuild/export/` into `.amber/rebuild/import/` of the new project. Run `/sdd-amber:rebuild-import` there, then `/sdd-amber:rebuild`. Nothing was changed by the failed start.
+
+## The import refuses to run
+
+| Message | What to do |
+|---|---|
+| there is no export in `.amber/rebuild/import` | Copy the **content** of the export folder, so that `manifest.json` lies directly in `import/` (or in one folder inside it). |
+| there is more than one export | Keep only one of the named folders. |
+| the export is damaged | Export again in the old project and copy all of it. |
+| written by a newer plugin | Update the plugin on this computer. |
+| this is the project the export came from | You are in the old project. Create a new folder for the rebuild. |
+| this project already has a blueprint with content | The import can replace it after a backup; the skill asks you. |
+| this project has a rebuild run | Finish it, then `sdd-amber rebuild clean`. |
+
+A refused import has changed nothing.
+
 ## The rebuild is blocked
 
 **Symptom:** The orchestrator says `blocked` and names a step.
@@ -79,7 +101,7 @@ Each entry has a symptom, a cause and a fix. Run `/sdd-amber:status` or `sdd-amb
 **Fix:**
 1. Run `sdd-amber rebuild status` and read the last gate failure. Read the inbox item the CLI wrote.
 2. Typical causes: a test that conflicts with a rule (`rebuild-test-doubt-*.md`), a missing tool (the test runner cannot start), a golden case without an adapter, hooks not active (guard canary).
-3. Fix the cause. If a rule was unclear, write the correction into the inbox and run `/sdd-amber:resolve` in the target.
+3. Fix the cause. If a rule was unclear, write the correction into the inbox and run `/sdd-amber:resolve` in the new project.
 4. Run `/sdd-amber:rebuild` again. It resumes at the blocked step with the counter reset.
 5. A blocked code-green step does not stop the run. That area's rules stay `planned`. Check the final report for them.
 
@@ -103,7 +125,9 @@ See [workflow-rebuild.md](workflow-rebuild.md#blocked).
 
 **Symptom:** `blueprint format outdated, run /sdd-amber:migrate`, or "update the plugin".
 
-**Fix:** Outdated: run `/sdd-amber:migrate` (use `sdd-amber migrate --dry-run` to see the plan). A backup is written to `.amber/.state/backup-<timestamp>/`. Too new: the blueprint was written by a newer plugin. Update the plugin.
+**Cause:** An older blueprint is normally migrated by itself. The message means that this was not possible, for example because a migration step failed. Nothing was changed.
+
+**Fix:** Outdated: run `/sdd-amber:migrate`; it shows the reason. After a migration the backup is in `.amber/.state/backup-<timestamp>/`. Too new: the blueprint was written by a newer plugin. Update the plugin.
 
 ## Hooks are slow
 

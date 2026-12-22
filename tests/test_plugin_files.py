@@ -21,13 +21,14 @@ SKILLS = {
     "review": ("false", "[--area <name>] [--model <alias>]"),
     "release": ("false", "[version] [--bump-files]"),
     "migrate": ("true", None),
-    "rebuild-config": ("true", None),
+    "rebuild-export": ("true", None),
+    "rebuild-import": ("true", None),
     "rebuild": ("true", None),
     "architect": ("false", "[topic]"),
     "implement": ("true", "[--area <id>] [--feature <E-id>] [<rule-id> …]"),
 }
 SKILL_KEYS = {"name", "description", "when_to_use", "disable-model-invocation", "allowed-tools"}
-SKILLS_WITH_ANSWERS = {"presets", "extract", "resolve", "release", "rebuild-config"}
+SKILLS_WITH_ANSWERS = {"presets", "extract", "resolve", "release", "rebuild-import"}
 AGENTS = {
     "amber-extractor": ("Read, Grep, Glob, Write", "40"),
     "amber-resolver": ("Read, Grep, Glob, Write, Edit, Bash", "150"),
@@ -38,8 +39,6 @@ AGENTS = {
     "amber-reviewer": ("Read, Grep, Glob, Write, Bash", "150"),
     "amber-judge": ("Read, Write", "150"),
 }
-# rebuild-config lets the user choose model aliases, so it names them as the allowed values
-MODEL_NAME_EXEMPT = {"rebuild-config"}
 MODEL_NAMES = re.compile(r"\b(haiku|sonnet|opus|fable)\b|claude-(haiku|sonnet|opus|fable)", re.IGNORECASE)
 COMMAND_USE = re.compile(r'(?m)(?:`|bin/|^[\s>$*-]*)sdd-amber"?[ \t]+([a-z][a-z0-9-]*)(?:[ \t]+([a-z][a-z0-9-]*))?')
 
@@ -142,8 +141,6 @@ class SkillFileTests(FileBase):
     def test_skills_use_no_model_names(self):
         """[integrations-13] No model name appears in a skill file; models come from the configuration."""
         for name in SKILLS:
-            if name in MODEL_NAME_EXEMPT:
-                continue
             for path in (SKILLS_DIR / name).rglob("*.md"):
                 _, body, _ = split_file(path) if path.name == "SKILL.md" else ({}, path.read_text(encoding="utf-8"), 0)
                 self.assertIsNone(MODEL_NAMES.search(body), "%s names a model" % path)

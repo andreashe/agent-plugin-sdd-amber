@@ -38,7 +38,8 @@ DEFAULT_STEPS = {
     "release": ["preflight", "changelog", "write", "stamp", "finish"],
     "migrate": ["preflight", "plan", "apply", "finish"],
     "architect": ["preflight", "variants", "checks", "judge", "decision", "finish"],
-    "rebuild-config": ["preflight", "questions", "create", "finish"],
+    "rebuild-export": ["preflight", "export", "finish"],
+    "rebuild-import": ["preflight", "check", "question", "import", "finish"],
 }
 SKILLS = tuple(DEFAULT_STEPS)
 NESTED_SECONDS = 2 * 60 * 60

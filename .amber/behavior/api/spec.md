@@ -50,7 +50,7 @@ Everything the plugin offers to callers: the `sdd-amber` command-line program (c
 | api-40 | JSON uses camelCase keys, ISO 8601 timestamps with offset, paths relative to the blueprint root with forward slashes, `null` for unknown, UTF-8, two-space indentation and a fixed key order. | implemented | unreleased | test | — |
 | api-41 | Committed documents such as the audit index contain no timestamps, so they change only when their content changes. | implemented | unreleased | test | — |
 | api-42 | The project status file holds the plugin version, the blueprint's root, format version, project version and validity, the next action, the inbox state, the rule counts, the feature counts, the runs and the last runs, only as counts, states and references to detail files. | implemented | unreleased | test | D00039 |
-| api-43 | The next action of the project status is one of none, answer-questions, run-resolve, run-implement, resume-run, fix-blocked, run-migrate, update-plugin, trust-commands or fix-validation. | implemented | unreleased | test | — |
+| api-43 | ~~The next action of the project status is one of none, answer-questions, run-resolve, run-implement, resume-run, fix-blocked, run-migrate, update-plugin, trust-commands or fix-validation.~~ | removed | unreleased | test | D00121 |
 | api-44 | Every entry is referenced by one string format: `area:`, `layer:`, `rule:`, `rationale:`, `decision:`, `event:`, `req:`, `question:`, `comparison:`, `finding:`, `golden:` and `file:` followed by the ID, and a reference object carries `ref` and, where known, `path`, `line` and `anchor`. | implemented | unreleased | test | D00039 |
 | api-45 | The command `get <ref>` resolves any reference and prints its reference, path, line, anchor, kind and parsed data, and exits with 1 for an unknown reference. | implemented | unreleased | test | — |
 | api-46 | The export command prints the whole blueprint as one JSON document with all entries and all reference links in both directions. | implemented | unreleased | test | — |
@@ -74,6 +74,9 @@ Everything the plugin offers to callers: the `sdd-amber` command-line program (c
 | api-64 | Every command that exits with a non-zero code appends a line with time, command, arguments, exit code and the first message line to `.amber/.state/errors.jsonl`. | implemented | unreleased | test | D00115 |
 | api-65 | The option `--exit-zero` of `inbox status` makes the command exit 0 whenever it ran, whatever the inbox state is. | implemented | unreleased | test | D00115 |
 | api-66 | `last-run` takes a plain path as a file reference and a plain ID as the reference of its kind. | implemented | unreleased | test | — |
+| api-67 | The result of the `preflight` command names a migration it carried out: from and to version, whether the rulebook was replaced, and the backup path. | implemented | unreleased | test | D00123 |
+| api-68 | When a rebuild is prepared but not started and the inbox needs nothing, the next action of the project status is starting the rebuild. | implemented | unreleased | test | — |
+| api-69 | The next action of the project status is one of none, answer-questions, run-resolve, run-implement, resume-run, run-rebuild, fix-blocked, run-migrate, update-plugin, trust-commands or fix-validation. | implemented | unreleased | test | D00121 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -83,11 +86,12 @@ Explicitly demanded by the user. A rebuild must keep these EXACTLY.
 | api-F1 | The program is `sdd-amber` and is started as the bare command by skills. | planned | — | test | build-instructions-v2.md section 4.3 and 4.4 |
 | api-F2 | The exit codes are 0 (pass), 1 (fail), 3 (unverified) and 2 (the command could not run), and the inbox status command uses 0, 10, 11 and 2. | implemented | unreleased | test | build-instructions-v2.md section 8.3 and 8.4 |
 | api-F3 | A failing command with `--json` prints `{ "schema": "sdd-amber/error", "schemaVersion": 1, "error": { "code", "message", "ref" } }`. | implemented | unreleased | test | build-instructions-v2.md section 8.6 |
-| api-F4 | The subcommands are exactly: `preflight`, `init-blueprint`, `area add`, `layer add`, `detect`, `trust`, `validate`, `index`, `get`, `export`, `status`, `audit new\|show\|status`, `decision new\|show\|renumber`, `rules promote`, `inbox status\|answer\|add\|number\|take-requests\|archive`, `inventory`, `history-extract`, `presets list\|install`, `changelog`, `migrate`, `progress`, `fingerprint`, `api-diff`, `golden`, `lock-tests`, `arch new\|metrics\|score\|record\|status`, `implement start\|next\|advance\|status\|pause\|resume\|abort`, `rebuild config\|scaffold\|next\|advance\|status\|pause\|resume\|clean` and `hook session-start\|pre-tool\|post-edit\|stop`. | implemented | unreleased | test | build-instructions-v2.md section 8.4 |
+| api-F4 | ~~The subcommands are exactly: `preflight`, `init-blueprint`, `area add`, `layer add`, `detect`, `trust`, `validate`, `index`, `get`, `export`, `status`, `audit new\|show\|status`, `decision new\|show\|renumber`, `rules promote`, `inbox status\|answer\|add\|number\|take-requests\|archive`, `inventory`, `history-extract`, `presets list\|install`, `changelog`, `migrate`, `progress`, `fingerprint`, `api-diff`, `golden`, `lock-tests`, `arch new\|metrics\|score\|record\|status`, `implement start\|next\|advance\|status\|pause\|resume\|abort`, `rebuild config\|scaffold\|next\|advance\|status\|pause\|resume\|clean` and `hook session-start\|pre-tool\|post-edit\|stop`.~~ | removed | unreleased | test | build-instructions-v2.md section 8.4 |
 | api-F5 | Project commands are argument lists and run only when trusted. | implemented | unreleased | test | build-instructions-v2.md section 3.11 |
 | api-F6 | Test results come from a JUnit XML report (precise) or the exit code (coarse), and a rebuild always uses the precise mode. | planned | — | test | build-instructions-v2.md section 8.2 |
 | api-F7 | The ID patterns of references are fixed: areas and layers `[a-z][a-z0-9]*(-[a-z0-9]+)*`, decisions `D\d{5,}`, events `E\d{5,}`, requirements `E\d{5,}\.R\d+`, questions `Q\d+`, comparisons `A\d{5,}`. | implemented | unreleased | test | build-instructions-v2.md section 8.6 |
 | api-F8 | Build runs publish their progress in `.amber/progress.json`. | planned | — | test | build-instructions-v2.md section 8.6.1 |
+| api-F9 | The subcommands are exactly: `preflight`, `init-blueprint`, `area add`, `layer add`, `detect`, `trust`, `validate`, `index`, `get`, `export`, `status`, `audit new\|show\|status`, `decision new\|show\|renumber`, `rules promote`, `inbox status\|answer\|add\|number\|take-requests\|archive`, `inventory`, `history-extract`, `presets list\|install`, `changelog`, `migrate`, `progress`, `fingerprint`, `api-diff`, `golden`, `lock-tests`, `arch new\|metrics\|score\|record\|status`, `implement start\|next\|advance\|status\|pause\|resume\|abort`, `rebuild config\|export\|import\|next\|advance\|status\|pause\|resume\|clean` and `hook session-start\|pre-tool\|post-edit\|stop`. | implemented | unreleased | test | build-instructions-v2.md section 8.4; user request 2026-12-22 |
 
 ## Rationale
 Why the rules exist: the business reason behind them. One entry per reason; an entry may cover several rules.
@@ -108,6 +112,9 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | api-F1, api-F2, api-F3, api-F4, api-F5, api-F6, api-F7, api-F8 | The program name, the exit codes and the exact output formats are user mandates. | stated | D00029 |
 | api-64, api-65 | A user must be able to find out why a command failed, and a waiting question is not a failure. | stated | D00115 |
 | api-66 | Skills passed plain file names and the call failed; the meaning is clear. | derived | — |
+| api-67, api-68 | A caller must see a change made without a question, and must always learn the right next step. | derived | D00123 |
+| api-F9 | The command names are user mandates; the user replaced the configuration and scaffold steps by export and import. | stated | D00121 |
+| api-69 | A caller must be able to tell a prepared rebuild from an interrupted one. | derived | D00121 |
 
 ## Out of scope
 The internal structure of the program, and any interface for writing rules, decisions or events directly from outside.

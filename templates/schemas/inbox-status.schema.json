@@ -76,6 +76,7 @@
             "run-resolve",
             "run-implement",
             "resume-run",
+            "run-rebuild",
             "fix-blocked",
             "run-migrate",
             "update-plugin",

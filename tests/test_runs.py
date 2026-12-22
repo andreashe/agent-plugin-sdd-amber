@@ -224,7 +224,7 @@ class RebuildProgressTests(RebuildBase):
         self.assertEqual(doc["counts"]["attemptsFailed"], 1)
 
     def test_rebuild_run_in_status_and_session_line(self):
-        """[status-18] [status-19] [hooks-19] [api-42] status.json lists the run; the session text names step and
+        """[status-18] [status-32] [hooks-69] [api-42] status.json lists the run; the session text names step and
         area."""
         self.make_target()
         self.run_until("2 red")

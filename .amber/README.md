@@ -68,7 +68,7 @@ Areas (`behavior/<area>/spec.md`):
 - `review` – Quality review of code against the blueprint by a fresh agent with hard checks first.
 - `release` – Chooses the next version and writes the changelog from the blueprint.
 - `migrate` – Upgrades the blueprint format and the shipped rulebook after plugin updates.
-- `rebuild-config` – Configures a rebuild interactively and creates the target directory with a copy of the blueprint.
+- `rebuild-config` – Exports a blueprint into one folder and imports it into a new project, ready for a rebuild.
 - `rebuild` – Rebuilds the software from the blueprint through a state machine with deterministic gates.
 - `architect` – Compares up to three architecture variants with scripted checks and a scored rubric.
 - `implement` – Builds the planned rules of ready features per area without asking questions.

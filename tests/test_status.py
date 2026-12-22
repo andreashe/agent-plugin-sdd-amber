@@ -223,11 +223,11 @@ class NextActionTests(ProjectTestCase):
         return doc["nextAction"]
 
     def test_none(self):
-        """[status-19][api-43] A quiet blueprint has the next action none."""
+        """[status-32][api-69] A quiet blueprint has the next action none."""
         self.assertEqual(self.action()["what"], "none")
 
     def test_priority_chain(self):
-        """[status-19][api-43] The next action follows the documented priority."""
+        """[status-32][api-69] The next action follows the documented priority."""
         data = self.config()
         data["formatVersion"] = 2
         self.save_config(data)
@@ -266,7 +266,7 @@ class NextActionTests(ProjectTestCase):
         self.assertEqual(self.action()["what"], "none")
 
     def test_run_implement(self):
-        """[status-19] Planned rules of a feature that is not done lead to run-implement."""
+        """[status-32] Planned rules of a feature that is not done lead to run-implement."""
         write(self.root / ".amber" / "audit" / "E00001-feature-f.md", event_text(1, "feature", "fees-1"))
         self.assertEqual(self.action()["what"], "run-implement")
 

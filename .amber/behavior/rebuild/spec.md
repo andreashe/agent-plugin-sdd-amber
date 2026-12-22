@@ -56,6 +56,9 @@ The skill `/sdd-amber:rebuild` runs in the target directory and rebuilds the sof
 | rebuild-46 | The estimate of remaining time is the number of remaining steps times the median duration of finished steps of the same phase, from this run or from earlier runs of the project, with a confidence of low, medium or high; without any basis the estimate is null. | implemented | unreleased | test | — |
 | rebuild-47 | A run is reported as stalled by the status command when it is running but its last update is older than the longest step duration plus 15 minutes. | implemented | unreleased | test | — |
 | rebuild-48 | For more than 2,000 rules the list of rules is omitted from the file and marked as omitted, while the counts remain. | implemented | unreleased | test | — |
+| rebuild-49 | The architecture, skeleton, tests, code and documentation steps receive the list of files the user added to `.amber/rebuild/import/`; a wish about technology or design there is binding for the architect, and for behavior the rules win over this material. | implemented | unreleased | test | D00121 |
+| rebuild-50 | A rule that was only planned in the source becomes implemented with `Since: unreleased` when its tests pass in the rebuild. | implemented | unreleased | test | — |
+| rebuild-51 | Started in a project that is not prepared for a rebuild, the skill changes nothing and names the steps in order: export in the old project, copy the export into the import folder, import here. | implemented | unreleased | test | D00121 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -78,6 +81,9 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | rebuild-37, rebuild-38, rebuild-39, rebuild-40 | The old code's flaws must not be inherited, and a finished rebuild must leave a record. | stated | D00030 |
 | rebuild-41, rebuild-42, rebuild-43, rebuild-44, rebuild-45, rebuild-46, rebuild-47, rebuild-48 | Other systems and users need to see how far a run is and whether it stalled, in one structure for both kinds of run. | stated | D00040 |
 | rebuild-F1, rebuild-F2, rebuild-F3 | Skill name and access are user mandates. | stated | D00027 |
+| rebuild-49 | The user may add more information before the rebuild starts and expects it to be used. | stated | D00121 |
+| rebuild-50 | A wish added shortly before the rebuild is built by it like every other rule and must not look unfinished afterwards. | derived | — |
+| rebuild-51 | The earlier message left the user without a clear next step. | stated | D00121 |
 
 ## Out of scope
 Configuring a rebuild (see `rebuild-config`), designing architecture variants (see `architect`), and using the old code as a template.

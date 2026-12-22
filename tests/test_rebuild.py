@@ -457,17 +457,51 @@ class FlowTests(RebuildBase):
         self.assertEqual(doc["status"], "blocked")
         self.assertEqual(self.progress()["counts"]["steps"]["total"], 19)
 
-    def test_inbox_override_lists_source_items(self):
-        """[rebuild-config-3] [rebuild-31] With inbox-override the source's open inbox items are in the report."""
+    def test_report_lists_the_open_items_of_the_source(self):
+        """[rebuild-config-24] [rebuild-31] The open inbox items that came with the export are in the report."""
         self.make_source()
         write(self.root / ".amber" / "inbox" / "wish.md", "A wish.\n")
-        code, doc, err = self.write_config_from(config_json(self.target, override=True))
-        self.assertEqual(code, 0, doc)
-        self.cli_json(self.root, "rebuild", "scaffold")
+        self.make_target(source=False)
         self.run_until("7 docs")
         report = read(self.target / self.state()["report"])
         self.assertIn("## Open inbox items of the source", report)
         self.assertIn(".amber/inbox/wish.md", report)
+
+    def test_material_of_the_user_reaches_the_steps(self):
+        """[rebuild-49] Files the user added to the import folder are handed to the building steps, the export's own
+        files are not."""
+        self.make_target()
+        write(self.target / ".amber" / "rebuild" / "import" / "notes" / "screens.md", "Big buttons.\n")
+        seen = {}
+        for label in ("1 architecture", "1 skeleton", "2 red", "3 green", "7 docs"):
+            doc = self.run_until(label)
+            seen[label] = doc["inputs"].get("material")
+        expected = [".amber/rebuild/import/choices.md", ".amber/rebuild/import/notes/screens.md"]
+        self.assertEqual(seen, {label: expected for label in seen})
+        for name in ("architecture", "variants", "skeleton", "red", "green", "docs"):
+            text = read(ROOT / "skills" / "rebuild" / "phases" / (name + ".md"))
+            self.assertIn("inputs.material", text, name)
+
+    def test_planned_rule_of_the_source_is_implemented(self):
+        """[rebuild-50] A rule that was only planned in the source becomes implemented when its tests pass."""
+        self.make_source(members_rules=[rule("members-1", "A wish that was never built."),
+                                        rule("members-2", "Names are polite.", status="implemented", since="1.0.0",
+                                             verify="review")])
+        self.make_target(source=False)
+        self.run_until("4 refactor")
+        entry = Blueprint(self.target).entry_map()["members-1"]
+        self.assertEqual((entry.status, entry.since), ("implemented", "unreleased"))
+
+    def test_unprepared_project_names_the_steps(self):
+        """[rebuild-51] Without a prepared rebuild nothing changes and the message names export, copy and import."""
+        self.new_project()
+        code, doc, _ = self.rb("next")
+        self.assertEqual(code, 2)
+        text = doc["error"]["message"]
+        places = [text.index(part) for part in ("/sdd-amber:rebuild-export", ".amber/rebuild/import",
+                                                "/sdd-amber:rebuild-import")]
+        self.assertEqual(places, sorted(places))
+        self.assertFalse((self.target / ".amber" / "rebuild-state.json").exists())
 
     def test_review_and_docs_gates(self):
         """[rebuild-35] [rebuild-36] Review needs a report of this run; docs need README.md, the assumptions file and

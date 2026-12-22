@@ -1,7 +1,7 @@
 """``rebuild next | advance | status | pause | resume | clean`` (sections 5.10.1, 5.10.2, 8.4).
 
 Only these functions move the rebuild state. ``next`` creates the state on the first call (from ``rebuild.md`` and
-the seed of ``rebuild scaffold``), starts the current step and says which agent runs it with which model;
+the seed of ``rebuild import``), starts the current step and says which agent runs it with which model;
 ``advance`` runs the step's gate. CLI-only steps (``1 pause``, ``done``) are carried out by ``next``.
 """
 from __future__ import annotations
@@ -18,7 +18,7 @@ from sdd_amber.checks import progress as checklist
 from sdd_amber.machine import jsonio
 from sdd_amber.platform import trust
 from sdd_amber.rebuild import gates, hashes, steps as steps_mod, testing
-from sdd_amber.rebuild_config import model as config_model
+from sdd_amber.rebuild_config import importer, model as config_model
 from sdd_amber.runs import clock, engine, live, output as run_output, state as run_state
 from sdd_amber.runs.state import RunError
 
@@ -35,8 +35,10 @@ def _config(bp: Blueprint) -> Dict[str, Any]:
         return config_model.read(bp.root)
     except config_model.ConfigError as exc:
         if exc.code == "rebuild-config-missing":
-            raise RunError("rebuild-config-missing", ".amber/rebuild.md is missing: this is not a rebuild target. "
-                           "Run /sdd-amber:rebuild-config in the source project first.", "file:.amber/rebuild.md")
+            raise RunError("rebuild-config-missing", "this project is not prepared for a rebuild; nothing was "
+                           "changed. 1. In the old project run /sdd-amber:rebuild-export. 2. Copy the content of its "
+                           "folder .amber/rebuild/export into .amber/rebuild/import of this project. 3. Run "
+                           "/sdd-amber:rebuild-import here, then /sdd-amber:rebuild.", "file:.amber/rebuild.md")
         raise RunError("rebuild-config", "rebuild.md is invalid: " + "; ".join(exc.problems[:10]),
                        "file:.amber/rebuild.md")
 
@@ -64,7 +66,8 @@ def create(bp: Blueprint) -> Dict[str, Any]:
     state = engine.new_state(KIND, "rebuild-state", steps_mod.build(dict(config, buildOrder=order), comparison),
                              _rules_from_checklist(bp), [{"ref": "area:" + a} for a in order], _max_attempts(bp),
                              run_state.new_run_id(KIND))
-    state.update({"originalStatus": seed.get("originalStatus") or {}, "result": None, "options": config["options"],
+    state.update({"originalStatus": seed.get("originalStatus") or {}, "sourceInbox": seed.get("sourceInbox") or [],
+                  "result": None, "options": config["options"],
                   "models": config["models"], "layers": config["layers"], "buildOrder": order,
                   "comparison": {"enabled": comparison, "trigger": None, "id": None, "decision": None},
                   "passing": [], "fingerprints": {}, "report": None, "review": None, "event": None})
@@ -73,7 +76,18 @@ def create(bp: Blueprint) -> Dict[str, Any]:
 
 # --- output --------------------------------------------------------------------------------------------------------
 
+# the steps that receive the files the user added to the import folder (rebuild-49)
+MATERIAL_STEPS = ("variants", "architecture", "skeleton", "red", "green", "docs")
+
+
 def _inputs(bp: Blueprint, state: Dict[str, Any], step: Dict[str, Any]) -> Dict[str, Any]:
+    inputs = _step_inputs(bp, state, step)
+    if step["id"] in MATERIAL_STEPS:
+        inputs["material"] = importer.material(bp.root)
+    return inputs
+
+
+def _step_inputs(bp: Blueprint, state: Dict[str, Any], step: Dict[str, Any]) -> Dict[str, Any]:
     sid = step["id"]
     area = engine.area_id(step)
     cid = (state.get("comparison") or {}).get("id")

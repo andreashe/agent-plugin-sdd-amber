@@ -31,9 +31,9 @@ sdd-amber status --json | jq '.nextAction'       # live, or read .amber/status.j
 { "who": "user", "what": "answer-questions", "command": "/sdd-amber:resolve", "ref": "file:.amber/inbox/questions.md", "hint": "Answer the open questions in .amber/inbox/questions.md, then run /sdd-amber:resolve." }
 ```
 
-1. Read `nextAction.what` — one of `none`, `answer-questions`, `run-resolve`, `run-implement`, `resume-run`, `fix-blocked`, `run-migrate`, `update-plugin`, `trust-commands`, `fix-validation`.
+1. Read `nextAction.what` — one of `none`, `answer-questions`, `run-resolve`, `run-implement`, `resume-run`, `run-rebuild`, `fix-blocked`, `run-migrate`, `update-plugin`, `trust-commands`, `fix-validation`.
 2. `answer-questions`: show `sdd-amber inbox status --json` → `questions` to a person and write the answers with `sdd-amber inbox answer Q1 --select b`.
-3. `run-resolve` / `run-implement` / `resume-run`: start the skill in `nextAction.command` headless (`claude -p "/sdd-amber:resolve" …`, see [headless-skills.md](headless-skills.md)).
+3. `run-resolve` / `run-implement` / `resume-run` / `run-rebuild`: start the skill in `nextAction.command` headless (`claude -p "/sdd-amber:resolve" …`, see [headless-skills.md](headless-skills.md)).
 4. Anything else needs a person (the `hint` says what). Then read `status` again. A complete, bounded loop is [examples/poll-next-action.sh](examples/poll-next-action.sh).
 
 Every command in this guide is run from the project directory, or with `sdd-amber -C <project> …`. If `sdd-amber` is not on the `PATH`, call `<plugin>/bin/sdd-amber` (or `bin/sdd-amber.cmd` on Windows).

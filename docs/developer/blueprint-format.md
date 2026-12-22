@@ -15,7 +15,9 @@ my-project/
     +-- .gitignore                  .state/  status.json  progress.json  inbox/status.json
     +-- status.json, progress.json  generated, never committed
     +-- .state/                     local runtime state, never committed
-    +-- rebuild.md                  only after rebuild-config
+    +-- rebuild/import/             exchange folder: a rebuild export copied here, plus own material
+    +-- rebuild/export/             written by rebuild-export, never committed
+    +-- rebuild.md                  only after rebuild-import
     +-- rebuild-state.json, rebuild-progress.md, rebuild-verdicts.json   only in a rebuild target
     +-- .lock-tests                 test protection list
     +-- audit/                      immutable event files + generated index
@@ -330,7 +332,7 @@ inbox-override:        no
 2. members
 ```
 
-The JSON form (`rebuild config --json`, `rebuild config --from file.json`) uses camelCase keys and plain layer IDs (D00082); schema `rebuild-config.schema.json`.
+The JSON form (`rebuild config --json`) uses camelCase keys and plain layer IDs (D00082); schema `rebuild-config.schema.json`.
 
 ## `amber.json`
 
@@ -384,7 +386,7 @@ Between `<!-- sdd-amber -->` and `<!-- /sdd-amber -->`. In `CLAUDE.md` the block
 ## Format versioning and `migrate`
 
 - This is **format version 1**. The constant `SUPPORTED_FORMAT_VERSION` is in `scripts/sdd_amber/__init__.py`.
-- Lower version: `validate` and `preflight` say `needs-migrate`; run `/sdd-amber:migrate`.
+- Lower version: the session start and the start check of every skill (`preflight`) migrate by themselves, after a backup (`migrate/auto.py`, D00123). They do a dry run first and leave the project alone when a step is missing or fails; then `validate` and `preflight` say `needs-migrate`, and `/sdd-amber:migrate` shows the reason. The managed block of the rulebook is refreshed the same way, but never replaced by a lower version.
 - Higher version: written by a newer plugin. Skills stop with "update the plugin", hooks do nothing.
 - `migrate` copies `.amber/` to `.amber/.state/backup-<timestamp>/`, applies steps in order, then replaces the managed block of the rulebook. `--dry-run` shows the plan.
 - A step is registered with `register_step(<target version>, fn)` in `migrate/steps.py`. The table is empty for version 1. A missing step blocks the migration (D00068).
@@ -397,9 +399,9 @@ Every JSON file and every `--json` output has a schema in `templates/schemas/<na
 | Group | Schemas |
 |---|---|
 | Project files | `amber`, `status`, `inbox-status`, `audit-index`, `progress`, `last-run`, `log-entry`, `trust-state`, `case`, `preset` |
-| Runs | `rebuild-config`, `rebuild-state`, `rebuild-verdicts`, `rebuild-preconditions`, `implement-state`, `run-step` |
+| Runs | `rebuild-config`, `rebuild-state`, `rebuild-verdicts`, `rebuild-export`, `rebuild-import-check`, `implement-state`, `run-step` |
 | Architecture | `variant`, `metrics`, `scores`, `arch-state`, `arch-status` |
 | Command output | `command-result`, `check-result`, `error`, `validate`, `preflight`, `detect`, `trust`, `get`, `export`, `decision`, `inventory`, `history-extract`, `changelog`, `migrate`, `presets-list`, `presets-install` |
-| `--answers` files | `answers-init`, `answers-presets`, `answers-extract`, `answers-resolve`, `answers-rebuild-config`, `answers-release` |
+| `--answers` files | `answers-init`, `answers-presets`, `answers-extract`, `answers-resolve`, `answers-rebuild-import`, `answers-release` |
 
 Add a schema together with the code that writes the document. The test suite validates real outputs against them (`tests/test_machine_interface.py`).

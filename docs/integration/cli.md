@@ -34,7 +34,7 @@ With `--json` a failing command still prints a JSON document (on standard output
 }
 ```
 
-`code` is a stable short word (`no-blueprint`, `unknown-ref`, `unknown-question`, `answer-invalid`, `no-run`, `rebuild-config-missing`, …), `message` is for people, `ref` names the entry concerned or is `null`. A program branches on the exit code first, then on `code`.
+`code` is a stable short word (`no-blueprint`, `unknown-ref`, `unknown-question`, `answer-invalid`, `no-run`, `rebuild-config-missing`, `import-empty`, …), `message` is for people, `ref` names the entry concerned or is `null`. A program branches on the exit code first, then on `code`.
 
 ## Reading commands
 
@@ -94,8 +94,9 @@ After pointing `fees-7` at a decision that does not exist, the same command exit
 | `sdd-amber inbox archive [--answered-questions] [<files>] --json` | moves processed files into `inbox/archive/<date>/` | 0 |
 | `sdd-amber implement pause\|resume\|abort --json` | controls a run (`abort` keeps all rules as they are) | 0; 2 no run |
 | `sdd-amber rebuild pause\|resume --json` | controls a rebuild | 0; 2 no run |
-| `sdd-amber rebuild config --from <file> --json` | writes `.amber/rebuild.md` from JSON after checking the preconditions ([recipes.md](recipes.md), recipe 6) | 0; 1 invalid value or preconditions stop; 2 file unreadable |
-| `sdd-amber rebuild scaffold --json` | creates the rebuild target from `rebuild.md` | 0; 1; 2 |
+| `sdd-amber rebuild export --json` | in the old project: writes everything a rebuild needs into `.amber/rebuild/export/` ([recipes.md](recipes.md), recipe 6) | 0; 1 validation errors or an active run (`stop`, `errors`), nothing written |
+| `sdd-amber rebuild import [--check] [--change <aspect>[=<wish>]]… [--answers <file>] [--replace] --json` | in the new project: prepares the rebuild from `.amber/rebuild/import/`; `--check` only shows the export | 0; 1 refused, nothing changed; 2 no blueprint or answers unreadable |
+| `sdd-amber rebuild config --json` | prints `.amber/rebuild.md` as JSON | 0; 1 invalid; 2 missing |
 | `sdd-amber lock-tests on\|off --json` | protects all tests against edits (refused during a rebuild) | 0; 1 |
 | `sdd-amber trust --json` | stores the hash of the project commands (a person should review them first) | 0 |
 | `sdd-amber index --json` | regenerates decision indexes, `audit/index.json` and the README block | 0 |

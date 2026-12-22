@@ -1,5 +1,5 @@
 """``rebuild next | advance | status | pause | resume | clean`` (section 8.4). ``rebuild config`` and
-``rebuild scaffold`` live in :mod:`sdd_amber.rebuild_config.commands`."""
+``rebuild import`` live in :mod:`sdd_amber.rebuild_config.commands`."""
 from __future__ import annotations
 
 from typing import Any, Dict

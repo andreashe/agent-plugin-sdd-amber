@@ -83,6 +83,8 @@ Prints at most one line, only the parts that apply, separated by ` · `:
 sdd-amber: 3 open inbox items (2 unanswered questions) · 4 planned rules · blueprint format outdated, run /sdd-amber:migrate · project commands not trusted, run "sdd-amber trust" · rebuild in progress: 3 green (fees) · implement paused: run /sdd-amber:implement to resume
 ```
 
+When the plugin is newer than the blueprint, the hook first migrates it (`migrate/auto.py`, waits at most 3 seconds for the write lock) and the line starts once with `blueprint updated to the installed plugin (backup .amber/.state/backup-…)`. The part "blueprint format outdated" appears only when that was not possible.
+
 It also deletes `edits-*.json` older than 7 days from `.amber/.state/`, and regenerates `inbox/status.json` and `status.json`. The open-item count comes from the inbox summary; `status.json` is written without the git listing (D00091).
 
 ## `post-edit`

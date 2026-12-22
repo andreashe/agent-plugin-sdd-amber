@@ -26,7 +26,7 @@ The plugin registers exactly four hooks (SessionStart, PreToolUse, PostToolUse, 
 | hooks-16 | A launcher for `cmd.exe` and PowerShell exists next to the shell launcher and behaves the same way. | implemented | unreleased | test | — |
 | hooks-17 | The shell launcher starts with a shebang line. | implemented | unreleased | test | D00044 |
 | hooks-18 | The session-start hook prints at most one line of plain text, and nothing when there is nothing to report. | implemented | unreleased | test | — |
-| hooks-19 | The session line contains only the parts that apply: open inbox items with unanswered questions, planned rules, an outdated blueprint format, untrusted project commands, and a rebuild or implement run in progress or paused with its progress. | implemented | unreleased | test | — |
+| hooks-19 | ~~The session line contains only the parts that apply: open inbox items with unanswered questions, planned rules, an outdated blueprint format, untrusted project commands, and a rebuild or implement run in progress or paused with its progress.~~ | removed | unreleased | test | D00123 |
 | hooks-20 | The session-start hook deletes edit logs older than 7 days and regenerates the inbox status file and the project status file. | implemented | unreleased | test | — |
 | hooks-21 | After `Write`, `Edit`, `MultiEdit` and `NotebookEdit`, the hook appends the edited file's project-relative path to the session's edit log; files outside the project root are ignored. | implemented | unreleased | test | D00019 |
 | hooks-22 | When the edited file lies under `.amber/inbox/`, the inbox status file is regenerated. | implemented | unreleased | test | — |
@@ -49,6 +49,7 @@ The plugin registers exactly four hooks (SessionStart, PreToolUse, PostToolUse, 
 | hooks-66 | The stop check collects planned rules of areas whose source files were edited (not of areas whose spec alone was edited), and the non-removed rules of areas whose source files or spec were edited that no audit event mentions. | implemented | unreleased | test | D00112 |
 | hooks-67 | Only the reviewer may write the review findings files under `.amber/.state/review/`. | implemented | unreleased | test | D00116 |
 | hooks-68 | While a run is running and has made no progress since the previous block, the stop check allows the stop; it pauses the run with the reason 'stopped without progress' unless the current step was handed out and the run is not stalled, in which case the run keeps running. | implemented | unreleased | test | D00120 |
+| hooks-69 | The session line contains only the parts that apply: an automatic migration that was just done with its backup path, open inbox items with unanswered questions, planned rules, a blueprint format that could not be migrated, untrusted project commands, and a rebuild or implement run in progress or paused with its progress. | implemented | unreleased | test | D00123 |
 | hooks-39 | The edit log is cleared after each evaluation, so the same edits never cause a second reminder. | implemented | unreleased | test | — |
 | hooks-40 | The stop check blocks only when an edited area is not covered or planned or origin-less rules were collected, and its feedback names the areas and rule IDs and tells Claude how to proceed (update the spec, say 'Blueprint unchanged: <reason>', promote the rules, or record the request). | implemented | unreleased | test | — |
 | hooks-41 | The stop check neither runs tests nor reads git. | implemented | unreleased | test | — |
@@ -103,6 +104,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | hooks-66 | Planned rules are the normal result of resolve; reminding about them after a spec edit is noise. | stated | D00112 |
 | hooks-67 | The review loop needs a place that is not the inbox and that no other agent can change. | stated | D00116 |
 | hooks-68 | Waiting for a background agent is not a stop; a broken loop must still end. | stated | D00120 |
+| hooks-69 | The session line costs tokens in every session and must say only what matters; a change made without a question must be visible. | stated | D00123 |
 
 ## Out of scope
 Running tests, calling a model, reading git, editing code, and analysing shell commands completely.

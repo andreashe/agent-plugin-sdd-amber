@@ -77,18 +77,6 @@ class Collector:
         return "passed"
 
 
-def _source_inbox(config: Dict[str, Any]) -> List[str]:
-    source = Path(config["options"]["source"])
-    if not (source / ".amber").is_dir():
-        return ["(the source project %s is not reachable)" % source]
-    bp = Blueprint(source)
-    lines = [bp.rel(p) for p in bp.inbox_files()]
-    summary = bp.inbox_summary()
-    if summary["questionsUnanswered"]:
-        lines.append("%d unanswered question(s) in inbox/questions.md" % summary["questionsUnanswered"])
-    return lines
-
-
 def checks(ctx: Context, verdicts: Dict[str, Dict[str, Any]]) -> Tuple[Collector, List[str]]:
     bp = ctx.bp
     out = Collector()
@@ -192,7 +180,7 @@ def gate(ctx: Context) -> Gate:
     if problems:
         return fail("The verification cannot run yet:", *["- " + p for p in problems])
     out, changed = checks(ctx, verdicts or {})
-    source_items = _source_inbox(ctx.config) if ctx.config["options"]["inboxOverride"] else None
+    source_items = list(ctx.state.get("sourceInbox") or []) if ctx.config["options"]["inboxOverride"] else None
     result = out.result()
     path = ctx.bp.inbox_dir / ("rebuild-report-%s.md" % clock.today())
     atomic_write_text(path, report_text(ctx, out, source_items))

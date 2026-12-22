@@ -14,7 +14,7 @@ The plugin `sdd-amber` keeps the what and the why of a software project in a fol
 | review | Quality review of code against the blueprint by a fresh agent with hard checks first. | review, quality, findings, hard checks, report, severity, lint, security |
 | release | Chooses the next version and writes the changelog from the blueprint. | release, version, changelog, semantic versioning, unreleased, ship |
 | migrate | Upgrades the blueprint format and the shipped rulebook after plugin updates. | migrate, format version, upgrade, backup, dry run, rulebook |
-| rebuild-config | Configures a rebuild interactively and creates the target directory with a copy of the blueprint. | rebuild-config, rebuild.md, target, layers keep free, models, scaffold, shortcuts |
+| rebuild-config | Exports a blueprint into one folder and imports it into a new project, ready for a rebuild. | rebuild-export, rebuild-import, export, import, rebuild.md, aspects, choices, layers keep free, models, shortcuts |
 | rebuild | Rebuilds the software from the blueprint through a state machine with deterministic gates. | rebuild, state machine, gate, red green, fingerprint, verify, progress, blocked, resume |
 | architect | Compares up to three architecture variants with scripted checks and a scored rubric. | architect, architecture, variants, judge, rubric, score, trigger, comparison, tie |
 | implement | Builds the planned rules of ready features per area without asking questions. | implement, build, planned, red green promote, run, resume, assumptions, blocked |

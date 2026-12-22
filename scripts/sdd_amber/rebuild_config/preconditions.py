@@ -1,15 +1,8 @@
-"""Preconditions of ``rebuild-config`` (section 5.9) and the proposals the skill shows.
-
-1. ``validate`` reports no errors, otherwise stop.
-2. The inbox is empty, otherwise stop and recommend ``/sdd-amber:resolve`` unless ``inboxOverride`` is set; the
-   open items are then listed in the rebuild report (rebuild-config-3).
-3. Informational: rules without a test and ``Verify: review`` rules (behavior that cannot be verified mechanically).
-"""
+"""What an export tells about a blueprint: build order, shortcuts, rules a rebuild cannot verify mechanically."""
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import Dict, List, Optional
 
-from sdd_amber.blueprint import validate as validate_mod
 from sdd_amber.blueprint.model import Blueprint
 from sdd_amber.platform.testresults import scan_tags
 
@@ -62,29 +55,3 @@ def informational(bp: Blueprint) -> Dict[str, List[str]]:
         elif entry.id not in tags:
             without.append(entry.id)
     return {"rulesWithoutTest": without, "reviewRules": review}
-
-
-def check(bp: Blueprint, data: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    """Run the preconditions. ``stop`` is ``None`` when the configuration may be written."""
-    issues = validate_mod.validate(bp)
-    errors = [i.to_json() for i in validate_mod.errors_of(issues)]
-    inbox = bp.inbox_summary()
-    open_items = [bp.rel(p) for p in bp.inbox_files()]
-    inbox_open = inbox["state"] != "empty"
-    override = bool(((data or {}).get("options") or {}).get("inboxOverride"))
-    stop = None  # type: Optional[str]
-    if errors:
-        stop = "validation reports %d error(s); fix them first (sdd-amber validate)" % len(errors)
-    elif inbox_open and not override:
-        stop = ("the inbox is not empty (%s); run /sdd-amber:resolve first, or choose to continue anyway "
-                "(inbox-override: yes)" % inbox["state"])
-    keep = None
-    if data is not None:
-        keep = [name for name, value in (data.get("layers") or {}).items() if value == "keep"]
-    info = informational(bp)
-    return {"stop": stop, "errors": errors, "inbox": inbox, "inboxOpen": inbox_open, "inboxItems": open_items,
-            "inboxOverride": override, "rulesWithoutTest": info["rulesWithoutTest"],
-            "reviewRules": info["reviewRules"], "shortcuts": shortcuts(bp, keep),
-            "proposal": {"layers": {name: "keep" for name in bp.layer_folders},
-                         "buildOrder": proposed_build_order(bp)},
-            "note": "Behavior without a test or golden file cannot be verified mechanically in the rebuild."}

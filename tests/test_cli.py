@@ -21,7 +21,7 @@ SPEC_COMMANDS = ["preflight", "init-blueprint", "area add", "layer add", "detect
                  "presets install", "changelog", "migrate", "progress", "fingerprint", "api-diff", "golden",
                  "lock-tests", "arch new", "arch metrics", "arch score", "arch record", "arch status",
                  "implement start", "implement next", "implement advance", "implement status", "implement pause",
-                 "implement resume", "implement abort", "rebuild config", "rebuild scaffold", "rebuild next",
+                 "implement resume", "implement abort", "rebuild config", "rebuild export", "rebuild import", "rebuild next",
                  "rebuild advance", "rebuild status", "rebuild pause", "rebuild resume", "rebuild clean",
                  "hook session-start", "hook pre-tool", "hook post-edit", "hook stop", "last-run", "phase step"]
 BUILT_NOW = ["preflight", "init-blueprint", "area add", "layer add", "detect", "trust", "validate", "index", "status",
@@ -33,7 +33,7 @@ BUILT_NOW = ["preflight", "init-blueprint", "area add", "layer add", "detect", "
 
 class DispatcherTests(ProjectTestCase):
     def test_one_program_with_the_specified_subcommands(self):
-        """[api-1][api-F4] All functions are subcommands of one program and only specified names are registered."""
+        """[api-1][api-F9] All functions are subcommands of one program and only specified names are registered."""
         build_parser()
         names = set(registry.REGISTRY)
         self.assertTrue(set(BUILT_NOW) <= names, set(BUILT_NOW) - names)

@@ -13,13 +13,14 @@ Documents that carry `schema` and `schemaVersion` require them with `const` valu
 | `audit-index` | `.amber/audit/index.json`, `sdd-amber audit status --json` |
 | `export` | `sdd-amber export --json` |
 | `get` | `sdd-amber get <ref> --json` |
-| `rebuild-config` | `.amber/rebuild.md` as JSON, `sdd-amber rebuild config [--from]` (with `--from` plus `preconditions` and `changed`) |
+| `rebuild-config` | `.amber/rebuild.md` as JSON, `sdd-amber rebuild config` |
 | `rebuild-state` | `.amber/rebuild-state.json` |
 | `implement-state` | `.amber/.state/implement-state.json` |
 | `progress` | `.amber/progress.json`, `sdd-amber rebuild status --json` (plus `stalled`) |
 | `run-step` | `sdd-amber rebuild next\|advance\|pause\|resume --json` (and the `implement` loop) |
 | `rebuild-verdicts` | `.amber/rebuild-verdicts.json` (written by `amber-verifier`) |
-| `rebuild-preconditions` | `sdd-amber rebuild config --check --json` |
+| `rebuild-export` | `manifest.json` in `.amber/rebuild/export/` (`sdd-amber rebuild export`) |
+| `rebuild-import-check` | `sdd-amber rebuild import --check --json` |
 | `last-run` | `.amber/.state/last-run/<skill>.json` |
 | `log-entry` | one line of `.amber/.state/log.jsonl` |
 | `error` | the error document of any failing `--json` command |
@@ -32,7 +33,7 @@ Documents that carry `schema` and `schemaVersion` require them with `const` valu
 | `preset` | `presets/<name>/preset.json` |
 | `amber` | `.amber/amber.json` |
 | `validate` | `sdd-amber validate --json` |
-| `command-result` | `--json` of commands that change files (`index`, `decision new\|renumber`, `rules promote`, `init-blueprint`, `area add`, `layer add`, `inventory --mark`, `fingerprint --store`, `progress --generate`, `lock-tests`, `changelog --apply`, `arch new\|metrics\|score\|record` with the extra keys `comparison` and `next`, `rebuild scaffold` with `target`, `reset`, `cleared`, `files`, `start`, `rebuild clean`) |
+| `command-result` | `--json` of commands that change files (`index`, `decision new\|renumber`, `rules promote`, `init-blueprint`, `area add`, `layer add`, `inventory --mark`, `fingerprint --store`, `progress --generate`, `lock-tests`, `changelog --apply`, `arch new\|metrics\|score\|record` with the extra keys `comparison` and `next`, `rebuild export` with `folder`, `path`, `aspects`, `openInbox` (or `stop` and `errors`), `rebuild import` with `layers`, `reset`, `cleared`, `backup`, `defaults`, `openInbox`, `next`, `rebuild clean`) |
 | `check-result` | `sdd-amber fingerprint --verify`, `progress` (all modes except `--generate`), `api-diff`, `golden` (`result` pass, fail or unverified; exit 0, 1, 3) |
 | `inventory` | `sdd-amber inventory [--summary] [--area]` |
 | `history-extract` | `sdd-amber history-extract` |
@@ -50,6 +51,6 @@ Documents that carry `schema` and `schemaVersion` require them with `const` valu
 | `answers-extract` | `--answers` of `/sdd-amber:extract` |
 | `answers-resolve` | `--answers` of `/sdd-amber:resolve` |
 | `answers-release` | `--answers` of `/sdd-amber:release` |
-| `answers-rebuild-config` | `--answers` of `/sdd-amber:rebuild-config` |
+| `answers-rebuild-import` | `--answers` of `/sdd-amber:rebuild-import` |
 
 Notes: `metrics`, `get`, `export` and `rebuild-config` have no example in the specification; their structure is defined here (see their `title`s) and documented in `docs/integration/schemas.md`.

@@ -6,7 +6,7 @@ sdd-amber has a **blueprint** (`.amber/`) that holds what a project does and why
 |---|---|---|---|
 | 1 | **Generated files** | `.amber/status.json`, `.amber/inbox/status.json`, `.amber/audit/index.json`, `.amber/progress.json`, `.amber/.state/last-run/<skill>.json`, `.amber/.state/log.jsonl` — read them, nothing runs. | no |
 | 2 | **Live CLI output** | `sdd-amber <subcommand> --json`: the same documents computed now, plus `get <ref>` and `export`. | no |
-| 3 | **Deterministic CLI actions** | `inbox add`, `inbox answer`, `inbox take-requests`, `implement pause|resume|abort`, `rebuild pause|resume`, `rebuild config --from`, `lock-tests`, `trust`, `index`, `validate`. | no |
+| 3 | **Deterministic CLI actions** | `inbox add`, `inbox answer`, `inbox take-requests`, `implement pause|resume|abort`, `rebuild pause|resume`, `rebuild export`, `rebuild import`, `lock-tests`, `trust`, `index`, `validate`. | no |
 | 4 | **Headless skills** | `claude -p "/sdd-amber:<skill> [args]"` in the project directory, with `--answers <file>` where the skill would ask. The result is read from `.amber/.state/last-run/<skill>.json`. | yes |
 
 Prefer 1–3 whenever possible: they are fast, free, and need no credentials.
@@ -28,7 +28,7 @@ Prefer 1–3 whenever possible: they are fast, free, and need no credentials.
 | show how far a build is and when it ends | `.amber/progress.json` → `percent`, `current`, `estimate` |
 | stop or continue a run | `sdd-amber implement pause|resume`, `sdd-amber rebuild pause|resume` |
 | fail a CI job on invalid blueprint or open features | `sdd-amber validate --json`, `sdd-amber audit status --open --json` |
-| configure a rebuild from a program | `sdd-amber rebuild config --from <file>` |
+| move a blueprint into a new project for a rebuild | `sdd-amber rebuild export`, copy, `sdd-amber rebuild import --answers <file>` |
 | react to changes | read new lines of `.amber/.state/log.jsonl` |
 
 ## What may be changed from outside, and what never
@@ -38,7 +38,7 @@ Prefer 1–3 whenever possible: they are fast, free, and need no credentials.
 | Wishes and notes | `sdd-amber inbox add` (never edit `requests.md` or inbox files by hand from a program) |
 | Answers to questions | `sdd-amber inbox answer` |
 | Run control | `implement pause|resume|abort`, `rebuild pause|resume` |
-| The rebuild configuration | `rebuild config --from` |
+| The rebuild configuration | `rebuild import --change` or `--answers`, in the new project |
 | Trust and lock | `trust` (after a person has looked at the commands), `lock-tests on|off` |
 | Generated files | `index`, `status --write`, `inbox status --write` (these only regenerate) |
 

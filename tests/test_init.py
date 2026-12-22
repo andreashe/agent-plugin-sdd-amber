@@ -3,7 +3,7 @@ import json
 import os
 import unittest
 
-from helpers import ProjectTestCase, read, run_cli, write
+from helpers import ROOT, ProjectTestCase, read, run_cli, write
 
 from sdd_amber.blueprint import rulebook
 from sdd_amber.blueprint.model import Blueprint
@@ -37,6 +37,21 @@ class InitBlueprintTests(ProjectTestCase):
             self.assertTrue((amber / "layers" / layer / "decisions" / "index.md").is_file())
         self.assertEqual(sorted(p.name for p in (amber / "inbox").iterdir()), ["requests.md"])
         self.assertIn("changed files:", out)
+
+    def test_import_folder(self):
+        """[init-26] init creates the import folder with a page that explains it; repair adds it to older projects."""
+        self.init()
+        folder = self.root / ".amber" / "rebuild" / "import"
+        self.assertEqual([p.name for p in folder.iterdir()], ["README.md"])
+        text = read(folder / "README.md")
+        for part in ("/sdd-amber:rebuild-export", ".amber/rebuild/export", "/sdd-amber:rebuild-import"):
+            self.assertIn(part, text)
+        (folder / "README.md").unlink()
+        folder.rmdir()
+        self.init("--repair")
+        self.assertTrue((folder / "README.md").is_file())
+        skill = read(ROOT / "skills" / "init" / "SKILL.md")
+        self.assertIn("/sdd-amber:rebuild-import", skill)
 
     def test_amber_json_defaults(self):
         """[init-2] A new amber.json holds format version 1, project version 0.0.0 and the six layers."""
@@ -161,7 +176,7 @@ class InitBlueprintTests(ProjectTestCase):
         self.assertEqual(self.validate_codes()[1], [])
 
     def test_init_creates_nothing_elsewhere(self):
-        """[init-5] Commands other than init never create .amber."""
+        """[init-27] Commands other than init never create .amber."""
         lonely = self.tmp / "lonely"
         lonely.mkdir()
         for args in (["validate"], ["status"], ["index"], ["trust"], ["area", "add", "x"], ["decision", "new", "--area", "a", "--title", "t"]):

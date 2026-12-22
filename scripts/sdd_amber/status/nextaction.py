@@ -8,8 +8,9 @@
 6. fix-blocked     a run is blocked
 7. resume-run      a run is paused or running
 8. run-resolve     answered questions, unprocessed inbox items or a pending requests.md
-9. run-implement   planned rules of a feature that is not done
-10. none
+9. run-rebuild     a rebuild is prepared (`rebuild import`) but not started: start it
+10. run-implement  planned rules of a feature that is not done
+11. none
 """
 from __future__ import annotations
 
@@ -28,7 +29,8 @@ def next_action(data: Dict[str, Any]) -> Dict[str, Any]:
     if data["errors"]:
         return _action("user", "fix-validation", "sdd-amber validate", None,
                        "Fix the %d validation error(s)." % len(data["errors"]))
-    if data["commandsConfigured"] and not data["trusted"]:
+    # a prepared rebuild records command trust itself in its architecture step (rebuild-18)
+    if data["commandsConfigured"] and not data["trusted"] and not data["rebuildPrepared"]:
         return _action("user", "trust-commands", "sdd-amber trust", None,
                        "Review the project commands in amber.json, then run sdd-amber trust.")
     inbox = data["inbox"]
@@ -46,6 +48,9 @@ def next_action(data: Dict[str, Any]) -> Dict[str, Any]:
     if inbox["state"] == "needs-resolve":
         return _action("user", "run-resolve", "/sdd-amber:resolve", "file:.amber/inbox/status.json",
                        "The inbox has items to process: run /sdd-amber:resolve.")
+    if data["rebuildPrepared"]:
+        return _action("user", "run-rebuild", "/sdd-amber:rebuild", "file:.amber/rebuild.md",
+                       "The rebuild is prepared: run /sdd-amber:rebuild.")
     if data["features"]["open"]:
         planned = []
         for area in data["areas"]:

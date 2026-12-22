@@ -225,7 +225,7 @@ class SessionStartTests(HookBase):
         self.assertEqual(self.start(), "")
 
     def test_one_line_with_the_parts_that_apply(self):
-        """[hooks-18][hooks-19] One line: inbox items with unanswered questions, planned rules, format, trust."""
+        """[hooks-18][hooks-69] One line: inbox items with unanswered questions, planned rules, format, trust."""
         write(self.root / ".amber" / "inbox" / "questions.md", Q1)
         write(self.root / ".amber" / "inbox" / "note.md", "# a note\n")
         self.set_spec("fees", rules=[rule("fees-1"), rule("fees-2"), rule("fees-3", status="implemented")])
@@ -241,7 +241,7 @@ class SessionStartTests(HookBase):
                                'run "sdd-amber trust"\n')
 
     def test_trusted_commands_and_singular(self):
-        """[hooks-19] Trusted commands are not mentioned; counts use the singular."""
+        """[hooks-69] Trusted commands are not mentioned; counts use the singular."""
         self.set_spec("fees", rules=[rule("fees-1")])
         config = self.config()
         config["testCommand"] = [sys.executable, "-c", "pass"]
@@ -250,7 +250,7 @@ class SessionStartTests(HookBase):
         self.assertEqual(self.start(), "sdd-amber: 1 planned rule\n")
 
     def test_run_parts(self):
-        """[hooks-19] A run in progress or paused is part of the line, with its progress."""
+        """[hooks-69] A run in progress or paused is part of the line, with its progress."""
         self.set_spec("fees", rules=[rule("fees-1", status="implemented")])
         state = synthetic("rebuild")
         run_state.save(self.root, state)

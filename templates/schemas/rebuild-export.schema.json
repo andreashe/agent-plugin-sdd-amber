@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/rebuild-export",
+  "title": "manifest.json of a rebuild export (.amber/rebuild/export/; sdd-amber rebuild export)",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "sdd-amber/rebuild-export"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "name": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "sourceVersion": {
+      "type": "string"
+    },
+    "created": {
+      "type": "string"
+    },
+    "pluginVersion": {
+      "type": "string"
+    },
+    "blueprintFormat": {
+      "type": "integer"
+    },
+    "aspects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "layer": {
+            "type": "string"
+          },
+          "current": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "text"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "layer",
+          "current",
+          "rules"
+        ]
+      }
+    },
+    "buildOrder": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+      }
+    },
+    "openInbox": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rulesWithoutTest": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "reviewRules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "shortcuts": {
+      "type": "object",
+      "properties": {
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "rules",
+        "decisions"
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "schemaVersion",
+    "name",
+    "source",
+    "sourceVersion",
+    "created",
+    "pluginVersion",
+    "blueprintFormat",
+    "aspects",
+    "buildOrder",
+    "openInbox",
+    "rulesWithoutTest",
+    "reviewRules",
+    "shortcuts"
+  ]
+}

@@ -34,7 +34,15 @@ A rule says what must be true ("A child pays 30 EUR per year"). A decision says 
 
 ## What is a shortcut?
 
-A rule that describes a known compromise, for example "the billing address is one line of text" (members-6 in the example). It is built, but a rebuild may improve it. `rebuild-config` asks what to do with shortcuts in kept layers.
+A rule that describes a known compromise, for example "the billing address is one line of text" (members-6 in the example). It is built, but a rebuild may improve it. A rebuild keeps shortcuts unless their layer is decided again. To remove one, write the wish into `requests.md`.
+
+## Can I change the programming language of a project?
+
+Yes, with a rebuild. Export the blueprint, import it into a new project and choose "Programming language" as the thing that changes. The rules stay, the code is written again. See [example-rebuild-go-to-nodejs.md](example-rebuild-go-to-nodejs.md).
+
+## Do I have to do something after a plugin update?
+
+No. An older blueprint is migrated by itself at the next session start or skill, after a backup.
 
 ## Do tests have to carry rule IDs?
 
@@ -66,7 +74,7 @@ Yes. See the [integration documentation](../integration/index.md).
 
 ## Can I rebuild in the same folder?
 
-No. The rebuild runs in a separate target directory, in its own session. The old code stays untouched. See [workflow-rebuild.md](workflow-rebuild.md).
+No. The rebuild runs in a new project, in its own session. The old code stays untouched. See [workflow-rebuild.md](workflow-rebuild.md).
 
 ## How do I get rid of the plugin?
 

@@ -94,13 +94,13 @@ class Scenarios(Fixture):
     """The recipes; subclasses decide how a script is started."""
 
     def test_poll_stops_for_a_human(self):
-        """[api-43] The polling loop stops with exit 10 when the next action needs a person."""
+        """[api-69] The polling loop stops with exit 10 when the next action needs a person."""
         code, out = self.script("poll-next-action", str(self.project), "--max-iterations", "3", "--interval", "0")
         self.assertEqual(code, 10, out)
         self.assertIn("[1] nextAction=answer-questions: a human is needed: Answer the open questions", out)
 
     def test_poll_dry_run_names_the_headless_command(self):
-        """[api-43] After the questions are answered, the loop would start /sdd-amber:resolve headless."""
+        """[api-69] After the questions are answered, the loop would start /sdd-amber:resolve headless."""
         self.cli("inbox", "answer", "Q1", "--select", "b", "Q3", "--text", "x")
         code, out = self.script("poll-next-action", str(self.project), "--dry-run")
         self.assertEqual(code, 0, out)
@@ -236,34 +236,32 @@ class Scenarios(Fixture):
         self.assertRegex(out, r"validate: fail \(\d+ errors")
         self.assertIn("  error ", out)
 
-    def test_rebuild_from_json_stays_inside_the_temp_folder(self):
-        """[api-17] rebuild config --from writes rebuild.md only; --scaffold creates the target next to the copy."""
-        config = EXAMPLES / "rebuild-config.json"
-        code, out = self.script("rebuild-from-json", str(self.project), str(config))
+    def test_rebuild_from_json_prepares_the_new_project(self):
+        """[api-17] [api-F9] Export, copy and import; the old project only gets the export folder."""
+        target = self.tmp / "club-v2"
+        code, out = self.script("rebuild-from-json", str(self.project), str(target),
+                                str(EXAMPLES / "answers-rebuild-import.example.json"))
         self.assertEqual(code, 0, out)
-        self.assertIn("rebuild.md written: .amber/rebuild.md", out)
-        self.assertIn("preconditions: ok", out)
-        self.assertIn("target: ../club-v2", out)
-        self.assertFalse((self.tmp / "club-v2").exists())
-        text = (self.project / ".amber" / "rebuild.md").read_text(encoding="utf-8")
-        self.assertIn("layers/tech:       free", text)
-        code, out = self.script("rebuild-from-json", str(self.project), str(config), "--scaffold")
-        self.assertEqual(code, 0, out)
-        target = re.search(r"^scaffolded: (.+)$", out, re.M).group(1).strip()
-        self.assertEqual(Path(target).resolve(), (self.tmp / "club-v2").resolve())
-        self.assertTrue((self.tmp / "club-v2" / ".amber" / "rebuild-state.json").exists())
+        self.assertIn("exported: .amber/rebuild/export", out)
+        self.assertRegex(out, r"imported: 41 rules to build, free layers: tech")
         self.assertIn('claude -p "/sdd-amber:rebuild"', out)
-
-    def test_rebuild_from_json_refuses_an_unknown_layer_value(self):
-        """[api-12] A configuration the CLI rejects ends with exit 1 and its message."""
-        config = json.loads((EXAMPLES / "rebuild-config.json").read_text(encoding="utf-8"))
-        config["layers"]["tech"] = "maybe"
-        bad = self.tmp / "bad-rebuild.json"
-        bad.write_text(json.dumps(config), encoding="utf-8")
-        code, out = self.script("rebuild-from-json", str(self.project), str(bad))
+        self.assertFalse((self.project / ".amber" / "rebuild.md").exists())
+        self.assertIn("layers/tech:       free", (target / ".amber" / "rebuild.md").read_text(encoding="utf-8"))
+        self.assertTrue((target / ".amber" / "rebuild-state.json").exists())
+        # a second import would replace rules, so it is refused
+        code, out = self.script("rebuild-from-json", str(self.project), str(target))
         self.assertEqual(code, 1, out)
-        self.assertIn("refused: ", out)
-        self.assertFalse((self.tmp / "club-v2").exists())
+        self.assertIn("refused: this project already has a blueprint", out)
+
+    def test_rebuild_from_json_refuses_an_unknown_aspect(self):
+        """[api-12] Answers the CLI rejects end with exit 1 and its message."""
+        bad = self.tmp / "bad-answers.json"
+        bad.write_text(json.dumps({"schema": "sdd-amber/answers-rebuild-import", "schemaVersion": 1,
+                                   "change": {"colour": "blue"}}), encoding="utf-8")
+        code, out = self.script("rebuild-from-json", str(self.project), str(self.tmp / "club-v2"), str(bad))
+        self.assertEqual(code, 1, out)
+        self.assertIn("refused: unknown aspect colour", out)
+        self.assertFalse((self.tmp / "club-v2" / ".amber" / "rebuild.md").exists())
 
     def test_progress_monitor(self):
         """[api-60] The monitor prints one line and alarms on paused, blocked and stalled runs (fixtures)."""
@@ -293,10 +291,10 @@ class Scenarios(Fixture):
 
     def test_progress_monitor_reads_a_real_progress_file(self):
         """[api-60] The monitor reads the progress.json that a real rebuild run writes (paused by hand)."""
-        config = EXAMPLES / "rebuild-config.json"
-        code, out = self.script("rebuild-from-json", str(self.project), str(config), "--scaffold")
-        self.assertEqual(code, 0, out)
         target = self.tmp / "club-v2"
+        code, out = self.script("rebuild-from-json", str(self.project), str(target),
+                                str(EXAMPLES / "answers-rebuild-import.example.json"))
+        self.assertEqual(code, 0, out)
         env = _env()
         for args in (["rebuild", "next", "--json"], ["rebuild", "pause", "--json"]):
             done = subprocess.run(AMBER.split() + ["-C", str(target)] + args, capture_output=True, text=True,
@@ -304,7 +302,7 @@ class Scenarios(Fixture):
             self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         code, out = self.script("progress-monitor", str(target))
         self.assertEqual(code, 20, out)
-        self.assertIn("rebuild paused 0% phase=setup area=- steps 0/25 rules 0/41 estimate none", out)
+        self.assertIn("rebuild paused 4% phase=setup area=- steps 1/25 rules 0/41 estimate none", out)
         self.assertIn("ALARM paused: paused by the user", out)
 
 
@@ -400,6 +398,8 @@ class PagesTests(unittest.TestCase):
         """[api-17] The answers example and the rebuild config validate against their schemas."""
         doc = json.loads((EXAMPLES / "answers-resolve.example.json").read_text(encoding="utf-8"))
         self.assertEqual(validator.validate_named(doc, "answers-resolve"), [])
+        doc = json.loads((EXAMPLES / "answers-rebuild-import.example.json").read_text(encoding="utf-8"))
+        self.assertEqual(validator.validate_named(doc, "answers-rebuild-import"), [])
         doc = json.loads((EXAMPLES / "rebuild-config.json").read_text(encoding="utf-8"))
         self.assertEqual(validator.validate_named(doc, "rebuild-config"), [])
 

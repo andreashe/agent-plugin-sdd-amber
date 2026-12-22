@@ -26,7 +26,7 @@ The skill `/sdd-amber:status` shows the state of the blueprint without model rea
 | status-16 | The status shows the number of architecture decisions, the rules without origin, the open inbox items and the unanswered questions. | implemented | unreleased | test | — |
 | status-17 | When area paths are configured, the status lists changed files that belong to no area. | implemented | unreleased | test | — |
 | status-18 | The status shows validation errors, the format version, the command trust state, a rebuild or implement run in progress, and the number of implement assumptions. | implemented | unreleased | test | — |
-| status-19 | The project overview states one next action out of: none, answer-questions, run-resolve, run-implement, resume-run, fix-blocked, run-migrate, update-plugin, trust-commands, fix-validation. | implemented | unreleased | test | — |
+| status-19 | ~~The project overview states one next action out of: none, answer-questions, run-resolve, run-implement, resume-run, fix-blocked, run-migrate, update-plugin, trust-commands, fix-validation.~~ | removed | unreleased | test | D00121 |
 | status-20 | The audit status command prints all features with their computed status, can restrict the output to features that are not done, and can print the live index as JSON. | implemented | unreleased | test | — |
 | status-21 | Showing an audit event prints the event together with its computed status. | planned | — | test | — |
 | status-22 | The status of a feature is never stored; it is computed from the current status of the rules of its event and of every feature-change event that relates to it. | implemented | unreleased | test | D00034 |
@@ -39,6 +39,7 @@ The skill `/sdd-amber:status` shows the state of the blueprint without model rea
 | status-29 | Every skill without a run state writes `.amber/progress.json` with the skill as kind, its steps and the current step, from its start check to its end, unless an implement or rebuild run is open. | implemented | unreleased | test | D00117 |
 | status-30 | A skill started by another skill while that skill's progress is open does not replace that progress. | implemented | unreleased | test | D00117 |
 | status-31 | `inbox/status.json` is rewritten by every command that changes inbox files, and an area list in a note header may be written with or without square brackets. | implemented | unreleased | test | — |
+| status-32 | The project overview states one next action out of: none, answer-questions, run-resolve, run-implement, resume-run, run-rebuild, fix-blocked, run-migrate, update-plugin, trust-commands, fix-validation. | implemented | unreleased | test | D00121 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -59,6 +60,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | status-F1 | Skill name, access and arguments are user mandates. | stated | D00014 |
 | status-29, status-30 | Other applications must see what is going on in every phase from one file. | stated | D00117 |
 | status-31 | Other applications read inbox/status.json; it must not list notes that are gone. | derived | — |
+| status-32 | A caller must be able to tell a prepared rebuild from an interrupted one. | derived | D00121 |
 
 ## Out of scope
 Changing any rule, decision or event; interpreting results with a model.

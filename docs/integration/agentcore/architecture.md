@@ -37,7 +37,7 @@ Request: `{ "schema": "sdd-amber/agentcore-request", "schemaVersion": 1, "action
 2. `actions.Dispatcher` builds an **argument list** (`["inbox", "answer", "Q1", "--select", "a,c", "--json"]`) and runs it without a shell. Free text (`submit`) goes through a temporary file; skill arguments are checked against a pattern of single words.
 3. The CLI's JSON document is the `result`; exit codes that are normal results (`inbox status` 10 and 11, `validate` 1) are accepted, every other failure becomes an error response.
 
-**Skill action, short** (`resolve`, `review`, `release`, `rebuild-config`):
+**Skill action, short** (`resolve`, `review`, `release`, `rebuild-export`, `rebuild-import`):
 
 1. Steps 1 of the above. If the request has `answers`, they are checked against the plugin's `answers-<skill>` schema and written to a temporary file; the prompt becomes `/sdd-amber:<skill> --answers <file> <arguments>`.
 2. The action marks the container busy, deletes the previous `last-run/<skill>.json`, and calls `claude_agent_sdk.query(prompt, options)` with: the plugin as `{"type": "local", "path": "/opt/sdd-amber"}`; `cwd` = the checkout; `setting_sources=["project"]` (so `CLAUDE.md` with the rulebook import loads, while container-level user settings stay out); `permission_mode="dontAsk"` (nothing waits for a human: what is not allowed is denied); an explicit `allowed_tools` list (read, edit, write, agents, `sdd-amber`, and the project's own test command from `amber.json`); a `disallowed_tools` list (network tools, git writes), because `allowed_tools` alone does not restrict; `max_turns` per skill as the cost limit; the model alias; and `env` with `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`.

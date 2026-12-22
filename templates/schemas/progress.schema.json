@@ -29,7 +29,8 @@
             "release",
             "migrate",
             "architect",
-            "rebuild-config"
+            "rebuild-export",
+            "rebuild-import"
           ]
         },
         "scope": {

@@ -79,7 +79,7 @@ claude plugin install sdd-amber@sdd-amber-marketplace --scope local    # only yo
 
 The hooks are registered for every session where the plugin is enabled, so every hook is a no-op unless a blueprint exists: no blueprint, silent exit, nothing else. A user-scope install therefore does not disturb your other projects. The blueprint is found by walking up from the current directory to the first `.amber/amber.json`.
 
-For a rebuild, the plugin must also be enabled in the target directory (automatic with a user-scope install).
+For a rebuild, the plugin must also be enabled in the new project (automatic with a user-scope install).
 
 ## Hooks and their switches
 

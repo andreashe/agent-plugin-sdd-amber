@@ -1,7 +1,7 @@
 ---
 name: rebuild
-description: Rebuilds the software from the blueprint in the rebuild target directory, driven by a CLI state machine (architecture, skeleton, tests red and code green per area, verification, docs). No questions except one pause summary. Resumes after an interruption.
-when_to_use: Only when the user types /sdd-amber:rebuild inside the target directory created by /sdd-amber:rebuild-config. Start it again to resume a paused, blocked or interrupted rebuild.
+description: Rebuilds the software from the blueprint in a prepared new project, driven by a CLI state machine (architecture, skeleton, tests red and code green per area, verification, docs). No questions except one pause summary. Resumes after an interruption.
+when_to_use: Only when the user types /sdd-amber:rebuild in a new project that /sdd-amber:rebuild-import has prepared. Start it again to resume a paused, blocked or interrupted rebuild.
 disable-model-invocation: true
 allowed-tools: Bash(sdd-amber *)
 ---
@@ -34,7 +34,7 @@ You are the **orchestrator**. The CLI holds all state in `.amber/rebuild-state.j
 ## Start (before the loop)
 Run `sdd-amber preflight --skill rebuild --json` and act on it:
 - no blueprint → stop, point to `/sdd-amber:init`; `needs-migrate` → stop, point to `/sdd-amber:migrate`; `too-new` → stop, the plugin must be updated;
-- `.amber/rebuild.md` missing → stop: this is not a rebuild target; point to `/sdd-amber:rebuild-config` in the source project;
+- `.amber/rebuild.md` missing → stop, change nothing, and give the user these steps: 1. old project: `/sdd-amber:rebuild-export`; 2. copy the content of its `.amber/rebuild/export/` into `.amber/rebuild/import/` of this project; 3. here: `/sdd-amber:rebuild-import`, then `/sdd-amber:rebuild`. When an export already lies in `.amber/rebuild/import/`, name only step 3;
 - rulebook import missing → read `.amber/README.md` once; otherwise do not read it.
 - `run.kind` is `implement` and in progress → stop and tell the user to finish it with `/sdd-amber:implement`.
 

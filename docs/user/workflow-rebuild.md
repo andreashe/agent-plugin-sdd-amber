@@ -1,53 +1,101 @@
 # Workflow: rebuild
 
-A rebuild writes the software again from the blueprint and the behavior tests, usually with a stronger model. The old code is not the source of truth.
+A rebuild writes the software again from the blueprint and the behavior tests: with a stronger model, in another programming language, with another framework or with a new design. The old code is not the source of truth.
+
+A rebuild always happens in a **new project**. You carry one folder from the old project to the new one and never copy anything else.
 
 ```
- SESSION 1: old project                   SESSION 2: target directory
- ─────────────────────────                ─────────────────────────────────
- /sdd-amber:resolve                       claude   (new session, in the target)
-   (inbox empty)                          /sdd-amber:rebuild
- /sdd-amber:rebuild-config                  ... runs for a long time ...
-   writes .amber/rebuild.md               report in .amber/inbox/
-   creates the target directory           /sdd-amber:resolve
+ OLD PROJECT                              NEW PROJECT (empty folder, own Claude Code session)
+ ─────────────────────────                ─────────────────────────────────────────────
+ 1 /sdd-amber:rebuild-export              2 /sdd-amber:init
+     writes .amber/rebuild/export/  ──►   3 copy the content into .amber/rebuild/import/
+                                          4 /sdd-amber:rebuild-import     (one question)
+                                          5 optional: more material, new wishes
+                                          6 /sdd-amber:rebuild            (runs for a long time)
+                                          7 /sdd-amber:resolve            (assumptions, findings)
 ```
 
-## Before you start
+A complete example with every command and its output: [example-rebuild-go-to-nodejs.md](example-rebuild-go-to-nodejs.md).
 
-- `validate` passes and the inbox is empty. `rebuild-config` stops otherwise (you can override that, and the open items then appear in the report).
-- Rules without a test cannot be verified by a script in a rebuild. `status` lists them. Add tests or golden cases first for behavior you care about.
-- Rules marked `Verify: review` are judged by a verifier agent. Their result can be `unverified`.
-
-## Session 1: rebuild-config in the old project
+## Step 1: export, in the old project
 
 ```
-/sdd-amber:resolve
-/sdd-amber:rebuild-config
+/sdd-amber:rebuild-export
 ```
 
-`rebuild-config` runs a precondition check and asks eight things:
+It asks nothing and collects everything in `.amber/rebuild/export/`:
 
-| # | Question | Recommended |
-|---|---|---|
-| 1 | Per layer: keep or free (`behavior` is always kept) | `tech` free, the others keep |
-| 2 | Shortcuts in kept layers: keep as they are, or stop and write the wish into the inbox | keep |
-| 3 | A model per phase: `architect`, `judge`, `tests`, `implement`, `verify`, `review` | the strongest model for `architect` and `review` only |
-| 4 | Old code: `reference-only` (only the architect may read it) or not at all | reference-only |
-| 5 | Target directory (a new one, next to the project) | `../<project>-rebuild` |
-| 6 | Build order of areas | the proposal: data first, `api` and `integrations` late |
-| 7 | Pause after the architecture for your review | yes, for the first rebuild |
-| 8 | Run a review at the end | yes |
+| Content | What it is |
+|---|---|
+| `blueprint/` | all areas and layers with rules, decisions, attachments, examples and the audit trail |
+| `inbox/` | your open inbox items, if there are any |
+| `CHANGELOG.md` | the changelog, if there is one |
+| `manifest.json` | what was detected: language, framework, layers with content, build order |
+| `START-HERE.md` | the next steps, for you |
 
-After you confirm, it writes `.amber/rebuild.md` and creates the target: a copy of the blueprint without inbox contents and `.state/`, with `audit/` and `CHANGELOG.md`. Every `implemented` and `shortcut` rule is set to `planned` there, because the code does not exist yet. The original status is remembered and restored when a rule's test passes. No code, tests or docs are copied. Old code is never a template.
+Good to know:
 
-At the end it prints how to start. These four steps are the same on every run:
+- **Damaged files are repaired.** A stray character in a header line, for example, is fixed by the skill and named in its summary. Only when a repair would need a decision about content does it ask you.
+- **Nothing else stops you.** Open inbox items travel with the export. Rules without a test and rules marked `Verify: review` are only mentioned: a script cannot check them in the rebuild, so add tests first for behavior you care about.
+- Your old project is not changed otherwise. Run the export again whenever you like; it replaces the earlier one. The folder is not committed to git.
 
-1. The plugin must be enabled for the target directory (automatic with a user-scope install).
-2. Open a new Claude Code session in the target directory. Use `claude --add-dir <old project>` if old code is reference-only.
-3. Use a permission mode that accepts file edits (see below).
-4. Run `/sdd-amber:rebuild`.
+## Step 2 and 3: a new project, and the copy
 
-Why a second session? All writes stay in the session's project. The new project has its own blueprint from the first minute, and the hooks guard exactly the directory being built.
+Create an empty folder, open Claude Code there and run `/sdd-amber:init`. It creates `.amber/rebuild/import/`. Copy the **content** of the export folder into it, with your file manager or in a terminal:
+
+```
+cp -r ../calculator/.amber/rebuild/export/. .amber/rebuild/import/
+```
+
+```powershell
+Copy-Item ..\calculator\.amber\rebuild\export\* .amber\rebuild\import\ -Recurse
+```
+
+Copying the whole `export` folder into `import` works too. The old project is not needed after this step; the new one may be on another computer.
+
+## Step 4: import, in the new project
+
+```
+/sdd-amber:rebuild-import
+```
+
+It shows what it found and asks one question:
+
+- **Everything as it was**: same technology, same design, same everything.
+- **Choose what changes**: you get a numbered list and answer in one line, for example `1 Node.js, 2 Fastify, 4`. A number with a wish sets the direction; a number alone leaves the choice to the architect.
+
+| Aspect in the list | Changing it means |
+|---|---|
+| Programming language, Framework, Other technology | the technology layer is decided again; your wishes are binding |
+| Design | the design rules are decided again |
+| Texts and tone, Operations, Documentation, Linting | the same for that layer (listed only when it has content) |
+
+Behavior is not in the list. It is always taken over; that is the point of a rebuild. New or changed behavior goes through the inbox (step 5).
+
+Then it prepares everything without another question:
+
+- The blueprint is taken over. Every built rule becomes `planned`, because the code does not exist yet; its former status returns when its tests pass.
+- Your choice is written to `.amber/rebuild/import/choices.md`, the settings to `.amber/rebuild.md`.
+- Your own reference blocks in `CLAUDE.md` and existing inbox files stay. Imported files never overwrite an inbox file.
+
+**The new project already has rules of its own?** The import says so and asks whether to replace them. A backup is made first (`.amber/.state/backup-…`). Nothing is replaced without your answer.
+
+**Defaults you were not asked about**, all in `.amber/rebuild.md`, editable until the start:
+
+| Setting | Default |
+|---|---|
+| Models per phase | those of the old project's `amber.json` |
+| Old code | not used. `old-code: reference-only` lets only the architect read it (start with `claude --add-dir <old project>`) |
+| Pause after the architecture | yes when technology changes, otherwise no |
+| Review at the end | yes |
+| Build order | data first, then the areas, `api` and `integrations` last |
+| Shortcuts | kept as they are |
+
+## Step 5: add what you want (optional)
+
+- **More material** into `.amber/rebuild/import/`: notes, screenshots, an interface description, a style guide. The architect, the test writers and the implementers get the list of these files. They add detail; the rules win when both disagree.
+- **New or changed behavior** into `.amber/inbox/requests.md`, then `/sdd-amber:resolve`. The new rules are planned and get built together with the rest.
+- **Open items of the old project** lie in the inbox. Run `/sdd-amber:resolve` if they should be part of the rebuild. Left alone, they are listed in the final report.
 
 ## Permissions for a long run
 
@@ -65,11 +113,12 @@ Do not allow git write commands (`git commit`, `git push`, `git add`...). The pl
 
 The commands in `amber.json` that the architect configures are trusted automatically at the end of the architecture step. They are printed in the pause summary.
 
-## Session 2: run rebuild in the target
+## Step 6: run the rebuild
+
+In the new project:
 
 ```
-cd ../club-manager-rebuild
-claude --add-dir ../club-manager --permission-mode acceptEdits
+claude --permission-mode acceptEdits
 /sdd-amber:rebuild
 ```
 
@@ -102,7 +151,7 @@ What the gates guarantee:
 
 ## Pause
 
-If you chose a pause, the run stops after the architecture step with status `paused`. The orchestrator prints a summary of about 15 lines: the chosen technology, the module mapping per area, the configured commands, the test report path, protected paths, and the migration plan for existing data. Read the decisions in `.amber/layers/tech/`. Change them if you want (supersede a decision with a new one). Then start `/sdd-amber:rebuild` again.
+With `pause-after-architect: yes` the run stops after the architecture step with status `paused`. The orchestrator prints a summary of about 15 lines: the chosen technology, the module mapping per area, the configured commands, the test report path, protected paths, and the migration plan for existing data. Read the decisions in `.amber/layers/tech/`. Change them if you want (supersede a decision with a new one). Then start `/sdd-amber:rebuild` again.
 
 You can also pause any time with `sdd-amber rebuild pause`, to edit by hand. Resume with `/sdd-amber:rebuild` (or `sdd-amber rebuild resume`).
 
@@ -110,7 +159,7 @@ If the model stops for several turns without progress, the Stop hook lets the se
 
 ## Resume
 
-Closed the session, lost the connection, crashed? Open a new session in the target directory and run `/sdd-amber:rebuild`. The state file says where to continue. The session start line says `rebuild in progress` or `paused`. You can commit `.amber/` including the state files, so another clone can continue.
+Closed the session, lost the connection, crashed? Open a new session in the new project and run `/sdd-amber:rebuild`. The state file says where to continue. The session start line says `rebuild in progress` or `paused`. You can commit `.amber/` including the state files, so another clone can continue.
 
 ## Blocked
 
@@ -146,7 +195,7 @@ The report lists:
 - fixed requirements: each needs a passing test or a `pass` verdict;
 - review items with the verifier's verdict;
 - open test doubts and blocked areas;
-- open items of the old project if you used the inbox override.
+- open inbox items that came with the export and were not resolved.
 
 **Unverified** items are things no script could check: a golden case without an adapter, a YAML file that cannot be read, or a review rule where the verifier gave the verdict `unverified`. Each has a one-line reason. Check these yourself. The rebuild finishes with `passed-with-unverified`, and the first line of the report says so. Never read it as `passed`.
 
@@ -160,11 +209,13 @@ The CLI writes a `rebuild` audit event and removes the test lock. Run:
 /sdd-amber:resolve
 ```
 
-in the target. It handles the assumptions file (`inbox/rebuild-assumptions-<date>.md`, written even if empty), the review findings and open items. Later, `sdd-amber rebuild clean` archives the run's state files.
+in the new project. It handles the assumptions file (`inbox/rebuild-assumptions-<date>.md`, written even if empty), the review findings and open items. Later, `sdd-amber rebuild clean` archives the run's state files.
 
-The target project is a normal sdd-amber project with its own blueprint. You can maintain it, or rebuild it again.
+The new project is a normal sdd-amber project with its own blueprint. You can maintain it, or rebuild it again.
 
 ## See also
+
+- [example-rebuild-go-to-nodejs.md](example-rebuild-go-to-nodejs.md): the whole way, step by step.
 
 - [architecture-comparison.md](architecture-comparison.md): phase 1.
 - [troubleshooting.md](troubleshooting.md#the-rebuild-is-blocked)

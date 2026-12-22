@@ -18,7 +18,7 @@ MAX_LISTED = 50
 
 
 def _run_states(bp: Blueprint) -> List[Dict[str, Any]]:
-    """Runs in progress or finished (seeds of ``rebuild scaffold`` are not runs); see :mod:`sdd_amber.runs.live`."""
+    """Runs in progress or finished (seeds of ``rebuild import`` are not runs); see :mod:`sdd_amber.runs.live`."""
     from sdd_amber.runs import live
     return live.run_summaries(bp.root)
 
@@ -26,6 +26,15 @@ def _run_states(bp: Blueprint) -> List[Dict[str, Any]]:
 def _assumptions(bp: Blueprint) -> int:
     from sdd_amber.runs import live
     return live.assumption_count(bp.root)
+
+
+def _rebuild_prepared(bp: Blueprint) -> bool:
+    """``rebuild import`` left ``rebuild.md`` and a seed, and the first ``rebuild next`` has not come yet."""
+    from sdd_amber.runs import state as run_state
+    if not (bp.amber / "rebuild.md").is_file():
+        return False
+    seed = run_state.read_raw(bp.root, "rebuild")
+    return seed is not None and "state" not in seed
 
 
 def _last_runs(bp: Blueprint) -> Dict[str, Dict[str, str]]:
@@ -199,6 +208,7 @@ def collect(bp: Blueprint, run_test_command: bool = False, area: Optional[str] =
         "trusted": trusted, "tests": tests, "areas": areas, "unknownTags": unknown_tags, "features": features,
         "architectureDecisions": len([e for e in bp.events if e.kind == "architecture"]),
         "rulesWithoutOrigin": origin, "inbox": inbox, "runs": runs, "lastRuns": _last_runs(bp),
+        "rebuildPrepared": _rebuild_prepared(bp),
         "changedWithoutArea": changed_files_without_area(bp) if with_git else None,
         "assumptions": _assumptions(bp),
     }

@@ -51,7 +51,7 @@ def progress_marker(root: Path) -> Optional[Dict[str, Any]]:
 def guard_info(root: Path) -> Optional[Dict[str, Any]]:
     """What the guard (policy D, B11) needs about a run with status ``running``: ``kind``, ``skeletonDone``
     (rebuild: amber.json and protectedPaths are protected from then on), ``source`` and ``oldCode`` (rebuild).
-    ``None`` when no run is running (a scaffold seed is never running)."""
+    ``None`` when no run is running (the seed of an import is never running)."""
     found = running_run(root)
     if found is None:
         return None

@@ -74,7 +74,7 @@ A check that could not be performed is never reported as passed. Hooks follow th
   "error": { "code": "unknown-rule", "message": "no rule fees-99", "ref": "rule:fees-99" } }
 ```
 
-Codes in use include `no-blueprint`, `usage`, `unknown-ref`, `unknown-rule`, `unknown-decision`, `unknown-area`, `unknown-chunk`, `audit-requirements`, `audit-source`, `rebuild-config-invalid`. Without `--json` the message goes to stderr.
+Codes in use include `no-blueprint`, `usage`, `unknown-ref`, `unknown-rule`, `unknown-decision`, `unknown-area`, `unknown-chunk`, `audit-requirements`, `audit-source`, `rebuild-config`, `import-empty`, `import-ambiguous`, `import-invalid`, `import-too-new`, `import-choice`, `import-project-not-empty`, `import-same-project`, `import-run-exists`, `import-old-code`. Without `--json` the message goes to stderr.
 
 ## Logs and state files
 
@@ -139,7 +139,7 @@ A test belongs to a rule when `testRuleTagPattern` matches its `name` (or `class
 
 **Architecture:** `arch new|metrics|score|record|status`.
 
-**Runs:** `implement start|next|advance|status|pause|resume|abort`, `rebuild config|scaffold|next|advance|status|pause|resume|clean`.
+**Runs:** `implement start|next|advance|status|pause|resume|abort`, `rebuild config|export|import|next|advance|status|pause|resume|clean`.
 
 **Hooks:** `hook session-start|pre-tool|post-edit|stop` (see [hooks.md](hooks.md)).
 
@@ -200,7 +200,7 @@ Step list (created from `rebuild.md`; optional steps are always present and `ski
 | `7 docs` | `README.md` and the assumptions file exist; tests green; fingerprints unchanged |
 | `done` | creates the `rebuild` audit event, state `done`, removes `.lock-tests` |
 
-Fingerprints live in local state, but a rebuild mirrors them into the committed `rebuild-state.json` (key `fingerprints`, D00076) so another clone can verify earlier areas. `rebuild scaffold` writes a seed state without a `state` key that remembers `originalStatus` (D00077); `rebuild next` creates the run from it. Build order is data first, then overview order, `api` and `integrations` last (known approximation).
+Fingerprints live in local state, but a rebuild mirrors them into the committed `rebuild-state.json` (key `fingerprints`, D00076) so another clone can verify earlier areas. `rebuild import` writes a seed state without a `state` key that remembers `originalStatus` (D00077); `rebuild next` creates the run from it. Build order is data first, then overview order, `api` and `integrations` last (known approximation).
 
 The orchestrator loop (`skills/rebuild/SKILL.md`): `rebuild resume` once, then `rebuild next --json` → read the step's file in `skills/rebuild/phases/` → start the agent → `rebuild advance` → repeat until the state is `done`, `paused` or `blocked`.
 

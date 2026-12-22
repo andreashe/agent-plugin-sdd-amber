@@ -12,7 +12,7 @@ The skill `/sdd-amber:init` creates the `.amber/` blueprint of a project from te
 | init-2 | A newly created `amber.json` holds format version 1, project version `0.0.0` and the six default layers. | implemented | unreleased | test | — |
 | init-3 | A newly created `requests.md` contains exactly the template text and no example wishes. | implemented | unreleased | test | — |
 | init-4 | A newly created `.amber/README.md` contains the current rulebook and lists the areas and layers that exist. | implemented | unreleased | test | — |
-| init-5 | The skill never creates `.amber/` as a side effect of any other skill; only `init` and `rebuild-config` create one. | implemented | unreleased | test | — |
+| init-5 | ~~The skill never creates `.amber/` as a side effect of any other skill; only `init` and `rebuild-config` create one.~~ | removed | unreleased | test | D00121 |
 | init-6 | The skill never overwrites an existing file in `.amber/`. | implemented | unreleased | test | — |
 | init-7 | ~~For a new project the skill asks for a one-paragraph project description as a plain question, unless the description is given as the skill argument.~~ | removed | — | test | D00108 |
 | init-8 | ~~For an existing codebase the skill summarizes the repository (languages, size, top-level structure) and reads the root `README.md` instead of asking for a description.~~ | removed | — | test | D00108 |
@@ -33,6 +33,8 @@ The skill `/sdd-amber:init` creates the `.amber/` blueprint of a project from te
 | init-23 | At the end the skill tells the user about `/sdd-amber:presets`, about `/sdd-amber:extract` (for existing codebases) and that new wishes go into `.amber/inbox/requests.md` followed by `/sdd-amber:resolve`. | planned | — | test | — |
 | init-24 | The skill needs no argument and asks the user nothing: it creates the standard files and reference blocks and ends with a summary. | implemented | unreleased | test | D00108 |
 | init-25 | When project files show a test command, the skill stores it with the test paths in `amber.json` and records command trust for it without asking, and names both in the summary. | implemented | unreleased | test | D00108 |
+| init-26 | `init` also creates the folder `.amber/rebuild/import/` with a short page that says which files belong there and what to do next; when an export already lies there, the summary names `/sdd-amber:rebuild-import` as the next step. | implemented | unreleased | test | D00121 |
+| init-27 | Only `init` creates `.amber/`; no other skill creates one as a side effect. | implemented | unreleased | test | D00121 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -56,6 +58,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | init-23 | The user should always know where new wishes go and what to do next, without guessing. | stated | D00010 |
 | init-F1, init-F2, init-F3 | The skill name, who may start it, and the exact reference blocks are user mandates. | stated | D00012 |
 | init-24, init-25 | Starting must be possible before anything is known about the project; details come from wishes and `resolve`. | stated | D00108 |
+| init-26, init-27 | The place for a rebuild import must exist and explain itself before the user needs it. | stated | D00121 |
 
 ## Out of scope
 Choosing presets (see `presets`), recovering rules from code (see `extract`), and editing existing project files other than `CLAUDE.md` and `AGENTS.md`.

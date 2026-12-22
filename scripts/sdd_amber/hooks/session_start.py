@@ -8,6 +8,7 @@ from sdd_amber.hooks import common
 from sdd_amber.hooks.common import HookInput
 
 SEPARATOR = " \u00b7 "
+LOCK_SECONDS = 3.0  # the hook has 10 seconds in total
 
 
 def regenerate(root: Path) -> None:
@@ -24,6 +25,19 @@ def regenerate(root: Path) -> None:
         write_status_json(root)
     except Exception:
         pass
+
+
+def migrate(root: Path) -> List[str]:
+    """Bring an older blueprint up to the installed plugin and say so (migrate-10, migrate-11)."""
+    from sdd_amber.migrate import auto
+    try:
+        done = auto.migrate_if_needed(root, timeout=LOCK_SECONDS)
+    except Exception:  # the session line must still come
+        return []
+    if done is None:
+        return []
+    text = "blueprint updated to the installed plugin (backup %s)" % done["backup"]
+    return [text + (", questions in %s" % done["noteFile"] if done["noteFile"] else "")]
 
 
 def parts(root: Path, config: Dict[str, Any]) -> List[str]:
@@ -58,8 +72,11 @@ def parts(root: Path, config: Dict[str, Any]) -> List[str]:
 def run(root: Path, config: Dict[str, Any], hook_input: HookInput) -> str:
     if not common.switch_on(config, "sessionStart"):
         return ""
+    migrated = migrate(root)
+    if migrated:
+        config = common.load_config(root) or config
     regenerate(root)
-    found = parts(root, config)
+    found = migrated + parts(root, config)
     if not found:
         return ""
     line = "sdd-amber: " + SEPARATOR.join(found)

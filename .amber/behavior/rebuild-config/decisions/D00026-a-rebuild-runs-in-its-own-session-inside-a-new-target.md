@@ -1,6 +1,6 @@
 # D00026 – A rebuild runs in its own session inside a new target directory
 
-- Status: accepted
+- Status: superseded by D00121
 - Date: 2026-12-21
 - Version: unreleased
 - Origin: user

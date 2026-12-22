@@ -101,7 +101,7 @@ Each call prints the response's `nextAction`; follow it. The raw request is plai
 | `get` | CLI | `ref` such as `rule:fees-7` | `get <ref> --json` |
 | `export` / `validate` | CLI | — | `export --json` / `validate --json` (a failing validation is a normal result) |
 | `pause` / `resume` / `abort` | CLI | `run`: `implement` or `rebuild` (`abort`: `implement` only) | run control |
-| `resolve`, `review`, `release`, `rebuild-config` | skill | `arguments`: list of single words; request `answers` for `resolve`, `release`, `rebuild-config` | runs the skill and waits (inside the 15-minute request limit) |
+| `resolve`, `review`, `release`, `rebuild-export`, `rebuild-import` | skill | `arguments`: list of single words; request `answers` for `resolve`, `release`, `rebuild-import` | runs the skill and waits (inside the 15-minute request limit) |
 | `implement`, `rebuild`, `extract` | skill, long | same | starts a background run, returns `{"accepted": true, "run": …}`; follow with `progress` |
 
 `init`, `presets` and `architect` are not offered: a person sets a project up once, and `rebuild` runs the architecture comparison itself.

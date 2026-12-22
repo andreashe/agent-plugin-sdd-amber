@@ -358,7 +358,7 @@
         },
         {
           "id": "init-5",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/init/spec.md",
@@ -622,10 +622,10 @@
         }
       ],
       "counts": {
-        "implemented": 17,
+        "implemented": 16,
         "shortcut": 0,
         "planned": 4,
-        "removed": 5,
+        "removed": 6,
         "reviewOnly": 0
       },
       "decisions": [],
@@ -3715,7 +3715,7 @@
         },
         {
           "id": "status-19",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
@@ -3847,10 +3847,10 @@
         }
       ],
       "counts": {
-        "implemented": 22,
+        "implemented": 21,
         "shortcut": 0,
         "planned": 7,
-        "removed": 0,
+        "removed": 1,
         "reviewOnly": 0
       },
       "decisions": [],
@@ -4574,7 +4574,8 @@
       "sources": [],
       "status": "partial",
       "changes": [
-        "E00024"
+        "E00024",
+        "E00039"
       ],
       "requirements": [
         {
@@ -4640,7 +4641,7 @@
           "rules": [
             "migrate-6"
           ],
-          "status": "planned",
+          "status": "done",
           "anchor": "E00008.R6"
         },
         {
@@ -4673,7 +4674,7 @@
           "rules": [
             "migrate-9"
           ],
-          "status": "planned",
+          "status": "done",
           "anchor": "E00008.R9"
         },
         {
@@ -4686,6 +4687,32 @@
           ],
           "status": "planned",
           "anchor": "E00024.R1"
+        },
+        {
+          "id": "E00039.R1",
+          "text": "A blueprint older than the installed plugin is brought up to date without the user starting anything.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "migrate-10",
+            "migrate-12",
+            "migrate-13"
+          ],
+          "status": "done",
+          "anchor": "E00039.R1"
+        },
+        {
+          "id": "E00039.R2",
+          "text": "The user learns what was updated and where the backup is.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "migrate-11",
+            "hooks-69",
+            "api-67"
+          ],
+          "status": "done",
+          "anchor": "E00039.R2"
         }
       ],
       "rules": [
@@ -4751,7 +4778,7 @@
         },
         {
           "id": "migrate-6",
-          "status": "planned",
+          "status": "removed",
           "since": "—",
           "verify": "test",
           "spec": ".amber/behavior/migrate/spec.md",
@@ -4787,7 +4814,7 @@
         },
         {
           "id": "migrate-9",
-          "status": "planned",
+          "status": "removed",
           "since": "—",
           "verify": "test",
           "spec": ".amber/behavior/migrate/spec.md",
@@ -4808,16 +4835,90 @@
             "E00024.R1"
           ],
           "rationale": "Skill name and access are user mandates."
+        },
+        {
+          "id": "migrate-10",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/migrate/spec.md",
+          "anchor": "migrate-10",
+          "requirements": [
+            "E00039.R1"
+          ],
+          "rationale": "After a plugin update the user should not have to know or do anything; the backup keeps the change reversible."
+        },
+        {
+          "id": "migrate-11",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/migrate/spec.md",
+          "anchor": "migrate-11",
+          "requirements": [
+            "E00039.R2"
+          ],
+          "rationale": "After a plugin update the user should not have to know or do anything; the backup keeps the change reversible."
+        },
+        {
+          "id": "migrate-12",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/migrate/spec.md",
+          "anchor": "migrate-12",
+          "requirements": [
+            "E00039.R1"
+          ],
+          "rationale": "After a plugin update the user should not have to know or do anything; the backup keeps the change reversible."
+        },
+        {
+          "id": "migrate-13",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/migrate/spec.md",
+          "anchor": "migrate-13",
+          "requirements": [
+            "E00039.R1"
+          ],
+          "rationale": "After a plugin update the user should not have to know or do anything; the backup keeps the change reversible."
+        },
+        {
+          "id": "hooks-69",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/hooks/spec.md",
+          "anchor": "hooks-69",
+          "requirements": [
+            "E00039.R2"
+          ],
+          "rationale": "The session line costs tokens in every session and must say only what matters; a change made without a question must be visible."
+        },
+        {
+          "id": "api-67",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-67",
+          "requirements": [
+            "E00039.R2"
+          ],
+          "rationale": "A caller must see a change made without a question, and must always learn the right next step."
         }
       ],
       "counts": {
-        "implemented": 7,
+        "implemented": 13,
         "shortcut": 0,
-        "planned": 3,
-        "removed": 0,
+        "planned": 1,
+        "removed": 2,
         "reviewOnly": 0
       },
-      "decisions": [],
+      "decisions": [
+        "D00123"
+      ],
       "releasedIn": null
     },
     {
@@ -4834,7 +4935,9 @@
       "sources": [],
       "status": "partial",
       "changes": [
-        "E00025"
+        "E00025",
+        "E00038",
+        "E00040"
       ],
       "requirements": [
         {
@@ -4889,7 +4992,7 @@
           "rules": [
             "rebuild-config-5"
           ],
-          "status": "planned",
+          "status": "done",
           "anchor": "E00009.R5"
         },
         {
@@ -4911,7 +5014,7 @@
           "rules": [
             "rebuild-config-7"
           ],
-          "status": "planned",
+          "status": "done",
           "anchor": "E00009.R7"
         },
         {
@@ -4944,7 +5047,7 @@
           "rules": [
             "rebuild-config-10"
           ],
-          "status": "planned",
+          "status": "done",
           "anchor": "E00009.R10"
         },
         {
@@ -5054,7 +5157,7 @@
           "rules": [
             "rebuild-config-F1"
           ],
-          "status": "planned",
+          "status": "dropped",
           "anchor": "E00025.R1"
         },
         {
@@ -5067,12 +5170,146 @@
           ],
           "status": "planned",
           "anchor": "E00025.R2"
+        },
+        {
+          "id": "E00038.R1",
+          "text": "A command in the old project gathers all rebuild inputs in one place that can be handed over as a whole.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "rebuild-config-20",
+            "rebuild-config-21",
+            "rebuild-config-25",
+            "api-F9"
+          ],
+          "status": "done",
+          "anchor": "E00038.R1"
+        },
+        {
+          "id": "E00038.R2",
+          "text": "Purely formal defects and undecided wishes do not keep a user from handing over a project.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "rebuild-config-22",
+            "rebuild-config-23",
+            "rebuild-config-24",
+            "rebuild-config-27",
+            "rebuild-config-37"
+          ],
+          "status": "done",
+          "anchor": "E00038.R2"
+        },
+        {
+          "id": "E00038.R3",
+          "text": "Setting up a new project provides an explained drop-off place for the handed-over inputs.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "init-26",
+            "init-27"
+          ],
+          "status": "done",
+          "anchor": "E00038.R3"
+        },
+        {
+          "id": "E00038.R4",
+          "text": "The new project recognises what was handed over and lists the technologies and layers it finds.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "rebuild-config-26",
+            "rebuild-config-28"
+          ],
+          "status": "done",
+          "anchor": "E00038.R4"
+        },
+        {
+          "id": "E00038.R5",
+          "text": "The user decides once between an identical setup and selected changes; preparation then finishes unattended.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "rebuild-config-29",
+            "rebuild-config-30",
+            "rebuild-config-31",
+            "rebuild-config-36",
+            "rebuild-config-38",
+            "rebuild-config-34",
+            "rebuild-config-35",
+            "rebuild-config-42"
+          ],
+          "status": "done",
+          "anchor": "E00038.R5"
+        },
+        {
+          "id": "E00038.R6",
+          "text": "Earlier work in the receiving project survives, by refusal or by a backup.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "rebuild-config-32",
+            "rebuild-config-33",
+            "rebuild-config-39",
+            "rebuild-config-40"
+          ],
+          "status": "done",
+          "anchor": "E00038.R6"
+        },
+        {
+          "id": "E00038.R7",
+          "text": "Additional material can be supplied until the rebuild starts and is taken into account by it.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "rebuild-config-41",
+            "rebuild-49",
+            "rebuild-50"
+          ],
+          "status": "done",
+          "anchor": "E00038.R7"
+        },
+        {
+          "id": "E00038.R8",
+          "text": "Every message names the next step and the project in which it happens.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "rebuild-51",
+            "api-68"
+          ],
+          "status": "done",
+          "anchor": "E00038.R8"
+        },
+        {
+          "id": "E00038.R9",
+          "text": "Handing over the one folder is the only manual file transfer.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "rebuild-config-F3",
+            "rebuild-config-F4"
+          ],
+          "status": "done",
+          "anchor": "E00038.R9"
+        },
+        {
+          "id": "E00040.R1",
+          "text": "The project overview distinguishes a prepared rebuild from one that was interrupted.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "api-69",
+            "status-32"
+          ],
+          "status": "done",
+          "anchor": "E00040.R1"
         }
       ],
       "rules": [
         {
           "id": "rebuild-config-1",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
@@ -5084,7 +5321,7 @@
         },
         {
           "id": "rebuild-config-2",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
@@ -5096,7 +5333,7 @@
         },
         {
           "id": "rebuild-config-3",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
@@ -5108,7 +5345,7 @@
         },
         {
           "id": "rebuild-config-4",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
@@ -5120,7 +5357,7 @@
         },
         {
           "id": "rebuild-config-5",
-          "status": "planned",
+          "status": "removed",
           "since": "—",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
@@ -5132,7 +5369,7 @@
         },
         {
           "id": "rebuild-config-6",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
@@ -5144,7 +5381,7 @@
         },
         {
           "id": "rebuild-config-7",
-          "status": "planned",
+          "status": "removed",
           "since": "—",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
@@ -5156,7 +5393,7 @@
         },
         {
           "id": "rebuild-config-8",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
@@ -5168,7 +5405,7 @@
         },
         {
           "id": "rebuild-config-9",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
@@ -5180,7 +5417,7 @@
         },
         {
           "id": "rebuild-config-10",
-          "status": "planned",
+          "status": "removed",
           "since": "—",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
@@ -5192,7 +5429,7 @@
         },
         {
           "id": "rebuild-config-11",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
@@ -5216,7 +5453,7 @@
         },
         {
           "id": "rebuild-config-13",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
@@ -5228,7 +5465,7 @@
         },
         {
           "id": "rebuild-config-14",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
@@ -5240,7 +5477,7 @@
         },
         {
           "id": "rebuild-config-15",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
@@ -5252,7 +5489,7 @@
         },
         {
           "id": "rebuild-config-16",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
@@ -5264,7 +5501,7 @@
         },
         {
           "id": "rebuild-config-17",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
@@ -5276,7 +5513,7 @@
         },
         {
           "id": "rebuild-config-18",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
@@ -5288,7 +5525,7 @@
         },
         {
           "id": "rebuild-config-19",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
@@ -5300,7 +5537,7 @@
         },
         {
           "id": "rebuild-config-F1",
-          "status": "planned",
+          "status": "removed",
           "since": "—",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
@@ -5321,16 +5558,427 @@
             "E00025.R2"
           ],
           "rationale": "Skill name and the rule about a separate session are user mandates."
+        },
+        {
+          "id": "rebuild-config-20",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-20",
+          "requirements": [
+            "E00038.R1"
+          ],
+          "rationale": "The earlier way over a configuration and a scaffolded directory was hard to follow: the user did not know which project to work in and had to copy files by hand."
+        },
+        {
+          "id": "rebuild-config-21",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-21",
+          "requirements": [
+            "E00038.R1"
+          ],
+          "rationale": "The earlier way over a configuration and a scaffolded directory was hard to follow: the user did not know which project to work in and had to copy files by hand."
+        },
+        {
+          "id": "rebuild-config-25",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-25",
+          "requirements": [
+            "E00038.R1"
+          ],
+          "rationale": "The earlier way over a configuration and a scaffolded directory was hard to follow: the user did not know which project to work in and had to copy files by hand."
+        },
+        {
+          "id": "api-F9",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-F9",
+          "requirements": [
+            "E00038.R1"
+          ],
+          "rationale": "The command names are user mandates; the user replaced the configuration and scaffold steps by export and import."
+        },
+        {
+          "id": "rebuild-config-22",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-22",
+          "requirements": [
+            "E00038.R2"
+          ],
+          "rationale": "A rebuild needs a consistent blueprint, but a formal defect must not send the user on a repair tour."
+        },
+        {
+          "id": "rebuild-config-23",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-23",
+          "requirements": [
+            "E00038.R2"
+          ],
+          "rationale": "A rebuild needs a consistent blueprint, but a formal defect must not send the user on a repair tour."
+        },
+        {
+          "id": "rebuild-config-24",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-24",
+          "requirements": [
+            "E00038.R2"
+          ],
+          "rationale": "The earlier way over a configuration and a scaffolded directory was hard to follow: the user did not know which project to work in and had to copy files by hand."
+        },
+        {
+          "id": "rebuild-config-27",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-27",
+          "requirements": [
+            "E00038.R2"
+          ],
+          "rationale": "A rebuild needs a consistent blueprint, but a formal defect must not send the user on a repair tour."
+        },
+        {
+          "id": "rebuild-config-37",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-37",
+          "requirements": [
+            "E00038.R2"
+          ],
+          "rationale": "A rebuild needs a consistent blueprint, but a formal defect must not send the user on a repair tour."
+        },
+        {
+          "id": "init-26",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/init/spec.md",
+          "anchor": "init-26",
+          "requirements": [
+            "E00038.R3"
+          ],
+          "rationale": "The place for a rebuild import must exist and explain itself before the user needs it."
+        },
+        {
+          "id": "init-27",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/init/spec.md",
+          "anchor": "init-27",
+          "requirements": [
+            "E00038.R3"
+          ],
+          "rationale": "The place for a rebuild import must exist and explain itself before the user needs it."
+        },
+        {
+          "id": "rebuild-config-26",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-26",
+          "requirements": [
+            "E00038.R4"
+          ],
+          "rationale": "The earlier way over a configuration and a scaffolded directory was hard to follow: the user did not know which project to work in and had to copy files by hand."
+        },
+        {
+          "id": "rebuild-config-28",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-28",
+          "requirements": [
+            "E00038.R4"
+          ],
+          "rationale": "The earlier way over a configuration and a scaffolded directory was hard to follow: the user did not know which project to work in and had to copy files by hand."
+        },
+        {
+          "id": "rebuild-config-29",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-29",
+          "requirements": [
+            "E00038.R5"
+          ],
+          "rationale": "The user wants to say only what should be different and have the rest prepared without further interaction."
+        },
+        {
+          "id": "rebuild-config-30",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-30",
+          "requirements": [
+            "E00038.R5"
+          ],
+          "rationale": "The user wants to say only what should be different and have the rest prepared without further interaction."
+        },
+        {
+          "id": "rebuild-config-31",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-31",
+          "requirements": [
+            "E00038.R5"
+          ],
+          "rationale": "The user wants to say only what should be different and have the rest prepared without further interaction."
+        },
+        {
+          "id": "rebuild-config-36",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-36",
+          "requirements": [
+            "E00038.R5"
+          ],
+          "rationale": "The user wants to say only what should be different and have the rest prepared without further interaction."
+        },
+        {
+          "id": "rebuild-config-38",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-38",
+          "requirements": [
+            "E00038.R5"
+          ],
+          "rationale": "The user wants to say only what should be different and have the rest prepared without further interaction."
+        },
+        {
+          "id": "rebuild-config-34",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-34",
+          "requirements": [
+            "E00038.R5"
+          ],
+          "rationale": "The user feared that work already done in the new project would be overwritten."
+        },
+        {
+          "id": "rebuild-config-35",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-35",
+          "requirements": [
+            "E00038.R5"
+          ],
+          "rationale": "The user feared that work already done in the new project would be overwritten."
+        },
+        {
+          "id": "rebuild-config-42",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-42",
+          "requirements": [
+            "E00038.R5"
+          ],
+          "rationale": "A rebuild needs a consistent blueprint, but a formal defect must not send the user on a repair tour."
+        },
+        {
+          "id": "rebuild-config-32",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-32",
+          "requirements": [
+            "E00038.R6"
+          ],
+          "rationale": "The user feared that work already done in the new project would be overwritten."
+        },
+        {
+          "id": "rebuild-config-33",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-33",
+          "requirements": [
+            "E00038.R6"
+          ],
+          "rationale": "The user feared that work already done in the new project would be overwritten."
+        },
+        {
+          "id": "rebuild-config-39",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-39",
+          "requirements": [
+            "E00038.R6"
+          ],
+          "rationale": "The user feared that work already done in the new project would be overwritten."
+        },
+        {
+          "id": "rebuild-config-40",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-40",
+          "requirements": [
+            "E00038.R6"
+          ],
+          "rationale": "The user feared that work already done in the new project would be overwritten."
+        },
+        {
+          "id": "rebuild-config-41",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-41",
+          "requirements": [
+            "E00038.R7"
+          ],
+          "rationale": "The earlier way over a configuration and a scaffolded directory was hard to follow: the user did not know which project to work in and had to copy files by hand."
+        },
+        {
+          "id": "rebuild-49",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild/spec.md",
+          "anchor": "rebuild-49",
+          "requirements": [
+            "E00038.R7"
+          ],
+          "rationale": "The user may add more information before the rebuild starts and expects it to be used."
+        },
+        {
+          "id": "rebuild-50",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild/spec.md",
+          "anchor": "rebuild-50",
+          "requirements": [
+            "E00038.R7"
+          ],
+          "rationale": "A wish added shortly before the rebuild is built by it like every other rule and must not look unfinished afterwards."
+        },
+        {
+          "id": "rebuild-51",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild/spec.md",
+          "anchor": "rebuild-51",
+          "requirements": [
+            "E00038.R8"
+          ],
+          "rationale": "The earlier message left the user without a clear next step."
+        },
+        {
+          "id": "api-68",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-68",
+          "requirements": [
+            "E00038.R8"
+          ],
+          "rationale": "A caller must see a change made without a question, and must always learn the right next step."
+        },
+        {
+          "id": "rebuild-config-F3",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-F3",
+          "requirements": [
+            "E00038.R9"
+          ],
+          "rationale": "The earlier way over a configuration and a scaffolded directory was hard to follow: the user did not know which project to work in and had to copy files by hand."
+        },
+        {
+          "id": "rebuild-config-F4",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-F4",
+          "requirements": [
+            "E00038.R9"
+          ],
+          "rationale": "The earlier way over a configuration and a scaffolded directory was hard to follow: the user did not know which project to work in and had to copy files by hand."
+        },
+        {
+          "id": "api-69",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-69",
+          "requirements": [
+            "E00040.R1"
+          ],
+          "rationale": "A caller must be able to tell a prepared rebuild from an interrupted one."
+        },
+        {
+          "id": "status-32",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/status/spec.md",
+          "anchor": "status-32",
+          "requirements": [
+            "E00040.R1"
+          ],
+          "rationale": "A caller must be able to tell a prepared rebuild from an interrupted one."
         }
       ],
       "counts": {
-        "implemented": 16,
+        "implemented": 35,
         "shortcut": 0,
-        "planned": 5,
-        "removed": 0,
+        "planned": 1,
+        "removed": 19,
         "reviewOnly": 0
       },
-      "decisions": [],
+      "decisions": [
+        "D00121",
+        "D00122"
+      ],
       "releasedIn": null
     },
     {
@@ -5347,7 +5995,9 @@
       "sources": [],
       "status": "partial",
       "changes": [
-        "E00026"
+        "E00026",
+        "E00038",
+        "E00040"
       ],
       "requirements": [
         {
@@ -5910,6 +6560,140 @@
           ],
           "status": "done",
           "anchor": "E00026.R3"
+        },
+        {
+          "id": "E00038.R1",
+          "text": "A command in the old project gathers all rebuild inputs in one place that can be handed over as a whole.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "rebuild-config-20",
+            "rebuild-config-21",
+            "rebuild-config-25",
+            "api-F9"
+          ],
+          "status": "done",
+          "anchor": "E00038.R1"
+        },
+        {
+          "id": "E00038.R2",
+          "text": "Purely formal defects and undecided wishes do not keep a user from handing over a project.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "rebuild-config-22",
+            "rebuild-config-23",
+            "rebuild-config-24",
+            "rebuild-config-27",
+            "rebuild-config-37"
+          ],
+          "status": "done",
+          "anchor": "E00038.R2"
+        },
+        {
+          "id": "E00038.R3",
+          "text": "Setting up a new project provides an explained drop-off place for the handed-over inputs.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "init-26",
+            "init-27"
+          ],
+          "status": "done",
+          "anchor": "E00038.R3"
+        },
+        {
+          "id": "E00038.R4",
+          "text": "The new project recognises what was handed over and lists the technologies and layers it finds.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "rebuild-config-26",
+            "rebuild-config-28"
+          ],
+          "status": "done",
+          "anchor": "E00038.R4"
+        },
+        {
+          "id": "E00038.R5",
+          "text": "The user decides once between an identical setup and selected changes; preparation then finishes unattended.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "rebuild-config-29",
+            "rebuild-config-30",
+            "rebuild-config-31",
+            "rebuild-config-36",
+            "rebuild-config-38",
+            "rebuild-config-34",
+            "rebuild-config-35",
+            "rebuild-config-42"
+          ],
+          "status": "done",
+          "anchor": "E00038.R5"
+        },
+        {
+          "id": "E00038.R6",
+          "text": "Earlier work in the receiving project survives, by refusal or by a backup.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "rebuild-config-32",
+            "rebuild-config-33",
+            "rebuild-config-39",
+            "rebuild-config-40"
+          ],
+          "status": "done",
+          "anchor": "E00038.R6"
+        },
+        {
+          "id": "E00038.R7",
+          "text": "Additional material can be supplied until the rebuild starts and is taken into account by it.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "rebuild-config-41",
+            "rebuild-49",
+            "rebuild-50"
+          ],
+          "status": "done",
+          "anchor": "E00038.R7"
+        },
+        {
+          "id": "E00038.R8",
+          "text": "Every message names the next step and the project in which it happens.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "rebuild-51",
+            "api-68"
+          ],
+          "status": "done",
+          "anchor": "E00038.R8"
+        },
+        {
+          "id": "E00038.R9",
+          "text": "Handing over the one folder is the only manual file transfer.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "rebuild-config-F3",
+            "rebuild-config-F4"
+          ],
+          "status": "done",
+          "anchor": "E00038.R9"
+        },
+        {
+          "id": "E00040.R1",
+          "text": "The project overview distinguishes a prepared rebuild from one that was interrupted.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "api-69",
+            "status-32"
+          ],
+          "status": "done",
+          "anchor": "E00040.R1"
         }
       ],
       "rules": [
@@ -6524,16 +7308,427 @@
             "E00026.R3"
           ],
           "rationale": "Skill name and access are user mandates."
+        },
+        {
+          "id": "rebuild-config-20",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-20",
+          "requirements": [
+            "E00038.R1"
+          ],
+          "rationale": "The earlier way over a configuration and a scaffolded directory was hard to follow: the user did not know which project to work in and had to copy files by hand."
+        },
+        {
+          "id": "rebuild-config-21",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-21",
+          "requirements": [
+            "E00038.R1"
+          ],
+          "rationale": "The earlier way over a configuration and a scaffolded directory was hard to follow: the user did not know which project to work in and had to copy files by hand."
+        },
+        {
+          "id": "rebuild-config-25",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-25",
+          "requirements": [
+            "E00038.R1"
+          ],
+          "rationale": "The earlier way over a configuration and a scaffolded directory was hard to follow: the user did not know which project to work in and had to copy files by hand."
+        },
+        {
+          "id": "api-F9",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-F9",
+          "requirements": [
+            "E00038.R1"
+          ],
+          "rationale": "The command names are user mandates; the user replaced the configuration and scaffold steps by export and import."
+        },
+        {
+          "id": "rebuild-config-22",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-22",
+          "requirements": [
+            "E00038.R2"
+          ],
+          "rationale": "A rebuild needs a consistent blueprint, but a formal defect must not send the user on a repair tour."
+        },
+        {
+          "id": "rebuild-config-23",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-23",
+          "requirements": [
+            "E00038.R2"
+          ],
+          "rationale": "A rebuild needs a consistent blueprint, but a formal defect must not send the user on a repair tour."
+        },
+        {
+          "id": "rebuild-config-24",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-24",
+          "requirements": [
+            "E00038.R2"
+          ],
+          "rationale": "The earlier way over a configuration and a scaffolded directory was hard to follow: the user did not know which project to work in and had to copy files by hand."
+        },
+        {
+          "id": "rebuild-config-27",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-27",
+          "requirements": [
+            "E00038.R2"
+          ],
+          "rationale": "A rebuild needs a consistent blueprint, but a formal defect must not send the user on a repair tour."
+        },
+        {
+          "id": "rebuild-config-37",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-37",
+          "requirements": [
+            "E00038.R2"
+          ],
+          "rationale": "A rebuild needs a consistent blueprint, but a formal defect must not send the user on a repair tour."
+        },
+        {
+          "id": "init-26",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/init/spec.md",
+          "anchor": "init-26",
+          "requirements": [
+            "E00038.R3"
+          ],
+          "rationale": "The place for a rebuild import must exist and explain itself before the user needs it."
+        },
+        {
+          "id": "init-27",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/init/spec.md",
+          "anchor": "init-27",
+          "requirements": [
+            "E00038.R3"
+          ],
+          "rationale": "The place for a rebuild import must exist and explain itself before the user needs it."
+        },
+        {
+          "id": "rebuild-config-26",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-26",
+          "requirements": [
+            "E00038.R4"
+          ],
+          "rationale": "The earlier way over a configuration and a scaffolded directory was hard to follow: the user did not know which project to work in and had to copy files by hand."
+        },
+        {
+          "id": "rebuild-config-28",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-28",
+          "requirements": [
+            "E00038.R4"
+          ],
+          "rationale": "The earlier way over a configuration and a scaffolded directory was hard to follow: the user did not know which project to work in and had to copy files by hand."
+        },
+        {
+          "id": "rebuild-config-29",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-29",
+          "requirements": [
+            "E00038.R5"
+          ],
+          "rationale": "The user wants to say only what should be different and have the rest prepared without further interaction."
+        },
+        {
+          "id": "rebuild-config-30",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-30",
+          "requirements": [
+            "E00038.R5"
+          ],
+          "rationale": "The user wants to say only what should be different and have the rest prepared without further interaction."
+        },
+        {
+          "id": "rebuild-config-31",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-31",
+          "requirements": [
+            "E00038.R5"
+          ],
+          "rationale": "The user wants to say only what should be different and have the rest prepared without further interaction."
+        },
+        {
+          "id": "rebuild-config-36",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-36",
+          "requirements": [
+            "E00038.R5"
+          ],
+          "rationale": "The user wants to say only what should be different and have the rest prepared without further interaction."
+        },
+        {
+          "id": "rebuild-config-38",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-38",
+          "requirements": [
+            "E00038.R5"
+          ],
+          "rationale": "The user wants to say only what should be different and have the rest prepared without further interaction."
+        },
+        {
+          "id": "rebuild-config-34",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-34",
+          "requirements": [
+            "E00038.R5"
+          ],
+          "rationale": "The user feared that work already done in the new project would be overwritten."
+        },
+        {
+          "id": "rebuild-config-35",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-35",
+          "requirements": [
+            "E00038.R5"
+          ],
+          "rationale": "The user feared that work already done in the new project would be overwritten."
+        },
+        {
+          "id": "rebuild-config-42",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-42",
+          "requirements": [
+            "E00038.R5"
+          ],
+          "rationale": "A rebuild needs a consistent blueprint, but a formal defect must not send the user on a repair tour."
+        },
+        {
+          "id": "rebuild-config-32",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-32",
+          "requirements": [
+            "E00038.R6"
+          ],
+          "rationale": "The user feared that work already done in the new project would be overwritten."
+        },
+        {
+          "id": "rebuild-config-33",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-33",
+          "requirements": [
+            "E00038.R6"
+          ],
+          "rationale": "The user feared that work already done in the new project would be overwritten."
+        },
+        {
+          "id": "rebuild-config-39",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-39",
+          "requirements": [
+            "E00038.R6"
+          ],
+          "rationale": "The user feared that work already done in the new project would be overwritten."
+        },
+        {
+          "id": "rebuild-config-40",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-40",
+          "requirements": [
+            "E00038.R6"
+          ],
+          "rationale": "The user feared that work already done in the new project would be overwritten."
+        },
+        {
+          "id": "rebuild-config-41",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-41",
+          "requirements": [
+            "E00038.R7"
+          ],
+          "rationale": "The earlier way over a configuration and a scaffolded directory was hard to follow: the user did not know which project to work in and had to copy files by hand."
+        },
+        {
+          "id": "rebuild-49",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild/spec.md",
+          "anchor": "rebuild-49",
+          "requirements": [
+            "E00038.R7"
+          ],
+          "rationale": "The user may add more information before the rebuild starts and expects it to be used."
+        },
+        {
+          "id": "rebuild-50",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild/spec.md",
+          "anchor": "rebuild-50",
+          "requirements": [
+            "E00038.R7"
+          ],
+          "rationale": "A wish added shortly before the rebuild is built by it like every other rule and must not look unfinished afterwards."
+        },
+        {
+          "id": "rebuild-51",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild/spec.md",
+          "anchor": "rebuild-51",
+          "requirements": [
+            "E00038.R8"
+          ],
+          "rationale": "The earlier message left the user without a clear next step."
+        },
+        {
+          "id": "api-68",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-68",
+          "requirements": [
+            "E00038.R8"
+          ],
+          "rationale": "A caller must see a change made without a question, and must always learn the right next step."
+        },
+        {
+          "id": "rebuild-config-F3",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-F3",
+          "requirements": [
+            "E00038.R9"
+          ],
+          "rationale": "The earlier way over a configuration and a scaffolded directory was hard to follow: the user did not know which project to work in and had to copy files by hand."
+        },
+        {
+          "id": "rebuild-config-F4",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-F4",
+          "requirements": [
+            "E00038.R9"
+          ],
+          "rationale": "The earlier way over a configuration and a scaffolded directory was hard to follow: the user did not know which project to work in and had to copy files by hand."
+        },
+        {
+          "id": "api-69",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-69",
+          "requirements": [
+            "E00040.R1"
+          ],
+          "rationale": "A caller must be able to tell a prepared rebuild from an interrupted one."
+        },
+        {
+          "id": "status-32",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/status/spec.md",
+          "anchor": "status-32",
+          "requirements": [
+            "E00040.R1"
+          ],
+          "rationale": "A caller must be able to tell a prepared rebuild from an interrupted one."
         }
       ],
       "counts": {
-        "implemented": 47,
+        "implemented": 81,
         "shortcut": 0,
         "planned": 4,
         "removed": 0,
         "reviewOnly": 0
       },
-      "decisions": [],
+      "decisions": [
+        "D00121",
+        "D00122"
+      ],
       "releasedIn": null
     },
     {
@@ -8881,7 +10076,7 @@
         },
         {
           "id": "hooks-19",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
@@ -9469,10 +10664,10 @@
         }
       ],
       "counts": {
-        "implemented": 61,
+        "implemented": 60,
         "shortcut": 0,
         "planned": 4,
-        "removed": 2,
+        "removed": 3,
         "reviewOnly": 4
       },
       "decisions": [],
@@ -12559,7 +13754,7 @@
           "rules": [
             "api-F4"
           ],
-          "status": "done",
+          "status": "dropped",
           "anchor": "E00031.R4"
         },
         {
@@ -13114,7 +14309,7 @@
         },
         {
           "id": "api-43",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
@@ -13402,7 +14597,7 @@
         },
         {
           "id": "api-F4",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
@@ -13462,10 +14657,10 @@
         }
       ],
       "counts": {
-        "implemented": 55,
+        "implemented": 53,
         "shortcut": 0,
         "planned": 16,
-        "removed": 0,
+        "removed": 2,
         "reviewOnly": 0
       },
       "decisions": [],

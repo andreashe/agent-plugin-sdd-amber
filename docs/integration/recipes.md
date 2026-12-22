@@ -18,7 +18,7 @@ Before the first run in a project, a person looks at the project commands and ru
 | 3 | Show open questions to a person, write the answers back | `answer-questions.sh`, `answer-questions.py` |
 | 4 | Mirror the blueprint in a dashboard | `dashboard-mirror.sh`, `dashboard-mirror.py` |
 | 5 | CI gate | `ci-gate.sh`, `ci-gate.py` |
-| 6 | Configure and start a rebuild from JSON | `rebuild-from-json.sh`, `rebuild-from-json.py`, `rebuild-config.json` |
+| 6 | Move a blueprint into a new project and prepare a rebuild | `rebuild-from-json.sh`, `rebuild-from-json.py`, `answers-rebuild-import.example.json`, `rebuild-config.json` |
 | 7 | Monitor the progress of a run | `progress-monitor.sh`, `progress-monitor.py`, `fixtures/progress-*.json` |
 
 ## 1. A polling loop that keeps the project moving
@@ -215,48 +215,44 @@ exit 4
 
 Exit codes: `0` valid and every feature done, `1` validation errors (their codes and messages are printed, e.g. `error rule-decision-missing: fees-7 references decision D99999, which does not exist`), `4` features not done, `2` a command could not run. The script is two commands: `sdd-amber validate --json` (exit `1` on errors) and `sdd-amber audit status --json --open` (the features that are not done). Use only the first line in a pipeline that may run while features are in progress. In a GitLab or GitHub job it is one line: `sh docs/integration/examples/ci-gate.sh .` (needs `jq`) or `python docs/integration/examples/ci-gate.py .`. After `implement` has built the planned rules the same job ends with `features: all done` and exit `0`.
 
-## 6. Configure and start a rebuild from JSON
+## 6. Move a blueprint into a new project and prepare a rebuild
 
-**Idea:** a rebuild needs a configuration (layers to keep or free, models per phase, target, build order). `rebuild config --from` writes `.amber/rebuild.md` from a JSON document without a model — the same operation as the skill `rebuild-config`, after the same preconditions. **Try it against a copy of the project:** the target folder is created next to the project.
+**Idea:** a rebuild runs in a new project. The old one writes everything into one folder (`rebuild export`), the new one takes it in (`rebuild import`). Both are plain commands without a model, the same ones the skills `rebuild-export` and `rebuild-import` use. The old project gets only the folder `.amber/rebuild/export/`.
 
-The input ([examples/rebuild-config.json](examples/rebuild-config.json), schema `rebuild-config`):
+What should change is an optional answers file ([examples/answers-rebuild-import.example.json](examples/answers-rebuild-import.example.json), schema `answers-rebuild-import`); without it everything stays as it was:
 
 ```json
 {
-  "schema": "sdd-amber/rebuild-config",
+  "schema": "sdd-amber/answers-rebuild-import",
   "schemaVersion": 1,
-  "layers": { "design": "keep", "tech": "free", "copy": "keep", "operations": "keep", "docs": "keep", "linting": "keep" },
-  "models": { "architect": "opus", "judge": "opus", "tests": "sonnet", "implement": "sonnet", "verify": "sonnet", "review": "sonnet" },
-  "options": {
-    "source": ".",
-    "oldCode": "reference-only",
-    "target": "../club-v2",
-    "pauseAfterArchitect": true,
-    "reviewAtEnd": true,
-    "shortcuts": "keep",
-    "inboxOverride": true
-  },
-  "buildOrder": ["data", "members", "fees", "events", "api", "integrations"]
+  "change": { "language": "Node.js with TypeScript", "framework": null },
+  "models": { "architect": "opus", "implement": "sonnet" },
+  "pauseAfterArchitect": false
 }
 ```
 
-`inboxOverride: true` is needed here because the club project has open questions; without it the command stops (`sdd-amber rebuild config --check --json` shows `"result": "stop"` and why; the proposal for `layers` and `buildOrder` is in the same document).
-
 ```sh
-./rebuild-from-json.sh club rebuild-config.json --scaffold
+./rebuild-from-json.sh club club-v2 answers-rebuild-import.example.json
 ```
 
 ```text
-rebuild.md written: .amber/rebuild.md
-preconditions: ok
-target: ../club-v2
-scaffolded: /tmp/work/club-v2
+exported: .amber/rebuild/export
+imported: 41 rules to build, free layers: tech
 start: cd /tmp/work/club-v2 && claude -p "/sdd-amber:rebuild"
 ```
 
-Step by step: `sdd-amber rebuild config --from rebuild-config.json --json` prints the `rebuild-config` document (the input, `created`, `blueprintFormat`, `sourceVersion`) plus `preconditions` (`result`, `stop`, `inbox`, `rulesWithoutTest`, `reviewRules`, `shortcuts`, `proposal`) and `changed: [".amber/rebuild.md"]`; an invalid value (for example `"tech": "maybe"`) exits `1` with an error document, and nothing is written. `sdd-amber rebuild scaffold --json` then creates the target: the blueprint copy without inbox contents, runtime state and audit; every `implemented` or `shortcut` rule reset to `planned` (its former status is remembered); no code. It prints `target` (absolute), `reset` (the rule IDs), `cleared`, `files` and `start`.
+Step by step:
 
-**Start the rebuild** headless **in the target directory**, with the permissions of [headless-skills.md](headless-skills.md) and the test runner of the new project allowed:
+1. `sdd-amber -C club rebuild export --json` prints `folder`, `path` (absolute), `aspects` (what may change, with the current value), `openInbox`, `rulesWithoutTest`, `reviewRules` and `shortcuts`. With validation errors or an active run it exits `1`, `result` is `stop`, `stop` and `errors` say why, and nothing is written.
+2. `sdd-amber -C club-v2 init-blueprint --json` creates the blueprint of the new project with the folder `.amber/rebuild/import/`.
+3. The content of the export folder is copied into the import folder. `sdd-amber rebuild import --check --json` shows what was found without writing anything.
+4. `sdd-amber -C club-v2 rebuild import --answers <file> --json` takes over the blueprint, sets every built rule back to `planned` (the former status is remembered) and writes `.amber/rebuild.md`. It prints `layers`, `toBuild` (number of rules), `reset`, `defaults`, `openInbox`, `backup` and `next`. An unknown aspect, a damaged export or a project that already has rules of its own exits `1` and changes nothing. Open inbox items of the old project come along and do not stop anything.
+
+`sdd-amber -C club-v2 rebuild config --json` prints the resulting settings; [examples/rebuild-config.json](examples/rebuild-config.json) shows the format (schema `rebuild-config`). To change them, edit `.amber/rebuild.md` before the start.
+
+Afterwards `status --json` in the new project has the next action `run-rebuild` (or `run-resolve` when open inbox items came along).
+
+**Start the rebuild** headless **in the new project**, with the permissions of [headless-skills.md](headless-skills.md) and the test runner of the new project allowed:
 
 ```sh
 cd /tmp/work/club-v2
@@ -345,6 +341,6 @@ ALARM blocked: area:fees: 3 attempts failed in green
 `--now <ISO 8601>` fixes the clock (the examples use it so that they are repeatable); the default is the current time. The estimate is shown as the plugin writes it — `confidence` says how much to trust it, it is never a promise. For a live check instead of the file, `sdd-amber implement status --json` / `rebuild status --json` print the same document with `"stalled": true|false` already computed. A real rebuild that was started and then paused gives (script run against the target of recipe 6):
 
 ```text
-rebuild paused 0% phase=setup area=- steps 0/25 rules 0/41 estimate none
+rebuild paused 4% phase=setup area=- steps 1/25 rules 0/41 estimate none
 ALARM paused: paused by the user
 ```

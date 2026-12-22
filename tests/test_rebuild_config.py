@@ -1,9 +1,10 @@
-"""``rebuild.md``, ``rebuild config [--from|--check]`` and ``rebuild scaffold`` (section 5.9)."""
+"""``rebuild.md``, ``rebuild config``, ``rebuild export`` and ``rebuild import``."""
 import json
+import shutil
 import unittest
 
-from helpers import read, rule, write
-from rebuild_fixture import DASH, RebuildBase, config_json
+from helpers import ROOT, decision_text, read, rule, write
+from rebuild_fixture import DASH, RebuildBase
 
 from sdd_amber.blueprint.model import Blueprint
 from sdd_amber.machine import validator
@@ -54,7 +55,7 @@ class GrammarTests(unittest.TestCase):
         self.assertEqual(validator.validate_named(data, "rebuild-config"), [])
 
     def test_round_trip(self):
-        """[rebuild-config-12] [rebuild-config-13] Rendering and parsing again gives the same document."""
+        """[rebuild-config-12] [rebuild-config-42] Rendering and parsing again gives the same document."""
         data = model.parse_text(SAMPLE)
         text = model.render_text(data)
         self.assertEqual(model.parse_text(text), data)
@@ -85,215 +86,370 @@ class GrammarTests(unittest.TestCase):
         self.assert_problem(SAMPLE.replace("Created: 2026-12-21   Blueprint format: 1   Source version: 1.4.0\n", ""),
                             "Created:")
 
-    def test_json_checks(self):
-        """[rebuild-config-13] The JSON form is checked against the schema and for unknown keys; layers/<id> keys
-        are accepted."""
-        data = config_json("../t")
-        data["options"]["source"] = "/src"
-        self.assertEqual(model.from_json(json.loads(json.dumps(data)))["layers"]["tech"], "keep")
-        data2 = json.loads(json.dumps(data))
-        data2["layers"] = {"layers/tech": "free"}
-        self.assertEqual(model.from_json(data2)["layers"], {"tech": "free"})
-        for mutate in (lambda d: d.update(extra=1), lambda d: d["options"].update(color="red"),
-                       lambda d: d["models"].update(architect="gpt"), lambda d: d.update(buildOrder=[]),
-                       lambda d: d["options"].pop("target")):
-            broken = json.loads(json.dumps(data))
-            mutate(broken)
-            with self.assertRaises(model.ConfigError):
-                model.from_json(broken)
+
+def tree(folder):
+    return {p.relative_to(folder).as_posix(): p.read_bytes() for p in folder.rglob("*")
+            if p.is_file() and ".state" not in p.parts and p.name not in ("status.json", "progress.json")}
 
 
-class ConfigCommandTests(RebuildBase):
-    def test_from_writes_and_json_prints(self):
-        """[rebuild-config-13] `rebuild config --from` writes rebuild.md; `rebuild config --json` prints it."""
-        self.make_source()
-        code, doc, err = self.write_config_from(config_json(self.target))
-        self.assertEqual(code, 0, (doc, err))
-        self.assertEqual(doc["changed"], [".amber/rebuild.md"])
-        text = read(self.root / ".amber" / "rebuild.md")
-        self.assertTrue(text.startswith("# Rebuild configuration\nCreated: "))
-        self.assertIn("Source version: 0.0.0", text)
-        code, printed, _ = self.cli_json(self.root, "rebuild", "config")
-        self.assertEqual(code, 0)
-        self.assertEqual(validator.validate_named(printed, "rebuild-config"), [])
-        self.assertEqual(printed["buildOrder"], ["fees", "members"])
-        self.assertEqual(printed["models"]["implement"], "inherit")
-        self.assertEqual(validator.validate_named(doc["preconditions"], "rebuild-preconditions"), [])
+class ExportTests(RebuildBase):
+    def folder(self):
+        return self.root / ".amber" / "rebuild" / "export"
 
-    def test_from_refuses_invalid_documents(self):
-        """[rebuild-config-12] [rebuild-config-13] Unknown keys and unknown areas or layers refuse the document."""
-        self.make_source()
-        data = config_json(self.target)
-        data["options"]["speed"] = "fast"
-        code, doc, _ = self.write_config_from(data)
-        self.assertEqual((code, doc["error"]["code"]), (1, "rebuild-config-invalid"))
-        data = config_json(self.target, order=("fees", "unknown"))
-        code, doc, _ = self.write_config_from(data)
-        self.assertEqual(code, 1)
-        self.assertIn("unknown area unknown", doc["error"]["message"])
-        data = config_json(self.target)
-        del data["layers"]["design"]
-        code, doc, _ = self.write_config_from(data)
-        self.assertIn("design has no keep/free choice", doc["error"]["message"])
-        self.assertFalse((self.root / ".amber" / "rebuild.md").exists())
-        code, doc, _ = self.cli_json(self.root, "rebuild", "config")
-        self.assertEqual((code, doc["error"]["code"]), (2, "rebuild-config-missing"))
+    def manifest(self):
+        return json.loads(read(self.folder() / "manifest.json"))
 
-    def test_validation_errors_stop(self):
-        """[rebuild-config-1] Validation errors stop before anything is written."""
-        self.make_source()
-        self.set_spec("fees", rules=[rule("fees-1", "x", decision="D09999")])
-        code, doc, _ = self.write_config_from(config_json(self.target))
-        self.assertEqual((code, doc["result"]), (1, "stop"))
-        self.assertIn("validation", doc["stop"])
-        self.assertFalse((self.root / ".amber" / "rebuild.md").exists())
-
-    def test_inbox_stops_unless_override(self):
-        """[rebuild-config-2] [rebuild-config-3] A non-empty inbox stops and recommends resolve; the override
-        writes `inbox-override: yes`."""
-        self.make_source()
-        write(self.root / ".amber" / "inbox" / "note.md", "A wish.\n")
-        code, doc, _ = self.write_config_from(config_json(self.target))
-        self.assertEqual(code, 1)
-        self.assertIn("/sdd-amber:resolve", doc["stop"])
-        self.assertEqual(doc["inbox"]["items"], [".amber/inbox/note.md"])
-        code, doc, _ = self.write_config_from(config_json(self.target, override=True))
-        self.assertEqual(code, 0, doc)
-        self.assertIn("inbox-override:        yes", read(self.root / ".amber" / "rebuild.md"))
-
-    def test_check_reports_information_and_proposals(self):
-        """[rebuild-config-4] [rebuild-config-6] [rebuild-config-9] `--check` lists rules without a test, review
-        rules, shortcuts, and proposes a build order without 'Not applicable' areas, data first, api last."""
-        self.make_source()
-        write(self.root / ".amber" / "behavior" / "integrations" / "spec.md",
-              read(self.root / ".amber" / "behavior" / "integrations" / "spec.md").replace(
-                  "## Purpose\n", "## Purpose\nNot applicable.\n", 1).replace(
-                  "Everything external the software uses", "Old text", 1))
-        code, doc, _ = self.cli_json(self.root, "rebuild", "config", "--check")
-        self.assertEqual(code, 0, doc)
-        self.assertEqual(validator.validate_named(doc, "rebuild-preconditions"), [])
-        self.assertIn("fees-1", doc["rulesWithoutTest"])
-        self.assertEqual(sorted(doc["reviewRules"]), ["members-2", "tech-1"])
-        self.assertEqual(doc["shortcuts"], {"rules": ["fees-2"], "decisions": ["D00001"]})
-        order = doc["proposal"]["buildOrder"]
-        self.assertEqual(order[0], "data")
-        self.assertEqual(order[-1], "api")
-        self.assertNotIn("integrations", order)
-        self.assertIn("cannot be verified mechanically", doc["note"])
-
-
-class ScaffoldTests(RebuildBase):
-    def test_target_checks(self):
-        """[rebuild-config-11] The target must not exist or be empty and must not contain the source."""
-        self.make_source()
-        write(self.target / "file.txt", "x")
-        self.write_config_from(config_json(self.target))
-        code, doc, _ = self.cli_json(self.root, "rebuild", "scaffold")
-        self.assertEqual((code, doc["error"]["code"]), (1, "rebuild-target"))
-        self.assertIn("not empty", doc["error"]["message"])
-        self.write_config_from(config_json(self.tmp))
-        code, doc, _ = self.cli_json(self.root, "rebuild", "scaffold")
-        self.assertIn("contains the source project", doc["error"]["message"])
-        self.write_config_from(config_json(self.root))
-        code, doc, _ = self.cli_json(self.root, "rebuild", "scaffold")
-        self.assertEqual(code, 1)
-        empty = self.tmp / "empty"
-        empty.mkdir()
-        self.write_config_from(config_json(empty))
-        code, doc, _ = self.cli_json(self.root, "rebuild", "scaffold")
-        self.assertEqual(code, 0, doc)
-
-    def test_copied_content(self):
-        """[rebuild-config-14] [rebuild-config-15] [rebuild-config-18] .amber/ without inbox content, .state or
-        runtime files, a fresh requests.md, audit and CHANGELOG copied, reference blocks, no code/tests/docs."""
+    def test_export_holds_everything_the_new_project_needs(self):
+        """[rebuild-config-20] [rebuild-config-21] One folder with blueprint, audit, attachments, changelog, open inbox
+        items, manifest and start page; no code, tests, docs, local state or files of an earlier rebuild."""
         from sdd_amber.audit import events
         self.make_source()
         events.create_event(Blueprint(self.root), "baseline", "Baseline", source="extract", rules=["fees-1"])
-        self.write_config_from(config_json(self.target))
-        write(self.root / ".amber" / "inbox" / "note.md", "A wish.\n")
-        write(self.root / ".amber" / "inbox" / "requests.md", "# Requests\n\nPlease add X.\n")
-        for name in ("rebuild-progress.md", ".lock-tests", "rebuild-verdicts.json", "progress.json"):
-            write(self.root / ".amber" / name, "old\n")
-        write(self.root / ".amber" / ".state" / "trust.json", "{}")
+        amber = self.root / ".amber"
+        write(amber / "behavior" / "fees" / "attachments" / "bank.md", "format\n")
+        write(amber / "inbox" / "note.md", "A wish.\n")
+        write(amber / "inbox" / "archive" / "old.md", "old\n")
+        write(amber / ".state" / "trust.json", "{}")
+        for name in ("rebuild-progress.md", ".lock-tests", "rebuild-verdicts.json", "progress.json", "rebuild.md"):
+            write(amber / name, "old\n")
+        write(amber / "rebuild" / "import" / "left-over.md", "x\n")
         write(self.root / "CHANGELOG.md", "# Changelog\n")
         for name in ("src/app.py", "tests/test_app.py", "docs/guide.md"):
             write(self.root / name, "x\n")
-        code, doc, _ = self.cli_json(self.root, "rebuild", "scaffold")
-        self.assertEqual(code, 0, doc)
-        amber = self.target / ".amber"
-        self.assertEqual(sorted(p.name for p in (amber / "inbox").iterdir()), ["requests.md"])
-        from sdd_amber import PLUGIN_ROOT
-        self.assertEqual(read(amber / "inbox" / "requests.md"),
-                         read(PLUGIN_ROOT / "templates" / "blueprint" / "inbox" / "requests.md"))
-        for name in (".state", "rebuild-progress.md", ".lock-tests", "rebuild-verdicts.json", "progress.json"):
-            self.assertFalse((amber / name).exists(), name)
-        self.assertTrue((amber / "rebuild.md").is_file())
-        self.assertTrue(list((amber / "audit").glob("E00001-baseline-*.md")))
-        self.assertEqual(read(self.target / "CHANGELOG.md"), "# Changelog\n")
-        self.assertIn("sdd-amber", read(self.target / "CLAUDE.md"))
-        self.assertIn("sdd-amber", read(self.target / "AGENTS.md"))
-        for name in ("src", "tests", "docs"):
-            self.assertFalse((self.target / name).exists(), name)
+        doc = self.export()
+        self.assertEqual(sorted(p.name for p in self.folder().iterdir()),
+                         ["CHANGELOG.md", "START-HERE.md", "blueprint", "inbox", "manifest.json"])
+        files = tree(self.folder())
+        self.assertIn("blueprint/behavior/fees/attachments/bank.md", files)
+        self.assertTrue([n for n in files if n.startswith("blueprint/audit/E00001-baseline")])
+        self.assertTrue([n for n in files if n.startswith("blueprint/behavior/fees/decisions/D00001")])
+        self.assertIn("inbox/note.md", files)
+        for bad in (".state", "rebuild-progress.md", ".lock-tests", "rebuild-verdicts.json", "rebuild.md", "archive",
+                    "left-over.md", "app.py", "test_app.py", "guide.md", "blueprint/inbox"):
+            self.assertFalse([n for n in files if bad in n], bad)
+        start = read(self.folder() / "START-HERE.md")
+        for part in ("/sdd-amber:init", ".amber/rebuild/import/", "/sdd-amber:rebuild-import", "/sdd-amber:rebuild"):
+            self.assertIn(part, start)
+        self.assertEqual(validator.validate_named(self.manifest(), "rebuild-export"), [])
+        self.assertEqual(validator.validate_named(doc, "command-result"), [])
+        self.assertIn("export/", read(amber / "rebuild" / ".gitignore"))
 
-    def test_status_reset_and_seed(self):
-        """[rebuild-config-16] Implemented and shortcut rules become planned with Since —; the originals are in the
-        seed rebuild-state.json, which is not a run yet."""
+    def test_validation_errors_and_active_runs_stop(self):
+        """[rebuild-config-22] A stale index is repaired; validation errors or an active run list the reasons, write
+        nothing and keep the earlier export."""
+        self.make_source()
+        index = self.root / ".amber" / "behavior" / "fees" / "decisions" / "index.md"
+        write(index, "# stale\n")
+        self.export()
+        self.assertIn("D00001", read(index))
+        before = tree(self.folder())
+        path = next((self.root / ".amber" / "behavior" / "fees" / "decisions").glob("D00001-*.md"))
+        good = read(path)
+        write(path, "F" + good)
+        doc = self.export(expect=1)
+        self.assertEqual(doc["result"], "stop")
+        self.assertTrue(doc["errors"][0]["path"].endswith(path.name))
+        self.assertEqual(tree(self.folder()), before)
+        write(path, good)
+        write(self.root / ".amber" / ".state" / "implement-state.json", json.dumps({
+            "schema": "sdd-amber/implement-state", "schemaVersion": 1, "kind": "implement", "state": "running",
+            "step": "green", "steps": []}))
+        doc = self.export(expect=1)
+        self.assertIn("implement", doc["stop"])
+        self.assertEqual(tree(self.folder()), before)
+
+    def test_skill_repairs_formal_defects(self):
+        """[rebuild-config-23] The export skill repairs format damage without asking and names every repair."""
+        text = read(ROOT / "skills" / "rebuild-export" / "SKILL.md")
+        self.assertIn("without asking", text)
+        self.assertIn("stray character", text)
+        self.assertIn("Name every repair", text)
+
+    def test_open_inbox_and_information(self):
+        """[rebuild-config-24] [rebuild-config-27] Open inbox items do not stop the export; rules without a test,
+        review rules and shortcuts are reported."""
+        self.make_source()
+        write(self.root / ".amber" / "inbox" / "note.md", "A wish.\n")
+        write(self.root / ".amber" / "inbox" / "requests.md", "# Requests\n\nPlease add X.\n")
+        doc = self.export()
+        self.assertEqual(doc["openInbox"], ["note.md", "requests.md"])
+        self.assertIn("fees-1", doc["rulesWithoutTest"])
+        self.assertEqual(sorted(doc["reviewRules"]), ["members-2", "tech-1"])
+        self.assertEqual(doc["shortcuts"], {"rules": ["fees-2"], "decisions": ["D00001"]})
+
+    def test_repeated_export_replaces_the_old_one(self):
+        """[rebuild-config-25] A second export contains nothing of the first."""
+        self.make_source()
+        write(self.root / ".amber" / "inbox" / "note.md", "A wish.\n")
+        self.export()
+        write(self.folder() / "junk.md", "x")
+        (self.root / ".amber" / "inbox" / "note.md").unlink()
+        self.export()
+        files = tree(self.folder())
+        self.assertNotIn("junk.md", files)
+        self.assertNotIn("inbox/note.md", files)
+        self.assertEqual([p.name for p in (self.root / ".amber" / "rebuild").iterdir() if "tmp" in p.name], [])
+
+    def test_detected_aspects(self):
+        """[rebuild-config-26] Language, framework and every other layer with content, with the current value."""
+        self.make_source()
+        write(self.root / "package.json", json.dumps({"dependencies": {"express": "4", "typescript": "5"}}))
+        self.set_spec("copy", rules=[rule("copy-1", "Texts are in German.", status="implemented", since="1.0.0")])
+        self.export()
+        aspects = {a["id"]: a for a in self.manifest()["aspects"]}
+        self.assertEqual(sorted(aspects), ["copy", "framework", "language", "tech"])
+        self.assertIn("typescript", aspects["language"]["current"])
+        self.assertEqual(aspects["framework"]["current"], "Express")
+        self.assertEqual(aspects["copy"]["rules"], [{"id": "copy-1", "text": "Texts are in German."}])
+        self.assertEqual((aspects["language"]["layer"], aspects["copy"]["layer"]), ("tech", "copy"))
+
+    def test_framework_of_other_ecosystems(self):
+        """[rebuild-config-26] Frameworks are recognised from go.mod and Python files; unknown stays empty."""
+        from sdd_amber.rebuild_config import aspects
+        self.assertEqual(aspects.frameworks(self.root), [])
+        write(self.root / "go.mod", "module x\n\nrequire github.com/gorilla/websocket v1.5.0\n")
+        self.assertEqual(aspects.frameworks(self.root), ["Gorilla WebSocket"])
+        write(self.root / "requirements.txt", "Django==5\nflask-login\n")
+        self.assertEqual(aspects.frameworks(self.root), ["Gorilla WebSocket", "Django"])
+
+    def test_build_order(self):
+        """[rebuild-config-37] data first, api and integrations last, 'Not applicable' areas without rules left out."""
+        self.make_source()
+        path = self.root / ".amber" / "behavior" / "integrations" / "spec.md"
+        write(path, read(path).replace("## Purpose\n", "## Purpose\nNot applicable.\n", 1))
+        self.export()
+        order = self.manifest()["buildOrder"]
+        self.assertEqual((order[0], order[-1]), ("data", "api"))
+        self.assertNotIn("integrations", order)
+
+
+class ImportTests(RebuildBase):
+    def config_of(self):
+        return model.read(self.target)
+
+    def test_import_as_it_was(self):
+        """[rebuild-config-28] [rebuild-config-36] [rebuild-config-42] [rebuild-config-F4] Copying the export's content
+        is enough; without a change every layer is kept and the defaults are used and shown."""
+        self.make_source()
+        self.transfer()
+        moved = self.tmp / "gone"
+        shutil.move(str(self.root), str(moved))     # the new project needs no access to the old one
+        doc = self.import_()
+        self.assertEqual(validator.validate_named(doc, "command-result"), [])
+        config = self.config_of()
+        self.assertEqual(set(config["layers"].values()), {"keep"})
+        options = config["options"]
+        self.assertEqual((options["oldCode"], options["shortcuts"], options["reviewAtEnd"],
+                          options["pauseAfterArchitect"]), ("none", "keep", True, False))
+        self.assertEqual(config["models"]["architect"], self.tconfig()["models"]["architect"])
+        self.assertEqual(config["buildOrder"][0], "data")
+        self.assertEqual(doc["defaults"]["oldCode"], "none")
+        code, printed, _ = self.cli_json(self.target, "rebuild", "config")
+        self.assertEqual((code, printed), (0, config))
+        code, status, _ = self.cli_json(self.target, "validate")
+        self.assertEqual(status["errors"], [])
+        self.assertEqual(self.next()["status"], "running")
+
+    def test_folder_inside_the_import_folder(self):
+        """[rebuild-config-28] The export folder itself may be dropped into the import folder; two exports are refused."""
+        self.make_source()
+        self.export()
+        self.new_project()
+        self.copy_export("export")
+        self.assertEqual(self.import_("--check")["export"]["name"], self.root.name)
+        self.copy_export("second")
+        doc = self.import_("--check", expect=1)
+        self.assertEqual(doc["error"]["code"], "import-ambiguous")
+
+    def test_empty_import_folder_says_what_to_do(self):
+        """[rebuild-config-28] Without an export nothing changes and the message says what to copy where."""
+        self.new_project()
+        before = tree(self.target)
+        doc = self.import_(expect=1)
+        self.assertEqual(doc["error"]["code"], "import-empty")
+        for part in ("/sdd-amber:rebuild-export", ".amber/rebuild/export", ".amber/rebuild/import"):
+            self.assertIn(part, doc["error"]["message"])
+        self.assertEqual(tree(self.target), before)
+
+    def test_skill_asks_once(self):
+        """[rebuild-config-29] The import skill has one question, takes wishes per aspect and asks nothing afterwards."""
+        text = read(ROOT / "skills" / "rebuild-import" / "SKILL.md")
+        for part in ("Everything as it was", "Choose what changes", "ask nothing more"):
+            self.assertIn(part, text)
+
+    def test_change_of_language_frees_technology(self):
+        """[rebuild-config-30] [rebuild-config-31] [rebuild-config-35] [rebuild-config-36] A changed language frees the
+        technology layer, clears its settings, records the wish and what stays, and pauses after the architecture."""
+        self.make_source()
+        config = self.config()
+        config.update({"areaPaths": {"fees": ["src/**"]}, "testPaths": ["tests/**"], "testCommand": ["pytest"],
+                       "lintOnEdit": True, "goldenCommand": ["x", "{case}", "{actual}"]})
+        self.save_config(config)
+        write(self.root / "package.json", json.dumps({"dependencies": {"express": "4"}}))
+        self.transfer()
+        doc = self.import_("--change", "language=Rust = fast")
+        layers = self.config_of()["layers"]
+        self.assertEqual((layers["tech"], layers["design"]), ("free", "keep"))
+        self.assertTrue(self.config_of()["options"]["pauseAfterArchitect"])
+        target = self.tconfig()
+        self.assertEqual((target["areaPaths"], target["testPaths"], target["testCommand"], target["lintOnEdit"],
+                          target["goldenCommand"], target["testReport"]), ({}, [], None, False, None, None))
+        self.assertIn("testCommand", doc["cleared"])
+        choices = read(self.target / ".amber" / "rebuild" / "import" / "choices.md")
+        self.assertRegex(choices, r"Change: Programming language .*Rust = fast")
+        self.assertRegex(choices, r"Keep: Framework .*Express")
+
+    def test_unknown_aspect_changes_nothing(self):
+        """[rebuild-config-33] A wrong choice is refused before anything changes."""
+        self.make_source()
+        self.transfer()
+        before = tree(self.target)
+        doc = self.import_("--change", "colour=red", expect=1)
+        self.assertIn("language", doc["error"]["message"])
+        self.assertEqual(tree(self.target), before)
+
+    def test_damaged_export_changes_nothing(self):
+        """[rebuild-config-33] An export that does not validate leaves the project as it was."""
+        self.make_source()
+        self.transfer()
+        path = next((self.target / ".amber" / "rebuild" / "import" / "blueprint" / "behavior" / "fees" /
+                     "decisions").glob("D00001-*.md"))
+        write(path, "F" + read(path))
+        before = tree(self.target)
+        doc = self.import_(expect=1)
+        self.assertEqual(doc["error"]["code"], "import-invalid")
+        self.assertIn("D00001", doc["error"]["message"])
+        self.assertEqual(tree(self.target), before)
+
+    def test_existing_work_is_protected(self):
+        """[rebuild-config-32] A project with its own rules is replaced only on request, after a backup."""
+        self.make_source()
+        self.transfer()
+        path = self.target / ".amber" / "behavior" / "data" / "decisions" / "D00001-own.md"
+        write(path, decision_text("D00001", title="Own work"))
+        before = tree(self.target)
+        self.assertFalse(self.import_("--check")["project"]["empty"])
+        doc = self.import_(expect=1)
+        self.assertEqual(doc["error"]["code"], "import-project-not-empty")
+        self.assertEqual(tree(self.target), before)
+        doc = self.import_("--replace")
+        self.assertIn("Own work", read(self.target / doc["backup"] / "behavior" / "data" / "decisions" / path.name))
+        self.assertFalse(path.exists())
+        self.assertIn("fees-1", Blueprint(self.target).entry_map())
+        self.assertEqual(len([p for p in (self.target / ".amber" / "inbox").glob("*.md")]), 1)
+
+    def test_inbox_items_are_merged(self):
+        """[rebuild-config-24] Exported items land in the inbox; files of the new project are never overwritten."""
+        self.make_source()
+        write(self.root / ".amber" / "inbox" / "note.md", "Old wish.\n")
+        write(self.root / ".amber" / "inbox" / "requests.md", "# Requests\n\nPlease add X.\n")
+        self.transfer()
+        write(self.target / ".amber" / "inbox" / "note.md", "New wish.\n")
+        write(self.target / ".amber" / "inbox" / "requests.md", "# Requests\n\nUse Node.\n")
+        doc = self.import_()
+        inbox = self.target / ".amber" / "inbox"
+        self.assertEqual(read(inbox / "note.md"), "New wish.\n")
+        self.assertEqual(read(inbox / "imported-note.md"), "Old wish.\n")
+        self.assertIn("Use Node.", read(inbox / "requests.md"))
+        self.assertIn("Please add X.", read(inbox / "imported-requests.md"))
+        self.assertEqual(doc["openInbox"], [".amber/inbox/imported-note.md", ".amber/inbox/imported-requests.md"])
+        self.assertTrue(self.config_of()["options"]["inboxOverride"])
+
+    def test_statuses_are_reset_and_remembered(self):
+        """[rebuild-config-34] Implemented and shortcut rules become planned with Since reset; the originals are kept
+        in the seed state, which is not a run yet."""
         self.make_target()
-        bp = Blueprint(self.target)
-        entries = bp.entry_map()
+        entries = Blueprint(self.target).entry_map()
         for rule_id in ("fees-1", "fees-2", "fees-F1", "members-1", "members-2", "tech-1"):
             self.assertEqual((entries[rule_id].status, entries[rule_id].since), ("planned", DASH), rule_id)
         seed = json.loads(read(self.target / ".amber" / "rebuild-state.json"))
         self.assertNotIn("state", seed)
         self.assertEqual(seed["originalStatus"]["fees-2"], {"status": "shortcut", "since": "1.1.0"})
         self.assertEqual(seed["originalStatus"]["fees-1"], {"status": "implemented", "since": "1.0.0"})
-        source = Blueprint(self.root).entry_map()
-        self.assertEqual(source["fees-1"].status, "implemented")
         code, doc, _ = self.cli_json(self.target, "status")
         self.assertEqual(doc["runs"], [])
         code, doc, _ = self.cli_json(self.target, "lock-tests", "on")
         code, doc, _ = self.cli_json(self.target, "lock-tests", "off")
         self.assertEqual(code, 0, doc)
-        code, doc, _ = self.cli_json(self.target, "validate")
-        self.assertEqual(doc["errors"], [])
 
-    def test_tech_free_clears_settings(self):
-        """[rebuild-config-17] With the technology layer free the technology settings are cleared."""
+    def test_old_code_only_on_request_and_when_reachable(self):
+        """[rebuild-config-38] Old code is reference-only on request; an unreachable source is refused."""
         self.make_source()
-        config = self.config()
-        config.update({"areaPaths": {"fees": ["src/**"]}, "testPaths": ["tests/**"], "testCommand": ["pytest"],
-                       "lintOnEdit": True, "goldenCommand": ["x", "{case}", "{actual}"]})
-        self.save_config(config)
-        self.write_config_from(config_json(self.target, tech="free"))
-        code, doc, _ = self.cli_json(self.root, "rebuild", "scaffold")
-        self.assertEqual(code, 0, doc)
-        target = json.loads(read(self.target / ".amber" / "amber.json"))
-        self.assertEqual((target["areaPaths"], target["testPaths"], target["testCommand"], target["lintOnEdit"],
-                          target["goldenCommand"], target["testReport"]), ({}, [], None, False, None, None))
-        self.assertIn("lintOnEdit", doc["cleared"])
+        self.transfer()
+        doc = self.import_(answers={"oldCode": "reference-only"})
+        self.assertEqual(self.config_of()["options"]["oldCode"], "reference-only")
+        self.assertTrue([line for line in doc["next"] if "--add-dir" in line])
+        shutil.move(str(self.root), str(self.tmp / "gone"))
+        doc = self.import_("--replace", answers={"oldCode": "reference-only"}, expect=1)
+        self.assertEqual(doc["error"]["code"], "import-old-code")
 
-    def test_tech_keep_keeps_settings_and_start_instructions(self):
-        """[rebuild-config-17] [rebuild-config-19] A kept technology layer keeps the settings; the output tells
-        exactly how to start the rebuild."""
+    def test_refused_in_the_source_and_during_a_rebuild(self):
+        """[rebuild-config-39] No import in the source project itself nor over a rebuild that is not archived."""
         self.make_source()
-        config = self.config()
-        config["testCommand"] = ["pytest"]
-        self.save_config(config)
-        self.write_config_from(config_json(self.target))
-        code, doc, _ = self.cli_json(self.root, "rebuild", "scaffold")
-        self.assertEqual(json.loads(read(self.target / ".amber" / "amber.json"))["testCommand"], ["pytest"])
-        self.assertEqual(len(doc["start"]), 4)
-        self.assertIn("--add-dir", doc["start"][1])
-        self.assertIn("/sdd-amber:rebuild", doc["start"][3])
-        self.assertIn("permission mode", doc["start"][2])
-        self.assertEqual(doc["cleared"], [])
+        self.export()
+        shutil.copytree(str(self.root / ".amber" / "rebuild" / "export"),
+                        str(self.root / ".amber" / "rebuild" / "import"), dirs_exist_ok=True)
+        code, doc, _ = self.cli_json(self.root, "rebuild", "import", "--replace")
+        self.assertEqual((code, doc["error"]["code"]), (1, "import-same-project"))
+        self.new_project()
+        self.copy_export()
+        self.import_()
+        self.next()
+        doc = self.import_("--replace", expect=1)
+        self.assertEqual(doc["error"]["code"], "import-run-exists")
 
-    def test_start_without_old_code(self):
-        """[rebuild-config-8] [rebuild-config-19] With old code 'none' no --add-dir is suggested."""
+    def test_format_versions(self):
+        """[rebuild-config-40] An older export is migrated during the import, a newer one is refused."""
+        from sdd_amber.migrate import steps
+        self.addCleanup(steps.unregister_step, 1)
         self.make_source()
-        self.write_config_from(config_json(self.target, old_code="none"))
-        code, doc, _ = self.cli_json(self.root, "rebuild", "scaffold")
-        self.assertNotIn("--add-dir", doc["start"][1])
+        self.transfer()
+        path = self.target / ".amber" / "rebuild" / "import" / "blueprint" / "amber.json"
+        data = json.loads(read(path))
+        write(path, json.dumps(dict(data, formatVersion=99)))
+        doc = self.import_(expect=1)
+        self.assertEqual(doc["error"]["code"], "import-too-new")
+        self.assertIn("update the plugin", doc["error"]["message"])
+        write(path, json.dumps(dict(data, formatVersion=0)))
+        steps.register_step(1, lambda ctx: ctx.write(".amber/behavior/marker.md", "x\n", "marker"))
+        self.import_()
+        self.assertEqual(self.tconfig()["formatVersion"], 1)
+        self.assertTrue((self.target / ".amber" / "behavior" / "marker.md").is_file())
+
+    def test_end_message_and_next_action(self):
+        """[rebuild-config-41] [api-68] [api-69] [status-32] The end names the import folder, requests.md and the rebuild; the status'
+        next action starts the rebuild."""
+        self.make_source()
+        self.transfer()
+        text = " ".join(self.import_()["next"])
+        for part in (".amber/rebuild/import/", ".amber/inbox/requests.md", "/sdd-amber:rebuild"):
+            self.assertIn(part, text)
+        code, doc, _ = self.cli_json(self.target, "status")
+        self.assertEqual((doc["nextAction"]["what"], doc["nextAction"]["command"]), ("run-rebuild", "/sdd-amber:rebuild"))
+        self.next()
+        code, doc, _ = self.cli_json(self.target, "status")
+        self.assertIn("Resume", doc["nextAction"]["hint"])
+
+    def test_check_document(self):
+        """[rebuild-config-26] [rebuild-config-28] `--check` shows export, aspects, project and material; writes nothing."""
+        self.make_source()
+        self.transfer()
+        write(self.target / ".amber" / "rebuild" / "import" / "extra.md", "x\n")
+        before = tree(self.target)
+        doc = self.import_("--check")
+        self.assertEqual(validator.validate_named(doc, "rebuild-import-check"), [])
+        self.assertEqual(doc["material"], [".amber/rebuild/import/extra.md"])
+        self.assertTrue(doc["project"]["empty"])
+        self.assertEqual([a["id"] for a in doc["aspects"]], ["language", "framework", "tech"])
+        self.assertEqual(tree(self.target), before)
+
+    def test_skills(self):
+        """[rebuild-config-F3] Both skills exist, are started by the user only, and rebuild-config is gone."""
+        for name in ("rebuild-export", "rebuild-import"):
+            text = read(ROOT / "skills" / name / "SKILL.md")
+            self.assertIn("name: %s\n" % name, text)
+            self.assertIn("disable-model-invocation: true", text)
+        self.assertFalse((ROOT / "skills" / "rebuild-config").exists())
 
 
 if __name__ == "__main__":

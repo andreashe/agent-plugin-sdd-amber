@@ -1,13 +1,14 @@
 """A fake project for the rebuild and run-engine tests.
 
 The source project has the areas ``fees`` and ``members`` (implemented and shortcut rules, a fixed requirement and
-a review rule) and a ``tech`` rule. ``rebuild config --from`` and ``rebuild scaffold`` create the target, in which
-the tests play the agents: the "architect" sets the test settings, the "skeleton" writes ``runner.py`` (a Python
+a review rule) and a ``tech`` rule. ``rebuild export``, a copy of the folder and ``rebuild import`` prepare the target,
+in which the tests play the agents: the "architect" sets the test settings, the "skeleton" writes ``runner.py`` (a Python
 test command that writes a JUnit report from ``fake/results.json``), the "test writer" writes tagged test files and
 the "implementer" makes their cases pass.
 """
 import json
 import os
+import shutil
 import sys
 
 from helpers import ProjectTestCase, read, rule, run_cli, write
@@ -89,17 +90,45 @@ class RebuildBase(ProjectTestCase):
         code, out, err = run_cli(list(args) + ["--json"], cwd)
         return code, (json.loads(out) if out.strip() else None), err
 
-    def write_config_from(self, data):
-        data = json.loads(json.dumps(data).replace("SOURCE", str(self.root).replace("\\", "/")))
-        path = write(self.tmp / "config.json", json.dumps(data))
-        return self.cli_json(self.root, "rebuild", "config", "--from", str(path))
+    def export(self, expect=0):
+        code, doc, err = self.cli_json(self.root, "rebuild", "export")
+        self.assertEqual(code, expect, (doc, err))
+        return doc
 
-    def make_target(self, **options):
-        self.make_source()
-        code, doc, err = self.write_config_from(config_json(self.target, **options))
+    def new_project(self):
+        """The new project as the user makes it: an empty folder and ``init``."""
+        self.target.mkdir(exist_ok=True)
+        code, doc, err = self.cli_json(self.target, "init-blueprint")
         self.assertEqual(code, 0, (doc, err))
-        code, doc, err = self.cli_json(self.root, "rebuild", "scaffold")
-        self.assertEqual(code, 0, (doc, err))
+        return self.target
+
+    def copy_export(self, into=""):
+        """The one copy the user makes: the content of the export folder into the import folder."""
+        shutil.copytree(str(self.root / ".amber" / "rebuild" / "export"),
+                        str(self.target / ".amber" / "rebuild" / "import" / into), dirs_exist_ok=True)
+
+    def import_(self, *args, answers=None, expect=0):
+        args = list(args)
+        if answers is not None:
+            document = dict({"schema": "sdd-amber/answers-rebuild-import", "schemaVersion": 1}, **answers)
+            args += ["--answers", str(write(self.tmp / "answers.json", json.dumps(document)))]
+        code, doc, err = self.cli_json(self.target, "rebuild", "import", *args)
+        if expect is not None:
+            self.assertEqual(code, expect, (doc, err))
+        return doc
+
+    def transfer(self):
+        self.export()
+        self.new_project()
+        self.copy_export()
+
+    def make_target(self, tech="keep", pause=False, review=False, old_code="reference-only", source=True):
+        if source:
+            self.make_source()
+        self.transfer()
+        self.import_(answers={"change": {"tech": None} if tech == "free" else {}, "oldCode": old_code,
+                              "models": dict(config_json("t")["models"]), "pauseAfterArchitect": pause,
+                              "reviewAtEnd": review, "buildOrder": ["fees", "members"]})
         return self.target
 
     # -- the run ---------------------------------------------------------------------------------------------------

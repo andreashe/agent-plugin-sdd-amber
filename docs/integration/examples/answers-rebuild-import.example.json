@@ -1,0 +1,7 @@
+{
+  "schema": "sdd-amber/answers-rebuild-import",
+  "schemaVersion": 1,
+  "change": { "language": "Node.js with TypeScript", "framework": null },
+  "models": { "architect": "opus", "implement": "sonnet" },
+  "pauseAfterArchitect": false
+}

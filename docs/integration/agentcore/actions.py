@@ -16,11 +16,12 @@ from types import SimpleNamespace
 import contract
 
 log = logging.getLogger("sdd-amber")
-SKILLS = ("resolve", "implement", "review", "release", "extract", "rebuild-config", "rebuild")
+SKILLS = ("resolve", "implement", "review", "release", "extract", "rebuild-export", "rebuild-import",
+          "rebuild")
 LONG = ("implement", "rebuild", "extract")                      # background runs, registered busy
-WITH_ANSWERS = ("resolve", "release", "extract", "rebuild-config")   # skills that have an --answers schema
+WITH_ANSWERS = ("resolve", "release", "extract", "rebuild-import")   # skills that have an --answers schema
 MAX_TURNS = {"resolve": 80, "implement": 400, "review": 80, "release": 40, "extract": 300,
-             "rebuild-config": 40, "rebuild": 600}
+             "rebuild-export": 40, "rebuild-import": 40, "rebuild": 600}
 TOKEN = re.compile(r"^[\w.:,/=@#-]{1,200}$")                     # one skill argument: no spaces, no quotes
 REF = re.compile(r"^[a-z][a-z0-9-]*:[\w./#:-]+$|^[A-Z]\d+$")
 BASE_TOOLS = ["Read", "Glob", "Grep", "Edit", "Write", "Task", "TodoWrite", "Bash(sdd-amber *)",

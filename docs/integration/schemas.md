@@ -55,8 +55,9 @@ Every JSON document the plugin writes or prints has a JSON Schema (draft 2020-12
 | `command-result` | `sdd-amber/command-result` | 1 | `templates/schemas/command-result.schema.json` | Result of a command that may change files (index, decision new, rules promote, init-blueprint, ...) |
 | `run-step` | `sdd-amber/run-step` | 1 | `templates/schemas/run-step.schema.json` | One step of a build run: sdd-amber rebuild next\|advance\|pause\|resume --json (and implement, B09) |
 | `presets-install` | `sdd-amber/presets-install` | 1 | `templates/schemas/presets-install.schema.json` | sdd-amber presets install --json |
-| `rebuild-config` | `sdd-amber/rebuild-config` | 1 | `templates/schemas/rebuild-config.schema.json` | Rebuild configuration (.amber/rebuild.md as JSON; sdd-amber rebuild config [--from]) |
-| `rebuild-preconditions` | `sdd-amber/rebuild-preconditions` | 1 | `templates/schemas/rebuild-preconditions.schema.json` | Preconditions of rebuild-config: sdd-amber rebuild config --check --json (also printed when --from stops) |
+| `rebuild-config` | `sdd-amber/rebuild-config` | 1 | `templates/schemas/rebuild-config.schema.json` | Rebuild configuration (.amber/rebuild.md as JSON; sdd-amber rebuild config) |
+| `rebuild-export` | `sdd-amber/rebuild-export` | 1 | `templates/schemas/rebuild-export.schema.json` | manifest.json of a rebuild export (.amber/rebuild/export/; sdd-amber rebuild export) |
+| `rebuild-import-check` | `sdd-amber/rebuild-import-check` | 1 | `templates/schemas/rebuild-import-check.schema.json` | What a rebuild import found: sdd-amber rebuild import --check --json |
 
 ### `--answers` files of the skills that ask
 
@@ -67,7 +68,7 @@ Every JSON document the plugin writes or prints has a JSON Schema (draft 2020-12
 | `answers-extract` | `sdd-amber/answers-extract` | 1 | `templates/schemas/answers-extract.schema.json` | --answers file of /sdd-amber:extract |
 | `answers-resolve` | `sdd-amber/answers-resolve` | 1 | `templates/schemas/answers-resolve.schema.json` | --answers file of /sdd-amber:resolve |
 | `answers-release` | `sdd-amber/answers-release` | 1 | `templates/schemas/answers-release.schema.json` | --answers file of /sdd-amber:release |
-| `answers-rebuild-config` | `sdd-amber/answers-rebuild-config` | 1 | `templates/schemas/answers-rebuild-config.schema.json` | --answers file of /sdd-amber:rebuild-config |
+| `answers-rebuild-import` | `sdd-amber/answers-rebuild-import` | 1 | `templates/schemas/answers-rebuild-import.schema.json` | --answers file of /sdd-amber:rebuild-import and sdd-amber rebuild import |
 
 ### Files of other tools and of architecture comparisons (no `schema` key)
 

@@ -1,38 +1,39 @@
 #!/bin/sh
-# Configure a rebuild from a JSON file and prepare its target (recipe 6).
+# Move a blueprint into a new project and prepare a rebuild there (recipe 6).
 #
-# usage: rebuild-from-json.sh PROJECT_DIR CONFIG.json [--scaffold]
+# usage: rebuild-from-json.sh PROJECT_DIR NEW_DIR [ANSWERS.json]
 # env:   SDD_AMBER  the sdd-amber command (default: sdd-amber)
-# Writes .amber/rebuild.md (`rebuild config --from`). With --scaffold it also creates the target folder
-# (`rebuild scaffold`), which is where "options.target" of CONFIG points: use a relative path next to the
-# project, and run this against a copy while you are trying it out. The rebuild itself is a skill and is
-# started by hand or headless in the target (see headless-skills.md); this script only prints the command.
-# exit:  0 done, 1 refused by sdd-amber (the error is printed), 2 cannot run
+# Export in PROJECT_DIR, blueprint in NEW_DIR, copy export -> import, import. Without ANSWERS.json (schema
+# answers-rebuild-import) everything stays as it was. PROJECT_DIR only gets .amber/rebuild/export/. A NEW_DIR with
+# rules of its own is refused. The rebuild itself is a skill; this script only prints how to start it.
+# exit:  0 done, 1 refused by sdd-amber (the reason is printed), 2 cannot run
 set -eu
 SDD_AMBER=${SDD_AMBER:-sdd-amber}
-[ $# -ge 2 ] || { echo "usage: $0 PROJECT_DIR CONFIG.json [--scaffold]" >&2; exit 2; }
-project=$1; config=$2; shift 2
-scaffold=0
-[ "${1:-}" != "--scaffold" ] || scaffold=1
-config=$(cd "$(dirname "$config")" && pwd)/$(basename "$config")
+[ $# -ge 2 ] || { echo "usage: $0 PROJECT_DIR NEW_DIR [ANSWERS.json]" >&2; exit 2; }
+project=$1; target=$2; answers=${3:-}
+[ -z "$answers" ] || answers=$(cd "$(dirname "$answers")" && pwd)/$(basename "$answers")
 
-rc=0
-out=$($SDD_AMBER -C "$project" rebuild config --from "$config" --json) || rc=$?
-if [ "$rc" -ne 0 ]; then
-  echo "refused: $(printf '%s' "$out" | jq -r '.error.message' | tr -d '\r')"
-  [ "$rc" -eq 1 ] && exit 1 || exit 2
-fi
-echo "rebuild.md written: $(printf '%s' "$out" | jq -r '.changed | join(", ")' | tr -d '\r')"
-echo "preconditions: $(printf '%s' "$out" | jq -r '.preconditions.result' | tr -d '\r')"
-echo "target: $(printf '%s' "$out" | jq -r '.options.target' | tr -d '\r')"
-if [ "$scaffold" -eq 1 ]; then
+# runs sdd-amber, leaves its JSON in $out, ends the script when it refuses
+amber() {
   rc=0
-  out=$($SDD_AMBER -C "$project" rebuild scaffold --json) || rc=$?
-  if [ "$rc" -ne 0 ]; then
-    echo "refused: $(printf '%s' "$out" | jq -r '.error.message' | tr -d '\r')"
-    [ "$rc" -eq 1 ] && exit 1 || exit 2
-  fi
-  target=$(printf '%s' "$out" | jq -r '.target' | tr -d '\r')
-  echo "scaffolded: $target"
-  echo "start: cd $target && claude -p \"/sdd-amber:rebuild\""
+  out=$($SDD_AMBER -C "$@" --json) || rc=$?
+  [ "$rc" -ne 0 ] || return 0
+  printf '%s' "$out" | jq -r '"refused: " + (.error.message // .stop),
+    ((.errors // [])[] | "  " + (.path // "") + ": " + .message)' | tr -d '\r'
+  [ "$rc" -eq 1 ] && exit 1 || exit 2
+}
+
+amber "$project" rebuild export
+echo "exported: $(printf '%s' "$out" | jq -r '.folder' | tr -d '\r')"
+mkdir -p "$target"
+amber "$target" init-blueprint
+cp -R "$project/.amber/rebuild/export/." "$target/.amber/rebuild/import/"
+if [ -n "$answers" ]; then
+  amber "$target" rebuild import --answers "$answers"
+else
+  amber "$target" rebuild import
 fi
+rules=$(printf '%s' "$out" | jq -r '.toBuild' | tr -d '\r')
+free=$(printf '%s' "$out" | jq -r '[.layers | to_entries[] | select(.value == "free") | .key] | join(", ")' | tr -d '\r')
+echo "imported: $rules rules to build, free layers: ${free:-none}"
+echo "start: cd $(cd "$target" && pwd) && claude -p \"/sdd-amber:rebuild\""

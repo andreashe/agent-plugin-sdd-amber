@@ -10,7 +10,7 @@
       "type": "string",
       "enum": ["status", "progress", "questions", "answer", "submit", "audit", "get", "export",
                "pause", "resume", "abort", "validate",
-               "resolve", "implement", "review", "release", "extract", "rebuild-config", "rebuild"]
+               "resolve", "implement", "review", "release", "extract", "rebuild-export", "rebuild-import", "rebuild"]
     },
     "args": { "type": "object" },
     "answers": { "anyOf": [{ "type": "object" }, { "type": "null" }] },

@@ -8,7 +8,7 @@ The fixed keys of section 8.6 come first; the engine keeps its working data in f
 ``<kind>-state.schema.json``, writes it atomically and then writes ``.amber/progress.json`` (every state change
 of a run updates the progress file, section 8.6.1).
 
-A *seed* is a state file without ``state`` key: ``rebuild scaffold`` writes one holding only ``originalStatus``
+A *seed* is a state file without ``state`` key: ``rebuild import`` writes one holding only ``originalStatus``
 (D-record of B08); it is not a run yet, and :func:`load` returns ``None`` for it.
 """
 from __future__ import annotations

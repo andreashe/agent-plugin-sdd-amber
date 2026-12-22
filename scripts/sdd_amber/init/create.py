@@ -66,6 +66,14 @@ def _template_files() -> Dict[str, str]:
     return files
 
 
+def ensure_import_folder(root: Path) -> List[str]:
+    """Create ``.amber/rebuild/`` with the explained import folder where it is missing (init-26)."""
+    changed = []  # type: List[str]
+    files = {rel: text for rel, text in _template_files().items() if rel.startswith(".amber/rebuild/")}
+    _write_missing(Path(root), files, changed)
+    return changed
+
+
 def init_blueprint(root: Path, project_name: Optional[str] = None, description: Optional[str] = None,
                    repair: bool = False) -> Dict[str, object]:
     """Create ``.amber/`` from the templates. Never overwrites a file.

@@ -13,14 +13,14 @@
 | E00005 | Build the status area | 2026-12-21 | partial | 22 of 29 done | 29 |
 | E00006 | Build the review area | 2026-12-21 | partial | 1 of 12 done | 12 |
 | E00007 | Build the release area | 2026-12-21 | partial | 13 of 16 done | 16 |
-| E00008 | Build the migrate area | 2026-12-21 | partial | 7 of 10 done | 10 |
-| E00009 | Build the rebuild-config area | 2026-12-21 | partial | 16 of 21 done | 21 |
-| E00010 | Build the rebuild area | 2026-12-21 | partial | 47 of 51 done | 51 |
+| E00008 | Build the migrate area | 2026-12-21 | partial | 11 of 12 done | 16 |
+| E00009 | Build the rebuild-config area | 2026-12-21 | partial | 29 of 31 done | 55 |
+| E00010 | Build the rebuild area | 2026-12-21 | partial | 57 of 61 done | 85 |
 | E00011 | Build the architect area | 2026-12-21 | partial | 25 of 36 done | 36 |
 | E00012 | Build the implement area | 2026-12-21 | partial | 18 of 21 done | 21 |
 | E00013 | Build the hooks area | 2026-12-21 | partial | 63 of 67 done | 67 |
 | E00014 | Build the data area | 2026-12-21 | partial | 78 of 100 done | 100 |
-| E00015 | Build the api area | 2026-12-21 | partial | 55 of 71 done | 71 |
+| E00015 | Build the api area | 2026-12-21 | partial | 54 of 71 done | 71 |
 | E00016 | Build the integrations area | 2026-12-21 | partial | 39 of 57 done | 62 |
 
 ## Architecture decisions

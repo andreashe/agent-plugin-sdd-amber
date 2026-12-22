@@ -4,6 +4,8 @@
 
 | ID | Title | Status | Version |
 |---|---|---|---|
-| D00026 | A rebuild runs in its own session inside a new target directory | accepted | unreleased |
+| D00026 | A rebuild runs in its own session inside a new target directory | superseded by D00121 | unreleased |
 | D00077 | rebuild scaffold remembers original statuses in a seed state file | accepted | unreleased |
 | D00082 | The JSON form of rebuild.md uses plain layer IDs | accepted | unreleased |
+| D00121 | A rebuild moves through one export folder and one import folder | accepted | unreleased |
+| D00122 | The rebuild import asks one question and uses defaults for the rest | accepted | unreleased |

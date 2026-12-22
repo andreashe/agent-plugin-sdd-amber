@@ -1,6 +1,6 @@
 # Skills reference
 
-Every skill is started as `/sdd-amber:<name>`. All skills run the plugin's command `sdd-amber`, so allow `Bash(sdd-amber *)` once (see [configuration.md](configuration.md#permissions)). Every skill checks first that the blueprint exists, that its format is current and that Python is available. It suggests `init` or `migrate` when something is missing. No skill ever runs a git write command.
+Every skill is started as `/sdd-amber:<name>`. All skills run the plugin's command `sdd-amber`, so allow `Bash(sdd-amber *)` once (see [configuration.md](configuration.md#permissions)). Every skill checks first that the blueprint exists, that its format is current and that Python is available. It suggests `init` when there is no blueprint and migrates an older blueprint by itself. No skill ever runs a git write command.
 
 | Skill | Started by | Model key |
 |---|---|---|
@@ -14,7 +14,8 @@ Every skill is started as `/sdd-amber:<name>`. All skills run the plugin's comma
 | [architect](#architect) | Claude on triggers, or you | `models.architect`, `models.judge` |
 | [release](#release) | you only | none |
 | [migrate](#migrate) | you only | none |
-| [rebuild-config](#rebuild-config) | you only | none |
+| [rebuild-export](#rebuild-export) | you only | none |
+| [rebuild-import](#rebuild-import) | you only | none |
 | [rebuild](#rebuild) | you only | rebuild.md |
 
 Each skill ends by writing a small result file to `.amber/.state/last-run/<skill>.json`, which other software can read.
@@ -25,7 +26,7 @@ Each skill ends by writing a small result file to `.amber/.state/last-run/<skill
 - **When:** at the start, or to repair a blueprint with missing standard files.
 - **Prerequisites:** Python 3.9+. A project folder.
 - **Reads:** project files (`detect` reads manifests and config, runs nothing).
-- **Writes:** `.amber/` (rulebook, `amber.json`, `.gitignore`, `behavior/overview.md`, areas `data`, `api`, `integrations`, six layers, `inbox/requests.md`), reference blocks in `CLAUDE.md` and `AGENTS.md`, `.amber/.state/trust.json` after you confirm.
+- **Writes:** `.amber/` (rulebook, `amber.json`, `.gitignore`, `behavior/overview.md`, areas `data`, `api`, `integrations`, six layers, `inbox/requests.md`, the import folder `rebuild/import/`), reference blocks in `CLAUDE.md` and `AGENTS.md`, `.amber/.state/trust.json` after you confirm.
 - **Questions:** project description (free text), areas (numbered list), the detected test command, test paths and report path, whether to trust the commands. Headless: `--answers <file>`.
 - **Example:** `/sdd-amber:init a program for a sports club that manages members, fees and events`
 - **Common mistakes:** confirming commands without reading them. Creating `.amber/` by hand. Running it in a subfolder: it finds the blueprint by walking up from the current directory, so run it at the project root.
@@ -122,25 +123,36 @@ Answer values: option keys (`b`, or `a, c` for many), text, `skip` (ask again la
 ## migrate
 
 - **Purpose:** upgrade the blueprint format and the rulebook after a plugin update.
-- **When:** when a skill or the session start line says so.
+- **When:** rarely. The session start and the start check of every skill migrate by themselves. Use it when the session line still says "blueprint format outdated", or to see the details.
 - **Prerequisites:** a blueprint that is older than the plugin supports. A newer blueprint needs a plugin update instead.
 - **Writes:** copies `.amber/` to `.amber/.state/backup-<timestamp>/` first. Then changes files, refreshes the managed block of `.amber/README.md`. Ambiguous cases go to `inbox/migrate-<date>.md`.
 - **Questions:** none. `sdd-amber migrate --dry-run` shows the plan.
 
-## rebuild-config
+## rebuild-export
 
-- **Purpose:** configure a rebuild and create the target directory.
-- **When:** in the old project, after `resolve` emptied the inbox.
-- **Prerequisites:** no validation errors, no run in progress.
-- **Writes:** `.amber/rebuild.md` in the source, the target directory with a blueprint copy.
-- **Questions:** layers, shortcuts, models, old code, target, build order, pause, review. See [workflow-rebuild.md](workflow-rebuild.md). Headless: `--answers <file>`.
-- **Common mistakes:** a target that already has content, or lies inside the source. Running it inside a target.
+- **Purpose:** collect everything a rebuild needs in one folder.
+- **When:** in the old project, as the first step of a rebuild.
+- **Prerequisites:** no run in progress. Damaged blueprint files are repaired on the way.
+- **Writes:** `.amber/rebuild/export/` (not committed). An earlier export is replaced.
+- **Questions:** none, unless a repair needs a decision about content.
+- **Common mistakes:** editing files in the export folder. Change the project and export again.
+
+## rebuild-import
+
+- **Purpose:** prepare a new project for a rebuild from an export.
+- **When:** in the new project, after `init` and after copying the export into `.amber/rebuild/import/`.
+- **Reads:** the import folder.
+- **Writes:** the blueprint of the new project, `.amber/rebuild.md`, `.amber/rebuild/import/choices.md`, imported inbox items.
+- **Questions:** one: everything as it was, or what should change. A second one only when the project already has rules of its own (replace after a backup, or stop). Headless: `--answers <file>`.
+- **Example:** answer `1 Node.js, 2 Fastify` to change the language and the framework.
+- **Common mistakes:** running it in the old project (it refuses). Writing wishes about behavior into the answer: they belong in `.amber/inbox/requests.md`. See [workflow-rebuild.md](workflow-rebuild.md).
 
 ## rebuild
 
-- **Purpose:** rebuild the software from the blueprint in the target directory.
-- **When:** in a new session in the target directory. Again to resume.
-- **Prerequisites:** `.amber/rebuild.md` exists there.
+- **Purpose:** rebuild the software from the blueprint in a new project.
+- **When:** in the new project after `rebuild-import`. Again to resume.
+- **Prerequisites:** `.amber/rebuild.md` exists there (written by `rebuild-import`). Otherwise it names the steps to get there.
+- **Reads:** also every file you added to `.amber/rebuild/import/`.
 - **Writes:** the whole new project, plus `rebuild-state.json`, `rebuild-progress.md`, `rebuild-verdicts.json`, `.lock-tests`, the report in `inbox/`.
 - **Questions:** none, except the single pause summary after the architecture.
 - **Common mistakes:** starting it in the old project. Using a permission mode that asks for every edit.
