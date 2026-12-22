@@ -1,7 +1,7 @@
 """The step list of an implement run (section 5.12).
 
 ``0 setup`` (carried out by ``start``) -> per area in dependency order ``2 red`` -> ``3 green`` -> ``4 promote`` ->
-``5 docs`` -> ``6 review 1`` [-> ``7 fix 1`` -> ``6 review 2`` ...] -> ``done``. The review loop (D00116) adds a fix and
+[``tools``] -> ``5 docs`` -> ``6 review 1`` [-> ``7 fix 1`` -> ``6 review 2`` ...] -> ``done``. The review loop (D00116) adds a fix and
 another review only while the reviewer reports new findings and rounds are left (``implement.reviewRounds``). With two areas that are 9 steps, the example of section 8.6.1. ``promote`` and ``done`` are
 carried out by the CLI itself (``next``); the others name an agent.
 """
@@ -23,12 +23,13 @@ DEFINITIONS = {
     "red": ("2 red", "red", TEST_WRITER, "tests", "red.md"),
     "green": ("3 green", "green", IMPLEMENTER, "implement", "green.md"),
     "promote": ("4 promote", "promote", None, None, None),
+    "tools": ("tools", "verify", IMPLEMENTER, "implement", "tools.md"),
     "docs": ("5 docs", "docs", IMPLEMENTER, "implement", "docs.md"),
     "review": ("6 review", "review", REVIEWER, "review", "review.md"),
     "fix": ("7 fix", "refactor", IMPLEMENTER, "implement", "fix.md"),
     "done": ("done", "done", None, None, None),
 }
-INSTRUCTION_FILES = ["docs.md", "fix.md", "green.md", "red.md", "review.md"]
+INSTRUCTION_FILES = ["docs.md", "fix.md", "green.md", "red.md", "review.md", "tools.md"]
 INSTRUCTION_DIR = "skills/implement/steps"
 
 
@@ -48,10 +49,12 @@ def review_rounds(config: Dict[str, Any]) -> int:
     return value if isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= 5 else DEFAULT_REVIEW_ROUNDS
 
 
-def build(areas: List[str], rounds: int = DEFAULT_REVIEW_ROUNDS) -> List[Dict[str, Any]]:
+def build(areas: List[str], rounds: int = DEFAULT_REVIEW_ROUNDS, tools: bool = False) -> List[Dict[str, Any]]:
     steps = [step("setup")]
     for area in areas:
         steps += [step("red", area), step("green", area), step("promote", area)]
+    if tools:  # pending preset setup (D00118): install the tools, lint the whole project
+        steps.append(step("tools"))
     steps.append(step("docs"))
     if rounds > 0:
         steps.append(step("review", round_no=1))

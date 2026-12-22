@@ -153,6 +153,44 @@ def record_unresolved(bp: Any, review: Dict[str, Any], run_id: str, rule_ids: Li
                         % "\n".join(lines), 1)
     text = text.replace("## Consequences\n\n", "## Consequences\n\nThe implemented rules pass their tests. A finding "
                         "that matters is turned into a wish in `.amber/inbox/requests.md`, or fixed by hand.\n\n", 1)
-    path.write_text(text, encoding="utf-8")
+    from sdd_amber.platform.fsio import atomic_write_text
+    atomic_write_text(path, text)
     review["decision"] = path.name.split("-", 1)[0]
     return list(changed)
+
+
+def promote_reviewed(bp: Any, state: Dict[str, Any]) -> Tuple[Dict[str, Any], List[Dict[str, str]]]:
+    """Promote the planned ``Verify: review`` rules of the run that the review checked and that no open finding
+    names (implement-26). Returns ``({"rules": promoted, "changed": files}, [{"rule", "reason"} kept planned])``.
+
+    Nothing is promoted when no review round finished or the loop stopped early (no evidence)."""
+    review = state.get("review") or {}
+    candidates = sorted(state.get("reviewRules") or {})
+    empty = {"rules": [], "changed": []}  # type: Dict[str, Any]
+    if not candidates:
+        return empty, []
+    if not review or int(review.get("round") or 0) < 1 or review.get("stopped"):
+        why = review.get("stopped") or "no review round finished"
+        return empty, [{"rule": r, "reason": why} for r in candidates]
+    named = {}  # type: Dict[str, str]
+    for item in list(review.get("unresolved") or []) + list(review.get("open") or []):
+        if item.get("rule"):
+            named.setdefault(item["rule"], "open review finding %s: %s" % (item.get("id"), item.get("problem")))
+    entries = bp.entry_map()
+    selected = [entries[r] for r in candidates if r in entries and entries[r].status == "planned" and r not in named]
+    kept = [{"rule": r, "reason": named[r]} for r in candidates if r in named]
+    if not selected:
+        return empty, kept
+    from sdd_amber.blueprint import index as index_mod
+    from sdd_amber.blueprint.model import Blueprint
+    from sdd_amber.cli import promote as promote_mod
+    result = promote_mod.promote(bp, selected, True)
+    changed = list(result.changed)
+    if result.promoted:
+        changed += [p for p in index_mod.regenerate(Blueprint(bp.root)) if p not in changed]
+    for rule_id in result.promoted:
+        state["reviewRules"][rule_id] = "done"
+    for rule_id in named:
+        if rule_id in state["reviewRules"]:
+            state["reviewRules"][rule_id] = "open"
+    return {"rules": list(result.promoted), "changed": changed}, kept

@@ -176,20 +176,12 @@ def _known_languages(root: Path) -> List[str]:
     return languages
 
 
-def _complete_languages(bp: Blueprint, preset: Preset, config: Dict[str, Any], result: Dict[str, Any],
-                        dry_run: bool, day: str) -> bool:
-    """A language preset installed before any language was known ("None chosen yet.") gets its tools as soon as a
-    language is known (project files or ``layers/tech``). No question is asked. Returns True when it did something."""
-    if not preset.language_setups:
-        return False
-    layer_path = bp.layers_dir / preset.layer / "spec.md"
-    text = read_text_lf(layer_path)
-    if section_text(text, TOOLS_HEADING).strip() != "None chosen yet.":
-        return False
-    chosen = _language_choice(preset, _known_languages(bp.root))
-    if not chosen:
-        result["noLanguage"] = True
-        return False
+# Settings that only work once the setup commands ran (the tool is installed). They are kept back in the registry
+# entry (``deferred``) until ``implement`` ran the setup in its ``tools`` step (D00118).
+DEFERRED_UNTIL_SETUP = ("lintOnEdit",)
+
+
+def _steps_and_settings(preset: Preset, chosen: List[str]) -> Any:
     steps = list(preset.setup)
     amber_extra = copy.deepcopy(preset.amber_json)
     for lang in chosen:
@@ -199,17 +191,62 @@ def _complete_languages(bp: Blueprint, preset: Preset, config: Dict[str, Any], r
             amber_extra = _merge_amber_json(amber_extra, body["amberJson"])
     for key in [k for k in amber_extra if k in PROTECTED_KEYS]:
         del amber_extra[key]
+    return steps, amber_extra
+
+
+def _plain_steps(steps: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    return [{"description": str(s.get("description", "")), "command": [str(c) for c in s.get("command") or []]}
+            for s in steps]
+
+
+def _defer(amber_extra: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Take the settings out of ``amber_extra`` that need the setup to have run; returns them."""
+    if not steps:
+        return {}
+    return {key: amber_extra.pop(key) for key in DEFERRED_UNTIL_SETUP if key in amber_extra}
+
+
+def needs_completion(bp: Blueprint, preset: Preset, entry: Optional[Dict[str, Any]]) -> bool:
+    """A language preset whose tools were never chosen: installed before any language was known (D00118)."""
+    if not preset.language_setups or not isinstance(entry, dict) or entry.get("languages"):
+        return False
+    text = read_text_lf(bp.layers_dir / preset.layer / "spec.md")
+    if section_text(text, TOOLS_HEADING).strip() == "None chosen yet.":
+        return True
+    # tools text written by someone else, but none of the preset's command settings is in amber.json yet
+    keys = set(preset.amber_json)
+    for body in preset.language_setups.values():
+        keys.update(body.get("amberJson") or {})
+    return not any(bp.config.get(key) not in (None, [], {}, "", False) for key in keys)
+
+
+def _complete_languages(bp: Blueprint, preset: Preset, config: Dict[str, Any], result: Dict[str, Any],
+                        dry_run: bool, day: str) -> bool:
+    """A language preset installed before any language was known gets its tools as soon as a language is known
+    (project files or ``layers/tech``). No question is asked. The setup commands are not run here: they wait in the
+    registry entry (``setupPending``) for the ``tools`` step of ``implement``, and so do the settings that need them
+    (``deferred``, e.g. ``lintOnEdit``). Returns True when it did something."""
+    registry = config.get("installedPresets") if isinstance(config.get("installedPresets"), dict) else {}
+    entry = registry.get(preset.name)
+    if not needs_completion(bp, preset, entry):
+        return False
+    chosen = _language_choice(preset, _known_languages(bp.root))
+    if not chosen:
+        result["noLanguage"] = True
+        return False
+    steps, amber_extra = _steps_and_settings(preset, chosen)
+    deferred = _defer(amber_extra, steps)
     result.update({"action": "completed", "languages": chosen, "noLanguage": False,
                    "reason": "tools chosen for %s now that the language is known" % ", ".join(chosen),
-                   "setup": [{"description": str(s.get("description", "")), "command": list(s.get("command") or [])}
-                             for s in steps],
-                   "amberJson": {"apply": amber_extra, "replaced": []},
-                   "trustRequired": any(key in trust_mod.COMMAND_KEYS for key in amber_extra),
-                   "files": []})
+                   "setup": _plain_steps(steps), "amberJson": {"apply": amber_extra, "replaced": []},
+                   "trustRequired": any(key in trust_mod.COMMAND_KEYS for key in amber_extra), "files": []})
     if dry_run:
         return True
-    atomic_write_text(layer_path, _set_section(text, TOOLS_HEADING, _tools_text(chosen, preset)))
-    result["changed"].append(bp.rel(layer_path))
+    layer_path = bp.layers_dir / preset.layer / "spec.md"
+    text = read_text_lf(layer_path)
+    if section_text(text, TOOLS_HEADING).strip() == "None chosen yet.":
+        atomic_write_text(layer_path, _set_section(text, TOOLS_HEADING, _tools_text(chosen, preset)))
+        result["changed"].append(bp.rel(layer_path))
     try:
         decision_path, decision_changed = new_decision(
             bp, preset.layer, "Tools chosen for preset `%s`: %s" % (preset.name, ", ".join(chosen)), origin="ai",
@@ -219,11 +256,85 @@ def _complete_languages(bp: Blueprint, preset: Preset, config: Dict[str, Any], r
     result["decision"] = decision_path.name.split("-", 1)[0]
     result["changed"] += [p for p in decision_changed if p not in result["changed"]]
     fresh = Blueprint(bp.root)
+    was_trusted = trust_mod.is_trusted(bp.root, fresh.config) or not trust_mod.has_commands(fresh.config)
     new_config = dict(fresh.config)
     new_config.update(amber_extra)
+    registry = dict(new_config.get("installedPresets") or {})
+    item = dict(registry.get(preset.name) or {})
+    item["languages"] = chosen
+    if steps:
+        item["setupPending"] = _plain_steps(steps)
+    if deferred:
+        item["deferred"] = deferred
+    registry[preset.name] = item
+    new_config["installedPresets"] = registry
     cfg.write_config(bp.root, new_config)
     result["changed"].append(".amber/amber.json")
+    if was_trusted and result["trustRequired"]:
+        # the commands come from a built-in or configured preset the project already adopted (D00118)
+        trust_mod.store_trust(bp.root, new_config)
+        result["changed"].append(".amber/.state/trust.json")
     return True
+
+
+def complete_pending(bp: Blueprint, today: Optional[str] = None, env: Optional[Dict[str, str]] = None
+                     ) -> List[Dict[str, Any]]:
+    """Complete every installed language preset whose tools were never chosen (``implement start``, D00118).
+    Returns the ``completed`` results; never raises for a preset that cannot be found."""
+    done = []  # type: List[Dict[str, Any]]
+    registry = bp.config.get("installedPresets") if isinstance(bp.config.get("installedPresets"), dict) else {}
+    for name in sorted(registry):
+        preset = sources.find_preset(bp.root, bp.config, name, env)
+        if preset is None or preset.error:
+            continue
+        result = {"name": name, "changed": [], "noLanguage": False}  # type: Dict[str, Any]
+        try:
+            if _complete_languages(bp, preset, bp.config, result, False, today or date.today().isoformat()):
+                done.append(result)
+                bp = Blueprint(bp.root)
+        except PresetError:
+            continue
+    return done
+
+
+def pending_setup(config: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """``[{"preset", "setup": [...], "deferred": {...}}]`` of installed presets whose setup has not run yet."""
+    registry = config.get("installedPresets") if isinstance(config.get("installedPresets"), dict) else {}
+    found = []
+    for name in sorted(registry):
+        item = registry[name] if isinstance(registry[name], dict) else {}
+        if item.get("setupPending"):
+            found.append({"preset": name, "setup": list(item["setupPending"]),
+                          "deferred": dict(item.get("deferred") or {})})
+    return found
+
+
+def setup_done(root: Path) -> List[str]:
+    """The ``tools`` step passed: apply the deferred settings, clear ``setupPending``. Returns the changed files."""
+    from sdd_amber.platform import locking
+    with locking.hold(root):
+        config, _ = cfg.read_config(root)
+        if config is None:
+            return []
+        was_trusted = trust_mod.is_trusted(root, config) or not trust_mod.has_commands(config)
+        registry = dict(config.get("installedPresets") or {})
+        changed = False
+        for name, item in list(registry.items()):
+            if isinstance(item, dict) and (item.get("setupPending") or item.get("deferred")):
+                item = dict(item)
+                config.update(item.pop("deferred", None) or {})
+                item.pop("setupPending", None)
+                registry[name] = item
+                changed = True
+        if not changed:
+            return []
+        config["installedPresets"] = registry
+        cfg.write_config(root, config)
+        out = [".amber/amber.json"]
+        if was_trusted:
+            trust_mod.store_trust(root, config)
+            out.append(".amber/.state/trust.json")
+        return out
 
 
 def install(bp: Blueprint, name: str, dry_run: bool = False, run_setup: bool = False,
@@ -291,18 +402,9 @@ def install(bp: Blueprint, name: str, dry_run: bool = False, run_setup: bool = F
     spec_text = preset_text
     if preset.language_setups:
         spec_text = _set_section(spec_text, TOOLS_HEADING, _tools_text(chosen, preset) if chosen else "None chosen yet.")
-    steps = list(preset.setup)
-    amber_extra = copy.deepcopy(preset.amber_json)
-    for lang in chosen:
-        body = preset.language_setups[lang]
-        steps += [s for s in body.get("setup", []) if isinstance(s, dict)]
-        if isinstance(body.get("amberJson"), dict):
-            amber_extra = _merge_amber_json(amber_extra, body["amberJson"])
-    result["setup"] = [{"description": str(s.get("description", "")), "command": list(s.get("command") or [])}
-                       for s in steps]
-    blocked = [key for key in amber_extra if key in PROTECTED_KEYS]
-    for key in blocked:
-        del amber_extra[key]
+    steps, amber_extra = _steps_and_settings(preset, chosen)
+    result["setup"] = _plain_steps(steps)
+    deferred = {} if run_setup else _defer(amber_extra, steps)
     replaced = [{"key": key, "old": config[key], "new": value} for key, value in amber_extra.items()
                 if key in config and config[key] != value and config[key] not in (None, [], {}, "")]
     result["amberJson"] = {"apply": amber_extra, "replaced": replaced}
@@ -334,7 +436,14 @@ def install(bp: Blueprint, name: str, dry_run: bool = False, run_setup: bool = F
     config = dict(fresh.config)
     config.update(amber_extra)
     registry = dict(config.get("installedPresets")) if isinstance(config.get("installedPresets"), dict) else {}
-    registry[preset.name] = {"version": preset.version, "source": preset.source, "decision": decision_id}
+    entry = {"version": preset.version, "source": preset.source, "decision": decision_id}  # type: Dict[str, Any]
+    if chosen:
+        entry["languages"] = chosen
+    if steps and not run_setup:
+        entry["setupPending"] = _plain_steps(steps)  # implement runs them in its tools step (D00118)
+    if deferred:
+        entry["deferred"] = deferred
+    registry[preset.name] = entry
     config["installedPresets"] = registry
     cfg.write_config(root, config)
     changed.append(".amber/amber.json")

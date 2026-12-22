@@ -41,6 +41,10 @@ def run_step(root: Path, hook_input: HookInput) -> Optional[str]:
     # "No previous block in this turn": outside a continuation (stop_hook_active false) a new turn starts.
     same = (hook_input.stop_hook_active and isinstance(previous, dict) and previous.get("sessionId") == session and
             all(previous.get(key) == value for key, value in current.items()))
+    if same and marker.get("working"):
+        # An agent works on the handed-out step, for example in the background: its notification wakes the loop
+        # again. Waiting is not a stop without progress (hooks-68); the run stays running.
+        return ""
     if same:
         try:
             live.pause_without_progress(root)
@@ -57,7 +61,8 @@ def run_step(root: Path, hook_input: HookInput) -> Optional[str]:
     # The run's own edits are its business; the blueprint check is skipped while it runs.
     common.clear_edit_log(root, session)
     return common.block(
-        "A `%s` run is in progress (step `%s`). Continue the loop with `sdd-amber %s next`. If you cannot continue, "
+        "A `%s` run is in progress (step `%s`). Continue the loop with `sdd-amber %s next`. If an agent is still "
+        "working on the step in the background, wait for its notification and stop. If you cannot continue, "
         "say exactly why and stop." % (marker["kind"], marker["label"], marker["kind"]))
 
 

@@ -38,7 +38,7 @@ The plugin registers exactly four hooks (SessionStart, PreToolUse, PostToolUse, 
 | hooks-28 | A missing lint tool is reported once per session as a note, not as a lint failure. | implemented | unreleased | test | — |
 | hooks-29 | The stop check allows the stop when no blueprint exists, the stop check is switched off, or the format version is too new. | implemented | unreleased | test | D00019 |
 | hooks-30 | While a run is running and has made progress since the previous block (or there was no previous block in this turn), the stop check blocks with a message to continue the loop with the run's next command, also when the stop hook is already active. | implemented | unreleased | test | D00048 |
-| hooks-31 | While a run is running and has made no progress since the previous block, the stop check allows the stop and pauses the run with the reason 'stopped without progress'. | implemented | unreleased | test | D00048 |
+| hooks-31 | ~~While a run is running and has made no progress since the previous block, the stop check allows the stop and pauses the run with the reason 'stopped without progress'.~~ | removed | unreleased | test | D00120 |
 | hooks-32 | The blueprint check below is skipped while a run is running. | implemented | unreleased | test | — |
 | hooks-33 | Outside a run, the stop check allows the stop when the stop hook is already active, which limits reminders to one per user turn. | implemented | unreleased | test | D00048 |
 | hooks-34 | The stop check allows the stop when the session's edit log is empty. | implemented | unreleased | test | — |
@@ -48,6 +48,7 @@ The plugin registers exactly four hooks (SessionStart, PreToolUse, PostToolUse, 
 | hooks-38 | ~~The stop check collects planned rules of areas whose source files or spec were edited, and the non-removed rules of those areas that no audit event mentions.~~ | removed | unreleased | test | D00112 |
 | hooks-66 | The stop check collects planned rules of areas whose source files were edited (not of areas whose spec alone was edited), and the non-removed rules of areas whose source files or spec were edited that no audit event mentions. | implemented | unreleased | test | D00112 |
 | hooks-67 | Only the reviewer may write the review findings files under `.amber/.state/review/`. | implemented | unreleased | test | D00116 |
+| hooks-68 | While a run is running and has made no progress since the previous block, the stop check allows the stop; it pauses the run with the reason 'stopped without progress' unless the current step was handed out and the run is not stalled, in which case the run keeps running. | implemented | unreleased | test | D00120 |
 | hooks-39 | The edit log is cleared after each evaluation, so the same edits never cause a second reminder. | implemented | unreleased | test | — |
 | hooks-40 | The stop check blocks only when an edited area is not covered or planned or origin-less rules were collected, and its feedback names the areas and rule IDs and tells Claude how to proceed (update the spec, say 'Blueprint unchanged: <reason>', promote the rules, or record the request). | implemented | unreleased | test | — |
 | hooks-41 | The stop check neither runs tests nor reads git. | implemented | unreleased | test | — |
@@ -101,6 +102,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | hooks-65 | A project can be reached under more than one path name (links, junctions, Git Bash drive forms); the guard must not call the project's own files foreign. | stated | D00105 |
 | hooks-66 | Planned rules are the normal result of resolve; reminding about them after a spec edit is noise. | stated | D00112 |
 | hooks-67 | The review loop needs a place that is not the inbox and that no other agent can change. | stated | D00116 |
+| hooks-68 | Waiting for a background agent is not a stop; a broken loop must still end. | stated | D00120 |
 
 ## Out of scope
 Running tests, calling a model, reading git, editing code, and analysing shell commands completely.

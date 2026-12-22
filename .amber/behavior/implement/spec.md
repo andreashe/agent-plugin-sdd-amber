@@ -33,6 +33,8 @@ The skill `/sdd-amber:implement` is the explicit 'now build it' command. It buil
 | implement-23 | When a run ends done with no blocked area, the skill starts the release skill without arguments and reports its result in the summary. | implemented | unreleased | test | D00114 |
 | implement-24 | After the docs step a fresh reviewer checks the run and writes its findings to local state, never to the inbox; findings of severity high or medium that were never sent before go to a fix step followed by another review, while review rounds are left (default 2, configurable, 0 switches the loop off). | implemented | unreleased | test | D00116 |
 | implement-25 | A finding is sent to a fix at most once; findings that come back after their fix and new findings of the last round stay unresolved and become one decision with status shortcut when the run ends; the progress shows the review round, the maximum and the open, fixed and unresolved findings. | implemented | unreleased | test | D00116 |
+| implement-26 | While the review loop is on, the planned rules verified by review (of areas of ready features and of all layers) are given to the reviewer to check; when the run ends, those that no open finding names are set to implemented, the others stay planned. | implemented | unreleased | test | D00118 |
+| implement-27 | When an installed preset has setup commands that never ran, the run gets a tools step before the docs step whose gate requires the project lint check to pass and the tests to stay green; on success the settings that waited for the setup are switched on; a tools step that keeps failing is skipped and does not block the run. | implemented | unreleased | test | D00118 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -56,6 +58,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | implement-22 | Questions after a finished implementation annoy; the choices stay traceable as decisions. | stated | D00113 |
 | implement-23 | The user wants a stamped version and changelog without a further command. | stated | D00114 |
 | implement-24, implement-25 | An independent check improves the result without asking the user, and a bounded loop cannot run forever. | stated | D00116 |
+| implement-26, implement-27 | Rules that tests cannot prove and the chosen tools must also be finished by a run; work that is done must not look planned. | stated | D00118 |
 
 ## Out of scope
 Clarifying wishes (see `resolve`), choosing architecture (see `architect`), and rebuilding whole projects (see `rebuild`).

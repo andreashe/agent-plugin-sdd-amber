@@ -1201,7 +1201,7 @@
         },
         {
           "id": "presets-22",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/presets/spec.md",
@@ -1273,10 +1273,10 @@
         }
       ],
       "counts": {
-        "implemented": 22,
+        "implemented": 21,
         "shortcut": 0,
         "planned": 4,
-        "removed": 1,
+        "removed": 2,
         "reviewOnly": 0
       },
       "decisions": [],
@@ -9025,7 +9025,7 @@
         },
         {
           "id": "hooks-31",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
@@ -9469,10 +9469,10 @@
         }
       ],
       "counts": {
-        "implemented": 62,
+        "implemented": 61,
         "shortcut": 0,
         "planned": 4,
-        "removed": 1,
+        "removed": 2,
         "reviewOnly": 4
       },
       "decisions": [],
@@ -13489,7 +13489,8 @@
         "E00033",
         "E00034",
         "E00035",
-        "E00036"
+        "E00036",
+        "E00037"
       ],
       "requirements": [
         {
@@ -14035,6 +14036,94 @@
           ],
           "status": "done",
           "anchor": "E00036.R5"
+        },
+        {
+          "id": "E00037.R1",
+          "text": "Waiting for an agent that works on the current step does not pause the run.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "hooks-68"
+          ],
+          "status": "done",
+          "anchor": "E00037.R1"
+        },
+        {
+          "id": "E00037.R2",
+          "text": "Rules that only a review can confirm are checked by the run's reviewer and become implemented when no finding about them stays open.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "implement-26"
+          ],
+          "status": "done",
+          "anchor": "E00037.R2"
+        },
+        {
+          "id": "E00037.R3",
+          "text": "Preset tools that were never installed are installed by the run, and the project lint check must pass.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "implement-27"
+          ],
+          "status": "done",
+          "anchor": "E00037.R3"
+        },
+        {
+          "id": "E00037.R4",
+          "text": "Lint on edit stays off until the lint tool is installed.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "presets-27"
+          ],
+          "status": "done",
+          "anchor": "E00037.R4"
+        },
+        {
+          "id": "E00037.R5",
+          "text": "A language preset installed before the language was known receives its tools when a run starts.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "presets-28"
+          ],
+          "status": "done",
+          "anchor": "E00037.R5"
+        },
+        {
+          "id": "E00037.R6",
+          "text": "Simultaneous writers never lose updates or duplicate IDs.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "data-94"
+          ],
+          "status": "done",
+          "anchor": "E00037.R6"
+        },
+        {
+          "id": "E00037.R7",
+          "text": "A skill's result file accepts plain file paths and plain IDs.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "api-66"
+          ],
+          "status": "done",
+          "anchor": "E00037.R7"
+        },
+        {
+          "id": "E00037.R8",
+          "text": "The inbox status file stays current after commands that move inbox files.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "status-31"
+          ],
+          "status": "done",
+          "anchor": "E00037.R8"
         }
       ],
       "rules": [
@@ -14685,10 +14774,106 @@
             "E00036.R5"
           ],
           "rationale": "Other applications must see what is going on in every phase from one file."
+        },
+        {
+          "id": "hooks-68",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/hooks/spec.md",
+          "anchor": "hooks-68",
+          "requirements": [
+            "E00037.R1"
+          ],
+          "rationale": "Waiting for a background agent is not a stop; a broken loop must still end."
+        },
+        {
+          "id": "implement-26",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/implement/spec.md",
+          "anchor": "implement-26",
+          "requirements": [
+            "E00037.R2"
+          ],
+          "rationale": "Rules that tests cannot prove and the chosen tools must also be finished by a run; work that is done must not look planned."
+        },
+        {
+          "id": "implement-27",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/implement/spec.md",
+          "anchor": "implement-27",
+          "requirements": [
+            "E00037.R3"
+          ],
+          "rationale": "Rules that tests cannot prove and the chosen tools must also be finished by a run; work that is done must not look planned."
+        },
+        {
+          "id": "presets-27",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/presets/spec.md",
+          "anchor": "presets-27",
+          "requirements": [
+            "E00037.R4"
+          ],
+          "rationale": "Lint on edit must not fail for a tool that is not installed yet, and a language chosen late must still get its tools."
+        },
+        {
+          "id": "presets-28",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/presets/spec.md",
+          "anchor": "presets-28",
+          "requirements": [
+            "E00037.R5"
+          ],
+          "rationale": "Lint on edit must not fail for a tool that is not installed yet, and a language chosen late must still get its tools."
+        },
+        {
+          "id": "data-94",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/data/spec.md",
+          "anchor": "data-94",
+          "requirements": [
+            "E00037.R6"
+          ],
+          "rationale": "Parallel agents and hooks write the same files; the blueprint must stay consistent."
+        },
+        {
+          "id": "api-66",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-66",
+          "requirements": [
+            "E00037.R7"
+          ],
+          "rationale": "Skills passed plain file names and the call failed; the meaning is clear."
+        },
+        {
+          "id": "status-31",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/status/spec.md",
+          "anchor": "status-31",
+          "requirements": [
+            "E00037.R8"
+          ],
+          "rationale": "Other applications read inbox/status.json; it must not list notes that are gone."
         }
       ],
       "counts": {
-        "implemented": 36,
+        "implemented": 44,
         "shortcut": 0,
         "planned": 18,
         "removed": 0,
@@ -14707,7 +14892,10 @@
         "D00114",
         "D00115",
         "D00116",
-        "D00117"
+        "D00117",
+        "D00118",
+        "D00119",
+        "D00120"
       ],
       "releasedIn": null
     }

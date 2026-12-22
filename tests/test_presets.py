@@ -292,14 +292,30 @@ class LanguageTests(PresetBase):
                        "amberJson": {"lintOnEdit": True, "lintRules": [{"glob": "**/*.py", "lint": ["ruff", "check", "{file}"]}]}},
             "rust": {"tools": "Clippy + rustfmt", "setup": [], "amberJson": {"lintRules": [{"glob": "**/*.rs", "lint": ["cargo", "clippy"]}]}}})
 
+    def test_run_setup_switches_lint_on_edit_on_at_once(self):
+        """[presets-27] With --run-setup nothing waits: lint on edit is on and no setup is pending."""
+        self.make_preset(self.builtin, "lint-quick", layer="linting", language_setups={
+            "python": {"tools": "a quick tool", "setup": [{"description": "nothing", "command": [sys.executable, "-c", "pass"]}],
+                       "amberJson": {"lintOnEdit": True, "lintRules": [{"glob": "**/*.py", "lint": ["x", "{file}"]}]}}})
+        write(self.root / "pyproject.toml", "[project]\nname = 'x'\n")
+        doc = self.install("lint-quick", "--run-setup")
+        self.assertEqual([r["ok"] for r in doc["setupRun"]], [True])
+        config = self.config()
+        self.assertTrue(config["lintOnEdit"])
+        self.assertNotIn("setupPending", config["installedPresets"]["lint-quick"])
+
     def test_steps_are_chosen_by_the_detected_language(self):
-        """[presets-18][presets-22] The setup depends on the detected languages; one lintRules entry per language."""
+        """[presets-18][presets-27] The setup depends on the detected languages; one lintRules entry per language;
+        without the setup run, lint on edit waits for it."""
         write(self.root / "pyproject.toml", "[project]\nname = 'x'\n")
         write(self.root / "Cargo.toml", "[package]\nname = 'x'\n")
         doc = self.install("linting")
         self.assertEqual(sorted(doc["languages"]), ["python", "rust"])
         self.assertEqual(len(self.config()["lintRules"]), 2)
-        self.assertTrue(self.config()["lintOnEdit"])
+        self.assertFalse(self.config()["lintOnEdit"])
+        entry = self.config()["installedPresets"]["linting"]
+        self.assertEqual((entry["deferred"], len(entry["setupPending"]), sorted(entry["languages"])),
+                         ({"lintOnEdit": True}, 1, ["python", "rust"]))
         self.assertEqual(len(doc["setup"]), 1)
         text = self.layer_text("linting")
         self.assertIn("- python: Ruff (lint + format)", text)

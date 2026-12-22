@@ -109,7 +109,9 @@ Runs when Claude is about to finish a turn. It answers: *did Claude edit code of
      progress marker = step number + ticked rules
      marker differs from .amber/.state/stop-progress.json
        (or no previous block this turn)                    -> block "A run is in progress ... sdd-amber <kind> next"
-     marker same as at previous block                      -> allow, pause the run "stopped without progress"
+     marker same as at previous block, step handed out
+       with `next` and the run not stalled                 -> allow, run keeps running (an agent works, D00120)
+     marker same as at previous block otherwise            -> allow, pause the run "stopped without progress"
    other run states: continue with step 3
 3  stop_hook_active is true                                -> allow
 4  edit log empty                                          -> allow

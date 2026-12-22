@@ -25,3 +25,4 @@
 | D00100 | The guard opens the audit draft source and the resolver work folder inside the local state folder | accepted | unreleased |
 | D00105 | Guard compares paths after resolving links | accepted | unreleased |
 | D00112 | The stop check reminds about planned rules only after code was edited | accepted | unreleased |
+| D00120 | The stop check waits for an agent working on a handed-out step | accepted | unreleased |

@@ -6,6 +6,8 @@ Generators are *steps*: ``fn(bp) -> {path relative to the project root: new cont
 """
 from __future__ import annotations
 
+from sdd_amber.platform import locking
+
 from typing import Callable, Dict, List, Tuple
 
 from sdd_amber.blueprint import decisions, rulebook, spec
@@ -82,7 +84,7 @@ def stale_files(bp: Blueprint) -> List[str]:
     return sorted(stale)
 
 
-def regenerate(bp: Blueprint, dry_run: bool = False) -> List[str]:
+def _regenerate_unlocked(bp: Blueprint, dry_run: bool = False) -> List[str]:
     """Write every stale generated file (nothing else). Returns the paths that changed (or would change)."""
     outputs = compute_outputs(bp)
     changed = []
@@ -94,3 +96,11 @@ def regenerate(bp: Blueprint, dry_run: bool = False) -> List[str]:
         if not dry_run:
             atomic_write_text(path, outputs[target])
     return changed
+
+
+def regenerate(bp: Blueprint, dry_run: bool = False) -> List[str]:
+    """Write every stale generated file under the blueprint write lock (D00119). Returns the changed paths."""
+    if dry_run:
+        return _regenerate_unlocked(bp, dry_run)
+    with locking.hold(bp.root):
+        return _regenerate_unlocked(bp, dry_run)

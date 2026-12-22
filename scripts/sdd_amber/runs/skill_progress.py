@@ -182,5 +182,8 @@ def end(root: Path, skill: str, result: str, reason: Optional[str] = None) -> Op
             item["endedAt"] = now
         elif item["state"] == "pending":
             item["state"] = "skipped"
+    finish = data["steps"][-1] if data["steps"] else None
+    if finish is not None and finish["id"] == "finish" and final == "done":
+        finish.update({"state": "done", "startedAt": finish.get("startedAt") or now, "endedAt": now})
     data.update({"state": final, "endedAt": now, "reason": reason if final != "done" else None})
     return _write(root, data)

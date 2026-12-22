@@ -13,6 +13,8 @@ A *seed* is a state file without ``state`` key: ``rebuild scaffold`` writes one 
 """
 from __future__ import annotations
 
+from sdd_amber.platform import locking
+
 import json
 from pathlib import Path
 from typing import Any, Dict, Optional
@@ -83,7 +85,7 @@ def new_run_id(kind: str) -> str:
     return "%s-%s" % (kind, clock.now().strftime("%Y-%m-%dT%H-%M-%S"))
 
 
-def save(root: Path, state: Dict[str, Any], write_progress: bool = True) -> str:
+def _save_unlocked(root: Path, state: Dict[str, Any], write_progress: bool = True) -> str:
     """Validate and write the state, then the progress file. Returns the state path relative to the root."""
     from sdd_amber.runs import engine, progress
     state["updatedAt"] = clock.now_iso()
@@ -98,3 +100,9 @@ def save(root: Path, state: Dict[str, Any], write_progress: bool = True) -> str:
     if write_progress:
         progress.write(root, state)
     return ".amber/rebuild-state.json" if kind == "rebuild" else ".amber/.state/implement-state.json"
+
+
+def save(root: Path, state: Dict[str, Any], write_progress: bool = True) -> str:
+    """Validate and write the state, then the progress file, under the blueprint write lock (D00119)."""
+    with locking.hold(root):
+        return _save_unlocked(root, state, write_progress)

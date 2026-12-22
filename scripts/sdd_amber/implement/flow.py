@@ -17,6 +17,7 @@ from sdd_amber.cli import promote as promote_mod
 from sdd_amber.checks import locktests
 from sdd_amber.implement import gates, locks, review as review_mod, scope as scope_mod, steps as steps_mod
 from sdd_amber.init import testsetup
+from sdd_amber.presets import install as presets_install
 from sdd_amber.inbox import ops as inbox_ops
 from sdd_amber.machine import jsonio
 from sdd_amber.rebuild import testing
@@ -80,7 +81,7 @@ def fold_assumptions(bp: Blueprint, state: Dict[str, Any]) -> List[str]:
             body = match.group(2).strip()
             found = re.search(r"(?m)^areas:\s*\[?([^\]\n]*)\]?\s*$", match.group(1))
             areas = [a.strip() for a in found.group(1).split(",") if a.strip()] if found else []
-        rule_ids = sorted({r for r in re.findall(r"(?m)^##\s+([a-z][a-z0-9-]*-F?\d+)\b", body) if r in entry_map})
+        rule_ids = sorted({r for r in re.findall(r"(?m)^#{1,4}\s+([a-z][a-z0-9-]*-F?\d+)\b", body) if r in entry_map})
         area = next((a for a in areas if a in bp.specs), None)
         if rule_ids or area:
             try:
@@ -94,10 +95,14 @@ def fold_assumptions(bp: Blueprint, state: Dict[str, Any]) -> List[str]:
                 filled = filled.replace(
                     "## Context\n\n", "## Context\n\nWhere a rule left a point open, the implementing agents could not ask "
                     "and took the best-practice reading below. Nothing here was asked of the user.\n\n", 1)
-                filled = filled.replace("## Decision\n\n", "## Decision\n\n%s\n\n" % re.sub(r"(?m)^#\s.*\n+", "", body, 1).strip(), 1)
+                # the note's own headings sit below "## Decision": its title goes, every heading moves two levels down
+                notes = re.sub(r"(?m)^#\s.*\n+", "", body, 1).strip()
+                notes = re.sub(r"(?m)^(#{1,4})(\s)", lambda m: "#" * (len(m.group(1)) + 2) + m.group(2), notes)
+                filled = filled.replace("## Decision\n\n", "## Decision\n\n%s\n\n" % notes, 1)
                 filled = filled.replace("## Consequences\n\n", "## Consequences\n\nA reading that turns out to be wrong is changed by "
                                         "a note in the inbox and `/sdd-amber:resolve`.\n\n", 1)
-                dpath.write_text(filled, encoding="utf-8")
+                from sdd_amber.platform.fsio import atomic_write_text
+                atomic_write_text(dpath, filled)
                 changed += list(dchanged)
                 folded.append(dpath.name.split("-", 1)[0])
         archived = inbox_ops_mod.archive(bp, [rel], False, bp.root)
@@ -126,14 +131,18 @@ def _create(bp: Blueprint, scope: scope_mod.Scope, area: Optional[str], feature:
     rule_map = {e.id: {"area": "area:" + name, "state": "planned"} for name in scope.areas for e in scope.rules[name]}
     rounds = steps_mod.review_rounds(bp.config)
     run_id = run_state.new_run_id(KIND)
-    state = engine.new_state(KIND, "implement-state", steps_mod.build(scope.areas, rounds), rule_map, scope.refs,
-                             engine.max_attempts(bp.config), run_id)
+    tools = bool(presets_install.pending_setup(bp.config))
+    state = engine.new_state(KIND, "implement-state", steps_mod.build(scope.areas, rounds, tools), rule_map,
+                             scope.refs, engine.max_attempts(bp.config), run_id)
     state["review"] = review_mod.new_state(run_id, rounds)
+    # planned `Verify: review` rules: checked by the review loop, promoted at the end when no finding stays open
+    state["reviewRules"] = {r: "planned" for r in scope.review_rules}
     state.update({"options": {"area": area, "feature": feature, "rules": rules}, "models": _models(bp),
                   "buildOrder": list(scope.areas), "events": list(scope.events), "skipped": scope.skipped,
                   "passing": _baseline(bp), "locked": {}, "lock": {"existed": None, "lockAll": False, "added": []},
                   "assumptionBaseline": _assumption_signatures(bp), "result": None,
-                  "featuresBefore": _feature_statuses(bp, list(rule_map)), "summary": None})
+                  "featuresBefore": _feature_statuses(bp, list(rule_map) + list(scope.review_rules)),
+                  "summary": None})
     return state
 
 
@@ -146,6 +155,11 @@ def _inputs(bp: Blueprint, state: Dict[str, Any], step: Dict[str, Any]) -> Dict[
         texts = {e.id: e.text for e in bp.entry_map().values() if e.id in state["rules"]}
         return {"area": area, "rules": [{"id": r, "text": texts.get(r, "")} for r in gates.area_rules(state, area)],
                 "testPaths": bp.config.get("testPaths") or [], "assumptionsFile": assumptions}
+    if step["id"] == "tools":
+        return {"setup": [dict(item, preset=entry["preset"]) for entry in presets_install.pending_setup(bp.config)
+                          for item in entry["setup"]],
+                "lintCheckCommand": bp.config.get("lintCheckCommand"), "lintRules": bp.config.get("lintRules") or [],
+                "testPaths": bp.config.get("testPaths") or []}
     if step["id"] == "docs":
         return {"assumptionsFile": assumptions, "implemented": sorted(
             r for r, item in state["rules"].items() if item["state"] == "done"),
@@ -157,12 +171,20 @@ def _inputs(bp: Blueprint, state: Dict[str, Any], step: Dict[str, Any]) -> Dict[
                 "findingsFile": review_mod.findings_file(review, round_no),
                 "implemented": sorted(r for r, item in state["rules"].items() if item["state"] == "done"),
                 "alreadyFixed": [{"id": i["id"], "problem": i["problem"]} for i in _sent_findings(state)],
+                "checkRules": _check_rules(bp, state),
                 "testPaths": bp.config.get("testPaths") or []}
     if step["id"] == "fix" and review:
         return {"round": int(step.get("round") or 1), "findings": [
             {k: i.get(k) for k in ("id", "severity", "rule", "file", "line", "problem", "fix")} for i in review["open"]],
             "testPaths": bp.config.get("testPaths") or []}
     return {}
+
+
+def _check_rules(bp: Blueprint, state: Dict[str, Any]) -> List[Dict[str, str]]:
+    """The planned ``Verify: review`` rules the reviewer checks (implement-26)."""
+    entries = bp.entry_map()
+    return [{"id": r, "text": entries[r].text, "spec": bp.rel(bp.specs[entries[r].spec_id].path)}
+            for r in sorted(state.get("reviewRules") or {}) if r in entries and entries[r].status == "planned"]
 
 
 def _sent_findings(state: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -206,10 +228,15 @@ def _precondition_error(error: scope_mod.PreconditionError) -> RunError:
 def start(bp: Blueprint, area: Optional[str] = None, feature: Optional[str] = None,
           rules: Optional[List[str]] = None) -> Dict[str, Any]:
     rules = list(rules or [])
-    setup = testsetup.configure(bp.root, use_tech_layer=True)
-    if setup["changed"]:
-        bp = Blueprint(bp.root)  # amber.json changed: read it again
     existing = run_state.load(bp.root, KIND)
+    completed = []  # type: List[Dict[str, Any]]
+    setup = {"changed": []}  # type: Dict[str, Any]
+    if existing is None or existing["state"] not in OPEN:
+        setup = testsetup.configure(bp.root, use_tech_layer=True)
+        # a language preset installed before the language was known gets its tools now (D00118)
+        completed = presets_install.complete_pending(Blueprint(bp.root), clock.today())
+        if setup["changed"] or completed:
+            bp = Blueprint(bp.root)  # amber.json changed: read it again
     if existing is not None and existing["state"] in OPEN:
         if area or feature or rules:
             raise RunError("run-in-progress", "an implement run is %s; resume it with `sdd-amber implement start` "
@@ -219,7 +246,8 @@ def start(bp: Blueprint, area: Optional[str] = None, feature: Optional[str] = No
             return output(bp, existing, "start")
         return resume(bp, "start")
     try:
-        scope = scope_mod.check(bp, area, feature, rules, locktests.rebuild_in_progress(bp.root))
+        scope = scope_mod.check(bp, area, feature, rules, locktests.rebuild_in_progress(bp.root),
+                                with_review=steps_mod.review_rounds(bp.config) > 0)
     except scope_mod.PreconditionError as exc:
         raise _precondition_error(exc)
     state = _create(bp, scope, area, feature, rules)
@@ -227,7 +255,10 @@ def start(bp: Blueprint, area: Optional[str] = None, feature: Optional[str] = No
     engine.pass_current(state, bp.root)
     changed = _save(bp, state)
     summary = {"areas": scope.areas, "rules": scope.rule_ids, "events": scope.events, "skipped": scope.skipped,
-               "baselinePassing": len(state["passing"])}
+               "reviewRules": scope.review_rules, "baselinePassing": len(state["passing"])}
+    if completed:
+        summary["presetsCompleted"] = [{"preset": c["name"], "languages": c.get("languages") or [],
+                                        "decision": c.get("decision")} for c in completed]
     if setup["changed"]:
         summary["testSetup"] = {"source": setup["source"], "testCommand": setup["testCommand"],
                                 "testPaths": setup["testPaths"], "trusted": setup["trusted"]}
@@ -285,6 +316,14 @@ def _fail_step(bp: Blueprint, state: Dict[str, Any], step: Dict[str, Any], failu
         step["state"] = "skipped"
         engine.continue_after_block(state)
         return []
+    if step["id"] == "tools":
+        # the tools could not be set up: the run goes on, the settings stay deferred, the summary says why
+        lines = [line.strip("- ").strip() for line in (failure or "").split("\n") if line.strip()]
+        state["toolsProblem"] = lines[1] if len(lines) > 1 and lines[0].endswith(":") else (lines[0] if lines else "")
+        state["blocked"] = [b for b in state.get("blocked") or [] if b.get("ref") != "step:%s" % step["label"]]
+        step["state"] = "skipped"
+        engine.continue_after_block(state)
+        return []
     if step["id"] == "fix":
         review_mod.give_up(state["review"], "the fix of round %s did not pass its gate" % step.get("round"))
         engine.stop_blocked(state, "%s blocked after %d failed attempts: %s" % (
@@ -336,9 +375,18 @@ def _finish_done(bp: Blueprint, state: Dict[str, Any]) -> List[str]:
     state["summary"]["assumptionDecisions"] = list(state.get("assumptionDecisions") or [])
     review = state.get("review")
     if review:
-        changed += review_mod.record_unresolved(bp, review, state.get("runId") or "", list(state["rules"]))
+        changed += review_mod.record_unresolved(Blueprint(bp.root), review, state.get("runId") or "",
+                                                list(state["rules"]) + list(state.get("reviewRules") or {}))
         state["summary"]["review"] = dict(review_mod.counts(review) or {}, decision=review.get("decision"),
                                           low=len(review.get("low") or []))
+        promoted, kept = review_mod.promote_reviewed(Blueprint(bp.root), state)
+        changed += promoted["changed"]
+        state["summary"]["reviewed"] = promoted["rules"]
+        state["summary"]["reviewOpen"] = kept
+        if promoted["rules"]:
+            state["summary"]["features"] = summarise(Blueprint(bp.root), state)["features"]
+    if state.get("toolsProblem"):
+        state["summary"]["toolsProblem"] = state["toolsProblem"]
     engine.pass_current(state, bp.root)
     engine.finish(state, "done")
     return changed
@@ -347,7 +395,7 @@ def _finish_done(bp: Blueprint, state: Dict[str, Any]) -> List[str]:
 def summarise(bp: Blueprint, state: Dict[str, Any]) -> Dict[str, Any]:
     """The final summary: rules now implemented, blocked areas, assumptions, features whose status changed."""
     before = state.get("featuresBefore") or {}
-    after = _feature_statuses(bp, list(state["rules"]))
+    after = _feature_statuses(bp, list(state["rules"]) + list(state.get("reviewRules") or {}))
     return {"implemented": sorted(r for r, item in state["rules"].items() if item["state"] == "done"),
             "stillPlanned": sorted(r for r, item in state["rules"].items() if item["state"] != "done"),
             "blocked": [dict(item) for item in state.get("blocked") or []],
@@ -376,7 +424,8 @@ def next_step(bp: Blueprint) -> Dict[str, Any]:
             if state["state"] == "running" and engine.current_step(state) is not step and gate.passed:
                 continue
             break
-        if step["id"] in ("docs", "review") and not any(i["state"] == "done" for i in state["rules"].values()):
+        if step["id"] in ("docs", "review") and not any(i["state"] == "done" for i in state["rules"].values()) and not (
+                step["id"] == "review" and state.get("reviewRules")):
             engine.skip_step(step)
             engine.skip_to_active(state)
             continue

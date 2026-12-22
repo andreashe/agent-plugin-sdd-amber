@@ -707,7 +707,9 @@ class StopRunTests(HookBase):
         marker = live.progress_marker(self.root)
         reason = self.blocked(self.hook("stop"))
         self.assertEqual(reason, "A `implement` run is in progress (step `%s`). Continue the loop with `sdd-amber "
-                                 "implement next`. If you cannot continue, say exactly why and stop." % marker["label"])
+                                 "implement next`. If an agent is still working on the step in the background, wait "
+                                 "for its notification and stop. If you cannot continue, say exactly why and stop."
+                                 % marker["label"])
         self.assertEqual(self.run_state_name(), "running")
 
     def test_keeps_blocking_while_progress_is_made_also_when_active(self):
@@ -719,13 +721,24 @@ class StopRunTests(HookBase):
         self.assertEqual(self.run_state_name(), "running")
 
     def test_pauses_without_progress(self):
-        """[hooks-31] No progress since the previous block: the stop is allowed and the run paused."""
+        """[hooks-68] No progress since the previous block and no step handed out: the stop is allowed and the run
+        paused."""
         self.blocked(self.hook("stop"))
         result = self.hook("stop", stop_hook_active=True)
         self.assertEqual((result.exit_code, result.stdout), (0, ""))
         state = run_state.load_view(self.root, "implement")
         self.assertEqual((state["state"], state["reason"]), ("paused", "stopped without progress"))
         self.assertEqual(self.hook("stop", stop_hook_active=True).stdout, "")
+
+    def test_waiting_for_a_working_agent_does_not_pause(self):
+        """[hooks-68] A handed-out step that is not stalled: the second stop is allowed and the run keeps running."""
+        state = run_state.load(self.root, "implement")
+        engine.start_current(state)
+        run_state.save(self.root, state)
+        self.blocked(self.hook("stop"))
+        result = self.hook("stop", stop_hook_active=True)
+        self.assertEqual((result.exit_code, result.stdout), (0, ""))
+        self.assertEqual(self.run_state_name(), "running")
 
     def test_new_turn_blocks_again_even_without_progress(self):
         """[hooks-30] A new user turn (stop_hook_active false) has no previous block: it blocks again."""
@@ -734,7 +747,7 @@ class StopRunTests(HookBase):
         self.assertEqual(self.run_state_name(), "running")
 
     def test_progress_marker_is_per_session(self):
-        """[hooks-31] A marker stored by another session does not count as a previous block."""
+        """[hooks-68] A marker stored by another session does not count as a previous block."""
         self.blocked(self.hook("stop", session_id="a"))
         self.blocked(self.hook("stop", session_id="b", stop_hook_active=True))
         self.assertEqual(self.run_state_name(), "running")

@@ -272,7 +272,8 @@ class RunTests(ImplementBase):
         self.assertEqual(red["step"]["area"], "fees")
         self.assertEqual([r["id"] for r in red["inputs"]["rules"]], ["fees-1", "fees-2", "fees-F1"])
         self.assertEqual(red["then"], "sdd-amber implement advance")
-        self.assertEqual(steps_mod.INSTRUCTION_FILES, ["docs.md", "fix.md", "green.md", "red.md", "review.md"])
+        self.assertEqual(steps_mod.INSTRUCTION_FILES, ["docs.md", "fix.md", "green.md", "red.md", "review.md",
+                                                       "tools.md"])
         self.assertEqual(self.progress()["current"]["agent"], "amber-test-writer")
 
     def test_models_come_from_amber_json_at_the_start(self):
@@ -886,6 +887,88 @@ class ReviewLoopTests(ImplementBase):
         self.assertEqual(last["summary"]["blocked"], [])
 
 
+class ToolsStepTests(ImplementBase):
+    def pending(self, check_exit):
+        config = self.config()
+        config["installedPresets"] = {"lint-x": {"version": "1.0.0", "languages": ["python"],
+                                                 "setupPending": [{"description": "nothing",
+                                                                   "command": [sys.executable, "-c", "pass"]}],
+                                                 "deferred": {"lintOnEdit": True}}}
+        config["lintCheckCommand"] = [sys.executable, "-c", "import sys; sys.exit(%d)" % check_exit]
+        self.save_config(config)
+        self.trust()
+
+    def test_tools_step_runs_the_lint_check_and_switches_lint_on_edit_on(self):
+        """[implement-27] Pending preset setup adds a tools step; its gate runs the lint check; on success the
+        deferred settings are applied and nothing is pending any more."""
+        self.pending(0)
+        self.start()
+        self.assertIn("tools", [s["id"] for s in self.state()["steps"]])
+        last = self.run_all()
+        self.assertEqual(last["status"], "done")
+        config = self.config()
+        self.assertTrue(config["lintOnEdit"])
+        self.assertNotIn("setupPending", config["installedPresets"]["lint-x"])
+
+    def test_failing_tools_step_never_blocks_the_run(self):
+        """[implement-27] A lint check that keeps failing skips the tools step; the run ends, the summary says why."""
+        self.pending(1)
+        self.start()
+        for _ in range(60):
+            last = self.inext()
+            if last["status"] != "running":
+                break
+            self.play(last)
+            self.iadvance()
+        self.assertEqual(last["status"], "done")
+        self.assertIn("lint check", last["summary"]["toolsProblem"])
+        self.assertFalse(self.config()["lintOnEdit"])
+        self.assertEqual([s["state"] for s in self.state()["steps"] if s["id"] == "tools"], ["skipped"])
+
+
+class ReviewRulesTests(ImplementBase):
+    def setUp(self):
+        super().setUp()
+        tech = self.root / ".amber" / "layers" / "tech" / "spec.md"
+        write(tech, read(tech).replace("|---|---|---|---|---|---|\n",
+                                       "|---|---|---|---|---|---|\n| tech-1 | The code uses one language. | planned "
+                                       "| \u2014 | review | \u2014 |\n", 1))
+        config = self.config()
+        config["implement"] = {"reviewRounds": 2}
+        self.save_config(config)
+        self.reindex()
+        self.trust()
+
+    def status_of(self, rule_id):
+        from sdd_amber.blueprint.model import Blueprint
+        return Blueprint(self.root).entry_map()[rule_id].status
+
+    def test_checked_review_rules_are_promoted(self):
+        """[implement-26] Planned review rules of areas and layers go to the reviewer and are promoted at the end
+        when no finding names them."""
+        self.start()
+        doc = self.inext()
+        while doc["status"] == "running" and doc["step"]["id"] != "review":
+            self.play(doc)
+            self.iadvance()
+            doc = self.inext()
+        self.assertEqual(sorted(r["id"] for r in doc["inputs"]["checkRules"]), ["members-2", "tech-1"])
+        last = self.run_all()
+        self.assertEqual(sorted(last["summary"]["reviewed"]), ["members-2", "tech-1"])
+        self.assertEqual((self.status_of("members-2"), self.status_of("tech-1")), ("implemented", "implemented"))
+
+    def test_a_review_rule_with_an_open_finding_stays_planned(self):
+        """[implement-26] A review rule named by a finding that stays open is not promoted."""
+        finding = {"id": "F1", "severity": "high", "rule": "tech-1", "file": None, "line": None,
+                   "problem": "Two languages are used.", "fix": "use one"}
+        self.findings_by_round = {1: [finding], 2: [finding]}
+        self.start()
+        last = self.run_all()
+        self.assertEqual(last["summary"]["reviewed"], ["members-2"])
+        self.assertEqual([k["rule"] for k in last["summary"]["reviewOpen"]], ["tech-1"])
+        self.assertEqual(self.status_of("tech-1"), "planned")
+
+
 class AssumptionTests(ImplementBase):
     def file_name(self):
         return ".amber/inbox/implement-assumption-%s.md" % clock.today()
@@ -923,6 +1006,25 @@ class AssumptionTests(ImplementBase):
         self.assertIn("Origin: ai", text)
         self.assertIn("Reading: cents.", text)
         self.assertEqual(list((self.root / ".amber" / "inbox").glob("implement-assumption-*.md")), [])
+
+    def test_folded_note_headings_stay_below_the_decision_section(self):
+        """[implement-22] The note's title is dropped and its headings move two levels down inside Decision; the
+        inbox status no longer lists the archived note."""
+        self.start("--area", "fees")
+        doc = self.inext()
+        self.play(doc)
+        run_cli(["inbox", "status", "--write"], self.root)
+        self.write_assumption("# Assumptions\n\n## fees-1: rounding\n- Reading: cents.\n\n# Docs\n\n## fees-2: x\n- y\n")
+        self.iadvance(0)
+        last = self.run_all()
+        found = list((self.root / ".amber" / "behavior" / "fees" / "decisions").glob(
+            last["summary"]["assumptionDecisions"][0] + "-*.md"))
+        text = read(found[0])
+        self.assertIn("#### fees-1: rounding", text)
+        self.assertIn("### Docs", text)
+        self.assertNotIn("\n# ", text.split("## Decision", 1)[1])
+        status = json.loads(read(self.root / ".amber" / "inbox" / "status.json"))
+        self.assertEqual([i["path"] for i in status["items"] if "implement-assumption" in i["path"]], [])
 
     def test_an_older_assumption_file_is_not_counted(self):
         """[implement-12] A file that existed unchanged when the run started is not this run's assumption."""

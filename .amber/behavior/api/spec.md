@@ -73,6 +73,7 @@ Everything the plugin offers to callers: the `sdd-amber` command-line program (c
 | api-63 | The command `last-run` writes a skill's result file after validating it, takes the next action from the project status, refreshes the project status file and refuses invalid input with exit code 2 without writing. | implemented | unreleased | test | D00061 |
 | api-64 | Every command that exits with a non-zero code appends a line with time, command, arguments, exit code and the first message line to `.amber/.state/errors.jsonl`. | implemented | unreleased | test | D00115 |
 | api-65 | The option `--exit-zero` of `inbox status` makes the command exit 0 whenever it ran, whatever the inbox state is. | implemented | unreleased | test | D00115 |
+| api-66 | `last-run` takes a plain path as a file reference and a plain ID as the reference of its kind. | implemented | unreleased | test | — |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -106,6 +107,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | api-63 | A skill must be able to publish its result without being able to write an invalid file. | derived | D00061 |
 | api-F1, api-F2, api-F3, api-F4, api-F5, api-F6, api-F7, api-F8 | The program name, the exit codes and the exact output formats are user mandates. | stated | D00029 |
 | api-64, api-65 | A user must be able to find out why a command failed, and a waiting question is not a failure. | stated | D00115 |
+| api-66 | Skills passed plain file names and the call failed; the meaning is clear. | derived | — |
 
 ## Out of scope
 The internal structure of the program, and any interface for writing rules, decisions or events directly from outside.

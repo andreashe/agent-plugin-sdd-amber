@@ -182,5 +182,27 @@ def gate_fix(ctx: Context) -> Gate:
     return gate
 
 
+def gate_tools(ctx: Context) -> Gate:
+    """``tools`` (D00118): the project lint check (``lintCheckCommand``) exits 0 and the docs gate checks pass. On
+    success the pending preset setup counts as done and the deferred settings (``lintOnEdit``) are switched on."""
+    from sdd_amber.platform.procs import run_command
+    from sdd_amber.presets import install as presets_install
+    bp = ctx.fresh()
+    command = bp.config.get("lintCheckCommand")
+    if isinstance(command, list) and command:
+        outcome = run_command([str(c) for c in command], cwd=str(bp.root), timeout=15 * 60)
+        if not outcome.ok:
+            tail = ((outcome.stdout or "") + "\n" + (outcome.stderr or "")).strip()[-1500:]
+            return fail("The tools gate failed:", "- the lint check `%s` %s" % (
+                " ".join(str(c) for c in command),
+                "could not start: %s" % outcome.error if outcome.error else "exited with %s" % outcome.exit_code),
+                *["    " + line for line in tail.split("\n")[-25:]])
+    gate = gate_docs(ctx)
+    if not gate.passed:
+        return fail((gate.failure or "").replace("The documentation gate failed:", "The tools gate failed:", 1))
+    changed = presets_install.setup_done(bp.root)
+    return ok(changed=changed)
+
+
 GATES = {"red": gate_red, "green": gate_green, "docs": gate_docs, "review": gate_review,
-         "fix": gate_fix}  # type: Dict[str, Callable[[Context], Gate]]
+         "fix": gate_fix, "tools": gate_tools}  # type: Dict[str, Callable[[Context], Gate]]

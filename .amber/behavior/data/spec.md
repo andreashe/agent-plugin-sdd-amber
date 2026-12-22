@@ -101,6 +101,7 @@ The exact structure and content of every file in a `.amber/` folder, the format 
 | data-91 | A golden case is a folder under `examples/` with a `case.json` that has a description, the rules it covers, optionally an input and an expected file, a compare mode of `bytes` (default), `text` or `json`, and free-form arguments. | implemented | unreleased | test | — |
 | data-92 | Validation reports a golden case with an invalid `case.json` or one that names missing files. | implemented | unreleased | test | — |
 | data-93 | The header `source` is one of human, extract, review, rebuild, presets, migrate, resolve, hook, implement, architect or external, and `kind` is one of note, feature, finding, question or report. | implemented | unreleased | test | D00097 |
+| data-94 | Processes that change blueprint files at the same time never lose an update and never give out the same ID twice; a crashed process leaves no lock behind. | implemented | unreleased | test | D00119 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -137,6 +138,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | data-91, data-92 | Golden files let a rebuild verify interfaces independent of technology. | stated | D00011 |
 | data-93 | Every skill and agent that writes to the inbox must be able to name itself as the source, so an item stays traceable. | derived | D00097 |
 | data-F1, data-F2, data-F3, data-F4, data-F5, data-F6, data-F7, data-F8 | Names, the template text and exact formats are user mandates. | stated | D00002 |
+| data-94 | Parallel agents and hooks write the same files; the blueprint must stay consistent. | stated | D00119 |
 
 ## Out of scope
 Source code structure, how tests are run (see `api`), and external systems (see `integrations`).

@@ -88,8 +88,10 @@ presets install <name>
   same name and version already installed ----------------> nothing happens
   layer empty (spec.md equals the template)
      -> write spec.md, decision "Adopted from preset <name> v<version>" (Origin: user),
-        merge amberJson, record in amber.json installedPresets
+        merge amberJson, record in amber.json installedPresets (with the chosen languages)
      -> plan setup commands and file copies (run only with --run-setup, after the user confirmed)
+     -> setup not run: installedPresets.<name>.setupPending = the commands, .deferred = lintOnEdit;
+        the next implement run executes them in its tools step and then applies the deferred settings (D00118)
   layer has content, other version installed, or a related variant installed
      -> never overwrite or merge: write inbox/preset-<name>-conflict.md (kind: question)
 ```

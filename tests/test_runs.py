@@ -168,7 +168,7 @@ class EngineTests(ProjectTestCase):
         self.assertTrue(doc["steps"][1]["repair"])
 
     def test_live_views_and_stop_hook_functions(self):
-        """[hooks-19] [hooks-31] [api-62] Session text, marker and pause without progress for an implement run."""
+        """[hooks-19] [hooks-68] [api-62] Session text, marker and pause without progress for an implement run."""
         state = synthetic()
         self.finish_step(state, 1)
         self.finish_step(state, 1)

@@ -15,3 +15,4 @@
 | D00113 | Assumptions of implement agents become decision records, not inbox notes | accepted | unreleased |
 | D00114 | A finished implement run releases automatically | accepted | unreleased |
 | D00116 | An independent review loop ends every implement run | accepted | unreleased |
+| D00118 | Implement checks review-verified rules and sets up pending preset tools | accepted | unreleased |

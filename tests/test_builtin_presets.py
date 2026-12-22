@@ -32,7 +32,7 @@ class BuiltinFormat(unittest.TestCase):
             self.assertEqual(ids, ["%s-%d" % (layer, n) for n in range(1, len(ids) + 1)])
 
     def test_language_setups_are_argument_lists(self):
-        """[presets-15][presets-18][presets-22][presets-24] Every language setup sets the lint keys with argument lists."""
+        """[presets-15][presets-18][presets-27][presets-24] Every language setup sets the lint keys with argument lists."""
         preset = sources.Preset(BUILTIN / "linting", "built-in")
         sources.check_preset(preset)
         self.assertEqual(sorted(preset.language_setups), sorted(LANGUAGES))
@@ -87,7 +87,7 @@ class BuiltinInstall(ProjectTestCase):
         self.assertEqual(status["docs/developer/index.md"], "copy")
 
     def test_linting_per_language(self):
-        """[presets-18][presets-22] linting picks the setup of the detected language and sets the lint keys."""
+        """[presets-18][presets-27] linting picks the setup of the detected language and sets the lint keys; lint on edit waits for the setup."""
         for lang in LANGUAGES:
             with self.subTest(language=lang):
                 self.setUp()
@@ -99,10 +99,11 @@ class BuiltinInstall(ProjectTestCase):
                 self.assertTrue(doc["trustRequired"])
                 self.assertTrue(doc["setup"])
                 apply = doc["amberJson"]["apply"]
-                self.assertIs(apply["lintOnEdit"], True)
+                self.assertNotIn("lintOnEdit", apply)  # waits for the setup (presets-27)
                 self.assertEqual(len(apply["lintRules"]), 1)
                 config = self.config()
-                self.assertIs(config["lintOnEdit"], True)
+                self.assertIs(config["lintOnEdit"], False)
+                self.assertEqual(config["installedPresets"]["linting"]["deferred"], {"lintOnEdit": True})
                 self.assertTrue(config["lintCheckCommand"])
                 self.assertIn("- %s:" % lang, self.layer_text("linting"))
                 self.assertNotIn("None chosen yet", self.layer_text("linting"))
@@ -150,7 +151,29 @@ class BuiltinInstall(ProjectTestCase):
         self.assertEqual(doc["action"], "completed")
         self.assertEqual(doc["languages"], ["go"])
         self.assertNotIn("None chosen yet.", self.layer_text("linting"))
-        self.assertTrue(self.config()["lintOnEdit"])
+        entry = self.config()["installedPresets"]["linting"]
+        self.assertEqual((entry["languages"], entry["deferred"]), (["go"], {"lintOnEdit": True}))
+        self.assertTrue(entry["setupPending"])
+        self.assertTrue(self.config()["lintRules"])
+
+    def test_implement_start_completes_a_preset_whose_tools_were_never_chosen(self):
+        """[presets-28] complete_pending (used by implement start) chooses the tools once the language is known, also
+        when someone wrote other text into the tools section, and leaves the setup pending."""
+        from sdd_amber.blueprint.model import Blueprint
+        from sdd_amber.presets import install as presets_install
+        self.install("linting")
+        layer = self.root / ".amber" / "layers" / "linting" / "spec.md"
+        write(layer, read(layer).replace("None chosen yet.", "- gofmt and go vet."))
+        tech = self.root / ".amber" / "layers" / "tech" / "spec.md"
+        write(tech, read(tech).rstrip("\n") + "\n| tech-1 | The application is written in Go. | planned | \u2014 | review | \u2014 |\n")
+        done = presets_install.complete_pending(Blueprint(self.root), "2026-01-02")
+        self.assertEqual([(d["name"], d["languages"]) for d in done], [("linting", ["go"])])
+        config = self.config()
+        self.assertTrue(config["lintCheckCommand"])
+        self.assertFalse(config["lintOnEdit"])
+        self.assertTrue(config["installedPresets"]["linting"]["setupPending"])
+        self.assertIn("- gofmt and go vet.", read(layer))  # text written by someone else stays
+        self.assertEqual(presets_install.complete_pending(Blueprint(self.root), "2026-01-02"), [])
 
 
 if __name__ == "__main__":

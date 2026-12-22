@@ -1,6 +1,8 @@
 """``decision new``, ``decision show`` and ``decision renumber`` (section 3.4, section 8.4)."""
 from __future__ import annotations
 
+from sdd_amber.platform import locking
+
 import os
 import re
 from datetime import date
@@ -62,7 +64,7 @@ def _set_status_line(path: Path, status: str) -> None:
     atomic_write_text(path, "\n".join(lines), newline)
 
 
-def new_decision(bp: Blueprint, area: Optional[str], title: str, origin: str = "ai", status: str = "accepted",
+def _new_decision_unlocked(bp: Blueprint, area: Optional[str], title: str, origin: str = "ai", status: str = "accepted",
                  supersedes: Optional[List[str]] = None, rules: Optional[List[str]] = None,
                  today: Optional[str] = None) -> Tuple[Path, List[str]]:
     """Create a record. Returns ``(path, changed files relative to the project root)``."""
@@ -158,3 +160,12 @@ def renumber(bp: Blueprint, old_id: str, only_path: Optional[Path] = None) -> Tu
             changed.append(bp.rel(path))
     changed += index_mod.regenerate(Blueprint(bp.root))
     return new_id, sorted(set(changed)), sorted(review)
+
+
+def new_decision(bp: Blueprint, area: Optional[str], title: str, origin: str = "ai", status: str = "accepted",
+                 supersedes: Optional[List[str]] = None, rules: Optional[List[str]] = None,
+                 today: Optional[str] = None) -> Tuple[Path, List[str]]:
+    """Create a record under the blueprint write lock (the next free ID is taken and written atomically, D00119).
+    Returns ``(path, changed files relative to the project root)``."""
+    with locking.hold(bp.root):
+        return _new_decision_unlocked(bp, area, title, origin, status, supersedes, rules, today)

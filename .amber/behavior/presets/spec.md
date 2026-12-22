@@ -29,11 +29,13 @@ The skill `/sdd-amber:presets` lets a user adopt ready-made practices (a documen
 | presets-19 | A preset without the required fields `name`, `layer`, `version` (semantic version) and `description` is rejected with a message naming the missing field. | implemented | unreleased | test | — |
 | presets-20 | The skill can be run at any time, not only directly after `init`. | implemented | unreleased | test | — |
 | presets-21 | The plugin ships the presets `docs-split` for the layer `docs` and `linting` for the layer `linting`. | implemented | unreleased | test | — |
-| presets-22 | Installing `linting` enables lint on edit, stores lint rules and a project-wide lint command in `amber.json`, and records command trust only after the user confirmed the commands. | implemented | unreleased | test | — |
+| presets-22 | ~~Installing `linting` enables lint on edit, stores lint rules and a project-wide lint command in `amber.json`, and records command trust only after the user confirmed the commands.~~ | removed | unreleased | test | D00118 |
 | presets-23 | ~~When no supported language is detected, installing `linting` still installs the rules, states 'none chosen yet' for the tools and writes an inbox question.~~ | removed | unreleased | test | D00109 |
 | presets-24 | Linting tools are installed as project dev dependencies of the language's package manager, never globally. | implemented | unreleased | test | — |
 | presets-25 | Heavy analysis tools are not run on every edit; their findings may be put into the inbox. | planned | — | test | — |
 | presets-26 | When no supported language is known, installing `linting` installs the rules, states "none chosen yet" for the tools and writes no question; installing it again once a language is known (project files or the technology layer) fills in the tools. | implemented | unreleased | test | D00109 |
+| presets-27 | Installing `linting` stores lint rules and a project-wide lint command in `amber.json` and records command trust only after the user confirmed the commands; lint on edit is switched on at once only when the setup ran, otherwise it waits with the setup until the setup ran. | implemented | unreleased | test | D00118 |
+| presets-28 | When an implement run starts, every installed language preset whose tools were never chosen gets the tools of the known language, also when its tools section holds other text, without a question. | implemented | unreleased | test | D00118 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -54,6 +56,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | presets-21, presets-22, presets-23, presets-24, presets-25 | Standard documentation structure and consistent code quality are wanted in every project, with one place describing them. | stated | D00058 |
 | presets-F1, presets-F2 | Skill name, access and the built-in preset names are user mandates. | stated | D00058 |
 | presets-26 | Tools follow the language, which often is not known at the start; waiting needs no question. | stated | D00109 |
+| presets-27, presets-28 | Lint on edit must not fail for a tool that is not installed yet, and a language chosen late must still get its tools. | stated | D00118 |
 
 ## Out of scope
 Cloning or updating team preset repositories, merging a preset into a filled layer, and writing the documentation itself.

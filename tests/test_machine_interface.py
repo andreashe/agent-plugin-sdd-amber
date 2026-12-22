@@ -328,12 +328,21 @@ class LastRunTests(InterfaceBase):
         doc = json.loads(read(self.root / ".amber" / ".state" / "last-run" / "resolve.json"))
         self.assertEqual((doc["result"], doc["changed"], doc["questionsAsked"]), ("partial", ["rule:fees-1", "rule:fees-2"], []))
 
+    def test_plain_paths_and_ids_become_references(self):
+        """[api-66] A plain path is taken as a file reference and a plain ID as the reference of its kind."""
+        code, out, _ = self.last_run("--result", "ok", "--summary", "x", "--changed", "CHANGELOG.md",
+                                     "docs\\user\\usage.md", "D00001", "fees-2")
+        self.assertEqual(code, 0, out)
+        doc = json.loads(read(self.root / ".amber" / ".state" / "last-run" / "resolve.json"))
+        self.assertEqual(doc["changed"], ["file:CHANGELOG.md", "file:docs/user/usage.md", "decision:D00001",
+                                          "rule:fees-2"])
+
     def test_invalid_input(self):
         """[api-63] Missing summary, an invalid result, a bad reference or skill name are refused with exit 2."""
         self.assertEqual(self.last_run("--result", "ok")[0], 2)
         self.assertEqual(self.last_run("--result", "ok", "--summary", "x", "--summary-file", "y")[0], 2)
         self.assertEqual(self.last_run("--result", "done", "--summary", "x")[0], 2)
-        self.assertEqual(self.last_run("--result", "ok", "--summary", "x", "--changed", "fees-2")[0], 2)
+        self.assertEqual(self.last_run("--result", "ok", "--summary", "x", "--changed", "nope:fees-2")[0], 2)
         self.assertEqual(self.last_run("--result", "ok", "--summary", "x", "--summary-file", "nope")[0], 2)
         code, out, _ = run_cli(["last-run", "--skill", "../x", "--result", "ok", "--summary", "x", "--json"], self.root)
         self.assertEqual((code, json.loads(out)["error"]["code"]), (2, "usage"))

@@ -38,6 +38,7 @@ The skill `/sdd-amber:status` shows the state of the blueprint without model rea
 | status-28 | A feature reports as done even if some of its rules are verified by review only, and the index marks those rules separately. | planned | — | test | — |
 | status-29 | Every skill without a run state writes `.amber/progress.json` with the skill as kind, its steps and the current step, from its start check to its end, unless an implement or rebuild run is open. | implemented | unreleased | test | D00117 |
 | status-30 | A skill started by another skill while that skill's progress is open does not replace that progress. | implemented | unreleased | test | D00117 |
+| status-31 | `inbox/status.json` is rewritten by every command that changes inbox files, and an area list in a note header may be written with or without square brackets. | implemented | unreleased | test | — |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -57,6 +58,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | status-22, status-23, status-24, status-25, status-26, status-27, status-28 | Stored statuses go stale, so the state of a feature must always be derived from the current specs. | stated | D00034 |
 | status-F1 | Skill name, access and arguments are user mandates. | stated | D00014 |
 | status-29, status-30 | Other applications must see what is going on in every phase from one file. | stated | D00117 |
+| status-31 | Other applications read inbox/status.json; it must not list notes that are gone. | derived | — |
 
 ## Out of scope
 Changing any rule, decision or event; interpreting results with a model.

@@ -141,7 +141,8 @@ def item_objects(bp: Blueprint) -> List[Dict[str, Any]]:
         header = header or {}
         source = header.get("source") if header.get("source") in ITEM_SOURCES else "human"
         kind = header.get("kind") if header.get("kind") in inbox_parse.KINDS else "note"
-        areas = [a.strip() for a in header.get("areas", "").split(",") if a.strip()]
+        # "a, b" and the YAML list form "[a, b]" both name areas
+        areas = [a.strip().strip("'\"") for a in header.get("areas", "").strip().strip("[]").split(",") if a.strip()]
         date = header.get("date") if inbox_parse.ISO_DATE.match(header.get("date", "")) else _file_date(path)
         items.append({"path": bp.rel(path), "source": source, "kind": kind, "areas": areas, "date": date,
                       "processed": False})
@@ -173,7 +174,9 @@ def write_document(bp: Blueprint) -> Tuple[Path, Dict[str, Any]]:
 
 def refresh(root: Path) -> None:
     """Rewrite ``inbox/status.json`` after a change; never fails the calling command."""
+    from sdd_amber.platform import locking
     try:
-        write_document(Blueprint(root))
-    except OSError:
+        with locking.hold(root, timeout=10):
+            write_document(Blueprint(root))
+    except (OSError, locking.LockTimeout):  # a view; the next change writes it again
         pass

@@ -106,7 +106,8 @@ Your task lists the answered questions and the ready features per area.
    `projectVersion` (`unreleased` while it is `0.0.0`). Every other new rule is `planned`.
 5. **Audit events**, after the rules exist. Put the working files in `.amber/.state/work/` (local, never committed; not read by
    anything): `<name>-requirements.json` (list of `{"text","reason","from":{"source":0,"lines":[…]},"type",
-   "rules":[…],"covered":[…]}`), `<name>-readiness.txt` and `<name>-assumptions.txt`. Run
+   "rules":[…],"covered":[…]}`; `type` is exactly one of `rule`, `fixed`, `layer:<layer id>` (for example
+   `layer:tech`) or `out-of-scope`), `<name>-readiness.txt` and `<name>-assumptions.txt`. Run
    `audit new --source inbox:archive/<today>/<file> --source-file .amber/inbox/<file> --print-lines` to get line
    numbers, then `audit new --kind feature|feature-change|baseline --title … --rules … --source inbox:archive/<today>/<file>
    --source-file .amber/inbox/<file> --requirements-file … --readiness-file … --assumptions-file …

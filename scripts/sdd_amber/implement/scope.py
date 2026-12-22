@@ -50,6 +50,7 @@ class Scope:
         self.events = []      # type: List[str]
         self.refs = []        # type: List[Dict[str, str]]
         self.skipped = []     # type: List[Dict[str, str]]           rules left out: {"rule", "reason"}
+        self.review_rules = []  # type: List[str]                    planned `Verify: review` rules the review checks
 
     @property
     def rule_ids(self) -> List[str]:
@@ -125,7 +126,7 @@ def concerning_questions(bp: Blueprint, scope: Scope) -> List[str]:
 
 
 def _select(bp: Blueprint, area: Optional[str], feature: Optional[str], rules: List[str],
-            problems: List[Tuple[str, str]]) -> Scope:
+            problems: List[Tuple[str, str]], with_review: bool = False) -> Scope:
     scope = Scope()
     entries = bp.entry_map()
     named = bool(rules or feature)
@@ -159,6 +160,15 @@ def _select(bp: Blueprint, area: Optional[str], feature: Optional[str], rules: L
         owner = bp.owner_of_rule(rule_id)
         why = None  # type: Optional[str]
         hard = False
+        if with_review and entry.verify == "review":
+            # checked by the review loop and promoted when no finding about it stays open (implement-26)
+            if owner in bp.area_folders and owners.get(rule_id):
+                ready, reason = readiness(owners[rule_id][-1])
+                if not ready:
+                    scope.skipped.append({"rule": rule_id, "reason": "%s (%s)" % (reason, owners[rule_id][-1].effective_id)})
+                    continue
+            scope.review_rules.append(rule_id)
+            continue
         if owner not in bp.area_folders:
             why = "rule of layer %s: implement builds rules of areas only" % owner
             hard = named and rule_id in rules
@@ -178,7 +188,7 @@ def _select(bp: Blueprint, area: Optional[str], feature: Optional[str], rules: L
             problems.append(("feature-not-ready", "%s: %s" % (rule_id, why)))
         else:
             scope.skipped.append({"rule": rule_id, "reason": why})
-    if not kept and not problems:
+    if not kept and not scope.review_rules and not problems:
         extra = (" (left out: %s)" % "; ".join("%s: %s" % (s["rule"], s["reason"]) for s in scope.skipped[:5])
                  if scope.skipped else "")
         problems.append(("empty-scope", "no planned rule of a ready feature is in scope" + extra))
@@ -204,7 +214,7 @@ def _select(bp: Blueprint, area: Optional[str], feature: Optional[str], rules: L
 
 
 def check(bp: Blueprint, area: Optional[str] = None, feature: Optional[str] = None,
-          rules: Optional[List[str]] = None, rebuild_state: Optional[str] = None) -> Scope:
+          rules: Optional[List[str]] = None, rebuild_state: Optional[str] = None, with_review: bool = False) -> Scope:
     """Run every precondition. Returns the scope or raises :class:`PreconditionError` with all problems."""
     problems = []  # type: List[Tuple[str, str]]
     errors = validate_mod.errors_of(validate_mod.validate(bp))
@@ -219,7 +229,7 @@ def check(bp: Blueprint, area: Optional[str] = None, feature: Optional[str] = No
     if rebuild_state:
         problems.append(("rebuild-running", "a rebuild is in progress (%s); finish or abort it first" %
                          rebuild_state))
-    scope = _select(bp, area, feature, list(rules or []), problems)
+    scope = _select(bp, area, feature, list(rules or []), problems, with_review)
     if scope.areas:
         open_questions = concerning_questions(bp, scope)
         if open_questions:

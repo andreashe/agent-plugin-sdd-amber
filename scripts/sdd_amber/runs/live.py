@@ -42,7 +42,10 @@ def progress_marker(root: Path) -> Optional[Dict[str, Any]]:
     mark = engine.marker(data)
     step = engine.current_step(data)
     return {"kind": kind, "step": mark["step"], "ticked": mark["ticked"], "failures": mark["failures"],
-            "label": step["label"] if step else "done"}
+            "label": step["label"] if step else "done",
+            # the step was handed out with `next` and the run is not stalled: an agent (maybe in the background)
+            # is working on it (hooks-68)
+            "working": bool(step and step.get("state") == "running" and not progress.stalled(data))}
 
 
 def guard_info(root: Path) -> Optional[Dict[str, Any]]:

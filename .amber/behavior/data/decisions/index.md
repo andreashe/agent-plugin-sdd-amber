@@ -19,3 +19,4 @@
 | D00062 | Audit event details: requirement extras, prompt sources, out of scope, architecture rows | accepted | unreleased |
 | D00097 | Inbox sources implement and architect | accepted | unreleased |
 | D00102 | Decision ID allocation counts every mention in the blueprint | accepted | unreleased |
+| D00119 | One write lock per blueprint for all sdd-amber processes | accepted | unreleased |

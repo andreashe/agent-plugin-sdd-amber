@@ -7,7 +7,8 @@ All deterministic work is done by one program: `sdd-amber <subcommand>`. Python 
 - **One program, one parser.** Skills, agents and hooks call the same `sdd-amber`. One permission rule (`Bash(sdd-amber *)`) covers it.
 - **No network, no git writes, no model calls.** Read-only git is used by `inventory` and `release` only.
 - **Every command has `--json`.** Hook subcommands speak the hook protocol instead.
-- **Files are written atomically** (`platform/fsio.py`): a temporary file in the same directory, then rename. UTF-8, the line-ending style of an existing file is kept.
+- **Files are written atomically** (`platform/fsio.py`): a temporary file in the same directory, then rename (retried for up to two seconds while Windows reports the target as in use). UTF-8, the line-ending style of an existing file is kept.
+- **One write lock per blueprint** (`platform/locking.py`, D00119): an operating-system lock on a file in the system temporary folder named after the blueprint path, re-entrant inside a process, released by the OS when a process dies. The dispatcher holds it for every short changing command; long commands (`rules promote`, `implement`/`rebuild` `start`/`next`/`advance`, `presets install`, `arch metrics`, `golden`) take it only around their writes. ID allocation, index regeneration, run state, `status.json`, `inbox/status.json`, the logs and the edit log are always written under it. Parallel agents may call the CLI at the same time.
 - **A command that changes blueprint files lists them**, appends a line to `.amber/.state/log.jsonl`, and refreshes `status.json`.
 - **Project commands run only when trusted** and without a shell (`platform/procs.py`: executable search including `.cmd`/`.bat`, timeouts).
 

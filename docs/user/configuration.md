@@ -24,7 +24,7 @@ All paths and globs are relative to the project root, use forward slashes and th
 | `goldenCommand` | `null`, or the golden adapter as an argument list with `{case}` (the case folder) and `{actual}` (the file the adapter writes the actual output to). |
 | `apiExportCommand` | `null`, or a command that prints the OpenAPI document of the software as JSON on stdout. Used by `api-diff`. |
 | `presetSources` | Local directories with team presets. See [presets.md](presets.md). |
-| `installedPresets` | Written by `presets`. Makes installation idempotent. |
+| `installedPresets` | Written by `presets` and `implement`. Makes installation idempotent. Per preset: `version`, `source`, `decision`, the chosen `languages`, and while the setup has not run `setupPending` (the commands) and `deferred` (settings such as `lintOnEdit` that wait for the setup). |
 | `hooks` | Switches: `sessionStart`, `stopCheck`, `testGuard`. A missing key means `true`. |
 | `extract` | `chunkTokens` (default 50000), `parallel` (default 4), `exclude` (globs). |
 | `rebuild` | `maxAttempts` (default 3, also used by `implement`), `protectedPaths` (test runner configuration files that nobody may change during a rebuild). |

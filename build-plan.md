@@ -231,3 +231,9 @@ Model for this round: sonnet, no subagents.
 ### Repair round 4 (progress for every phase, implement review loop)
 - D00117/status-29, status-30: `progress.json` for every skill (`run.kind` = skill, phase `skill`, step `label`); `preflight` begins, `sdd-amber phase step <id>` moves, `last-run` ends; an open run owns the file; nested skills keep the outer progress. Module `runs/skill_progress.py`.
 - D00116/implement-24, implement-25, hooks-67: after `5 docs`, `6 review <n>` (fresh `amber-reviewer`, JSON findings in `.amber/.state/review/<run>/`) and `7 fix <n>` while new high/medium findings come back and rounds are left (`implement.reviewRounds`, default 2). Each finding is fixed at most once; open ones become one `shortcut` decision. `counts.review` in progress.json and status. Module `implement/review.py`.
+
+### Repair round 5 (x_hello_go review: lint setup, review rules, stop hook, write lock)
+- D00120/hooks-68 (replaces hooks-31): the stop check does not pause a run whose handed-out step is still worked on (not stalled).
+- D00118/implement-26, implement-27, presets-27 (replaces presets-22), presets-28: `implement start` completes language presets whose tools were never chosen; setup that did not run waits as `setupPending`, `lintOnEdit` as `deferred`; a `tools` step runs the setup and the lint check. The review loop checks planned `Verify: review` rules and promotes those without open findings.
+- D00119/data-94: `platform/locking.py`, one OS write lock per blueprint; atomic replace retries on Windows.
+- api-66 (`last-run` plain paths/IDs), status-31 (inbox/status.json refreshed after inbox changes, `[a, b]` area lists); fold_assumptions demotes note headings; skill progress marks `finish` done; resolver agent documents the requirement `type` values.

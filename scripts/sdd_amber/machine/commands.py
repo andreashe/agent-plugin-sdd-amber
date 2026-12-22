@@ -56,6 +56,10 @@ def _refs(values: List[str]) -> List[str]:
     found = []  # type: List[str]
     for value in values:
         for part in value.replace(",", " ").split():
+            if ":" not in part and refs.guess_kind(part) is None:
+                part = "file:" + part.replace("\\", "/")  # a plain path is a file reference (api-66)
+            elif ":" not in part:
+                part = "%s:%s" % (refs.guess_kind(part), part)  # a plain ID such as D00003 or E00001
             try:
                 refs.parse(part)
             except refs.RefError as exc:

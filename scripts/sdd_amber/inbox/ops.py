@@ -1,6 +1,8 @@
 """``inbox answer|add|number|take-requests|archive`` (sections 3.8 and 8.4). All writes are atomic."""
 from __future__ import annotations
 
+from sdd_amber.platform import locking
+
 import os
 import re
 from datetime import date
@@ -191,7 +193,7 @@ def _header(source: str, day: str, kind: str, areas: Sequence[str]) -> str:
     return "---\nsource: %s\ndate: %s\nkind: %s\nareas: %s\n---\n" % (source, day, kind, ", ".join(areas))
 
 
-def add_note(bp: Blueprint, text: str, kind: str = "note", areas: Sequence[str] = (), source: Optional[str] = None
+def _add_note_unlocked(bp: Blueprint, text: str, kind: str = "note", areas: Sequence[str] = (), source: Optional[str] = None
              ) -> Path:
     """Create an inbox note with a correct header. Returns its path."""
     if kind not in KINDS_ADD:
@@ -361,3 +363,10 @@ def archive(bp: Blueprint, files: Sequence[str], answered_questions: bool, cwd: 
         question_ids, extra = _remove_answered(bp, day)
         changed += extra
     return {"moved": moved, "questions": question_ids, "changed": changed}
+
+
+def add_note(bp: Blueprint, text: str, kind: str = "note", areas: Sequence[str] = (), source: Optional[str] = None
+             ) -> Path:
+    """Create an inbox note under the blueprint write lock (the file name number is taken safely, D00119)."""
+    with locking.hold(bp.root):
+        return _add_note_unlocked(bp, text, kind, areas, source)

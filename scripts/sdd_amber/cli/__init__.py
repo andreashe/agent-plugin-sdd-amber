@@ -114,6 +114,18 @@ def _refresh_status(root: Path) -> None:
         pass
 
 
+# Commands that run project commands (tests, setup) for minutes: they take the write lock only around their own
+# writes, so short commands and hooks do not wait for them (D00119).
+LONG_COMMANDS = {"rules promote", "implement start", "implement next", "implement advance", "rebuild next",
+                 "rebuild advance", "presets install", "arch metrics", "golden"}
+# Commands that write state files without the ``changes`` flag.
+STATE_WRITERS = {"last-run", "phase step", "preflight", "status", "lock-tests", "history-extract"}
+
+
+def _needs_lock(cmd: registry.Command) -> bool:
+    return not cmd.raw and cmd.name not in LONG_COMMANDS and (cmd.changes or cmd.name in STATE_WRITERS)
+
+
 def run(argv: List[str], cwd: Optional[Path] = None) -> int:
     json_wanted = "--json" in argv
     try:
@@ -131,10 +143,18 @@ def run(argv: List[str], cwd: Optional[Path] = None) -> int:
     else:
         root = discovery.find_amber_folder_root(start) if cmd.blueprint == "folder" else discovery.find_root(start)
     ctx = Context(Path(start), root, bool(args.json), args.log_skill or os.environ.get("SDD_AMBER_SKILL"))
+    from sdd_amber.platform import locking
+    locked = False
     try:
         if cmd.blueprint in ("required", "folder") and root is None:
             ctx.blueprint  # raises the no-blueprint error
+        if root is not None and _needs_lock(cmd):
+            try:
+                locked = locking.acquire(root)
+            except locking.LockTimeout as exc:
+                raise CommandError("busy", "%s; try again" % exc, exit_code=registry.EXIT_CANNOT_RUN)
         outcome = cmd.run(ctx, args)
+        code = _emit(ctx, cmd, outcome)
     except CommandError as exc:
         if cmd.raw:
             return 0
@@ -147,7 +167,9 @@ def run(argv: List[str], cwd: Optional[Path] = None) -> int:
         _print_error(ctx.json, "internal-error", "%s: %s" % (type(exc).__name__, exc), None)
         _log_failure(ctx, cmd, argv, registry.EXIT_CANNOT_RUN, "internal-error: %s: %s" % (type(exc).__name__, exc))
         return registry.EXIT_CANNOT_RUN
-    code = _emit(ctx, cmd, outcome)
+    finally:
+        if locked:
+            locking.release(root)
     if code != 0 and not cmd.raw:
         _log_failure(ctx, cmd, argv, code, (outcome.text or outcome.result or "fail").strip().split("\n")[0])
     return code
@@ -182,6 +204,11 @@ def _emit(ctx: Context, cmd: registry.Command, outcome: Outcome) -> int:
                        outcome.result or ("ok" if outcome.exit_code == 0 else "fail"))
         except OSError:
             pass
+        if any(path.replace("\\", "/").startswith(".amber/inbox/") for path in outcome.changed) and (
+                ctx.root / ".amber" / "inbox" / "status.json").is_file():
+            # a command that moved or wrote inbox files keeps inbox/status.json current (status-31)
+            from sdd_amber.inbox import status as inbox_status
+            inbox_status.refresh(ctx.root)
         if cmd.name != "status":
             _refresh_status(ctx.root)
     return outcome.exit_code

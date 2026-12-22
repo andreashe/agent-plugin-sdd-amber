@@ -42,7 +42,7 @@ Installing the same preset and version twice changes nothing.
 
 For Python, the commands use `uv run ruff ...`. Without `uv`, install Ruff with `python -m pip install ruff` into the project's virtual environment and replace `uv run ruff` by `python -m ruff` in `lintRules` and `lintCheckCommand`.
 
-If no supported language is found, the rules are installed and the tools stay "None chosen yet." without a question. Once a language is known (project files or the `layers/tech` decision), run `/sdd-amber:presets linting` again; it fills in the tools and records a decision.
+If no supported language is found, the rules are installed and the tools stay "None chosen yet." without a question. Once a language is known (project files or the `layers/tech` decision), the next `/sdd-amber:implement` fills in the tools by itself and records a decision (running `/sdd-amber:presets linting` again does the same). Lint on edit (`lintOnEdit`) is switched on only after the setup commands ran: with `--run-setup` at once, otherwise the next implement run installs the tools in its `tools` step, makes the project lint check pass and then switches it on. Until then the registry entry in `amber.json` holds `setupPending` and `deferred`.
 
 ## Your own presets
 

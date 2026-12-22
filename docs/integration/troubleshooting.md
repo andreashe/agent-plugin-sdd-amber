@@ -30,7 +30,7 @@ not trusted
 | `run.reason` | Meaning | Do |
 |---|---|---|
 | `paused by the user` | someone ran `pause`, or a rebuild's `pauseAfterArchitect` | review, then `sdd-amber implement resume` / `rebuild resume`, or start the skill again |
-| `stopped without progress` | the session ended (the `Stop` hook paused the run) or the headless process was killed | start the skill again: `claude -p "/sdd-amber:implement"` (no arguments resumes) |
+| `stopped without progress` | the session ended (the `Stop` hook paused the run; it does not pause while the current step's agent is still working and the run is not stalled) or the headless process was killed | start the skill again: `claude -p "/sdd-amber:implement"` (no arguments resumes) |
 
 `sdd-amber implement status --json` (or `rebuild status`) prints the same document with `stalled`. A `running` run that does not update is *stalled* (no update for longer than the longest step plus 15 minutes): the process died without pausing. Resume it the same way: start the skill again without arguments (or run `resume`), and the run continues with the step that was running. If the cause was a denied permission (see `permission_denials` in the `claude` result, and the next section), fix that first. A `blocked` run (`fix-blocked`) used its attempts up; the `reason` and `progress.json` → `steps[].lastFailure` say what failed, and a person decides (fix the cause, then `resume`; `implement abort` ends a run and keeps all rules as they are).
 

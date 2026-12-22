@@ -139,6 +139,14 @@ class StatusTests(InboxBase):
         self.cli("inbox", "add", "--text", "Hello")
         self.assertEqual(json.loads(read(self.inbox / "status.json"))["counts"]["itemsUnprocessed"], 1)
 
+    def test_area_list_forms(self):
+        """[status-31] `areas: [a, b]` and `areas: a, b` name the same areas in inbox/status.json."""
+        write(self.inbox / "n1.md", "---\nsource: implement\ndate: %s\nkind: note\nareas: [fees, 'members']\n---\n\nx\n" % TODAY)
+        write(self.inbox / "n2.md", "---\nsource: implement\ndate: %s\nkind: note\nareas: fees, members\n---\n\nx\n" % TODAY)
+        items = {i["path"]: i["areas"] for i in json.loads(self.cli("inbox", "status", "--json")[1])["items"]}
+        self.assertEqual(items[".amber/inbox/n1.md"], ["fees", "members"])
+        self.assertEqual(items[".amber/inbox/n2.md"], ["fees", "members"])
+
     def test_inbox_empty_definition(self):
         """[data-53][resolve-4] Only archive, status.json and a blank requests.md leave the inbox empty."""
         (self.inbox / "archive" / "2026-01-01").mkdir(parents=True)

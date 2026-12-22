@@ -137,10 +137,17 @@ def read_edit_log(root: Path, session_id: str) -> List[str]:
 
 
 def append_edit_log(root: Path, session_id: str, rel: str) -> None:
-    files = read_edit_log(root, session_id)
-    if rel not in files:
-        files.append(rel)
-    write_json(edit_log_path(root, session_id), {"sessionId": session_id, "files": files})
+    """Add one file to the session's edit log. Parallel agents of one session share the log: the read and the write
+    happen under the blueprint write lock, so no entry is lost (D00119)."""
+    from sdd_amber.platform import locking
+    try:
+        with locking.hold(root, timeout=10):
+            files = read_edit_log(root, session_id)
+            if rel not in files:
+                files.append(rel)
+                write_json(edit_log_path(root, session_id), {"sessionId": session_id, "files": files})
+    except locking.LockTimeout:
+        pass
 
 
 def clear_edit_log(root: Path, session_id: str) -> None:

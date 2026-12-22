@@ -45,7 +45,10 @@ Run `sdd-amber preflight --skill implement --json`:
 - Last: `sdd-amber last-run --skill implement --result <ok|partial|blocked|stopped> --summary "<summary>"` (`ok` done without blocked areas, `partial` done with blocked areas, `blocked`, `stopped` for paused or a failed precondition).
 
 ## Review loop
-After `5 docs` the CLI names `6 review <n>` (a fresh `amber-reviewer`) and, while new findings come back and rounds are left, `7 fix <n>`. Treat them like every other step: start the named agent with the step file, then `advance`. Never fix findings yourself and never send a finding twice: the CLI decides.
+After `5 docs` the CLI names `6 review <n>` (a fresh `amber-reviewer`) and, while new findings come back and rounds are left, `7 fix <n>`. Treat them like every other step: start the named agent with the step file, then `advance`. Never fix findings yourself and never send a finding twice: the CLI decides. The reviewer also checks the planned `Verify: review` rules (areas and layers, `inputs.checkRules`); at the end the CLI promotes those without an open finding (`summary.reviewed`).
+
+## Tools step
+When an installed preset still has setup commands that never ran (for example `linting` installed before the language was known), `start` chooses the tools for the language and the run gets a `tools` step before `5 docs`: the implementer runs the setup commands and makes the project lint check pass. Then the CLI switches `lintOnEdit` on. A failed tools step never blocks the run (`summary.toolsProblem`).
 
 ## Step files
-`red.md`, `green.md`, `docs.md`, `review.md`, `fix.md` in `${CLAUDE_PLUGIN_ROOT}/skills/implement/steps/`.
+`red.md`, `green.md`, `tools.md`, `docs.md`, `review.md`, `fix.md` in `${CLAUDE_PLUGIN_ROOT}/skills/implement/steps/`.

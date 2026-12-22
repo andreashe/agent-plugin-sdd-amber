@@ -77,13 +77,23 @@ def promote(bp: Blueprint, selected: List[spec.Entry], reviewed: bool,
         else:
             reason = "no tagged test" if outcome.state == "untested" else (outcome.reason or "tagged test failed")
             result.not_promoted.append({"rule": entry.id, "reason": reason})
+    from sdd_amber.platform import locking
+    with locking.hold(bp.root):  # the tests ran without the lock; the rows are rewritten with it (D00119)
+        _write_promoted(bp, ok, result)
+    return result
+
+
+def _write_promoted(bp: Blueprint, ok: List[spec.Entry], result: PromoteResult) -> None:
+    from pathlib import Path
+    fresh = Blueprint(bp.root).entry_map()  # the spec may have changed while the tests ran
     edits = {}  # type: Dict[str, Dict[int, Dict[int, str]]]
     for entry in ok:
+        entry = fresh.get(entry.id)
+        if entry is None or entry.status != "planned":
+            continue
         item = bp.specs[entry.spec_id]
         edits.setdefault(str(item.path), {})[entry.line] = {2: "implemented", 3: "unreleased"}
         result.promoted.append(entry.id)
     for path_text, rows in edits.items():
-        from pathlib import Path
         spec.rewrite_rows(Path(path_text), rows)
         result.changed.append(bp.rel(Path(path_text)))
-    return result

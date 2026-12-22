@@ -30,6 +30,20 @@ def read_text_lf(path: PathLike) -> str:
     return read_text(path)[0]
 
 
+def _replace(source: str, target: str, attempts: int = 40) -> None:
+    """``os.replace`` that waits for a reader: on Windows replacing a file that another process has open fails with
+    ``PermissionError`` for a moment (virus scanners, editors, a parallel ``sdd-amber`` reading it). D00119."""
+    import time
+    for attempt in range(attempts):
+        try:
+            os.replace(source, target)
+            return
+        except PermissionError:
+            if attempt == attempts - 1:
+                raise
+            time.sleep(0.05)
+
+
 def atomic_write_text(path: PathLike, text: str, newline: Optional[str] = None) -> None:
     """Write ``text`` (``\\n`` line endings) atomically as UTF-8.
 
@@ -55,7 +69,7 @@ def atomic_write_text(path: PathLike, text: str, newline: Optional[str] = None) 
                 os.fsync(handle.fileno())
             except OSError:
                 pass
-        os.replace(temp_name, str(target))
+        _replace(temp_name, str(target))
     except BaseException:
         try:
             os.unlink(temp_name)
