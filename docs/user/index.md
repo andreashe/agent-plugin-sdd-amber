@@ -17,6 +17,7 @@ This folder explains how to use sdd-amber. You do not need to know spec-driven d
 | [traceability.md](traceability.md) | The audit trail: what was asked for, is it done, why this architecture. |
 | [skills-reference.md](skills-reference.md) | Every skill: purpose, prerequisites, reads, writes, questions, example, mistakes. |
 | [configuration.md](configuration.md) | Every `amber.json` key, models and cost, permissions, trust, hooks, test reports. |
+| [choosing-models.md](choosing-models.md) | Selecting the model for each kind of work, in two scenarios: continuing the current project (`amber.json`) and a rebuild in a new project (`rebuild.md`). |
 | [faq.md](faq.md) | Short answers to common questions. |
 | [troubleshooting.md](troubleshooting.md) | Symptoms, causes and fixes. |
 
