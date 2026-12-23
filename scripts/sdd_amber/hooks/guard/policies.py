@@ -53,7 +53,8 @@ AGENT_AREAS = {
     "amber-architect": "only inside `.amber/` (except script-owned files and `%s`)" % VERDICTS,
     "amber-test-writer": "only files under `testPaths` that are not locked, and `.amber/inbox/**`",
     "amber-implementer": "the project and `.amber/inbox/**`, but not `testPaths`, locked test files, "
-                         "`rebuild.protectedPaths` or the rest of `.amber/`",
+                         "`rebuild.protectedPaths` (open only in the skeleton step of a rebuild) or the rest of "
+                         "`.amber/`",
 }
 
 
@@ -105,6 +106,15 @@ def policy_b(ctx: Context, target: Target) -> Optional[str]:
 
 # --- C ------------------------------------------------------------------------------------------------------------
 
+def _protected(ctx: Context, rel: str) -> bool:
+    """Protected paths are closed to the implementer, except in a running rebuild until its skeleton step is done:
+    that step creates these files (D00127). Afterwards policy D closes them for everyone."""
+    run = ctx.run
+    if run and run["kind"] == "rebuild" and not run.get("skeletonDone"):
+        return False
+    return ctx.matches(ctx.protected_paths, rel)
+
+
 def _agent_allows(ctx: Context, agent: str, rel: Optional[str]) -> bool:
     if rel is None or rel == "":
         return False
@@ -125,7 +135,7 @@ def _agent_allows(ctx: Context, agent: str, rel: Optional[str]) -> bool:
     if agent == "amber-implementer":
         if amber:
             return inbox
-        return not (ctx.matches(ctx.test_paths, rel) or ctx.locked(rel) or ctx.matches(ctx.protected_paths, rel))
+        return not (ctx.matches(ctx.test_paths, rel) or ctx.locked(rel) or _protected(ctx, rel))
     return False
 
 

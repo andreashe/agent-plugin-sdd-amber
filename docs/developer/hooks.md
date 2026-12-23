@@ -43,17 +43,17 @@ The commands are shell-form with the plugin path in double quotes (D00055). No h
 
 `bin/sdd-amber` is a POSIX shell script. For `hook ...` it works before Python starts:
 
-```
-hook <name> ------> blueprint above $CLAUDE_PROJECT_DIR or $PWD?  --no--> exit 0
-                         |yes
-         <name> = pre-tool and tool in Read|Grep|Glob|Bash?
-                         |yes
-         rebuild-state.json, implement-state.json, .lock-tests absent
-         and input contains no "amber-"?                          --yes--> exit 0
-                         |no
-                    find Python (python3, python, py -3; >= 3.9)  --none--> exit 0
-                         |                          (session-start prints one line)
-                    python -m sdd_amber hook <name>
+```mermaid
+flowchart TD
+  H["hook NAME"] --> B{"blueprint above<br/>CLAUDE_PROJECT_DIR or PWD?"}
+  B -- no --> X["exit 0"]
+  B -- yes --> T{"pre-tool with Read, Grep,<br/>Glob or Bash?"}
+  T -- no --> P
+  T -- yes --> F{"no run state, no .lock-tests<br/>and no amber- in the input?"}
+  F -- yes --> X
+  F -- no --> P{"Python 3.9 or newer?<br/>python3, python, py -3"}
+  P -- "none (session-start prints one line)" --> X
+  P -- found --> R["python -m sdd_amber hook NAME"]
 ```
 
 `hooks/dispatch.py` handles `hook` before argparse and the command registry are loaded (D00089), which keeps start-up small. The test-only variable `SDD_AMBER_PYTHON_CANDIDATES` replaces the interpreter list (`|` separated).
@@ -173,7 +173,7 @@ Applies when `agent_type` (after the last `:`) starts with `amber-` **and** `age
 | `amber-verifier` | `.amber/inbox/**`, `.amber/rebuild-verdicts.json` (only the verifier; D00093) |
 | `amber-resolver`, `amber-architect` | `.amber/**` except policy A and the verdict file |
 | `amber-test-writer` | unlocked files under `testPaths`; `.amber/inbox/**` |
-| `amber-implementer` | the project and `.amber/inbox/**`; not `testPaths`, locked files, `rebuild.protectedPaths`, the rest of `.amber/` |
+| `amber-implementer` | the project and `.amber/inbox/**`; not `testPaths`, locked files, the rest of `.amber/`; `rebuild.protectedPaths` only in a running rebuild until its skeleton step is done (D00127) |
 
 Writes outside the project are denied for plugin agents. An unknown `amber-*` agent may not write. Git write operations in Bash are denied for all plugin agents.
 

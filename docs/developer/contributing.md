@@ -62,7 +62,7 @@ Long reference material goes into files beside the skill (checklists, `phases/*.
 
 ## Documentation
 
-Docs are an output. They follow the plugin's own `docs` layer (`docs-split`): `docs/user/`, `docs/developer/`, plus `docs/integration/`, each with an `index.md` that lists every document with one line. Short sentences, ASCII diagrams, concrete examples, no marketing language. Update the page whenever behavior changes; developer docs derive from `layers/tech` and the code, user docs from `behavior/`.
+Docs are an output. They follow the plugin's own `docs` layer (`docs-split`): `docs/user/`, `docs/developer/`, plus `docs/integration/`, each with an `index.md` that lists every document with one line. Short sentences, Mermaid flowcharts for flows (plain text for folder trees and data layouts), concrete examples, no marketing language. Update the page whenever behavior changes; developer docs derive from `layers/tech` and the code, user docs from `behavior/`.
 
 ## Before you hand over
 

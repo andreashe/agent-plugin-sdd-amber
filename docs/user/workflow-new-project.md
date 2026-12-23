@@ -4,17 +4,26 @@ How to start a project with sdd-amber, and what the normal development cycle loo
 
 ## The whole way on one page
 
+```mermaid
+flowchart TD
+  A["init"] --> B["presets (optional)"] --> C["describe the project<br/>in requests.md"]
+  C --> D["resolve"]
+  D --> Q{"questions?"}
+  Q -- "yes: answer questions.md" --> D
+  Q -- no --> E["implement"]
+  E --> F["tests red, code green,<br/>review, version"]
+  F --> G{"what next?"}
+  G -- "bigger wish" --> C
+  G -- "small change" --> H["ask Claude"]
+  H --> G
+  classDef user fill:#dbeafe,stroke:#1d4ed8,color:#111827
+  classDef auto fill:#dcfce7,stroke:#15803d,color:#111827
+  classDef stop fill:#fee2e2,stroke:#b91c1c,color:#111827
+  class A,B,C,D,E,H user
+  class F auto
 ```
- once      /sdd-amber:init → /sdd-amber:presets → describe the project in requests.md
-                                                        │
- first     /sdd-amber:resolve ◄── answer questions.md ──┤
- version     │                                          │
-           /sdd-amber:implement   (tests red → code green → review → version)
-             │
- daily     small thing: ask Claude          bigger thing: requests.md → resolve → implement
-             │
- any time  /sdd-amber:status        before shipping: /sdd-amber:review, /sdd-amber:release
-```
+
+Blue: you do or type it. Green: runs by itself. At any time: `/sdd-amber:status`. Before shipping: `/sdd-amber:review` and `/sdd-amber:release`.
 
 | You want | You do |
 |---|---|

@@ -31,9 +31,9 @@ An event never contains your wording. It contains a fresh, neutral summary and r
 
 Every request is split into **atomic requirements**: one verifiable expectation each, deduplicated, in clear words. Each has an ID `E<nnnnn>.R<n>`. You are not asked to confirm the list. You can read it in the event and change it through a new note.
 
-```
- source line  →  requirement  →  rule  →  test
- (your note)     E00002.R1        fees-7   [fees-7] test name
+```mermaid
+flowchart LR
+  A["source line<br/>(your note)"] --> B["requirement<br/>E00002.R1"] --> C["rule<br/>fees-7"] --> D["test<br/>[fees-7] test name"]
 ```
 
 The CLI checks the links in both directions. A requirement without a rule, or a rule claiming a requirement that does not exist, is a validation error.
@@ -137,4 +137,4 @@ Output on the example:
 E00002 Family discount [partial] open: E00002.R1, E00002.R3
 ```
 
-The index is refreshed by `sdd-amber index` and by other commands that change the blueprint. Run `sdd-amber audit status --json` when you want live data. More on reading the blueprint from other systems: [integration documentation](../integration/index.md).
+The index is refreshed by `sdd-amber index` and by other commands that change the blueprint. Run `sdd-amber audit status --json` when you want live data. How to combine it with test results: [requirement-coverage.md](../integration/requirement-coverage.md). More on reading the blueprint from other systems: [integration documentation](../integration/index.md).

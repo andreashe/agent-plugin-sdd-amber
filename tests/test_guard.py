@@ -406,7 +406,7 @@ class AgentTests(GuardBase):
         self.assertIsNone(self.write_to("tests/test_new.py", agent=agent))
 
     def test_implementer(self):
-        """[hooks-55] The implementer writes the project and the inbox, not tests, locks, protected paths or .amber/."""
+        """[hooks-70] The implementer writes the project and the inbox, not tests, locks, protected paths or .amber/."""
         agent = "amber-implementer"
         for rel in ("src/fees/calc.py", "README.md", "docs/user.md", ".amber/inbox/rebuild-test-doubt-fees.md"):
             self.assertIsNone(self.write_to(rel, agent=agent), rel)
@@ -430,7 +430,7 @@ class AgentTests(GuardBase):
         self.assertIsNone(self.bash("git commit -m x"))  # the main conversation outside a run: not the guard's job
 
     def test_agent_bash_writes_outside_area(self):
-        """[hooks-60] [hooks-55] Writing constructs follow the agent's write area."""
+        """[hooks-60] [hooks-70] Writing constructs follow the agent's write area."""
         self.assertIsNotNone(self.bash("echo x > tests/test_a.py", agent="amber-implementer"))
         self.assertIsNotNone(self.bash("cp x.ini pytest.ini", agent="amber-implementer"))
         self.assertIsNotNone(self.bash("echo x > src/a.py", agent="amber-reviewer"))
@@ -479,6 +479,28 @@ class RunTests(GuardBase):
         self.implement()
         (self.root / ".amber" / "rebuild-state.json").unlink()
         self.assertIsNone(self.write_to(".amber/amber.json", agent="amber-architect"))
+
+    def test_implementer_writes_protected_paths_during_the_skeleton(self):
+        """[hooks-70] Protected paths are open to the implementer only in a running rebuild with an open skeleton step."""
+        agent = "amber-implementer"
+        for state in ("pending", "running", "failed"):
+            self.rebuild(skeleton=state)
+            self.assertIsNone(self.write_to("pytest.ini", agent=agent), state)
+            self.assertIsNone(self.bash("echo x > pytest.ini", agent=agent), state)
+            for rel in ("tests/test_a.py", ".amber/amber.json", ".amber/behavior/fees/spec.md"):
+                self.assertIsNotNone(self.write_to(rel, agent=agent), (state, rel))
+            for other in (None, "amber-test-writer", "amber-architect", "amber-verifier"):
+                self.assertIsNotNone(self.write_to("pytest.ini", agent=other), (state, other))
+        self.lock("pytest.ini\n")
+        self.assertIsNotNone(self.write_to("pytest.ini", agent=agent))
+        (self.root / ".amber" / ".lock-tests").unlink()
+        self.rebuild(skeleton="done")
+        self.assertIsNotNone(self.write_to("pytest.ini", agent=agent))
+        self.rebuild(state="paused", skeleton="failed")
+        self.assertIsNotNone(self.write_to("pytest.ini", agent=agent))
+        (self.root / ".amber" / "rebuild-state.json").unlink()
+        self.implement()
+        self.assertIsNotNone(self.write_to("pytest.ini", agent=agent))
 
     def test_old_code_reference_only(self):
         """[hooks-59] With reference-only only the architect reads the source path, with Read, Grep and Glob."""

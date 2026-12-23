@@ -4,15 +4,16 @@ A rebuild writes the software again from the blueprint and the behavior tests: w
 
 A rebuild always happens in a **new project**. You carry one folder from the old project to the new one and never copy anything else.
 
-```
- OLD PROJECT                              NEW PROJECT (empty folder, own Claude Code session)
- ─────────────────────────                ─────────────────────────────────────────────
- 1 /sdd-amber:rebuild-export              2 /sdd-amber:init
-     writes .amber/rebuild/export/  ──►   3 copy the content into .amber/rebuild/import/
-                                          4 /sdd-amber:rebuild-import     (one question)
-                                          5 optional: more material, new wishes
-                                          6 /sdd-amber:rebuild            (runs for a long time)
-                                          7 /sdd-amber:resolve            (assumptions, findings)
+```mermaid
+flowchart LR
+  subgraph OLD["Old project"]
+    A["1 rebuild-export"]
+  end
+  subgraph NEW["New project: empty folder, own Claude Code session"]
+    B["2 init"] --> C["3 copy the export into<br/>.amber/rebuild/import/"] --> D["4 rebuild-import<br/>(one question)"]
+    D --> E["5 optional: more material,<br/>new wishes"] --> F["6 rebuild<br/>(runs for a long time)"] --> G["7 resolve<br/>(assumptions, findings)"]
+  end
+  A -- "folder .amber/rebuild/export/" --> C
 ```
 
 A complete example with every command and its output: [example-rebuild-go-to-nodejs.md](example-rebuild-go-to-nodejs.md).
@@ -126,21 +127,59 @@ claude --permission-mode acceptEdits
 
 The skill runs a loop. The state is in `.amber/rebuild-state.json`, not in the conversation, so compaction does no harm.
 
+```mermaid
+flowchart TD
+  S["rebuild"] --> A0["0 setup: progress list, guard self-test"]
+  A0 -- "technology is free" --> V["1 variants and judges:<br/>architecture comparison"]
+  A0 -- "technology is kept" --> AR
+  V --> AR["1 architecture: rules and decisions<br/>in layers/tech"]
+  AR -- "pause-after-architect: yes" --> PA["paused: you review the design"]
+  PA -- "rebuild" --> SK
+  AR --> SK["1 skeleton: build files, test runner"]
+  SK --> RED["2 tests red"]
+  RED --> GR["3 code green"]
+  GR --> MORE{"another area?"}
+  MORE -- yes --> RED
+  MORE -- no --> RF["4 refactor"]
+  RF --> VE["5 verify: hard checks and verifier"]
+  VE -- failed --> RP["5 repair"]
+  RP --> VE
+  VE -- "passed" --> RV["6 review: another model"]
+  RV --> RQ{"new findings and<br/>rounds left?"}
+  RQ -- yes --> FX["6 fix"]
+  FX --> RV
+  RQ -- no --> DO["7 docs: documentation, README, assumptions"]
+  DO --> DN["done"]
+  DN --> RL["release starts by itself"]
+  RL --> RS["resolve"]
+  classDef user fill:#dbeafe,stroke:#1d4ed8,color:#111827
+  classDef auto fill:#dcfce7,stroke:#15803d,color:#111827
+  classDef stop fill:#fee2e2,stroke:#b91c1c,color:#111827
+  class S,PA,RS user
+  class A0,V,AR,SK,RED,GR,RF,VE,RP,RV,FX,DO,DN,RL auto
 ```
- 0 setup           progress list, guard self-test (canary write must be denied)
- 1 variants/judge  architecture comparison, when layers/tech is free
- 1 architecture    the architect writes layers/tech: rules and decisions
-   [pause]         only with pause-after-architect: yes
- 1 skeleton        build files, test runner with JUnit report, no domain logic
- per area:
- 2 tests red       tests written; gate: none of them passes yet
- 3 code green      code written; gate: tests pass, no test file changed
- 4 refactor        all green, lint
- 5 verify          hard checks + verifier agent -> report
- 6 review          another model reviews; findings are fixed, then reviewed again
- 7 docs            docs and README, assumptions file
- done
+
+Blue: you do or type it. Green: runs by itself.
+
+Every step that an agent carries out ends at a gate. This loop is inside each of them:
+
+```mermaid
+flowchart LR
+  N["agent does the step"] --> G{"gate of the<br/>command line"}
+  G -- passed --> X["next step"]
+  G -- "failed: the reason goes<br/>to the next attempt" --> N
+  G -- "3 attempts failed" --> B{"code green?"}
+  B -- "yes: area stays open" --> X
+  B -- no --> S["run blocked"]
+  S -- "fix the cause,<br/>rebuild" --> N
+  classDef user fill:#dbeafe,stroke:#1d4ed8,color:#111827
+  classDef auto fill:#dcfce7,stroke:#15803d,color:#111827
+  classDef stop fill:#fee2e2,stroke:#b91c1c,color:#111827
+  class N,X auto
+  class S stop
 ```
+
+The review is the exception: when it cannot be completed after the last attempt, it is skipped and the run goes on.
 
 You see short lines per step. The conversation does no rebuild work itself. Only the CLI moves the state.
 
@@ -149,7 +188,7 @@ What the gates guarantee:
 - **Red proof:** a tagged test that passes before any code exists is invalid and must be fixed.
 - **Green:** all tagged tests of the area pass, no earlier test fails, locked test files are unchanged (hash check), protected test configuration is unchanged.
 - **Ticking:** a rule is ticked in `rebuild-progress.md` only by the CLI, when all tests tagged with its ID pass. A model cannot tick it.
-- **Guard hook:** the implementer cannot write test files, locked files or protected paths. Old code is readable only by the architect (reference-only).
+- **Guard hook:** the implementer cannot write test files or locked files. It creates the protected files (test runner and its configuration) in the skeleton step; from then on nobody can change them. Old code is readable only by the architect (reference-only).
 
 ## Pause
 
@@ -209,8 +248,11 @@ The rebuild is not finished while any check fails, no matter what the model says
 
 After all checks have passed, a fresh agent (`review` model) that did not write the code reviews the project.
 
-```
-6 review -> 6 fix 1 -> 6 review 2 -> 7 docs
+```mermaid
+flowchart LR
+  A["6 review"] --> Q1{"new findings?"}
+  Q1 -- yes --> B["6 fix 1"] --> C["6 review 2"] --> D["7 docs"]
+  Q1 -- no --> D
 ```
 
 - Findings of severity high or medium go to a fix. Afterwards tests, lint and all checks run again.

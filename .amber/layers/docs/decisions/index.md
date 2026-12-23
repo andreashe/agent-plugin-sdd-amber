@@ -7,3 +7,4 @@
 | D00056 | Documentation states that the plugin targets Claude Code only | accepted | unreleased |
 | D00058 | Documentation and linting layers follow the built-in presets | accepted | unreleased |
 | D00125 | The README lists only the skills a user types | accepted | unreleased |
+| D00128 | Flows are shown as Mermaid diagrams | accepted | unreleased |

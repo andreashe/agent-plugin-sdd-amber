@@ -322,9 +322,75 @@ class ShellExamples(Scenarios, unittest.TestCase):
         return done.returncode, (done.stdout + done.stderr).replace("\r\n", "\n")
 
 
+class RequirementCoverageTests(Fixture, unittest.TestCase):
+    """The commands of requirement-coverage.md print what the page shows."""
+
+    def blocks(self, language):
+        text = (DOCS / "requirement-coverage.md").read_text(encoding="utf-8")
+        return re.findall(r"```%s\n(.*?)```" % language, text, re.S)
+
+    def shell(self, script):
+        # the page calls the plain command `sdd-amber`; here it is the program under test
+        done = subprocess.run([BASH, "-c", 'sdd-amber() { $SDD_AMBER "$@"; }\n' + script], cwd=str(self.project),
+                              capture_output=True, text=True, encoding="utf-8", env=_env())
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return done.stdout.replace("\r", "").splitlines()
+
+    @unittest.skipUnless(BASH, "needs bash and jq")
+    def test_commands_print_the_documented_output(self):
+        """[docs-19] The commands of the coverage page produce exactly the output shown there."""
+        scripts, outputs = self.blocks("sh"), self.blocks("text")
+        self.assertEqual(self.shell(scripts[0]), outputs[0].splitlines())
+        self.assertEqual(self.shell(scripts[1]), outputs[1].splitlines())
+
+    @unittest.skipUnless(BASH, "needs bash and jq")
+    def test_a_rule_without_a_passing_test_is_not_proven(self):
+        """[docs-19] A built rule without a test, with a failing test or without a test run is never shown as proven."""
+        script = self.blocks("sh")[1]
+        self.set_rules_implemented("fees-7", "fees-8")
+        tests = self.project / "tests" / "test_fees.py"
+        source = tests.read_text(encoding="utf-8")
+        tests.write_text(source + '\n\nclass Broken(unittest.TestCase):\n    def test_family(self):\n'
+                         '        """[fees-7] Family discount."""\n        self.fail("not there")\n',
+                         encoding="utf-8", newline="\n")
+        proof = {line.split("\t")[2]: line.split("\t")[4] for line in self.shell(script)}
+        self.assertEqual(proof, {"fees-7": "failing", "fees-8": "no test", "members-4": "proven"})
+        (self.project / ".amber" / ".state" / "trust.json").unlink()
+        proof = {line.split("\t")[2]: line.split("\t")[4] for line in self.shell(script)}
+        self.assertEqual(proof, {"fees-7": "unverified", "fees-8": "no test", "members-4": "unverified"})
+
+
+class ReadmeTests(unittest.TestCase):
+    def check_quick_start(self, title):
+        """The section has a left-to-right diagram that names the skills of its commands by their short names."""
+        text = (ROOT / "README.md").read_text(encoding="utf-8")
+        section = text.split("## Quick start: %s\n" % title, 1)[1].split("\n## ", 1)[0]
+        diagram = re.search(r"```mermaid\nflowchart LR\n(.*?)```", section, re.S)
+        self.assertIsNotNone(diagram, title)
+        skills = set(re.findall(r"/sdd-amber:([a-z-]+)", section))
+        self.assertTrue(skills)
+        nodes = set(re.findall(r'\["([a-z-]+)(?:<br/>[^"]*)?"\]', diagram.group(1)))
+        self.assertLessEqual(skills, nodes, title)
+
+    def test_quick_starts_have_a_horizontal_diagram(self):
+        """[docs-18] The quick starts for a new and an existing project have a left-to-right Mermaid diagram."""
+        self.check_quick_start("new project")
+        self.check_quick_start("existing project")
+
+    def test_rebuild_quick_start_has_a_horizontal_diagram(self):
+        """[docs-20] The quick start for a rebuild has a left-to-right Mermaid diagram."""
+        self.check_quick_start("rebuild with another technology")
+
+    def test_diagrams_use_short_skill_names(self):
+        """[docs-20] No Mermaid diagram of the documentation uses the prefix /sdd-amber:."""
+        for path in [ROOT / "README.md"] + sorted((ROOT / "docs").rglob("*.md")):
+            for block in re.findall(r"```mermaid\n(.*?)```", path.read_text(encoding="utf-8"), re.S):
+                self.assertNotIn("/sdd-amber:", block, path.name)
+
+
 class PagesTests(unittest.TestCase):
     PAGES = ["index", "overview", "files", "references", "cli", "headless-skills", "recipes", "schemas",
-             "troubleshooting"]
+             "troubleshooting", "requirement-coverage"]
 
     def read(self, name):
         return (DOCS / (name + ".md")).read_text(encoding="utf-8")

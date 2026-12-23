@@ -66,7 +66,7 @@ The plugin registers exactly four hooks (SessionStart, PreToolUse, PostToolUse, 
 | hooks-52 | The verifier may write only under `.amber/inbox/` and `.amber/rebuild-verdicts.json`. | implemented | unreleased | test | — |
 | hooks-53 | The resolver and the architect may write anywhere under `.amber/` except script-owned files, and nothing outside it. | implemented | unreleased | test | — |
 | hooks-54 | The test writer may write only under the test paths and `.amber/inbox/`, and never to locked files. | implemented | unreleased | test | — |
-| hooks-55 | The implementer may write the project and `.amber/inbox/`, but not the test paths, locked files, protected paths or the rest of `.amber/`. | implemented | unreleased | test | — |
+| hooks-55 | ~~The implementer may write the project and `.amber/inbox/`, but not the test paths, locked files, protected paths or the rest of `.amber/`.~~ | removed | unreleased | test | D00127 |
 | hooks-56 | Git write operations in shell commands are denied for all plugin agents. | implemented | unreleased | test | — |
 | hooks-57 | While a rebuild or implement run is running, writes by the main conversation and by any agent that is not a plugin agent are denied everywhere except `.amber/inbox/`, with the reason that only the agent named by the next-step command writes during a run. | implemented | unreleased | test | — |
 | hooks-58 | From the end of the skeleton step on, writes to `.amber/amber.json` and the protected paths are denied for everyone. | implemented | unreleased | test | — |
@@ -77,6 +77,7 @@ The plugin registers exactly four hooks (SessionStart, PreToolUse, PostToolUse, 
 | hooks-63 | The prompt source of `audit new` (`.amber/.state/audit-draft-source.md`) may be written by the main conversation and by the resolver, but never by other agents and never while a run is running. | implemented | unreleased | test | D00100 |
 | hooks-64 | The resolver's work files under `.amber/.state/work/` may be written by the main conversation and by the resolver, and by no other agent. | implemented | unreleased | test | D00100 |
 | hooks-65 | A path counts as outside the project only when it is outside both by its written form and after symbolic links and junctions are resolved. | implemented | unreleased | test | D00105 |
+| hooks-70 | The implementer may write the project and `.amber/inbox/`, but not the test paths, locked files or the rest of `.amber/`; it may write the protected paths only while a rebuild is running whose skeleton step is not finished. | implemented | unreleased | test | D00127 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -105,6 +106,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | hooks-67 | The review loop needs a place that is not the inbox and that no other agent can change. | stated | D00116 |
 | hooks-68 | Waiting for a background agent is not a stop; a broken loop must still end. | stated | D00120 |
 | hooks-69 | The session line costs tokens in every session and must say only what matters; a change made without a question must be visible. | stated | D00123 |
+| hooks-70 | The skeleton step has to create the test runner that is protected afterwards; without this a rebuild can never get past it. | stated | D00127 |
 
 ## Out of scope
 Running tests, calling a model, reading git, editing code, and analysing shell commands completely.

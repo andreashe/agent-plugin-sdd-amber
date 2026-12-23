@@ -48,20 +48,15 @@ Anything a program writes should be small and explicit; the plugin treats the te
 
 ## The lifecycle, seen from outside
 
-```
-  wish (ticket, chat)           inbox add ─────────────┐
-                                                        v
-  questions for a person  <──  resolve (headless) ── inbox state: needs-user
-        │                                                │
-        └── inbox answer ──> inbox state: needs-resolve ─┘ (resolve again)
-                                                        │
-  features and rules (planned)  <── audit/index.json ───┘ status: planned
-        │
-        └── implement (headless) ── progress.json ── red → green → promote → docs
-                                                        │
-  feature done  ─────────────────────────────  audit/index.json: status done
-        │
-  release (headless, answers file)  ── CHANGELOG, versions
+```mermaid
+flowchart TD
+  W["wish (ticket, chat)"] -- "inbox add" --> R["resolve (headless)"]
+  R -- "inbox state: needs-user" --> Q["questions for a person"]
+  Q -- "inbox answer, state: needs-resolve" --> R
+  R -- "audit/index.json: planned" --> P["features and planned rules"]
+  P --> I["implement (headless)<br/>progress.json: red, green, promote, docs, review"]
+  I -- "audit/index.json: done" --> L["release starts by itself<br/>changelog, version"]
+  L -- "next wish" --> W
 ```
 
 Seen from an external system the project is always in one state that `nextAction` names. The table is in priority order: the first row that applies wins, so a loop only ever needs this one field.

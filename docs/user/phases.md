@@ -4,39 +4,79 @@ A project with sdd-amber goes through up to four phases. This page shows them, t
 
 ## The lifecycle
 
+```mermaid
+flowchart TD
+  subgraph START["Start, once"]
+    direction LR
+    I["init"] --> P["presets"]
+    P -- "existing code" --> X["extract"]
+  end
+  subgraph DAILY["Daily development"]
+    direction TB
+    W["wish in requests.md"] --> R["resolve"]
+    R --> Q{"questions?"}
+    Q -- "yes: answer questions.md" --> R
+    Q -- "no: rules are planned" --> M["implement"]
+    M --> L["release"]
+    L -- "next wish" --> W
+    S["small change:<br/>ask Claude directly"] --> T["rule, test red, code green"]
+    T -- "next change" --> S
+  end
+  subgraph REBUILD["Rebuild in a new project"]
+    direction LR
+    E["rebuild-export<br/>(old project)"] --> N["init,<br/>copy the export"] --> O["rebuild-import"] --> B["rebuild"] --> BL["release"]
+  end
+  P -- "new project" --> W
+  X -- "findings" --> R
+  DAILY -- "stronger model or<br/>other technology" --> E
+  BL -- "assumptions" --> R
+  classDef user fill:#dbeafe,stroke:#1d4ed8,color:#111827
+  classDef auto fill:#dcfce7,stroke:#15803d,color:#111827
+  classDef stop fill:#fee2e2,stroke:#b91c1c,color:#111827
+  class I,P,X,W,R,M,S,E,N,O,B user
+  class T,L,BL auto
 ```
-                  ┌───────────────────────────────────────────────┐
- NEW PROJECT      │ init → presets → (develop)                    │
-                  └───────────────────────────────────────────────┘
-                  ┌───────────────────────────────────────────────┐
- EXISTING PROJECT │ init → presets → extract → resolve → (develop)│
-                  └───────────────────────────────────────────────┘
-                  ┌───────────────────────────────────────────────┐
- DAILY            │ requests.md → resolve → implement             │
-                  │ (or for small things: ask Claude directly)    │
- DEVELOPMENT      │   → spec (planned) → tests red → code green   │
-                  │   → implemented     [Stop hook watches]       │
-                  │   [big change? → architect: variants → judge] │
-                  │ status (any time)   review (after features)   │
-                  │ notes → inbox → resolve                       │
-                  │ release (when shipping)                       │
-                  └───────────────────────────────────────────────┘
-                  ┌───────────────────────────────────────────────┐
- REBUILD          │ in the old project:                           │
-                  │   rebuild-export                              │
-                  │ in a new project:                             │
-                  │   init → copy export to import                │
-                  │   → rebuild-import (one question)             │
-                  │   → rebuild:                                  │
-                  │   0 setup → 1 architecture → [pause?]         │
-                  │   → 1 skeleton                                │
-                  │   → per area: 2 tests red → 3 code green      │
-                  │   → 4 refactor → 5 hard checks                │
-                  │   → 6 review ⇄ fix → 7 docs → release         │
-                  │   → resolve (assumptions & findings)          │
-                  └───────────────────────────────────────────────┘
- MAINTENANCE: after a plugin update the blueprint is migrated by itself
+
+Blue: you do or type it. Green: runs by itself. After a plugin update the blueprint is migrated by itself. `/sdd-amber:status` works at any time.
+
+The inside of the two long runs is drawn on their own pages: [implement](workflow-daily-development.md#step-2-implement-builds-it) and [rebuild](workflow-rebuild.md#step-6-run-the-rebuild).
+
+## Which skill starts which
+
+Some skills are started for you. You can type `/sdd-amber:architect`, `/sdd-amber:review` and `/sdd-amber:release` yourself, but rarely have to.
+
+```mermaid
+flowchart LR
+  U(["you type"])
+  C(["Claude, by itself"])
+  RES["resolve"]
+  IMP["implement"]
+  REB["rebuild"]
+  ARC["architect"]
+  REV["review"]
+  REL["release"]
+  MIG["migration<br/>(command line)"]
+  U --> RES
+  U --> IMP
+  U --> REB
+  RES -- "a wish hits a trigger T1-T5" --> ARC
+  ARC -- "decision recorded, continue" --> RES
+  C -- "a direct request hits a trigger" --> ARC
+  C -- "after a larger feature" --> REV
+  REV -- "findings in the inbox,<br/>you start resolve" --> RES
+  IMP -- "run done, no area blocked" --> REL
+  REB -- "run done" --> REL
+  ANY["session start or<br/>start of a skill"] -- "plugin newer than blueprint" --> MIG
+  classDef user fill:#dbeafe,stroke:#1d4ed8,color:#111827
+  classDef auto fill:#dcfce7,stroke:#15803d,color:#111827
+  classDef stop fill:#fee2e2,stroke:#b91c1c,color:#111827
+  class U,RES,IMP,REB user
+  class C,ARC,REV,REL,MIG,ANY auto
 ```
+
+Blue: you do or type it. Green: runs by itself.
+
+`implement` and `rebuild` also review their own result. They start the reviewer agent directly, not the skill `review`.
 
 ## Which skill when
 
@@ -80,19 +120,23 @@ Details: [workflow-existing-project.md](workflow-existing-project.md) and [extra
 
 Two paths lead to the same build steps.
 
-```
- Path A (small, clear)           Path B (larger, or questions first)
- ─────────────────────           ───────────────────────────────────
- you ask Claude                  you write the wish in requests.md
-   │                               │
-   │                             /sdd-amber:resolve  ── questions? ──► you answer, resolve again
-   │                               │
-   ▼                               ▼
- rules written as planned        rules written as planned
-   ▼                               ▼
- tests red → code green          /sdd-amber:implement: tests red → code green
-   ▼                               ▼
- rules promoted to implemented   rules promoted to implemented
+```mermaid
+flowchart TD
+  A1["Path A: small and clear<br/>ask Claude"] --> A2["rule written as planned"]
+  B1["Path B: larger, or questions first<br/>wish in requests.md"] --> B2["resolve"]
+  B2 --> BQ{"questions?"}
+  BQ -- "yes: answer questions.md" --> B2
+  BQ -- no --> B3["rules written as planned"]
+  B3 --> B4["implement"]
+  A2 --> RED["tests red"]
+  B4 --> RED
+  RED --> GREEN["code green"]
+  GREEN --> P["rules promoted to implemented"]
+  classDef user fill:#dbeafe,stroke:#1d4ed8,color:#111827
+  classDef auto fill:#dcfce7,stroke:#15803d,color:#111827
+  classDef stop fill:#fee2e2,stroke:#b91c1c,color:#111827
+  class A1,B1,B2,B4 user
+  class A2,B3,RED,GREEN,P auto
 ```
 
 Use `status` at any time. Run `review` after a larger feature. Run `release` when you ship. A big architectural change triggers `architect` by itself.

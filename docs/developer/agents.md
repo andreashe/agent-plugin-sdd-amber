@@ -32,7 +32,7 @@ The `tools` list cannot restrict paths. **The guard hook enforces the write area
 | `amber-resolver` | Read, Grep, Glob, Write, Edit, Bash | `.amber/**` except script-owned files |
 | `amber-architect` | Read, Grep, Glob, Write, Edit, Bash, WebSearch, WebFetch | `.amber/**` except script-owned files |
 | `amber-test-writer` | Read, Grep, Glob, Write, Edit, Bash | unlocked files under `testPaths`; `.amber/inbox/**` |
-| `amber-implementer` | Read, Grep, Glob, Write, Edit, Bash | the project and `.amber/inbox/**`; not tests, locked files, protected paths |
+| `amber-implementer` | Read, Grep, Glob, Write, Edit, Bash | the project and `.amber/inbox/**`; not tests, locked files; protected paths only in the skeleton step of a rebuild |
 
 An agent with `Bash` can technically change files through shell commands. The prompt forbids it, the guard blocks the detectable cases, and the run gates (fingerprints, protected hashes) catch the rest.
 

@@ -9582,7 +9582,8 @@
       "sources": [],
       "status": "partial",
       "changes": [
-        "E00029"
+        "E00029",
+        "E00044"
       ],
       "requirements": [
         {
@@ -10321,6 +10322,17 @@
           ],
           "status": "done",
           "anchor": "E00029.R4"
+        },
+        {
+          "id": "E00044.R1",
+          "text": "During a rebuild the agent that sets up the empty project can create the test launcher, although that file is closed to changes later.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "hooks-70"
+          ],
+          "status": "done",
+          "anchor": "E00044.R1"
         }
       ],
       "rules": [
@@ -10962,7 +10974,7 @@
         },
         {
           "id": "hooks-55",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
@@ -11127,16 +11139,30 @@
             "E00029.R4"
           ],
           "rationale": "The hook registration, the phrase for unchanged blueprints and the exit-code behavior are user mandates."
+        },
+        {
+          "id": "hooks-70",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/hooks/spec.md",
+          "anchor": "hooks-70",
+          "requirements": [
+            "E00044.R1"
+          ],
+          "rationale": "The skeleton step has to create the test runner that is protected afterwards; without this a rebuild can never get past it."
         }
       ],
       "counts": {
         "implemented": 60,
         "shortcut": 0,
         "planned": 4,
-        "removed": 3,
+        "removed": 4,
         "reviewOnly": 4
       },
-      "decisions": [],
+      "decisions": [
+        "D00127"
+      ],
       "releasedIn": null
     },
     {
@@ -16612,6 +16638,128 @@
         "D00125"
       ],
       "releasedIn": null
+    },
+    {
+      "event": "E00045",
+      "title": "Charts and coverage guide in the documentation",
+      "date": "2026-12-23",
+      "source": "prompt",
+      "path": ".amber/audit/E00045-feature-charts-and-coverage-guide-in-the.md",
+      "summary": "Adds graphical charts of the processes and a guide to requirement coverage.",
+      "businessReason": {
+        "text": "",
+        "basis": "not stated"
+      },
+      "sources": [],
+      "status": "done",
+      "changes": [],
+      "requirements": [
+        {
+          "id": "E00045.R1",
+          "text": "Processes with stages, repetitions and automatically started skills are drawn as graphical charts in the documentation.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "docs-17"
+          ],
+          "status": "done",
+          "anchor": "E00045.R1"
+        },
+        {
+          "id": "E00045.R2",
+          "text": "The entry page draws the steps for beginning a fresh project and for adopting a grown one from left to right.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "docs-18"
+          ],
+          "status": "done",
+          "anchor": "E00045.R2"
+        },
+        {
+          "id": "E00045.R3",
+          "text": "Developers of connected systems can look up how to determine the coverage of requests.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "docs-19"
+          ],
+          "status": "done",
+          "anchor": "E00045.R3"
+        },
+        {
+          "id": "E00045.R4",
+          "text": "The entry page draws the renewal of software on other foundations as well, and charts label steps with brief names.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "docs-20"
+          ],
+          "status": "done",
+          "anchor": "E00045.R4"
+        }
+      ],
+      "rules": [
+        {
+          "id": "docs-17",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "review",
+          "spec": ".amber/layers/docs/spec.md",
+          "anchor": "docs-17",
+          "requirements": [
+            "E00045.R1"
+          ],
+          "rationale": "The documentation must use one style so that it is quickly readable."
+        },
+        {
+          "id": "docs-18",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/layers/docs/spec.md",
+          "anchor": "docs-18",
+          "requirements": [
+            "E00045.R2"
+          ],
+          "rationale": "not stated"
+        },
+        {
+          "id": "docs-19",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/layers/docs/spec.md",
+          "anchor": "docs-19",
+          "requirements": [
+            "E00045.R3"
+          ],
+          "rationale": "not stated"
+        },
+        {
+          "id": "docs-20",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/layers/docs/spec.md",
+          "anchor": "docs-20",
+          "requirements": [
+            "E00045.R4"
+          ],
+          "rationale": "not stated"
+        }
+      ],
+      "counts": {
+        "implemented": 4,
+        "shortcut": 0,
+        "planned": 0,
+        "removed": 0,
+        "reviewOnly": 1
+      },
+      "decisions": [
+        "D00128"
+      ],
+      "releasedIn": null
     }
   ],
   "architecture": [],
@@ -16619,8 +16767,8 @@
   "rebuilds": [],
   "rulesWithoutOrigin": [],
   "summary": {
-    "features": 17,
-    "done": 1,
+    "features": 18,
+    "done": 2,
     "partial": 16,
     "planned": 0,
     "dropped": 0,

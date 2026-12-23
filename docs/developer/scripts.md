@@ -147,18 +147,15 @@ A test belongs to a rule when `testRuleTagPattern` matches its `name` (or `class
 
 Rebuild and implement share `runs/`. A **run** is a list of steps that the CLI moves through. The model never decides which step is next.
 
-```
-              +-----------------------------+
-              |  rebuild/steps.py           |   build the step list
-              |  implement/steps.py         |
-              +--------------+--------------+
-                             v
-  next  -> engine.start_current -> prints {step, agent, model, instruction file, attempt}
-  (agent does the step)
-  advance -> gate(step)  -> passed   -> engine.pass_current -> next step
-                         -> failed   -> engine.fail_current (attempts+1, failure text for the agent)
-                         -> stop     -> engine.block_current (run "blocked")
-                         -> repair   -> engine.insert_before_current (rebuild verify only)
+```mermaid
+flowchart TD
+  B["rebuild/steps.py, implement/steps.py<br/>build the step list"] --> N["next: engine.start_current<br/>prints agent, model, instruction file, attempt"]
+  N --> A["agent does the step"] --> V["advance: gate(step)"]
+  V -- "passed: engine.pass_current" --> N
+  V -- "failed: engine.fail_current,<br/>failure text for the agent" --> N
+  V -- "repair: engine.insert_before_current<br/>(rebuild verify only)" --> N
+  V -- "stop: engine.block_current,<br/>engine.stop_blocked" --> X["run blocked"]
+  X -- "resume: fresh attempt counter" --> N
 ```
 
 **Module roles** (`runs/`): `engine.py` (step objects and transitions: `make_step`, `new_state`, `start_current`, `pass_current`, `fail_current`, `block_current`, `continue_after_block`, `stop_blocked`, `insert_before_current`, `skip_step`, `pause`, `resume`, `finish`, `marker`), `state.py` (load/save, schema check), `progress.py` (the `progress.json` document), `history.py`, `live.py` (read-only views for status, session-start, stop hook, guard), `phases.py` (fixed phase IDs), `clock.py` (replaceable in tests), `output.py` (the `run-step` document shared by both kinds).
@@ -177,9 +174,23 @@ Rebuild and implement share `runs/`. A **run** is a list of steps that the CLI m
 
 Step list (created from `rebuild.md`; optional steps are always present and `skipped` when unused, D00078):
 
-```
-0 setup -> [1 variants -> 1 judge-1 -> 1 judge-2 -> [1 judge-3]] -> 1 architecture -> [1 pause]
- -> 1 skeleton -> per area: 2 red, 3 green -> 4 refactor -> 5 verify (-> 5 repair) -> [6 review (-> 6 fix n -> 6 review n+1)] -> 7 docs -> done
+```mermaid
+flowchart TD
+  S["0 setup<br/>orchestrator"] --> V["1 variants<br/>amber-architect"]
+  S -- "layers/tech kept, no trigger" --> A
+  V --> J["1 judge-1, 1 judge-2<br/>amber-judge"]
+  J -- "passes disagree" --> J3["1 judge-3<br/>amber-judge"] --> A
+  J -- "passes agree" --> A["1 architecture<br/>amber-architect"]
+  A -- "pause-after-architect" --> P["1 pause<br/>command line"] --> K
+  A --> K["1 skeleton<br/>amber-implementer"]
+  K --> R["2 red<br/>amber-test-writer"] --> G["3 green<br/>amber-implementer"]
+  G -- "next area" --> R
+  G --> F["4 refactor<br/>amber-implementer"] --> VE["5 verify<br/>amber-verifier"]
+  VE -- "result failed" --> RP["5 repair<br/>amber-implementer"] --> VE
+  VE -- "review-at-end: no" --> D
+  VE --> RV["6 review n<br/>amber-reviewer"]
+  RV -- "new findings, rounds left" --> FX["6 fix n<br/>amber-implementer"] --> RV
+  RV --> D["7 docs<br/>amber-implementer"] --> DN["done<br/>command line"]
 ```
 
 `judge-3` is skipped at run time when the two passes agree. `1 pause` and `done` are carried out by `next` itself.
@@ -207,8 +218,16 @@ The orchestrator loop (`skills/rebuild/SKILL.md`): `rebuild resume` once, then `
 
 ### Implement
 
-```
-0 setup (start)  ->  per area in dependency order:  2 red -> 3 green -> 4 promote  ->  5 docs -> done
+```mermaid
+flowchart TD
+  S["0 setup<br/>implement start"] --> R["2 red<br/>amber-test-writer"] --> G["3 green<br/>amber-implementer"] --> P["4 promote<br/>command line"]
+  P -- "next area" --> R
+  P -- "preset setup pending" --> T["tools<br/>amber-implementer"] --> D
+  P --> D["5 docs<br/>amber-implementer"]
+  D -- "reviewRounds: 0" --> X
+  D --> V["6 review n<br/>amber-reviewer"]
+  V -- "new findings, rounds left" --> F["7 fix n<br/>amber-implementer"] --> V
+  V --> X["done<br/>command line"]
 ```
 
 `implement start [--area A] [--feature E] [rule-ids]` collects every failed precondition and reports them together; nothing is written before all pass:
@@ -231,11 +250,15 @@ Assumptions are `inbox/implement-assumption-<date>.md` files that appeared durin
 
 `arch/` drives a comparison with a small state machine in `layers/tech/comparisons/A<nnnnn>/state.json` (D00072):
 
-```
-design --(arch metrics)--> judge --(arch score)--> record --(arch record)--> done
-            |  repair once            |  third pass on disagreement (stays "judge")
-            +--> blocked              +--> blocked (a pass rejected twice)
-one viable variant: metrics goes straight to record ("no real alternative")
+```mermaid
+flowchart LR
+  D["design"] -- "arch metrics" --> J["judge"]
+  D -- "K1 fails for all: repair once" --> D
+  D -- "still failing" --> B["blocked"]
+  D -- "one viable variant" --> R
+  J -- "passes disagree: third pass" --> J
+  J -- "a pass rejected twice" --> B
+  J -- "arch score" --> R["record"] -- "arch record" --> N["done"]
 ```
 
 Every command prints a `next` action so the skill is driven by state alone.

@@ -9,7 +9,8 @@ A. script-owned files (always): ``.amber/.guard-canary``, ``.amber/.state/**``, 
 B. test lock (``.amber/.lock-tests`` exists and ``hooks.testGuard`` is not false; an empty file locks ``testPaths``);
 C. plugin agents (``agent_type`` after the last ``:`` starts with ``amber-`` *and* ``agent_id`` is present): the write
    areas of the agent table; writes outside the project are denied for them; unknown ``amber-*`` agents may not write;
-   ``.amber/rebuild-verdicts.json`` is written only by ``amber-verifier``; git writes in Bash are denied;
+   ``.amber/rebuild-verdicts.json`` is written only by ``amber-verifier``; ``rebuild.protectedPaths`` are open to
+   ``amber-implementer`` only until the skeleton step of a running rebuild is done; git writes in Bash are denied;
 D. run in progress (rebuild or implement state ``running``): only plugin agents write (the main conversation and
    other agents only ``.amber/inbox/**``); rebuild only: from the end of the skeleton step ``amber.json`` and
    ``rebuild.protectedPaths`` are denied for everyone; the old code (``source``) is never written and is read only

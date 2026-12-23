@@ -32,6 +32,15 @@ Allow the plugin's command once, so skills and hooks run without a prompt each t
 
 ## Quick start: new project
 
+```mermaid
+flowchart LR
+  A["init"] --> B["presets"] --> C["write wishes into<br/>requests.md"] --> D["resolve"]
+  D --> E{"questions?"}
+  E -- "yes: answer questions.md" --> D
+  E -- no --> F["implement"] --> G(["software, version<br/>and changelog"])
+  G -- "next wish" --> C
+```
+
 ```
 /sdd-amber:init a small tool that manages the members and fees of a sports club
 /sdd-amber:presets docs-split linting
@@ -42,6 +51,14 @@ Allow the plugin's command once, so skills and hooks run without a prompt each t
 
 ## Quick start: existing project
 
+```mermaid
+flowchart LR
+  A["init"] --> B["presets"] --> C["extract"] --> D["resolve"]
+  D --> E{"questions?"}
+  E -- "yes: answer questions.md" --> D
+  E -- no --> F(["blueprint of the<br/>existing software"]) --> G["daily development"]
+```
+
 ```
 /sdd-amber:init
 /sdd-amber:presets docs-split
@@ -50,6 +67,17 @@ Allow the plugin's command once, so skills and hooks run without a prompt each t
 ```
 
 ## Quick start: rebuild with another technology
+
+```mermaid
+flowchart LR
+  subgraph OLD["Old project"]
+    A["rebuild-export"]
+  end
+  subgraph NEW["New, empty project"]
+    B["init"] --> C["copy the export<br/>into import"] --> D["rebuild-import<br/>(one question)"] --> E["rebuild"] --> F(["software, version<br/>and changelog"])
+  end
+  A -- "export folder" --> C
+```
 
 ```
 # old project

@@ -4,9 +4,24 @@ Use this when code already exists and was written without sdd-amber. The goal is
 
 ## Overview
 
+```mermaid
+flowchart TD
+  A["init"] --> B["presets"] --> C["extract"]
+  C --> D["one agent per chunk<br/>writes findings into the inbox"]
+  D -- "chunk failed: run it again" --> C
+  D --> E["resolve"]
+  E --> Q{"questions?"}
+  Q -- "yes: answer questions.md" --> E
+  Q -- no --> F["rules, decisions and<br/>a baseline event are written"]
+  F --> G["add missing tests"] --> H["daily development"]
+  classDef user fill:#dbeafe,stroke:#1d4ed8,color:#111827
+  classDef auto fill:#dcfce7,stroke:#15803d,color:#111827
+  classDef stop fill:#fee2e2,stroke:#b91c1c,color:#111827
+  class A,B,C,E,G,H user
+  class D,F auto
 ```
-init → presets → extract → resolve (questions) → resolve (apply) → develop
-```
+
+Blue: you do or type it. Green: runs by itself.
 
 ## Step 1: init and presets
 

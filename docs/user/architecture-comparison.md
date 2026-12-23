@@ -26,24 +26,32 @@ You can start one any time: `/sdd-amber:architect <topic>`. The rebuild runs one
 
 ## The procedure
 
+```mermaid
+flowchart TD
+  T["trigger T1-T5, a rebuild with free technology,<br/>or architect"] --> N["arch new: folder with brief.md"]
+  N --> D["architect agent: brief, change scenarios,<br/>up to 3 variants"]
+  D --> M["arch metrics: structure facts, knock-out K1<br/>(metrics.json)"]
+  M -- "all variants fail K1: repair once" --> D
+  M -- "still no variant" --> X["blocked"]
+  M -- "only one variant left" --> R
+  M --> J1["judge pass 1: order a, b, c<br/>(scores-1.json)"]
+  J1 --> J2["judge pass 2: fresh agent, order c, b, a<br/>(scores-2.json)"]
+  J2 --> S{"arch score:<br/>same winner?"}
+  S -- "no" --> J3["judge pass 3: strong model<br/>(scores-3.json)"]
+  J3 --> R["arch record: result.md,<br/>decision record, audit event"]
+  S -- yes --> R
+  classDef user fill:#dbeafe,stroke:#1d4ed8,color:#111827
+  classDef auto fill:#dcfce7,stroke:#15803d,color:#111827
+  classDef stop fill:#fee2e2,stroke:#b91c1c,color:#111827
+  class T,N,D,M,J1,J2,J3,R auto
+  class X stop
 ```
- arch new      folder .amber/layers/tech/comparisons/A<nnnnn>/ with brief.md
-    │
- design        architect agent: brief, change scenarios, up to 3 variants
-    │
- arch metrics  script: structure facts, knock-out K1          → metrics.json
-    │
- judge pass 1  judge agent, variants in order a, b, c         → scores-1.json
- judge pass 2  fresh judge agent, reverse order c, b, a       → scores-2.json
-    │
- arch score    script validates, weights, averages, decides
-    │            └─ passes disagree → pass 3 (strong model)    → scores-3.json
- arch record   result.md, decision record, audit event
-```
+
+Everything runs without you.
 
 The CLI keeps the state in `state.json` in the comparison folder, so an interrupted comparison continues with the next trigger or `/sdd-amber:architect`.
 
-If only one viable variant exists, steps 3 to 6 are skipped, and the decision records "no real alternative".
+If only one viable variant exists, the judging is skipped, and the decision records "no real alternative".
 
 ## The criteria K1-K8
 

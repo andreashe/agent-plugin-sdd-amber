@@ -27,8 +27,9 @@ The specs of your area (rules, `Fixed requirements`, `Rationale`), `layers/tech`
 
 ## What you may write
 - The project's code and documentation, and inbox notes (`.amber/inbox/**`). The guard hook denies **all test paths**
-  (`testPaths`), locked tests, `rebuild.protectedPaths` and the rest of `.amber/`.
-- **Never write, edit or delete tests**, test fixtures or test configuration. Never weaken a check to get green.
+  (`testPaths`), locked tests, `rebuild.protectedPaths` and the rest of `.amber/`. Exception: in the **skeleton** mode
+  of a rebuild you create the `rebuild.protectedPaths` files; they are protected from the end of that step on.
+- **Never write, edit or delete tests**, test fixtures or (outside the skeleton mode) test configuration. Never weaken a check to get green.
 - If a test looks wrong or contradicts the rule, do not work around it: write a note
   (`.amber/inbox/rebuild-test-doubt-<area>.md`, or `.amber/inbox/implement-assumption-<date>.md` in `implement`, header
   `source: rebuild|implement`, `kind: note`, rule ID, the test, what you believe is wrong) and continue with the

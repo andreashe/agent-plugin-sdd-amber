@@ -12,6 +12,7 @@ All examples in this guide come from the sample project `examples/club-manager` 
 |---|---|
 | What can I do from outside, and what is off limits? | [overview.md](overview.md) |
 | Which file tells me whether a human must act / which questions are open / whether a feature is done / how far the build is? | [files.md](files.md) |
+| Which requirements are covered by rules, built, and proven by tests? | [requirement-coverage.md](requirement-coverage.md) |
 | How do I name a rule, decision or question, and how do I look it up? | [references.md](references.md) |
 | Which command, with which arguments, exit codes and JSON? | [cli.md](cli.md) |
 | How do I start a skill (resolve, implement, rebuild …) without a person? | [headless-skills.md](headless-skills.md) |

@@ -103,53 +103,55 @@ Other top-level folders:
 
 ### Feature, path A (direct prompt)
 
-```
-user prompt
-   |
-   v  main conversation (rulebook from CLAUDE.md import)
-read overview.md -> route to area -> read spec.md
-   |
-   v
-write rule (planned) + Rationale --> sdd-amber decision new   (if a choice was made)
-   |                              --> sdd-amber audit new      (summary, atomic requirements)
-   v
-write tests (red) -> write code (green)
-   |
-   v
-sdd-amber rules promote <ids>   (CLI runs tests, sets "implemented" only when green)
-   |
-   v
-Stop hook: edit log vs. blueprint touched?  -> reminder at most once per turn
+```mermaid
+flowchart TD
+  U["user prompt"] --> R["main conversation: overview.md,<br/>pick the area, read its spec.md"]
+  R --> T{"trigger T1-T5?"}
+  T -- yes --> AR["skill architect"] --> W
+  T -- no --> W["rule (planned) and rationale"]
+  W --> D["decision new<br/>(when a choice was made)"] --> E["audit new"]
+  E --> RED["tests red"] --> GR["code green"] --> P{"rules promote:<br/>tests pass?"}
+  P -- no --> GR
+  P -- yes --> I["implemented"] --> S{"Stop hook: code edited,<br/>blueprint not?"}
+  S -- "yes: remind once per turn" --> R
+  S -- no --> X["end of the turn"]
 ```
 
 ### Feature, path B (inbox, then implement)
 
+```mermaid
+flowchart TD
+  W["requests.md"] -- "inbox take-requests" --> N["request-DATE-N.md"]
+  N --> R["skill resolve: agent amber-resolver<br/>atomic requirements, readiness check"]
+  R -- "real fork" --> Q["questions.md"]
+  Q -- "user answers, or inbox answer" --> R
+  R -- "Architecture trigger" --> A["skill architect"]
+  A -- "decision exists" --> R
+  R --> P["rules (planned), audit event"]
+  P --> I["skill implement"]
+  I --> L["per area: red, green, promote"]
+  L --> D["docs, then review and fix loop"]
+  D --> E["skill release"]
 ```
-requests.md --(resolve: take-requests)--> request-<date>-<n>.md
-   |  resolver agent: atomic requirements, readiness check
-   v
-questions.md  --(user answers, or `inbox answer`)--> resolver applies answers
-   |                                                  rules (planned), audit event
-   v
-/sdd-amber:implement
-   implement start  -> per area:  red (test-writer) -> green (implementer) -> promote (CLI)
-   -> docs -> done          every step: next -> agent -> advance (gate)
-```
+
+Every step of `implement` is `next`, agent, `advance` (gate). The steps and agents are in [scripts.md](scripts.md#implement).
 
 ### Rebuild
 
+```mermaid
+flowchart TD
+  subgraph OLD["Old project"]
+    X["skill rebuild-export<br/>rebuild export"]
+  end
+  subgraph NEW["New project, own session"]
+    I["skill init"] --> M["skill rebuild-import: one question<br/>rebuild import writes rebuild.md, choices.md,<br/>rules become planned"]
+    M --> R["skill rebuild<br/>loop: rebuild next, agent, rebuild advance"]
+    R --> L["skill release"]
+  end
+  X -- "copy .amber/rebuild/export/<br/>into .amber/rebuild/import/" --> M
 ```
-old project                            new project (own session)
-  /rebuild-export                        /init, copy the export into .amber/rebuild/import/
-    rebuild export                       /rebuild-import
-      -> .amber/rebuild/export/  ----->    one question -> rebuild import -> rebuild.md, choices.md
-                                             (blueprint taken over, rules -> planned)
-                                         /rebuild
-                                           rebuild next / advance  (loop)
-                                           0 setup -> 1 variants/judge -> 1 architecture
-                                           -> 1 skeleton -> per area: 2 red, 3 green
-                                           -> 4 refactor -> 5 verify -> 6 review (-> 6 fix -> 6 review) -> 7 docs -> done -> release
-```
+
+The steps of the loop, their agents and gates are in [scripts.md](scripts.md#rebuild).
 
 ### Machine control
 

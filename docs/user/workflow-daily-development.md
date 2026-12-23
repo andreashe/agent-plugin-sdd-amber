@@ -69,6 +69,39 @@ It asks you nothing. For each area, in dependency order:
  promote the CLI sets the rules to implemented, only where tests pass
 ```
 
+The whole run with its loops:
+
+```mermaid
+flowchart TD
+  S["implement"] --> ST["0 setup: check scope and test command"]
+  ST --> RED["2 red: write tests that must fail"]
+  RED --> RG{"gate"}
+  RG -- "failed: try again" --> RED
+  RG -- passed --> GR["3 green: write the code"]
+  GR --> GG{"gate"}
+  GG -- "failed: try again" --> GR
+  GG -- passed --> PR["4 promote: rules become implemented"]
+  RG -- "3 attempts failed" --> BL["area blocked:<br/>rules stay planned"]
+  GG -- "3 attempts failed" --> BL
+  PR --> MORE{"another area?"}
+  BL --> MORE
+  MORE -- yes --> RED
+  MORE -- no --> TO["tools: only when a preset<br/>still has open setup commands"]
+  TO --> DO["5 docs"]
+  DO --> RV["6 review: a fresh agent looks at the code"]
+  RV --> RQ{"new findings and<br/>rounds left?"}
+  RQ -- yes --> FX["7 fix"]
+  FX --> RV
+  RQ -- no --> DN["done"]
+  DN -- "no area blocked" --> RL["release starts by itself"]
+  classDef user fill:#dbeafe,stroke:#1d4ed8,color:#111827
+  classDef auto fill:#dcfce7,stroke:#15803d,color:#111827
+  classDef stop fill:#fee2e2,stroke:#b91c1c,color:#111827
+  class S user
+  class ST,RED,GR,PR,TO,DO,RV,FX,DN,RL auto
+  class BL stop
+```
+
 After all areas, the docs are updated according to `layers/docs`. Where a point is unclear, the agents follow the rule text most literally and write down the assumption. When the run ends, the CLI turns these notes into a decision record with origin `ai` ("Best-practice assumptions made while building <area>") and archives the notes, so they never come back as questions. Then an **independent review loop** runs (D00116): a fresh reviewer checks the code of the run and writes its findings to `.amber/.state/review/` (not to the inbox, so there is nothing for you to answer). New findings of severity high or medium go to one fix step, then the reviewer looks again; at most `implement.reviewRounds` rounds (default 2, `0` switches it off). A finding is sent to a fix only once, so the loop cannot run forever. The reviewer also checks the planned rules that tests cannot prove (`Verify: review`, for example the language, the program name, the linting and docs rules); those without an open finding become `implemented` at the end. If an installed preset still has setup commands that never ran (typically `linting` installed before the language was known), the run first gets a `tools` step: the tools are installed, the project lint check must pass, then lint on edit is switched on. Whatever is still open at the end becomes one decision with status `shortcut` (known debt) in the decision index; `progress.json` and `status` show the round and the open, fixed and unresolved findings. At the end of a finished run the `release` skill runs by itself and stamps the version and the changelog.
 
 If an area fails after `rebuild.maxAttempts` attempts (default 3), it is marked blocked, its rules stay `planned`, an inbox item explains why, and the run continues with the next area.
