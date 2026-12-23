@@ -1,6 +1,19 @@
 # sdd-amber
 
-`sdd-amber` is a plugin for Claude Code for spec-driven development. When software is written with AI models, the code records only the *how*. The *what* and the *why* get lost: which problem is solved, which rules apply, which choices were deliberate and which were accidents. A stronger model that later rebuilds the software from the old code treats every flaw as intent. `sdd-amber` keeps the *what* and *why* in a plain-language folder, `.amber/` (the blueprint), next to the code. It keeps the blueprint up to date during normal development. It can later drive a full rebuild by another model, using the blueprint and behavior tests instead of the old code.
+**Build with any AI model today. Rebuild with a better one tomorrow, on any tech stack, without losing a single business requirement.**
+
+- **Rebuild with a better model or a new stack.** Switch models, languages or frameworks; your business rules and their reasons carry over intact.
+- **Your intent outlives your code.** Rules, reasons and decisions live in plain language, separate from the implementation.
+- **Works on existing projects.** Recovers rules and their background from your code, comments and history.
+- **Proven by tests.** Every rule has a behavior test; a feature is done only when its tests pass.
+- **Fully traceable.** See what was requested, why, how it was built, and why one architecture beat the alternatives.
+- **Hands-off building.** Questions are settled up front; features then build from start to finish without interruptions.
+- **Maintains itself.** The blueprint stays current during normal development, with no extra documentation work.
+- **Ready for automation.** Every step can be read and controlled as JSON, from dashboards, CI pipelines or agents.
+
+## What it is
+
+`sdd-amber` is a Claude Code plugin for spec-driven development. Code written with AI records only the *how*; the *what* and *why* get lost, and a later model treats every flaw as intent. `sdd-amber` keeps them in a plain-language blueprint, `.amber/`, next to the code, keeps it current as you work, and can later drive a full rebuild by another model or on another stack, based on the blueprint and behavior tests instead of the old code.
 
 ## Requirements
 
@@ -11,18 +24,21 @@
 
 ## Installation
 
+Install it through the marketplace in this repository:
+
+```
+claude plugin marketplace add andreashe/agent-plugin-sdd-amber
+claude plugin install sdd-amber@sdd-amber-marketplace
+```
+
+
 Try it from a local checkout:
 
 ```
 claude --plugin-dir /path/to/agent-plugin-sdd-amber
 ```
 
-Install it through the marketplace in this repository:
 
-```
-claude plugin marketplace add /path/to/agent-plugin-sdd-amber      # or <owner>/<repo> on GitHub
-claude plugin install sdd-amber@sdd-amber-marketplace
-```
 
 Allow the plugin's command once, so skills and hooks run without a prompt each time. In `.claude/settings.json` (project) or `~/.claude/settings.json` (user):
 
