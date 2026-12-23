@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-23
-- Version: unreleased
+- Version: 0.1.0
 - Origin: user
 - Supersedes: D00110
 - Rules: resolve-51, resolve-52, resolve-53, resolve-54, resolve-55, resolve-56, resolve-12, resolve-13, resolve-14, resolve-49

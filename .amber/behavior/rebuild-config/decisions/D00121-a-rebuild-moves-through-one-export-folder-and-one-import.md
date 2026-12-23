@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-22
-- Version: unreleased
+- Version: 0.1.0
 - Origin: user
 - Supersedes: D00026
 - Rules: rebuild-config-1, rebuild-config-2, rebuild-config-3, rebuild-config-4, rebuild-config-5, rebuild-config-6, rebuild-config-7, rebuild-config-8, rebuild-config-9, rebuild-config-10, rebuild-config-11, rebuild-config-13, rebuild-config-14, rebuild-config-15, rebuild-config-16, rebuild-config-17, rebuild-config-18, rebuild-config-19, rebuild-config-20, rebuild-config-21, rebuild-config-22, rebuild-config-23, rebuild-config-24, rebuild-config-25, rebuild-config-26, rebuild-config-27, rebuild-config-28, rebuild-config-32, rebuild-config-33, rebuild-config-34, rebuild-config-35, rebuild-config-39, rebuild-config-40, rebuild-config-41, rebuild-config-F1, rebuild-config-F3, rebuild-config-F4, rebuild-49, rebuild-51, init-5, init-26, init-27, api-43, api-68, api-69, api-F4, api-F9, status-19, status-32

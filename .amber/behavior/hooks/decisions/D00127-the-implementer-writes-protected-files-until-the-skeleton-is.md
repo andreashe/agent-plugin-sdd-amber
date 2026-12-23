@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-23
-- Version: unreleased
+- Version: 0.1.0
 - Origin: user
 - Supersedes: —
 - Rules: hooks-55, hooks-70

@@ -4,12 +4,12 @@
 
 | ID | Title | Status | Version |
 |---|---|---|---|
-| D00032 | Big architectural changes are decided by a scored comparison of up to three variants | accepted | unreleased |
-| D00033 | Strong model designs, mid-tier model judges in two swapped passes, strong model only on disagreement | accepted | unreleased |
-| D00069 | Metric anchors for dependency structure, change effort and build effort | accepted | unreleased |
-| D00070 | Cited names in judge evidence are backticked names and PascalCase names of any variant | accepted | unreleased |
-| D00071 | Tie margin covers every variant close to the best, and pass winners use the same tie-break chain | accepted | unreleased |
-| D00072 | Comparison state machine with a next action, and the limits for repair and re-runs | accepted | unreleased |
-| D00073 | Supersede links come from the winning variant, Origin user from a stated preference | accepted | unreleased |
-| D00074 | Judges report constraint violations in the score file as a knock-out | accepted | unreleased |
-| D00075 | A comparison needs its audit event only once it is recorded | accepted | unreleased |
+| D00032 | Big architectural changes are decided by a scored comparison of up to three variants | accepted | 0.1.0 |
+| D00033 | Strong model designs, mid-tier model judges in two swapped passes, strong model only on disagreement | accepted | 0.1.0 |
+| D00069 | Metric anchors for dependency structure, change effort and build effort | accepted | 0.1.0 |
+| D00070 | Cited names in judge evidence are backticked names and PascalCase names of any variant | accepted | 0.1.0 |
+| D00071 | Tie margin covers every variant close to the best, and pass winners use the same tie-break chain | accepted | 0.1.0 |
+| D00072 | Comparison state machine with a next action, and the limits for repair and re-runs | accepted | 0.1.0 |
+| D00073 | Supersede links come from the winning variant, Origin user from a stated preference | accepted | 0.1.0 |
+| D00074 | Judges report constraint violations in the score file as a knock-out | accepted | 0.1.0 |
+| D00075 | A comparison needs its audit event only once it is recorded | accepted | 0.1.0 |

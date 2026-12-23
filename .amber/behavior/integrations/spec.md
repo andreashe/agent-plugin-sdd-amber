@@ -19,23 +19,23 @@ Everything external the plugin uses and depends on: the Claude Code mechanics (p
 | integrations-9 | Nothing is ever written into the plugin's installation directory. | planned | — | test | — |
 | integrations-10 | The plugin refers to its own files only through the plugin-root variable, which is substituted in hook commands and in skill and agent bodies. | planned | — | test | — |
 | integrations-11 | The plugin works with Claude Code's plugin cache copy and references no file outside its own directory. | planned | — | test | — |
-| integrations-12 | Skills are invoked as `/sdd-amber:<skill-name>` and agents are addressed as `sdd-amber:<agent-name>`. | implemented | unreleased | test | — |
-| integrations-13 | The plugin uses only the plugin-agent frontmatter fields `name`, `description`, `tools`, `model` and `maxTurns`. | implemented | unreleased | test | — |
+| integrations-12 | Skills are invoked as `/sdd-amber:<skill-name>` and agents are addressed as `sdd-amber:<agent-name>`. | implemented | 0.1.0 | test | — |
+| integrations-13 | The plugin uses only the plugin-agent frontmatter fields `name`, `description`, `tools`, `model` and `maxTurns`. | implemented | 0.1.0 | test | — |
 | integrations-14 | The plugin uses only the hook events `SessionStart`, `PreToolUse`, `PostToolUse` and `Stop` and the documented hook input and output formats. | planned | — | test | — |
-| integrations-15 | The documented headless invocation is `claude -p "/sdd-amber:<skill> <args>" --output-format json` with an explicit tool allowance and permission mode, run in the project directory with the plugin enabled. | implemented | unreleased | review | D00049 |
-| integrations-16 | A headless run never uses the option that skips plugin hooks. | implemented | unreleased | review | D00049 |
+| integrations-15 | The documented headless invocation is `claude -p "/sdd-amber:<skill> <args>" --output-format json` with an explicit tool allowance and permission mode, run in the project directory with the plugin enabled. | implemented | 0.1.0 | review | D00049 |
+| integrations-16 | A headless run never uses the option that skips plugin hooks. | implemented | 0.1.0 | review | D00049 |
 | integrations-17 | A headless run's outcome is read from the skill's last-run file and not from the final message text. | planned | — | test | — |
 | integrations-18 | For long headless runs the wait ceiling for background agents is removed with the documented environment variable. | planned | — | test | — |
-| integrations-19 | The reference integration passes `setting_sources` with only `project`, a deny list for network tools and git writes, and checks that `sdd-amber` appears in the SDK's initialization message, failing the request otherwise. | implemented | unreleased | test | D00051 |
-| integrations-20 | The reference integration's container image uses Python 3.10 or newer, targets ARM64, installs no separate Claude Code, runs as a non-root user and contains no credentials. | implemented | unreleased | review | D00052 |
-| integrations-21 | The reference integration reports long-running skill work as busy through the platform's mechanism and never blocks its entrypoint. | implemented | unreleased | test | — |
-| integrations-22 | The reference integration's client uses session IDs of at least 33 characters. | implemented | unreleased | test | — |
-| integrations-23 | The reference integration pins the Bedrock models through environment variables and accepts only the aliases `sonnet`, `opus` and `haiku` in a request. | implemented | unreleased | test | D00053 |
-| integrations-24 | Skill actions of the reference integration are resumable, because a platform session ends after 8 hours. | implemented | unreleased | test | — |
-| integrations-25 | The program needs only a Python interpreter of version 3.9 or newer and the standard library. | implemented | unreleased | test | — |
+| integrations-19 | The reference integration passes `setting_sources` with only `project`, a deny list for network tools and git writes, and checks that `sdd-amber` appears in the SDK's initialization message, failing the request otherwise. | implemented | 0.1.0 | test | D00051 |
+| integrations-20 | The reference integration's container image uses Python 3.10 or newer, targets ARM64, installs no separate Claude Code, runs as a non-root user and contains no credentials. | implemented | 0.1.0 | review | D00052 |
+| integrations-21 | The reference integration reports long-running skill work as busy through the platform's mechanism and never blocks its entrypoint. | implemented | 0.1.0 | test | — |
+| integrations-22 | The reference integration's client uses session IDs of at least 33 characters. | implemented | 0.1.0 | test | — |
+| integrations-23 | The reference integration pins the Bedrock models through environment variables and accepts only the aliases `sonnet`, `opus` and `haiku` in a request. | implemented | 0.1.0 | test | D00053 |
+| integrations-24 | Skill actions of the reference integration are resumable, because a platform session ends after 8 hours. | implemented | 0.1.0 | test | — |
+| integrations-25 | The program needs only a Python interpreter of version 3.9 or newer and the standard library. | implemented | 0.1.0 | test | — |
 | integrations-26 | YAML contract files are read only when the optional `yaml` module is importable; otherwise the check is reported as unverified with the advice to store the contract as JSON. | planned | — | test | — |
-| integrations-27 | The plugin never installs anything and never makes a network request. | implemented | unreleased | test | — |
-| integrations-28 | Project commands are started without a shell, with the first element resolved by the system's executable search, including `.cmd` and `.bat` files on Windows. | implemented | unreleased | test | — |
+| integrations-27 | The plugin never installs anything and never makes a network request. | implemented | 0.1.0 | test | — |
+| integrations-28 | Project commands are started without a shell, with the first element resolved by the system's executable search, including `.cmd` and `.bat` files on Windows. | implemented | 0.1.0 | test | — |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.

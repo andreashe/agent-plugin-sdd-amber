@@ -23,11 +23,11 @@ Rules for how the plugin's documentation is structured. The documentation itself
 | docs-13 | The reference integration's README lists what was verified and when, under 'Verified on <date>'. | planned | — | test | — |
 | docs-14 | ~~Documentation uses ASCII diagrams and concrete examples and keeps sentences short.~~ | removed | — | review | D00128 |
 | docs-15 | The changelog is produced by the release skill and is never a source. | planned | — | review | D00004 |
-| docs-16 | The root `README.md` is short: what the plugin is and which problem it solves, requirements, installation, a short quick start for a new project, an existing project and a rebuild, the skills a user has to type with one line each, one sentence on the skills that run by themselves, and links into the three indexes. | implemented | unreleased | review | D00125 |
-| docs-17 | Documentation keeps sentences short and uses concrete examples; flows with phases, loops or skills that start each other are shown as Mermaid flowcharts, while folder trees and data layouts stay plain text. | implemented | unreleased | review | D00128 |
-| docs-18 | In the root `README.md` the quick starts for a new and for an existing project each have a left-to-right Mermaid diagram of their steps. | implemented | unreleased | test | D00128 |
-| docs-19 | The integration documentation has a page that shows how another system finds out which requirements are covered by rules, built and proven by tests. | implemented | unreleased | test | — |
-| docs-20 | The quick start for a rebuild in the root `README.md` has a left-to-right Mermaid diagram too, and all diagrams name skills by their short name, for example `init`, without the prefix `/sdd-amber:`. | implemented | unreleased | test | D00128 |
+| docs-16 | The root `README.md` is short: what the plugin is and which problem it solves, requirements, installation, a short quick start for a new project, an existing project and a rebuild, the skills a user has to type with one line each, one sentence on the skills that run by themselves, and links into the three indexes. | implemented | 0.1.0 | review | D00125 |
+| docs-17 | Documentation keeps sentences short and uses concrete examples; flows with phases, loops or skills that start each other are shown as Mermaid flowcharts, while folder trees and data layouts stay plain text. | implemented | 0.1.0 | review | D00128 |
+| docs-18 | In the root `README.md` the quick starts for a new and for an existing project each have a left-to-right Mermaid diagram of their steps. | implemented | 0.1.0 | test | D00128 |
+| docs-19 | The integration documentation has a page that shows how another system finds out which requirements are covered by rules, built and proven by tests. | implemented | 0.1.0 | test | — |
+| docs-20 | The quick start for a rebuild in the root `README.md` has a left-to-right Mermaid diagram too, and all diagrams name skills by their short name, for example `init`, without the prefix `/sdd-amber:`. | implemented | 0.1.0 | test | D00128 |
 
 ## Current tools (replaceable)
 - Markdown files in `docs/user/`, `docs/developer/` and `docs/integration/`.

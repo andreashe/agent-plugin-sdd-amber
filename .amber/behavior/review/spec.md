@@ -12,7 +12,7 @@ The skill `/sdd-amber:review` has a fresh agent check the code and the blueprint
 | review-2 | A check that cannot run is reported as unverified, never as passed. | planned | — | test | — |
 | review-3 | The reviewing agent runs in a fresh context and may write only into the inbox. | planned | — | test | — |
 | review-4 | The agent uses the configured review model or the model given as argument. | planned | — | test | — |
-| review-5 | The review checks compliance with technology decisions and fixed requirements, readability, security issues, error handling and the consistency of code with the specs. | implemented | unreleased | test | — |
+| review-5 | The review checks compliance with technology decisions and fixed requirements, readability, security issues, error handling and the consistency of code with the specs. | implemented | 0.1.0 | test | — |
 | review-6 | The review checks spec quality: litmus-test violations, rules without examples, rules without a stated reason, code that defeats the stated reason of a rule, behavior described in a layer and design described in behavior. | planned | — | test | — |
 | review-7 | The review reports oversized blueprint files and the results of linting and static analysis. | planned | — | test | — |
 | review-8 | The review reports the assumptions that `implement` runs recorded. | planned | — | test | — |

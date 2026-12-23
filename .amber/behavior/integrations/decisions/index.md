@@ -4,12 +4,12 @@
 
 | ID | Title | Status | Version |
 |---|---|---|---|
-| D00001 | Plugin never performs git write operations | accepted | unreleased |
-| D00045 | Minimum Claude Code version is 2.1.353 and the manifest declares it | accepted | unreleased |
-| D00046 | Marketplace file for the same repository | accepted | unreleased |
-| D00049 | Headless invocation and its caveats | accepted | unreleased |
-| D00051 | Explicit `setting_sources=["project"]` in the AgentCore example | accepted | unreleased |
-| D00052 | AgentCore container and runtime conventions | accepted | unreleased |
-| D00053 | Pin Bedrock models in the AgentCore example | accepted | unreleased |
-| D00103 | Root CLAUDE.md is kept for dogfooding although validate --strict warns | accepted | unreleased |
-| D00104 | A generated amber PNG is the manifest icon | accepted | unreleased |
+| D00001 | Plugin never performs git write operations | accepted | 0.1.0 |
+| D00045 | Minimum Claude Code version is 2.1.353 and the manifest declares it | accepted | 0.1.0 |
+| D00046 | Marketplace file for the same repository | accepted | 0.1.0 |
+| D00049 | Headless invocation and its caveats | accepted | 0.1.0 |
+| D00051 | Explicit `setting_sources=["project"]` in the AgentCore example | accepted | 0.1.0 |
+| D00052 | AgentCore container and runtime conventions | accepted | 0.1.0 |
+| D00053 | Pin Bedrock models in the AgentCore example | accepted | 0.1.0 |
+| D00103 | Root CLAUDE.md is kept for dogfooding although validate --strict warns | accepted | 0.1.0 |
+| D00104 | A generated amber PNG is the manifest icon | accepted | 0.1.0 |

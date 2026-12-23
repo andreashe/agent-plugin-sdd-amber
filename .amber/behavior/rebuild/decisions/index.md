@@ -4,13 +4,13 @@
 
 | ID | Title | Status | Version |
 |---|---|---|---|
-| D00003 | Rule tests are written before code (TDD) | accepted | unreleased |
-| D00027 | The rebuild is a CLI state machine with deterministic gates | accepted | unreleased |
-| D00028 | Tests red and code green alternate per area | accepted | unreleased |
-| D00030 | Old code may be read by the architect only, never used as a template | accepted | unreleased |
-| D00076 | Rebuild fingerprints are mirrored into rebuild-state.json | accepted | unreleased |
-| D00078 | Optional rebuild steps are always listed and skipped when unused | accepted | unreleased |
-| D00079 | Verification failures, repair steps and the verdict file | accepted | unreleased |
-| D00080 | A restarted rebuild resumes through rebuild resume | accepted | unreleased |
-| D00081 | Regressions are tracked per rule, and estimates fall back to the median of all steps | accepted | unreleased |
-| D00126 | A rebuild ends with the review loop and a release like implement | accepted | unreleased |
+| D00003 | Rule tests are written before code (TDD) | accepted | 0.1.0 |
+| D00027 | The rebuild is a CLI state machine with deterministic gates | accepted | 0.1.0 |
+| D00028 | Tests red and code green alternate per area | accepted | 0.1.0 |
+| D00030 | Old code may be read by the architect only, never used as a template | accepted | 0.1.0 |
+| D00076 | Rebuild fingerprints are mirrored into rebuild-state.json | accepted | 0.1.0 |
+| D00078 | Optional rebuild steps are always listed and skipped when unused | accepted | 0.1.0 |
+| D00079 | Verification failures, repair steps and the verdict file | accepted | 0.1.0 |
+| D00080 | A restarted rebuild resumes through rebuild resume | accepted | 0.1.0 |
+| D00081 | Regressions are tracked per rule, and estimates fall back to the median of all steps | accepted | 0.1.0 |
+| D00126 | A rebuild ends with the review loop and a release like implement | accepted | 0.1.0 |

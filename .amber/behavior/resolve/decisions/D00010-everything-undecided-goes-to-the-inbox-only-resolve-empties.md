@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-21
-- Version: unreleased
+- Version: 0.1.0
 - Origin: user
 - Supersedes: —
 - Rules: resolve-1, resolve-6, data-F2, data-F3

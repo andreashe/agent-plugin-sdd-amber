@@ -4,7 +4,7 @@
 
 | ID | Title | Status | Version |
 |---|---|---|---|
-| D00023 | Team presets come from local directories; the plugin never clones | accepted | unreleased |
-| D00024 | Presets never overwrite a filled layer | accepted | unreleased |
-| D00065 | The amber home folder is overridable with SDD_AMBER_HOME | accepted | unreleased |
-| D00109 | Presets without a known language write no question | accepted | unreleased |
+| D00023 | Team presets come from local directories; the plugin never clones | accepted | 0.1.0 |
+| D00024 | Presets never overwrite a filled layer | accepted | 0.1.0 |
+| D00065 | The amber home folder is overridable with SDD_AMBER_HOME | accepted | 0.1.0 |
+| D00109 | Presets without a known language write no question | accepted | 0.1.0 |

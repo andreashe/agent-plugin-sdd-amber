@@ -4,13 +4,13 @@
 
 | ID | Title | Status | Version |
 |---|---|---|---|
-| D00010 | Everything undecided goes to the inbox; only `resolve` empties it | accepted | unreleased |
-| D00035 | Requests become atomic requirements automatically; features without open questions are applied without confirmation | accepted | unreleased |
-| D00043 | AskUserQuestion limits drive the batching rules | accepted | unreleased |
-| D00050 | Do not rely on `allowed-tools` across turns | accepted | unreleased |
-| D00063 | Inbox command details: add sources, taking requests, archiving answered questions, exit code of write | accepted | unreleased |
-| D00099 | Resolver work files live in inbox/archive/work | superseded by D00101 | unreleased |
-| D00101 | Resolver work files live in the local state folder under work | accepted | unreleased |
-| D00110 | Resolve decides instead of asking | superseded by D00129 | unreleased |
-| D00111 | No skill asks in the conversation: the inbox is the dialog | accepted | unreleased |
-| D00129 | The resolver decides everything itself, extraction never leads to a question | accepted | unreleased |
+| D00010 | Everything undecided goes to the inbox; only `resolve` empties it | accepted | 0.1.0 |
+| D00035 | Requests become atomic requirements automatically; features without open questions are applied without confirmation | accepted | 0.1.0 |
+| D00043 | AskUserQuestion limits drive the batching rules | accepted | 0.1.0 |
+| D00050 | Do not rely on `allowed-tools` across turns | accepted | 0.1.0 |
+| D00063 | Inbox command details: add sources, taking requests, archiving answered questions, exit code of write | accepted | 0.1.0 |
+| D00099 | Resolver work files live in inbox/archive/work | superseded by D00101 | 0.1.0 |
+| D00101 | Resolver work files live in the local state folder under work | accepted | 0.1.0 |
+| D00110 | Resolve decides instead of asking | superseded by D00129 | 0.1.0 |
+| D00111 | No skill asks in the conversation: the inbox is the dialog | accepted | 0.1.0 |
+| D00129 | The resolver decides everything itself, extraction never leads to a question | accepted | 0.1.0 |

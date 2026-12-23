@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-21
-- Version: unreleased
+- Version: 0.1.0
 - Origin: user
 - Supersedes: —
 - Rules: api-8, api-9, api-F2, rebuild-F2

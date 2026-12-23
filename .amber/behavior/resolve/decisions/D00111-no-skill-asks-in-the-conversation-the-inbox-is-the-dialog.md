@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-22
-- Version: unreleased
+- Version: 0.1.0
 - Origin: user
 - Supersedes: —
 - Rules: resolve-50, resolve-17, extract-7, extract-20, extract-24, release-8, release-10, release-14

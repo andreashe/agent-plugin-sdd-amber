@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-22
-- Version: unreleased
+- Version: 0.1.0
 - Origin: user
 - Supersedes: —
 - Rules: implement-26, implement-27, presets-27, presets-28

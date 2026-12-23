@@ -4,15 +4,15 @@
 
 | ID | Title | Status | Version |
 |---|---|---|---|
-| D00036 | `resolve` settles everything with a readiness check; `implement` builds planned rules without asking | accepted | unreleased |
-| D00083 | Readiness of a feature event, concerning questions and scope selection | superseded by D00106 | unreleased |
-| D00084 | The run keeps its own lock entries and test hashes in the implement state | accepted | unreleased |
-| D00085 | Steps, baseline of passing tests, blocked areas and the final summary | accepted | unreleased |
-| D00086 | Assumptions are counted as files that changed during the run | accepted | unreleased |
-| D00096 | implement start runs the guard self-test before every start and resume | superseded by D00107 | unreleased |
-| D00106 | Readiness fails only on an explicit marker | accepted | unreleased |
-| D00107 | Implement picks and trusts the test command itself and drops the guard self-test | accepted | unreleased |
-| D00113 | Assumptions of implement agents become decision records, not inbox notes | accepted | unreleased |
-| D00114 | A finished implement run releases automatically | accepted | unreleased |
-| D00116 | An independent review loop ends every implement run | accepted | unreleased |
-| D00118 | Implement checks review-verified rules and sets up pending preset tools | accepted | unreleased |
+| D00036 | `resolve` settles everything with a readiness check; `implement` builds planned rules without asking | accepted | 0.1.0 |
+| D00083 | Readiness of a feature event, concerning questions and scope selection | superseded by D00106 | 0.1.0 |
+| D00084 | The run keeps its own lock entries and test hashes in the implement state | accepted | 0.1.0 |
+| D00085 | Steps, baseline of passing tests, blocked areas and the final summary | accepted | 0.1.0 |
+| D00086 | Assumptions are counted as files that changed during the run | accepted | 0.1.0 |
+| D00096 | implement start runs the guard self-test before every start and resume | superseded by D00107 | 0.1.0 |
+| D00106 | Readiness fails only on an explicit marker | accepted | 0.1.0 |
+| D00107 | Implement picks and trusts the test command itself and drops the guard self-test | accepted | 0.1.0 |
+| D00113 | Assumptions of implement agents become decision records, not inbox notes | accepted | 0.1.0 |
+| D00114 | A finished implement run releases automatically | accepted | 0.1.0 |
+| D00116 | An independent review loop ends every implement run | accepted | 0.1.0 |
+| D00118 | Implement checks review-verified rules and sets up pending preset tools | accepted | 0.1.0 |

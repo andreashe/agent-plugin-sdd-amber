@@ -4,19 +4,19 @@
 
 | ID | Title | Status | Version |
 |---|---|---|---|
-| D00002 | Blueprint folder is `.amber`, plugin name is `sdd-amber` | accepted | unreleased |
-| D00004 | Precedence: spec.md over decisions over everything else | accepted | unreleased |
-| D00005 | The litmus test decides what belongs in a spec | accepted | unreleased |
-| D00006 | Behavior and layers are separate; layers are chosen per rebuild | accepted | unreleased |
-| D00007 | Rules have permanent IDs; behavior changes create new rules | accepted | unreleased |
-| D00008 | Decision records are never rewritten, only superseded | accepted | unreleased |
-| D00009 | Decision IDs and index files are produced by the CLI only | accepted | unreleased |
-| D00011 | Fixed requirements mark literal user mandates | accepted | unreleased |
-| D00034 | An immutable, numbered audit trail records feature requests (as summary and requirements, never verbatim) and architecture decisions; status is computed | accepted | unreleased |
-| D00037 | The audit trail never contains the user's wording, only summaries, requirements and references | accepted | unreleased |
-| D00038 | Business reasons are kept: a `Rationale` section in every spec, business reasons in audit events | accepted | unreleased |
-| D00060 | Layer description in the README is the first sentence of the layer purpose | accepted | unreleased |
-| D00062 | Audit event details: requirement extras, prompt sources, out of scope, architecture rows | accepted | unreleased |
-| D00097 | Inbox sources implement and architect | accepted | unreleased |
-| D00102 | Decision ID allocation counts every mention in the blueprint | accepted | unreleased |
-| D00119 | One write lock per blueprint for all sdd-amber processes | accepted | unreleased |
+| D00002 | Blueprint folder is `.amber`, plugin name is `sdd-amber` | accepted | 0.1.0 |
+| D00004 | Precedence: spec.md over decisions over everything else | accepted | 0.1.0 |
+| D00005 | The litmus test decides what belongs in a spec | accepted | 0.1.0 |
+| D00006 | Behavior and layers are separate; layers are chosen per rebuild | accepted | 0.1.0 |
+| D00007 | Rules have permanent IDs; behavior changes create new rules | accepted | 0.1.0 |
+| D00008 | Decision records are never rewritten, only superseded | accepted | 0.1.0 |
+| D00009 | Decision IDs and index files are produced by the CLI only | accepted | 0.1.0 |
+| D00011 | Fixed requirements mark literal user mandates | accepted | 0.1.0 |
+| D00034 | An immutable, numbered audit trail records feature requests (as summary and requirements, never verbatim) and architecture decisions; status is computed | accepted | 0.1.0 |
+| D00037 | The audit trail never contains the user's wording, only summaries, requirements and references | accepted | 0.1.0 |
+| D00038 | Business reasons are kept: a `Rationale` section in every spec, business reasons in audit events | accepted | 0.1.0 |
+| D00060 | Layer description in the README is the first sentence of the layer purpose | accepted | 0.1.0 |
+| D00062 | Audit event details: requirement extras, prompt sources, out of scope, architecture rows | accepted | 0.1.0 |
+| D00097 | Inbox sources implement and architect | accepted | 0.1.0 |
+| D00102 | Decision ID allocation counts every mention in the blueprint | accepted | 0.1.0 |
+| D00119 | One write lock per blueprint for all sdd-amber processes | accepted | 0.1.0 |

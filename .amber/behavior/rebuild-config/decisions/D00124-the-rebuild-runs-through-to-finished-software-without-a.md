@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-23
-- Version: unreleased
+- Version: 0.1.0
 - Origin: user
 - Supersedes: D00122
 - Rules: rebuild-config-29, rebuild-config-30, rebuild-config-31, rebuild-config-38, rebuild-config-43, rebuild-config-44, rebuild-52, rebuild-53, rebuild-54

@@ -4,5 +4,5 @@
 
 | ID | Title | Status | Version |
 |---|---|---|---|
-| D00012 | The rulebook is imported into every session through CLAUDE.md | accepted | unreleased |
-| D00108 | Init needs no arguments and asks nothing | accepted | unreleased |
+| D00012 | The rulebook is imported into every session through CLAUDE.md | accepted | 0.1.0 |
+| D00108 | Init needs no arguments and asks nothing | accepted | 0.1.0 |

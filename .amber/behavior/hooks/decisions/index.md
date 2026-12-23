@@ -4,26 +4,26 @@
 
 | ID | Title | Status | Version |
 |---|---|---|---|
-| D00018 | Hooks are no-ops without a blueprint and never break a session | accepted | unreleased |
-| D00019 | The Stop hook uses a per-session edit log, not git and not tests | accepted | unreleased |
-| D00020 | One guard hook enforces all write and read restrictions | accepted | unreleased |
-| D00031 | The full feature workflow applies only when behavior rules change | accepted | unreleased |
-| D00042 | `agent_type` is plugin-namespaced; use `agent_id` to detect a subagent | accepted | unreleased |
-| D00044 | Agent prompts call the launcher by absolute plugin path; the exec bit is a user action | accepted | unreleased |
-| D00047 | Keep hook output below 9,000 characters | accepted | unreleased |
-| D00048 | Stop-block loop protection stays as designed | accepted | unreleased |
-| D00055 | Hooks are shell-form with a quoted absolute launcher path | accepted | unreleased |
-| D00087 | A run's stop progress is its step number plus ticked rules, per session and per turn | accepted | unreleased |
-| D00088 | The Stop hook clears the edit log while a run is running | accepted | unreleased |
-| D00089 | Hook subcommands skip the command registry and the shell launcher decides from the process environment | accepted | unreleased |
-| D00090 | Lint on edit: missing tools and timeouts are notes, formatter failures count as lint problems | accepted | unreleased |
-| D00091 | The session line counts open inbox items from the inbox summary; status.json is written without the git listing | accepted | unreleased |
-| D00092 | A main thread started with --agent counts as the main conversation; plugin agents write only inside the project | accepted | unreleased |
-| D00093 | The verdict file belongs to policy C and only the verifier among the plugin agents writes it | accepted | unreleased |
-| D00094 | The guard judges shell commands by their write targets and treats unknown git subcommands as writes | accepted | unreleased |
-| D00095 | The guard reads run state and the test lock directly; an unreadable state is no run and the test guard switch covers policies B and C | accepted | unreleased |
-| D00100 | The guard opens the audit draft source and the resolver work folder inside the local state folder | accepted | unreleased |
-| D00105 | Guard compares paths after resolving links | accepted | unreleased |
-| D00112 | The stop check reminds about planned rules only after code was edited | accepted | unreleased |
-| D00120 | The stop check waits for an agent working on a handed-out step | accepted | unreleased |
-| D00127 | The implementer writes protected files until the skeleton is done | accepted | unreleased |
+| D00018 | Hooks are no-ops without a blueprint and never break a session | accepted | 0.1.0 |
+| D00019 | The Stop hook uses a per-session edit log, not git and not tests | accepted | 0.1.0 |
+| D00020 | One guard hook enforces all write and read restrictions | accepted | 0.1.0 |
+| D00031 | The full feature workflow applies only when behavior rules change | accepted | 0.1.0 |
+| D00042 | `agent_type` is plugin-namespaced; use `agent_id` to detect a subagent | accepted | 0.1.0 |
+| D00044 | Agent prompts call the launcher by absolute plugin path; the exec bit is a user action | accepted | 0.1.0 |
+| D00047 | Keep hook output below 9,000 characters | accepted | 0.1.0 |
+| D00048 | Stop-block loop protection stays as designed | accepted | 0.1.0 |
+| D00055 | Hooks are shell-form with a quoted absolute launcher path | accepted | 0.1.0 |
+| D00087 | A run's stop progress is its step number plus ticked rules, per session and per turn | accepted | 0.1.0 |
+| D00088 | The Stop hook clears the edit log while a run is running | accepted | 0.1.0 |
+| D00089 | Hook subcommands skip the command registry and the shell launcher decides from the process environment | accepted | 0.1.0 |
+| D00090 | Lint on edit: missing tools and timeouts are notes, formatter failures count as lint problems | accepted | 0.1.0 |
+| D00091 | The session line counts open inbox items from the inbox summary; status.json is written without the git listing | accepted | 0.1.0 |
+| D00092 | A main thread started with --agent counts as the main conversation; plugin agents write only inside the project | accepted | 0.1.0 |
+| D00093 | The verdict file belongs to policy C and only the verifier among the plugin agents writes it | accepted | 0.1.0 |
+| D00094 | The guard judges shell commands by their write targets and treats unknown git subcommands as writes | accepted | 0.1.0 |
+| D00095 | The guard reads run state and the test lock directly; an unreadable state is no run and the test guard switch covers policies B and C | accepted | 0.1.0 |
+| D00100 | The guard opens the audit draft source and the resolver work folder inside the local state folder | accepted | 0.1.0 |
+| D00105 | Guard compares paths after resolving links | accepted | 0.1.0 |
+| D00112 | The stop check reminds about planned rules only after code was edited | accepted | 0.1.0 |
+| D00120 | The stop check waits for an agent working on a handed-out step | accepted | 0.1.0 |
+| D00127 | The implementer writes protected files until the skeleton is done | accepted | 0.1.0 |

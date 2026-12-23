@@ -311,7 +311,7 @@
         {
           "id": "init-1",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/init/spec.md",
           "anchor": "init-1",
@@ -323,7 +323,7 @@
         {
           "id": "init-2",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/init/spec.md",
           "anchor": "init-2",
@@ -335,7 +335,7 @@
         {
           "id": "init-3",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/init/spec.md",
           "anchor": "init-3",
@@ -347,7 +347,7 @@
         {
           "id": "init-4",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/init/spec.md",
           "anchor": "init-4",
@@ -359,7 +359,7 @@
         {
           "id": "init-5",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/init/spec.md",
           "anchor": "init-5",
@@ -371,7 +371,7 @@
         {
           "id": "init-6",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/init/spec.md",
           "anchor": "init-6",
@@ -419,7 +419,7 @@
         {
           "id": "init-10",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/init/spec.md",
           "anchor": "init-10",
@@ -431,7 +431,7 @@
         {
           "id": "init-11",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/init/spec.md",
           "anchor": "init-11",
@@ -443,7 +443,7 @@
         {
           "id": "init-12",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/init/spec.md",
           "anchor": "init-12",
@@ -467,7 +467,7 @@
         {
           "id": "init-14",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/init/spec.md",
           "anchor": "init-14",
@@ -491,7 +491,7 @@
         {
           "id": "init-16",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/init/spec.md",
           "anchor": "init-16",
@@ -503,7 +503,7 @@
         {
           "id": "init-17",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/init/spec.md",
           "anchor": "init-17",
@@ -515,7 +515,7 @@
         {
           "id": "init-18",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/init/spec.md",
           "anchor": "init-18",
@@ -527,7 +527,7 @@
         {
           "id": "init-19",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/init/spec.md",
           "anchor": "init-19",
@@ -539,7 +539,7 @@
         {
           "id": "init-20",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/init/spec.md",
           "anchor": "init-20",
@@ -551,7 +551,7 @@
         {
           "id": "init-21",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/init/spec.md",
           "anchor": "init-21",
@@ -563,7 +563,7 @@
         {
           "id": "init-22",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/init/spec.md",
           "anchor": "init-22",
@@ -950,7 +950,7 @@
         {
           "id": "presets-1",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/presets/spec.md",
           "anchor": "presets-1",
@@ -962,7 +962,7 @@
         {
           "id": "presets-2",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/presets/spec.md",
           "anchor": "presets-2",
@@ -974,7 +974,7 @@
         {
           "id": "presets-3",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/presets/spec.md",
           "anchor": "presets-3",
@@ -986,7 +986,7 @@
         {
           "id": "presets-4",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/presets/spec.md",
           "anchor": "presets-4",
@@ -998,7 +998,7 @@
         {
           "id": "presets-5",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/presets/spec.md",
           "anchor": "presets-5",
@@ -1022,7 +1022,7 @@
         {
           "id": "presets-7",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/presets/spec.md",
           "anchor": "presets-7",
@@ -1034,7 +1034,7 @@
         {
           "id": "presets-8",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/presets/spec.md",
           "anchor": "presets-8",
@@ -1046,7 +1046,7 @@
         {
           "id": "presets-9",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/presets/spec.md",
           "anchor": "presets-9",
@@ -1058,7 +1058,7 @@
         {
           "id": "presets-10",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/presets/spec.md",
           "anchor": "presets-10",
@@ -1070,7 +1070,7 @@
         {
           "id": "presets-11",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/presets/spec.md",
           "anchor": "presets-11",
@@ -1082,7 +1082,7 @@
         {
           "id": "presets-12",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/presets/spec.md",
           "anchor": "presets-12",
@@ -1094,7 +1094,7 @@
         {
           "id": "presets-13",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/presets/spec.md",
           "anchor": "presets-13",
@@ -1106,7 +1106,7 @@
         {
           "id": "presets-14",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/presets/spec.md",
           "anchor": "presets-14",
@@ -1118,7 +1118,7 @@
         {
           "id": "presets-15",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/presets/spec.md",
           "anchor": "presets-15",
@@ -1130,7 +1130,7 @@
         {
           "id": "presets-16",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/presets/spec.md",
           "anchor": "presets-16",
@@ -1142,7 +1142,7 @@
         {
           "id": "presets-17",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/presets/spec.md",
           "anchor": "presets-17",
@@ -1154,7 +1154,7 @@
         {
           "id": "presets-18",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/presets/spec.md",
           "anchor": "presets-18",
@@ -1166,7 +1166,7 @@
         {
           "id": "presets-19",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/presets/spec.md",
           "anchor": "presets-19",
@@ -1178,7 +1178,7 @@
         {
           "id": "presets-20",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/presets/spec.md",
           "anchor": "presets-20",
@@ -1190,7 +1190,7 @@
         {
           "id": "presets-21",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/presets/spec.md",
           "anchor": "presets-21",
@@ -1202,7 +1202,7 @@
         {
           "id": "presets-22",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/presets/spec.md",
           "anchor": "presets-22",
@@ -1214,7 +1214,7 @@
         {
           "id": "presets-23",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/presets/spec.md",
           "anchor": "presets-23",
@@ -1226,7 +1226,7 @@
         {
           "id": "presets-24",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/presets/spec.md",
           "anchor": "presets-24",
@@ -1696,7 +1696,7 @@
         {
           "id": "extract-8",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/extract/spec.md",
           "anchor": "extract-8",
@@ -1708,7 +1708,7 @@
         {
           "id": "extract-9",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/extract/spec.md",
           "anchor": "extract-9",
@@ -1720,7 +1720,7 @@
         {
           "id": "extract-10",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/extract/spec.md",
           "anchor": "extract-10",
@@ -1732,7 +1732,7 @@
         {
           "id": "extract-11",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/extract/spec.md",
           "anchor": "extract-11",
@@ -1744,7 +1744,7 @@
         {
           "id": "extract-12",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/extract/spec.md",
           "anchor": "extract-12",
@@ -1756,7 +1756,7 @@
         {
           "id": "extract-13",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/extract/spec.md",
           "anchor": "extract-13",
@@ -1768,7 +1768,7 @@
         {
           "id": "extract-14",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/extract/spec.md",
           "anchor": "extract-14",
@@ -1792,7 +1792,7 @@
         {
           "id": "extract-16",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/extract/spec.md",
           "anchor": "extract-16",
@@ -1804,7 +1804,7 @@
         {
           "id": "extract-17",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/extract/spec.md",
           "anchor": "extract-17",
@@ -1816,7 +1816,7 @@
         {
           "id": "extract-18",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/extract/spec.md",
           "anchor": "extract-18",
@@ -1828,7 +1828,7 @@
         {
           "id": "extract-19",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/extract/spec.md",
           "anchor": "extract-19",
@@ -1876,7 +1876,7 @@
         {
           "id": "extract-23",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/extract/spec.md",
           "anchor": "extract-23",
@@ -1900,7 +1900,7 @@
         {
           "id": "extract-25",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/extract/spec.md",
           "anchor": "extract-25",
@@ -1912,7 +1912,7 @@
         {
           "id": "extract-26",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/extract/spec.md",
           "anchor": "extract-26",
@@ -2539,7 +2539,7 @@
         {
           "id": "resolve-1",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
           "anchor": "resolve-1",
@@ -2551,7 +2551,7 @@
         {
           "id": "resolve-2",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
           "anchor": "resolve-2",
@@ -2563,7 +2563,7 @@
         {
           "id": "resolve-3",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
           "anchor": "resolve-3",
@@ -2575,7 +2575,7 @@
         {
           "id": "resolve-4",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
           "anchor": "resolve-4",
@@ -2635,7 +2635,7 @@
         {
           "id": "resolve-9",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
           "anchor": "resolve-9",
@@ -2647,7 +2647,7 @@
         {
           "id": "resolve-10",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
           "anchor": "resolve-10",
@@ -2659,7 +2659,7 @@
         {
           "id": "resolve-11",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
           "anchor": "resolve-11",
@@ -2767,7 +2767,7 @@
         {
           "id": "resolve-20",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
           "anchor": "resolve-20",
@@ -2791,7 +2791,7 @@
         {
           "id": "resolve-22",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
           "anchor": "resolve-22",
@@ -2803,7 +2803,7 @@
         {
           "id": "resolve-23",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
           "anchor": "resolve-23",
@@ -2815,7 +2815,7 @@
         {
           "id": "resolve-24",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
           "anchor": "resolve-24",
@@ -2827,7 +2827,7 @@
         {
           "id": "resolve-25",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
           "anchor": "resolve-25",
@@ -2971,7 +2971,7 @@
         {
           "id": "resolve-37",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
           "anchor": "resolve-37",
@@ -2983,7 +2983,7 @@
         {
           "id": "resolve-38",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
           "anchor": "resolve-38",
@@ -3019,7 +3019,7 @@
         {
           "id": "resolve-41",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
           "anchor": "resolve-41",
@@ -3031,7 +3031,7 @@
         {
           "id": "resolve-42",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
           "anchor": "resolve-42",
@@ -3043,7 +3043,7 @@
         {
           "id": "resolve-43",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
           "anchor": "resolve-43",
@@ -3055,7 +3055,7 @@
         {
           "id": "resolve-44",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
           "anchor": "resolve-44",
@@ -3067,7 +3067,7 @@
         {
           "id": "resolve-45",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
           "anchor": "resolve-45",
@@ -3500,7 +3500,7 @@
         {
           "id": "status-1",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
           "anchor": "status-1",
@@ -3524,7 +3524,7 @@
         {
           "id": "status-3",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
           "anchor": "status-3",
@@ -3536,7 +3536,7 @@
         {
           "id": "status-4",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
           "anchor": "status-4",
@@ -3548,7 +3548,7 @@
         {
           "id": "status-5",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
           "anchor": "status-5",
@@ -3560,7 +3560,7 @@
         {
           "id": "status-6",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
           "anchor": "status-6",
@@ -3572,7 +3572,7 @@
         {
           "id": "status-7",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
           "anchor": "status-7",
@@ -3584,7 +3584,7 @@
         {
           "id": "status-8",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
           "anchor": "status-8",
@@ -3596,7 +3596,7 @@
         {
           "id": "status-9",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
           "anchor": "status-9",
@@ -3608,7 +3608,7 @@
         {
           "id": "status-10",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
           "anchor": "status-10",
@@ -3620,7 +3620,7 @@
         {
           "id": "status-11",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
           "anchor": "status-11",
@@ -3632,7 +3632,7 @@
         {
           "id": "status-12",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
           "anchor": "status-12",
@@ -3644,7 +3644,7 @@
         {
           "id": "status-13",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
           "anchor": "status-13",
@@ -3656,7 +3656,7 @@
         {
           "id": "status-14",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
           "anchor": "status-14",
@@ -3668,7 +3668,7 @@
         {
           "id": "status-15",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
           "anchor": "status-15",
@@ -3680,7 +3680,7 @@
         {
           "id": "status-16",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
           "anchor": "status-16",
@@ -3692,7 +3692,7 @@
         {
           "id": "status-17",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
           "anchor": "status-17",
@@ -3704,7 +3704,7 @@
         {
           "id": "status-18",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
           "anchor": "status-18",
@@ -3716,7 +3716,7 @@
         {
           "id": "status-19",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
           "anchor": "status-19",
@@ -3728,7 +3728,7 @@
         {
           "id": "status-20",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
           "anchor": "status-20",
@@ -3752,7 +3752,7 @@
         {
           "id": "status-22",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
           "anchor": "status-22",
@@ -3764,7 +3764,7 @@
         {
           "id": "status-23",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
           "anchor": "status-23",
@@ -3776,7 +3776,7 @@
         {
           "id": "status-24",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
           "anchor": "status-24",
@@ -4058,7 +4058,7 @@
         {
           "id": "review-5",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/review/spec.md",
           "anchor": "review-5",
@@ -4360,7 +4360,7 @@
         {
           "id": "release-1",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/release/spec.md",
           "anchor": "release-1",
@@ -4372,7 +4372,7 @@
         {
           "id": "release-2",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/release/spec.md",
           "anchor": "release-2",
@@ -4384,7 +4384,7 @@
         {
           "id": "release-3",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/release/spec.md",
           "anchor": "release-3",
@@ -4396,7 +4396,7 @@
         {
           "id": "release-4",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/release/spec.md",
           "anchor": "release-4",
@@ -4408,7 +4408,7 @@
         {
           "id": "release-5",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/release/spec.md",
           "anchor": "release-5",
@@ -4420,7 +4420,7 @@
         {
           "id": "release-6",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/release/spec.md",
           "anchor": "release-6",
@@ -4432,7 +4432,7 @@
         {
           "id": "release-7",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/release/spec.md",
           "anchor": "release-7",
@@ -4444,7 +4444,7 @@
         {
           "id": "release-8",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/release/spec.md",
           "anchor": "release-8",
@@ -4456,7 +4456,7 @@
         {
           "id": "release-9",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/release/spec.md",
           "anchor": "release-9",
@@ -4492,7 +4492,7 @@
         {
           "id": "release-12",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/release/spec.md",
           "anchor": "release-12",
@@ -4504,7 +4504,7 @@
         {
           "id": "release-13",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/release/spec.md",
           "anchor": "release-13",
@@ -4516,7 +4516,7 @@
         {
           "id": "release-14",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/release/spec.md",
           "anchor": "release-14",
@@ -4719,7 +4719,7 @@
         {
           "id": "migrate-1",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/migrate/spec.md",
           "anchor": "migrate-1",
@@ -4731,7 +4731,7 @@
         {
           "id": "migrate-2",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/migrate/spec.md",
           "anchor": "migrate-2",
@@ -4743,7 +4743,7 @@
         {
           "id": "migrate-3",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/migrate/spec.md",
           "anchor": "migrate-3",
@@ -4755,7 +4755,7 @@
         {
           "id": "migrate-4",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/migrate/spec.md",
           "anchor": "migrate-4",
@@ -4767,7 +4767,7 @@
         {
           "id": "migrate-5",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/migrate/spec.md",
           "anchor": "migrate-5",
@@ -4791,7 +4791,7 @@
         {
           "id": "migrate-7",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/migrate/spec.md",
           "anchor": "migrate-7",
@@ -4803,7 +4803,7 @@
         {
           "id": "migrate-8",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/migrate/spec.md",
           "anchor": "migrate-8",
@@ -4839,7 +4839,7 @@
         {
           "id": "migrate-10",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/migrate/spec.md",
           "anchor": "migrate-10",
@@ -4851,7 +4851,7 @@
         {
           "id": "migrate-11",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/migrate/spec.md",
           "anchor": "migrate-11",
@@ -4863,7 +4863,7 @@
         {
           "id": "migrate-12",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/migrate/spec.md",
           "anchor": "migrate-12",
@@ -4875,7 +4875,7 @@
         {
           "id": "migrate-13",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/migrate/spec.md",
           "anchor": "migrate-13",
@@ -4887,7 +4887,7 @@
         {
           "id": "hooks-69",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-69",
@@ -4899,7 +4899,7 @@
         {
           "id": "api-67",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-67",
@@ -5385,7 +5385,7 @@
         {
           "id": "rebuild-config-1",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-1",
@@ -5397,7 +5397,7 @@
         {
           "id": "rebuild-config-2",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-2",
@@ -5409,7 +5409,7 @@
         {
           "id": "rebuild-config-3",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-3",
@@ -5421,7 +5421,7 @@
         {
           "id": "rebuild-config-4",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-4",
@@ -5445,7 +5445,7 @@
         {
           "id": "rebuild-config-6",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-6",
@@ -5469,7 +5469,7 @@
         {
           "id": "rebuild-config-8",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-8",
@@ -5481,7 +5481,7 @@
         {
           "id": "rebuild-config-9",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-9",
@@ -5505,7 +5505,7 @@
         {
           "id": "rebuild-config-11",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-11",
@@ -5517,7 +5517,7 @@
         {
           "id": "rebuild-config-12",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-12",
@@ -5529,7 +5529,7 @@
         {
           "id": "rebuild-config-13",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-13",
@@ -5541,7 +5541,7 @@
         {
           "id": "rebuild-config-14",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-14",
@@ -5553,7 +5553,7 @@
         {
           "id": "rebuild-config-15",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-15",
@@ -5565,7 +5565,7 @@
         {
           "id": "rebuild-config-16",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-16",
@@ -5577,7 +5577,7 @@
         {
           "id": "rebuild-config-17",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-17",
@@ -5589,7 +5589,7 @@
         {
           "id": "rebuild-config-18",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-18",
@@ -5601,7 +5601,7 @@
         {
           "id": "rebuild-config-19",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-19",
@@ -5637,7 +5637,7 @@
         {
           "id": "rebuild-config-20",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-20",
@@ -5649,7 +5649,7 @@
         {
           "id": "rebuild-config-21",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-21",
@@ -5661,7 +5661,7 @@
         {
           "id": "rebuild-config-25",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-25",
@@ -5673,7 +5673,7 @@
         {
           "id": "api-F9",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-F9",
@@ -5685,7 +5685,7 @@
         {
           "id": "rebuild-config-22",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-22",
@@ -5697,7 +5697,7 @@
         {
           "id": "rebuild-config-23",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-23",
@@ -5709,7 +5709,7 @@
         {
           "id": "rebuild-config-24",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-24",
@@ -5721,7 +5721,7 @@
         {
           "id": "rebuild-config-27",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-27",
@@ -5733,7 +5733,7 @@
         {
           "id": "rebuild-config-37",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-37",
@@ -5745,7 +5745,7 @@
         {
           "id": "init-26",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/init/spec.md",
           "anchor": "init-26",
@@ -5757,7 +5757,7 @@
         {
           "id": "init-27",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/init/spec.md",
           "anchor": "init-27",
@@ -5769,7 +5769,7 @@
         {
           "id": "rebuild-config-26",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-26",
@@ -5781,7 +5781,7 @@
         {
           "id": "rebuild-config-28",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-28",
@@ -5793,7 +5793,7 @@
         {
           "id": "rebuild-config-29",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-29",
@@ -5805,7 +5805,7 @@
         {
           "id": "rebuild-config-30",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-30",
@@ -5817,7 +5817,7 @@
         {
           "id": "rebuild-config-31",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-31",
@@ -5829,7 +5829,7 @@
         {
           "id": "rebuild-config-36",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-36",
@@ -5841,7 +5841,7 @@
         {
           "id": "rebuild-config-38",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-38",
@@ -5853,7 +5853,7 @@
         {
           "id": "rebuild-config-34",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-34",
@@ -5865,7 +5865,7 @@
         {
           "id": "rebuild-config-35",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-35",
@@ -5877,7 +5877,7 @@
         {
           "id": "rebuild-config-42",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-42",
@@ -5889,7 +5889,7 @@
         {
           "id": "rebuild-config-32",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-32",
@@ -5901,7 +5901,7 @@
         {
           "id": "rebuild-config-33",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-33",
@@ -5913,7 +5913,7 @@
         {
           "id": "rebuild-config-39",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-39",
@@ -5925,7 +5925,7 @@
         {
           "id": "rebuild-config-40",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-40",
@@ -5937,7 +5937,7 @@
         {
           "id": "rebuild-config-41",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-41",
@@ -5949,7 +5949,7 @@
         {
           "id": "rebuild-49",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-49",
@@ -5961,7 +5961,7 @@
         {
           "id": "rebuild-50",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-50",
@@ -5973,7 +5973,7 @@
         {
           "id": "rebuild-51",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-51",
@@ -5985,7 +5985,7 @@
         {
           "id": "api-68",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-68",
@@ -5997,7 +5997,7 @@
         {
           "id": "rebuild-config-F3",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-F3",
@@ -6009,7 +6009,7 @@
         {
           "id": "rebuild-config-F4",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-F4",
@@ -6021,7 +6021,7 @@
         {
           "id": "api-69",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-69",
@@ -6033,7 +6033,7 @@
         {
           "id": "status-32",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
           "anchor": "status-32",
@@ -6045,7 +6045,7 @@
         {
           "id": "rebuild-config-43",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-43",
@@ -6057,7 +6057,7 @@
         {
           "id": "rebuild-config-44",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-44",
@@ -6069,7 +6069,7 @@
         {
           "id": "rebuild-52",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-52",
@@ -6081,7 +6081,7 @@
         {
           "id": "rebuild-53",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-53",
@@ -6093,7 +6093,7 @@
         {
           "id": "rebuild-54",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-54",
@@ -6105,7 +6105,7 @@
         {
           "id": "rebuild-55",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-55",
@@ -6117,7 +6117,7 @@
         {
           "id": "rebuild-56",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-56",
@@ -6129,7 +6129,7 @@
         {
           "id": "rebuild-57",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-57",
@@ -6141,7 +6141,7 @@
         {
           "id": "rebuild-58",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-58",
@@ -6153,7 +6153,7 @@
         {
           "id": "rebuild-59",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-59",
@@ -6165,7 +6165,7 @@
         {
           "id": "rebuild-60",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-60",
@@ -6177,7 +6177,7 @@
         {
           "id": "rebuild-61",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-61",
@@ -6189,7 +6189,7 @@
         {
           "id": "rebuild-62",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-62",
@@ -7008,7 +7008,7 @@
         {
           "id": "rebuild-1",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-1",
@@ -7020,7 +7020,7 @@
         {
           "id": "rebuild-2",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-2",
@@ -7044,7 +7044,7 @@
         {
           "id": "rebuild-4",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-4",
@@ -7056,7 +7056,7 @@
         {
           "id": "rebuild-5",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-5",
@@ -7068,7 +7068,7 @@
         {
           "id": "rebuild-6",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-6",
@@ -7080,7 +7080,7 @@
         {
           "id": "rebuild-7",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-7",
@@ -7092,7 +7092,7 @@
         {
           "id": "rebuild-8",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-8",
@@ -7104,7 +7104,7 @@
         {
           "id": "rebuild-9",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-9",
@@ -7116,7 +7116,7 @@
         {
           "id": "rebuild-10",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-10",
@@ -7128,7 +7128,7 @@
         {
           "id": "rebuild-11",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-11",
@@ -7140,7 +7140,7 @@
         {
           "id": "rebuild-12",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-12",
@@ -7152,7 +7152,7 @@
         {
           "id": "rebuild-13",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-13",
@@ -7164,7 +7164,7 @@
         {
           "id": "rebuild-14",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-14",
@@ -7176,7 +7176,7 @@
         {
           "id": "rebuild-15",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-15",
@@ -7188,7 +7188,7 @@
         {
           "id": "rebuild-16",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-16",
@@ -7200,7 +7200,7 @@
         {
           "id": "rebuild-17",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-17",
@@ -7212,7 +7212,7 @@
         {
           "id": "rebuild-18",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-18",
@@ -7224,7 +7224,7 @@
         {
           "id": "rebuild-19",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-19",
@@ -7236,7 +7236,7 @@
         {
           "id": "rebuild-20",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-20",
@@ -7248,7 +7248,7 @@
         {
           "id": "rebuild-21",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-21",
@@ -7260,7 +7260,7 @@
         {
           "id": "rebuild-22",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-22",
@@ -7272,7 +7272,7 @@
         {
           "id": "rebuild-23",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-23",
@@ -7284,7 +7284,7 @@
         {
           "id": "rebuild-24",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-24",
@@ -7296,7 +7296,7 @@
         {
           "id": "rebuild-25",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-25",
@@ -7308,7 +7308,7 @@
         {
           "id": "rebuild-26",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-26",
@@ -7320,7 +7320,7 @@
         {
           "id": "rebuild-27",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-27",
@@ -7332,7 +7332,7 @@
         {
           "id": "rebuild-28",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-28",
@@ -7344,7 +7344,7 @@
         {
           "id": "rebuild-29",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-29",
@@ -7356,7 +7356,7 @@
         {
           "id": "rebuild-30",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-30",
@@ -7368,7 +7368,7 @@
         {
           "id": "rebuild-31",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-31",
@@ -7380,7 +7380,7 @@
         {
           "id": "rebuild-32",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-32",
@@ -7392,7 +7392,7 @@
         {
           "id": "rebuild-33",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-33",
@@ -7404,7 +7404,7 @@
         {
           "id": "rebuild-34",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-34",
@@ -7416,7 +7416,7 @@
         {
           "id": "rebuild-35",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-35",
@@ -7428,7 +7428,7 @@
         {
           "id": "rebuild-36",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-36",
@@ -7452,7 +7452,7 @@
         {
           "id": "rebuild-38",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-38",
@@ -7464,7 +7464,7 @@
         {
           "id": "rebuild-39",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-39",
@@ -7488,7 +7488,7 @@
         {
           "id": "rebuild-41",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-41",
@@ -7500,7 +7500,7 @@
         {
           "id": "rebuild-42",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-42",
@@ -7512,7 +7512,7 @@
         {
           "id": "rebuild-43",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-43",
@@ -7524,7 +7524,7 @@
         {
           "id": "rebuild-44",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-44",
@@ -7536,7 +7536,7 @@
         {
           "id": "rebuild-45",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-45",
@@ -7548,7 +7548,7 @@
         {
           "id": "rebuild-46",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-46",
@@ -7560,7 +7560,7 @@
         {
           "id": "rebuild-47",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-47",
@@ -7572,7 +7572,7 @@
         {
           "id": "rebuild-48",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-48",
@@ -7596,7 +7596,7 @@
         {
           "id": "rebuild-F2",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-F2",
@@ -7608,7 +7608,7 @@
         {
           "id": "rebuild-F3",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-F3",
@@ -7620,7 +7620,7 @@
         {
           "id": "rebuild-config-20",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-20",
@@ -7632,7 +7632,7 @@
         {
           "id": "rebuild-config-21",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-21",
@@ -7644,7 +7644,7 @@
         {
           "id": "rebuild-config-25",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-25",
@@ -7656,7 +7656,7 @@
         {
           "id": "api-F9",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-F9",
@@ -7668,7 +7668,7 @@
         {
           "id": "rebuild-config-22",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-22",
@@ -7680,7 +7680,7 @@
         {
           "id": "rebuild-config-23",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-23",
@@ -7692,7 +7692,7 @@
         {
           "id": "rebuild-config-24",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-24",
@@ -7704,7 +7704,7 @@
         {
           "id": "rebuild-config-27",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-27",
@@ -7716,7 +7716,7 @@
         {
           "id": "rebuild-config-37",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-37",
@@ -7728,7 +7728,7 @@
         {
           "id": "init-26",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/init/spec.md",
           "anchor": "init-26",
@@ -7740,7 +7740,7 @@
         {
           "id": "init-27",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/init/spec.md",
           "anchor": "init-27",
@@ -7752,7 +7752,7 @@
         {
           "id": "rebuild-config-26",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-26",
@@ -7764,7 +7764,7 @@
         {
           "id": "rebuild-config-28",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-28",
@@ -7776,7 +7776,7 @@
         {
           "id": "rebuild-config-29",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-29",
@@ -7788,7 +7788,7 @@
         {
           "id": "rebuild-config-30",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-30",
@@ -7800,7 +7800,7 @@
         {
           "id": "rebuild-config-31",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-31",
@@ -7812,7 +7812,7 @@
         {
           "id": "rebuild-config-36",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-36",
@@ -7824,7 +7824,7 @@
         {
           "id": "rebuild-config-38",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-38",
@@ -7836,7 +7836,7 @@
         {
           "id": "rebuild-config-34",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-34",
@@ -7848,7 +7848,7 @@
         {
           "id": "rebuild-config-35",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-35",
@@ -7860,7 +7860,7 @@
         {
           "id": "rebuild-config-42",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-42",
@@ -7872,7 +7872,7 @@
         {
           "id": "rebuild-config-32",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-32",
@@ -7884,7 +7884,7 @@
         {
           "id": "rebuild-config-33",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-33",
@@ -7896,7 +7896,7 @@
         {
           "id": "rebuild-config-39",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-39",
@@ -7908,7 +7908,7 @@
         {
           "id": "rebuild-config-40",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-40",
@@ -7920,7 +7920,7 @@
         {
           "id": "rebuild-config-41",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-41",
@@ -7932,7 +7932,7 @@
         {
           "id": "rebuild-49",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-49",
@@ -7944,7 +7944,7 @@
         {
           "id": "rebuild-50",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-50",
@@ -7956,7 +7956,7 @@
         {
           "id": "rebuild-51",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-51",
@@ -7968,7 +7968,7 @@
         {
           "id": "api-68",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-68",
@@ -7980,7 +7980,7 @@
         {
           "id": "rebuild-config-F3",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-F3",
@@ -7992,7 +7992,7 @@
         {
           "id": "rebuild-config-F4",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-F4",
@@ -8004,7 +8004,7 @@
         {
           "id": "api-69",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-69",
@@ -8016,7 +8016,7 @@
         {
           "id": "status-32",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
           "anchor": "status-32",
@@ -8028,7 +8028,7 @@
         {
           "id": "rebuild-config-43",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-43",
@@ -8040,7 +8040,7 @@
         {
           "id": "rebuild-config-44",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
           "anchor": "rebuild-config-44",
@@ -8052,7 +8052,7 @@
         {
           "id": "rebuild-52",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-52",
@@ -8064,7 +8064,7 @@
         {
           "id": "rebuild-53",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-53",
@@ -8076,7 +8076,7 @@
         {
           "id": "rebuild-54",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-54",
@@ -8088,7 +8088,7 @@
         {
           "id": "rebuild-55",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-55",
@@ -8100,7 +8100,7 @@
         {
           "id": "rebuild-56",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-56",
@@ -8112,7 +8112,7 @@
         {
           "id": "rebuild-57",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-57",
@@ -8124,7 +8124,7 @@
         {
           "id": "rebuild-58",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-58",
@@ -8136,7 +8136,7 @@
         {
           "id": "rebuild-59",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-59",
@@ -8148,7 +8148,7 @@
         {
           "id": "rebuild-60",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-60",
@@ -8160,7 +8160,7 @@
         {
           "id": "rebuild-61",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-61",
@@ -8172,7 +8172,7 @@
         {
           "id": "rebuild-62",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
           "anchor": "rebuild-62",
@@ -8687,7 +8687,7 @@
         {
           "id": "architect-7",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/architect/spec.md",
           "anchor": "architect-7",
@@ -8723,7 +8723,7 @@
         {
           "id": "architect-10",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/architect/spec.md",
           "anchor": "architect-10",
@@ -8735,7 +8735,7 @@
         {
           "id": "architect-11",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/architect/spec.md",
           "anchor": "architect-11",
@@ -8747,7 +8747,7 @@
         {
           "id": "architect-12",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/architect/spec.md",
           "anchor": "architect-12",
@@ -8759,7 +8759,7 @@
         {
           "id": "architect-13",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/architect/spec.md",
           "anchor": "architect-13",
@@ -8771,7 +8771,7 @@
         {
           "id": "architect-14",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/architect/spec.md",
           "anchor": "architect-14",
@@ -8783,7 +8783,7 @@
         {
           "id": "architect-15",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/architect/spec.md",
           "anchor": "architect-15",
@@ -8795,7 +8795,7 @@
         {
           "id": "architect-16",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/architect/spec.md",
           "anchor": "architect-16",
@@ -8807,7 +8807,7 @@
         {
           "id": "architect-17",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/architect/spec.md",
           "anchor": "architect-17",
@@ -8843,7 +8843,7 @@
         {
           "id": "architect-20",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/architect/spec.md",
           "anchor": "architect-20",
@@ -8855,7 +8855,7 @@
         {
           "id": "architect-21",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/architect/spec.md",
           "anchor": "architect-21",
@@ -8867,7 +8867,7 @@
         {
           "id": "architect-22",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/architect/spec.md",
           "anchor": "architect-22",
@@ -8879,7 +8879,7 @@
         {
           "id": "architect-23",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/architect/spec.md",
           "anchor": "architect-23",
@@ -8891,7 +8891,7 @@
         {
           "id": "architect-24",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/architect/spec.md",
           "anchor": "architect-24",
@@ -8903,7 +8903,7 @@
         {
           "id": "architect-25",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/architect/spec.md",
           "anchor": "architect-25",
@@ -8915,7 +8915,7 @@
         {
           "id": "architect-26",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/architect/spec.md",
           "anchor": "architect-26",
@@ -8927,7 +8927,7 @@
         {
           "id": "architect-27",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/architect/spec.md",
           "anchor": "architect-27",
@@ -8939,7 +8939,7 @@
         {
           "id": "architect-28",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/architect/spec.md",
           "anchor": "architect-28",
@@ -8951,7 +8951,7 @@
         {
           "id": "architect-29",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/architect/spec.md",
           "anchor": "architect-29",
@@ -8963,7 +8963,7 @@
         {
           "id": "architect-30",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/architect/spec.md",
           "anchor": "architect-30",
@@ -8975,7 +8975,7 @@
         {
           "id": "architect-31",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/architect/spec.md",
           "anchor": "architect-31",
@@ -8987,7 +8987,7 @@
         {
           "id": "architect-32",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/architect/spec.md",
           "anchor": "architect-32",
@@ -8999,7 +8999,7 @@
         {
           "id": "architect-33",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/architect/spec.md",
           "anchor": "architect-33",
@@ -9023,7 +9023,7 @@
         {
           "id": "architect-F2",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/architect/spec.md",
           "anchor": "architect-F2",
@@ -9035,7 +9035,7 @@
         {
           "id": "architect-F3",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/architect/spec.md",
           "anchor": "architect-F3",
@@ -9308,7 +9308,7 @@
         {
           "id": "implement-1",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
           "anchor": "implement-1",
@@ -9320,7 +9320,7 @@
         {
           "id": "implement-2",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
           "anchor": "implement-2",
@@ -9332,7 +9332,7 @@
         {
           "id": "implement-3",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
           "anchor": "implement-3",
@@ -9344,7 +9344,7 @@
         {
           "id": "implement-4",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
           "anchor": "implement-4",
@@ -9356,7 +9356,7 @@
         {
           "id": "implement-5",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
           "anchor": "implement-5",
@@ -9368,7 +9368,7 @@
         {
           "id": "implement-6",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
           "anchor": "implement-6",
@@ -9380,7 +9380,7 @@
         {
           "id": "implement-7",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
           "anchor": "implement-7",
@@ -9392,7 +9392,7 @@
         {
           "id": "implement-8",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
           "anchor": "implement-8",
@@ -9404,7 +9404,7 @@
         {
           "id": "implement-9",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
           "anchor": "implement-9",
@@ -9416,7 +9416,7 @@
         {
           "id": "implement-10",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
           "anchor": "implement-10",
@@ -9428,7 +9428,7 @@
         {
           "id": "implement-11",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
           "anchor": "implement-11",
@@ -9440,7 +9440,7 @@
         {
           "id": "implement-12",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
           "anchor": "implement-12",
@@ -9452,7 +9452,7 @@
         {
           "id": "implement-13",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
           "anchor": "implement-13",
@@ -9464,7 +9464,7 @@
         {
           "id": "implement-14",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
           "anchor": "implement-14",
@@ -9488,7 +9488,7 @@
         {
           "id": "implement-16",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
           "anchor": "implement-16",
@@ -9500,7 +9500,7 @@
         {
           "id": "implement-17",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
           "anchor": "implement-17",
@@ -9512,7 +9512,7 @@
         {
           "id": "implement-18",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
           "anchor": "implement-18",
@@ -9524,7 +9524,7 @@
         {
           "id": "implement-19",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
           "anchor": "implement-19",
@@ -10339,7 +10339,7 @@
         {
           "id": "hooks-1",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-1",
@@ -10351,7 +10351,7 @@
         {
           "id": "hooks-2",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-2",
@@ -10363,7 +10363,7 @@
         {
           "id": "hooks-3",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-3",
@@ -10387,7 +10387,7 @@
         {
           "id": "hooks-5",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-5",
@@ -10399,7 +10399,7 @@
         {
           "id": "hooks-6",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-6",
@@ -10411,7 +10411,7 @@
         {
           "id": "hooks-7",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-7",
@@ -10423,7 +10423,7 @@
         {
           "id": "hooks-8",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-8",
@@ -10447,7 +10447,7 @@
         {
           "id": "hooks-10",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-10",
@@ -10459,7 +10459,7 @@
         {
           "id": "hooks-11",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-11",
@@ -10471,7 +10471,7 @@
         {
           "id": "hooks-12",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-12",
@@ -10483,7 +10483,7 @@
         {
           "id": "hooks-13",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-13",
@@ -10495,7 +10495,7 @@
         {
           "id": "hooks-14",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-14",
@@ -10507,7 +10507,7 @@
         {
           "id": "hooks-15",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-15",
@@ -10519,7 +10519,7 @@
         {
           "id": "hooks-16",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-16",
@@ -10531,7 +10531,7 @@
         {
           "id": "hooks-17",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-17",
@@ -10543,7 +10543,7 @@
         {
           "id": "hooks-18",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-18",
@@ -10555,7 +10555,7 @@
         {
           "id": "hooks-19",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-19",
@@ -10567,7 +10567,7 @@
         {
           "id": "hooks-20",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-20",
@@ -10579,7 +10579,7 @@
         {
           "id": "hooks-21",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-21",
@@ -10591,7 +10591,7 @@
         {
           "id": "hooks-22",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-22",
@@ -10603,7 +10603,7 @@
         {
           "id": "hooks-23",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-23",
@@ -10615,7 +10615,7 @@
         {
           "id": "hooks-24",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-24",
@@ -10627,7 +10627,7 @@
         {
           "id": "hooks-25",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-25",
@@ -10639,7 +10639,7 @@
         {
           "id": "hooks-26",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-26",
@@ -10651,7 +10651,7 @@
         {
           "id": "hooks-27",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-27",
@@ -10663,7 +10663,7 @@
         {
           "id": "hooks-28",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-28",
@@ -10675,7 +10675,7 @@
         {
           "id": "hooks-29",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-29",
@@ -10687,7 +10687,7 @@
         {
           "id": "hooks-30",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-30",
@@ -10699,7 +10699,7 @@
         {
           "id": "hooks-31",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-31",
@@ -10711,7 +10711,7 @@
         {
           "id": "hooks-32",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-32",
@@ -10723,7 +10723,7 @@
         {
           "id": "hooks-33",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-33",
@@ -10735,7 +10735,7 @@
         {
           "id": "hooks-34",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-34",
@@ -10747,7 +10747,7 @@
         {
           "id": "hooks-35",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-35",
@@ -10759,7 +10759,7 @@
         {
           "id": "hooks-36",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-36",
@@ -10771,7 +10771,7 @@
         {
           "id": "hooks-37",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-37",
@@ -10783,7 +10783,7 @@
         {
           "id": "hooks-38",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-38",
@@ -10795,7 +10795,7 @@
         {
           "id": "hooks-39",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-39",
@@ -10807,7 +10807,7 @@
         {
           "id": "hooks-40",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-40",
@@ -10819,7 +10819,7 @@
         {
           "id": "hooks-41",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-41",
@@ -10831,7 +10831,7 @@
         {
           "id": "hooks-42",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "review",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-42",
@@ -10843,7 +10843,7 @@
         {
           "id": "hooks-43",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-43",
@@ -10855,7 +10855,7 @@
         {
           "id": "hooks-44",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-44",
@@ -10879,7 +10879,7 @@
         {
           "id": "hooks-47",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-47",
@@ -10891,7 +10891,7 @@
         {
           "id": "hooks-48",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-48",
@@ -10903,7 +10903,7 @@
         {
           "id": "hooks-49",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-49",
@@ -10915,7 +10915,7 @@
         {
           "id": "hooks-50",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-50",
@@ -10927,7 +10927,7 @@
         {
           "id": "hooks-51",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-51",
@@ -10939,7 +10939,7 @@
         {
           "id": "hooks-52",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-52",
@@ -10951,7 +10951,7 @@
         {
           "id": "hooks-53",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-53",
@@ -10963,7 +10963,7 @@
         {
           "id": "hooks-54",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-54",
@@ -10975,7 +10975,7 @@
         {
           "id": "hooks-55",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-55",
@@ -10987,7 +10987,7 @@
         {
           "id": "hooks-56",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-56",
@@ -10999,7 +10999,7 @@
         {
           "id": "hooks-57",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-57",
@@ -11011,7 +11011,7 @@
         {
           "id": "hooks-58",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-58",
@@ -11023,7 +11023,7 @@
         {
           "id": "hooks-59",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-59",
@@ -11035,7 +11035,7 @@
         {
           "id": "hooks-60",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-60",
@@ -11047,7 +11047,7 @@
         {
           "id": "hooks-61",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "review",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-61",
@@ -11059,7 +11059,7 @@
         {
           "id": "hooks-62",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-62",
@@ -11071,7 +11071,7 @@
         {
           "id": "hooks-63",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-63",
@@ -11083,7 +11083,7 @@
         {
           "id": "hooks-64",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-64",
@@ -11095,7 +11095,7 @@
         {
           "id": "hooks-F1",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-F1",
@@ -11119,7 +11119,7 @@
         {
           "id": "hooks-F3",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-F3",
@@ -11131,7 +11131,7 @@
         {
           "id": "hooks-F4",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-F4",
@@ -11143,7 +11143,7 @@
         {
           "id": "hooks-70",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-70",
@@ -12287,7 +12287,7 @@
         {
           "id": "data-1",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-1",
@@ -12299,7 +12299,7 @@
         {
           "id": "data-2",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-2",
@@ -12311,7 +12311,7 @@
         {
           "id": "data-3",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-3",
@@ -12323,7 +12323,7 @@
         {
           "id": "data-4",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-4",
@@ -12347,7 +12347,7 @@
         {
           "id": "data-6",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-6",
@@ -12359,7 +12359,7 @@
         {
           "id": "data-7",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-7",
@@ -12371,7 +12371,7 @@
         {
           "id": "data-8",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-8",
@@ -12383,7 +12383,7 @@
         {
           "id": "data-9",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-9",
@@ -12431,7 +12431,7 @@
         {
           "id": "data-13",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-13",
@@ -12443,7 +12443,7 @@
         {
           "id": "data-14",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-14",
@@ -12455,7 +12455,7 @@
         {
           "id": "data-15",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-15",
@@ -12467,7 +12467,7 @@
         {
           "id": "data-16",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-16",
@@ -12479,7 +12479,7 @@
         {
           "id": "data-17",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-17",
@@ -12491,7 +12491,7 @@
         {
           "id": "data-18",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-18",
@@ -12503,7 +12503,7 @@
         {
           "id": "data-19",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-19",
@@ -12515,7 +12515,7 @@
         {
           "id": "data-20",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-20",
@@ -12527,7 +12527,7 @@
         {
           "id": "data-21",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-21",
@@ -12551,7 +12551,7 @@
         {
           "id": "data-23",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-23",
@@ -12575,7 +12575,7 @@
         {
           "id": "data-25",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-25",
@@ -12587,7 +12587,7 @@
         {
           "id": "data-26",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-26",
@@ -12623,7 +12623,7 @@
         {
           "id": "data-29",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-29",
@@ -12671,7 +12671,7 @@
         {
           "id": "data-33",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-33",
@@ -12695,7 +12695,7 @@
         {
           "id": "data-35",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-35",
@@ -12707,7 +12707,7 @@
         {
           "id": "data-36",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-36",
@@ -12719,7 +12719,7 @@
         {
           "id": "data-37",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-37",
@@ -12731,7 +12731,7 @@
         {
           "id": "data-38",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-38",
@@ -12743,7 +12743,7 @@
         {
           "id": "data-39",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-39",
@@ -12755,7 +12755,7 @@
         {
           "id": "data-40",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-40",
@@ -12767,7 +12767,7 @@
         {
           "id": "data-41",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-41",
@@ -12779,7 +12779,7 @@
         {
           "id": "data-42",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-42",
@@ -12791,7 +12791,7 @@
         {
           "id": "data-43",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-43",
@@ -12803,7 +12803,7 @@
         {
           "id": "data-44",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-44",
@@ -12815,7 +12815,7 @@
         {
           "id": "data-45",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-45",
@@ -12839,7 +12839,7 @@
         {
           "id": "data-47",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-47",
@@ -12863,7 +12863,7 @@
         {
           "id": "data-50",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-50",
@@ -12875,7 +12875,7 @@
         {
           "id": "data-51",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-51",
@@ -12887,7 +12887,7 @@
         {
           "id": "data-52",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-52",
@@ -12899,7 +12899,7 @@
         {
           "id": "data-53",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-53",
@@ -12911,7 +12911,7 @@
         {
           "id": "data-54",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-54",
@@ -12923,7 +12923,7 @@
         {
           "id": "data-55",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-55",
@@ -12935,7 +12935,7 @@
         {
           "id": "data-56",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-56",
@@ -12947,7 +12947,7 @@
         {
           "id": "data-57",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-57",
@@ -12959,7 +12959,7 @@
         {
           "id": "data-58",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-58",
@@ -12971,7 +12971,7 @@
         {
           "id": "data-59",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-59",
@@ -12983,7 +12983,7 @@
         {
           "id": "data-60",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-60",
@@ -12995,7 +12995,7 @@
         {
           "id": "data-61",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-61",
@@ -13007,7 +13007,7 @@
         {
           "id": "data-62",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-62",
@@ -13019,7 +13019,7 @@
         {
           "id": "data-63",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-63",
@@ -13031,7 +13031,7 @@
         {
           "id": "data-64",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-64",
@@ -13043,7 +13043,7 @@
         {
           "id": "data-65",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-65",
@@ -13055,7 +13055,7 @@
         {
           "id": "data-66",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-66",
@@ -13079,7 +13079,7 @@
         {
           "id": "data-68",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-68",
@@ -13115,7 +13115,7 @@
         {
           "id": "data-71",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-71",
@@ -13127,7 +13127,7 @@
         {
           "id": "data-72",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-72",
@@ -13139,7 +13139,7 @@
         {
           "id": "data-73",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-73",
@@ -13151,7 +13151,7 @@
         {
           "id": "data-74",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-74",
@@ -13175,7 +13175,7 @@
         {
           "id": "data-76",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-76",
@@ -13187,7 +13187,7 @@
         {
           "id": "data-77",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-77",
@@ -13199,7 +13199,7 @@
         {
           "id": "data-78",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-78",
@@ -13211,7 +13211,7 @@
         {
           "id": "data-79",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-79",
@@ -13223,7 +13223,7 @@
         {
           "id": "data-80",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-80",
@@ -13235,7 +13235,7 @@
         {
           "id": "data-81",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-81",
@@ -13247,7 +13247,7 @@
         {
           "id": "data-82",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-82",
@@ -13259,7 +13259,7 @@
         {
           "id": "data-83",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-83",
@@ -13271,7 +13271,7 @@
         {
           "id": "data-84",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-84",
@@ -13283,7 +13283,7 @@
         {
           "id": "data-85",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-85",
@@ -13295,7 +13295,7 @@
         {
           "id": "data-86",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-86",
@@ -13307,7 +13307,7 @@
         {
           "id": "data-87",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-87",
@@ -13319,7 +13319,7 @@
         {
           "id": "data-88",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-88",
@@ -13331,7 +13331,7 @@
         {
           "id": "data-89",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-89",
@@ -13343,7 +13343,7 @@
         {
           "id": "data-90",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-90",
@@ -13355,7 +13355,7 @@
         {
           "id": "data-91",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-91",
@@ -13367,7 +13367,7 @@
         {
           "id": "data-92",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-92",
@@ -13379,7 +13379,7 @@
         {
           "id": "data-93",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-93",
@@ -13403,7 +13403,7 @@
         {
           "id": "data-F2",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-F2",
@@ -13415,7 +13415,7 @@
         {
           "id": "data-F3",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-F3",
@@ -13427,7 +13427,7 @@
         {
           "id": "data-F4",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-F4",
@@ -13439,7 +13439,7 @@
         {
           "id": "data-F5",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-F5",
@@ -14298,7 +14298,7 @@
         {
           "id": "api-1",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-1",
@@ -14310,7 +14310,7 @@
         {
           "id": "api-2",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-2",
@@ -14322,7 +14322,7 @@
         {
           "id": "api-3",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-3",
@@ -14334,7 +14334,7 @@
         {
           "id": "api-4",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-4",
@@ -14346,7 +14346,7 @@
         {
           "id": "api-5",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-5",
@@ -14358,7 +14358,7 @@
         {
           "id": "api-6",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-6",
@@ -14370,7 +14370,7 @@
         {
           "id": "api-7",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-7",
@@ -14382,7 +14382,7 @@
         {
           "id": "api-8",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-8",
@@ -14394,7 +14394,7 @@
         {
           "id": "api-9",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-9",
@@ -14406,7 +14406,7 @@
         {
           "id": "api-10",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-10",
@@ -14418,7 +14418,7 @@
         {
           "id": "api-11",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-11",
@@ -14430,7 +14430,7 @@
         {
           "id": "api-12",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-12",
@@ -14442,7 +14442,7 @@
         {
           "id": "api-13",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-13",
@@ -14454,7 +14454,7 @@
         {
           "id": "api-14",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-14",
@@ -14466,7 +14466,7 @@
         {
           "id": "api-15",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-15",
@@ -14478,7 +14478,7 @@
         {
           "id": "api-16",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-16",
@@ -14490,7 +14490,7 @@
         {
           "id": "api-17",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-17",
@@ -14502,7 +14502,7 @@
         {
           "id": "api-18",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-18",
@@ -14514,7 +14514,7 @@
         {
           "id": "api-19",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-19",
@@ -14526,7 +14526,7 @@
         {
           "id": "api-20",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-20",
@@ -14538,7 +14538,7 @@
         {
           "id": "api-21",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-21",
@@ -14550,7 +14550,7 @@
         {
           "id": "api-22",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-22",
@@ -14562,7 +14562,7 @@
         {
           "id": "api-23",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-23",
@@ -14574,7 +14574,7 @@
         {
           "id": "api-24",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-24",
@@ -14586,7 +14586,7 @@
         {
           "id": "api-25",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-25",
@@ -14598,7 +14598,7 @@
         {
           "id": "api-26",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-26",
@@ -14610,7 +14610,7 @@
         {
           "id": "api-27",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-27",
@@ -14622,7 +14622,7 @@
         {
           "id": "api-28",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-28",
@@ -14634,7 +14634,7 @@
         {
           "id": "api-29",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-29",
@@ -14646,7 +14646,7 @@
         {
           "id": "api-30",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-30",
@@ -14658,7 +14658,7 @@
         {
           "id": "api-31",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-31",
@@ -14670,7 +14670,7 @@
         {
           "id": "api-32",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-32",
@@ -14718,7 +14718,7 @@
         {
           "id": "api-36",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-36",
@@ -14730,7 +14730,7 @@
         {
           "id": "api-37",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-37",
@@ -14742,7 +14742,7 @@
         {
           "id": "api-38",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-38",
@@ -14754,7 +14754,7 @@
         {
           "id": "api-39",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-39",
@@ -14766,7 +14766,7 @@
         {
           "id": "api-40",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-40",
@@ -14778,7 +14778,7 @@
         {
           "id": "api-41",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-41",
@@ -14790,7 +14790,7 @@
         {
           "id": "api-42",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-42",
@@ -14802,7 +14802,7 @@
         {
           "id": "api-43",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-43",
@@ -14814,7 +14814,7 @@
         {
           "id": "api-44",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-44",
@@ -14826,7 +14826,7 @@
         {
           "id": "api-45",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-45",
@@ -14838,7 +14838,7 @@
         {
           "id": "api-46",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-46",
@@ -14850,7 +14850,7 @@
         {
           "id": "api-47",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-47",
@@ -14862,7 +14862,7 @@
         {
           "id": "api-48",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-48",
@@ -14910,7 +14910,7 @@
         {
           "id": "api-52",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-52",
@@ -14922,7 +14922,7 @@
         {
           "id": "api-53",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-53",
@@ -15006,7 +15006,7 @@
         {
           "id": "api-60",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-60",
@@ -15030,7 +15030,7 @@
         {
           "id": "api-62",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-62",
@@ -15042,7 +15042,7 @@
         {
           "id": "api-63",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-63",
@@ -15066,7 +15066,7 @@
         {
           "id": "api-F2",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-F2",
@@ -15078,7 +15078,7 @@
         {
           "id": "api-F3",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-F3",
@@ -15090,7 +15090,7 @@
         {
           "id": "api-F4",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-F4",
@@ -15102,7 +15102,7 @@
         {
           "id": "api-F5",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-F5",
@@ -15126,7 +15126,7 @@
         {
           "id": "api-F7",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-F7",
@@ -16006,7 +16006,7 @@
         {
           "id": "integrations-12",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/integrations/spec.md",
           "anchor": "integrations-12",
@@ -16018,7 +16018,7 @@
         {
           "id": "integrations-13",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/integrations/spec.md",
           "anchor": "integrations-13",
@@ -16042,7 +16042,7 @@
         {
           "id": "integrations-15",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "review",
           "spec": ".amber/behavior/integrations/spec.md",
           "anchor": "integrations-15",
@@ -16054,7 +16054,7 @@
         {
           "id": "integrations-16",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "review",
           "spec": ".amber/behavior/integrations/spec.md",
           "anchor": "integrations-16",
@@ -16090,7 +16090,7 @@
         {
           "id": "integrations-19",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/integrations/spec.md",
           "anchor": "integrations-19",
@@ -16102,7 +16102,7 @@
         {
           "id": "integrations-20",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "review",
           "spec": ".amber/behavior/integrations/spec.md",
           "anchor": "integrations-20",
@@ -16114,7 +16114,7 @@
         {
           "id": "integrations-21",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/integrations/spec.md",
           "anchor": "integrations-21",
@@ -16126,7 +16126,7 @@
         {
           "id": "integrations-22",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/integrations/spec.md",
           "anchor": "integrations-22",
@@ -16138,7 +16138,7 @@
         {
           "id": "integrations-23",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/integrations/spec.md",
           "anchor": "integrations-23",
@@ -16150,7 +16150,7 @@
         {
           "id": "integrations-24",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/integrations/spec.md",
           "anchor": "integrations-24",
@@ -16162,7 +16162,7 @@
         {
           "id": "integrations-25",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/integrations/spec.md",
           "anchor": "integrations-25",
@@ -16186,7 +16186,7 @@
         {
           "id": "integrations-27",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/integrations/spec.md",
           "anchor": "integrations-27",
@@ -16198,7 +16198,7 @@
         {
           "id": "integrations-28",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/integrations/spec.md",
           "anchor": "integrations-28",
@@ -16246,7 +16246,7 @@
         {
           "id": "hooks-65",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-65",
@@ -16258,7 +16258,7 @@
         {
           "id": "implement-20",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
           "anchor": "implement-20",
@@ -16270,7 +16270,7 @@
         {
           "id": "implement-21",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
           "anchor": "implement-21",
@@ -16282,7 +16282,7 @@
         {
           "id": "init-24",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/init/spec.md",
           "anchor": "init-24",
@@ -16294,7 +16294,7 @@
         {
           "id": "init-25",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/init/spec.md",
           "anchor": "init-25",
@@ -16306,7 +16306,7 @@
         {
           "id": "presets-26",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/presets/spec.md",
           "anchor": "presets-26",
@@ -16318,7 +16318,7 @@
         {
           "id": "resolve-49",
           "status": "removed",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
           "anchor": "resolve-49",
@@ -16330,7 +16330,7 @@
         {
           "id": "resolve-50",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
           "anchor": "resolve-50",
@@ -16342,7 +16342,7 @@
         {
           "id": "extract-28",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/extract/spec.md",
           "anchor": "extract-28",
@@ -16354,7 +16354,7 @@
         {
           "id": "extract-29",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/extract/spec.md",
           "anchor": "extract-29",
@@ -16366,7 +16366,7 @@
         {
           "id": "release-15",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/release/spec.md",
           "anchor": "release-15",
@@ -16378,7 +16378,7 @@
         {
           "id": "release-16",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/release/spec.md",
           "anchor": "release-16",
@@ -16390,7 +16390,7 @@
         {
           "id": "hooks-66",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-66",
@@ -16402,7 +16402,7 @@
         {
           "id": "implement-22",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
           "anchor": "implement-22",
@@ -16414,7 +16414,7 @@
         {
           "id": "implement-23",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
           "anchor": "implement-23",
@@ -16426,7 +16426,7 @@
         {
           "id": "release-17",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/release/spec.md",
           "anchor": "release-17",
@@ -16438,7 +16438,7 @@
         {
           "id": "api-64",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-64",
@@ -16450,7 +16450,7 @@
         {
           "id": "api-65",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-65",
@@ -16462,7 +16462,7 @@
         {
           "id": "implement-24",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
           "anchor": "implement-24",
@@ -16474,7 +16474,7 @@
         {
           "id": "implement-25",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
           "anchor": "implement-25",
@@ -16486,7 +16486,7 @@
         {
           "id": "hooks-67",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-67",
@@ -16498,7 +16498,7 @@
         {
           "id": "status-29",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
           "anchor": "status-29",
@@ -16510,7 +16510,7 @@
         {
           "id": "status-30",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
           "anchor": "status-30",
@@ -16522,7 +16522,7 @@
         {
           "id": "hooks-68",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
           "anchor": "hooks-68",
@@ -16534,7 +16534,7 @@
         {
           "id": "implement-26",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
           "anchor": "implement-26",
@@ -16546,7 +16546,7 @@
         {
           "id": "implement-27",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
           "anchor": "implement-27",
@@ -16558,7 +16558,7 @@
         {
           "id": "presets-27",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/presets/spec.md",
           "anchor": "presets-27",
@@ -16570,7 +16570,7 @@
         {
           "id": "presets-28",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/presets/spec.md",
           "anchor": "presets-28",
@@ -16582,7 +16582,7 @@
         {
           "id": "data-94",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
           "anchor": "data-94",
@@ -16594,7 +16594,7 @@
         {
           "id": "api-66",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
           "anchor": "api-66",
@@ -16606,7 +16606,7 @@
         {
           "id": "status-31",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
           "anchor": "status-31",
@@ -16618,7 +16618,7 @@
         {
           "id": "resolve-51",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
           "anchor": "resolve-51",
@@ -16630,7 +16630,7 @@
         {
           "id": "resolve-52",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
           "anchor": "resolve-52",
@@ -16642,7 +16642,7 @@
         {
           "id": "resolve-53",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
           "anchor": "resolve-53",
@@ -16654,7 +16654,7 @@
         {
           "id": "resolve-54",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
           "anchor": "resolve-54",
@@ -16666,7 +16666,7 @@
         {
           "id": "resolve-55",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
           "anchor": "resolve-55",
@@ -16678,7 +16678,7 @@
         {
           "id": "resolve-56",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
           "anchor": "resolve-56",
@@ -16748,7 +16748,7 @@
         {
           "id": "docs-16",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "review",
           "spec": ".amber/layers/docs/spec.md",
           "anchor": "docs-16",
@@ -16768,7 +16768,7 @@
       "decisions": [
         "D00125"
       ],
-      "releasedIn": null
+      "releasedIn": "0.1.0"
     },
     {
       "event": "E00045",
@@ -16834,7 +16834,7 @@
         {
           "id": "docs-17",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "review",
           "spec": ".amber/layers/docs/spec.md",
           "anchor": "docs-17",
@@ -16846,7 +16846,7 @@
         {
           "id": "docs-18",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/layers/docs/spec.md",
           "anchor": "docs-18",
@@ -16858,7 +16858,7 @@
         {
           "id": "docs-19",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/layers/docs/spec.md",
           "anchor": "docs-19",
@@ -16870,7 +16870,7 @@
         {
           "id": "docs-20",
           "status": "implemented",
-          "since": "unreleased",
+          "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/layers/docs/spec.md",
           "anchor": "docs-20",
@@ -16890,7 +16890,7 @@
       "decisions": [
         "D00128"
       ],
-      "releasedIn": null
+      "releasedIn": "0.1.0"
     }
   ],
   "architecture": [],

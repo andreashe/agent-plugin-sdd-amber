@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-21
-- Version: unreleased
+- Version: 0.1.0
 - Origin: ai
 - Supersedes: —
 - Rules: hooks-46, hooks-62, hooks-63, hooks-64

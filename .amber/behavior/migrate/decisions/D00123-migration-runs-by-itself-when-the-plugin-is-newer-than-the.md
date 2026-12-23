@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-22
-- Version: unreleased
+- Version: 0.1.0
 - Origin: user
 - Supersedes: —
 - Rules: migrate-6, migrate-9, migrate-10, migrate-11, migrate-12, migrate-13, hooks-19, hooks-69, api-67

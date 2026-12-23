@@ -2,7 +2,7 @@
 
 - Status: superseded by D00124
 - Date: 2026-12-22
-- Version: unreleased
+- Version: 0.1.0
 - Origin: ai
 - Supersedes: —
 - Rules: rebuild-config-29, rebuild-config-30, rebuild-config-31, rebuild-config-36, rebuild-config-38

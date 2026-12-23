@@ -4,13 +4,13 @@
 
 | ID | Title | Status | Version |
 |---|---|---|---|
-| D00016 | Project commands are argument lists and run only when trusted | accepted | unreleased |
-| D00017 | Test results come from JUnit XML (precise) or the exit code (coarse) | accepted | unreleased |
-| D00029 | Check results are pass, fail or unverified; unverified is never pass | accepted | unreleased |
-| D00039 | Everything is readable as versioned JSON with schemas, references use one format, and every step can be driven from outside | accepted | unreleased |
-| D00040 | Build runs publish their progress, phases, durations and an estimate in `progress.json` | accepted | unreleased |
-| D00041 | The reference integration uses the Claude Agent SDK on Amazon Bedrock AgentCore: CLI for deterministic actions, skills through the SDK | accepted | unreleased |
-| D00061 | Skills write their result through the last-run command | accepted | unreleased |
-| D00064 | Checks live in a shared checks package under the api area | accepted | unreleased |
-| D00066 | Fingerprints are stored in the local state folder | accepted | unreleased |
-| D00115 | Failed commands are logged and the inbox status can exit zero | accepted | unreleased |
+| D00016 | Project commands are argument lists and run only when trusted | accepted | 0.1.0 |
+| D00017 | Test results come from JUnit XML (precise) or the exit code (coarse) | accepted | 0.1.0 |
+| D00029 | Check results are pass, fail or unverified; unverified is never pass | accepted | 0.1.0 |
+| D00039 | Everything is readable as versioned JSON with schemas, references use one format, and every step can be driven from outside | accepted | 0.1.0 |
+| D00040 | Build runs publish their progress, phases, durations and an estimate in `progress.json` | accepted | 0.1.0 |
+| D00041 | The reference integration uses the Claude Agent SDK on Amazon Bedrock AgentCore: CLI for deterministic actions, skills through the SDK | accepted | 0.1.0 |
+| D00061 | Skills write their result through the last-run command | accepted | 0.1.0 |
+| D00064 | Checks live in a shared checks package under the api area | accepted | 0.1.0 |
+| D00066 | Fingerprints are stored in the local state folder | accepted | 0.1.0 |
+| D00115 | Failed commands are logged and the inbox status can exit zero | accepted | 0.1.0 |

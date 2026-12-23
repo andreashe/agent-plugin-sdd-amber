@@ -15,28 +15,28 @@ The skill `/sdd-amber:extract` reconstructs a blueprint for a project developed 
 | extract-5 | Every finding block follows the finding format of the inbox. | planned | — | test | — |
 | extract-6 | Git history is read only through read-only commands and only commit messages that clearly state intent are used. | planned | — | test | — |
 | extract-7 | ~~Before reading session history the skill explains that the folder lies outside the project and asks for consent; the argument `--no-history` skips this source without asking.~~ | removed | — | test | D00111 |
-| extract-8 | Only messages typed by the human are extracted from session history; tool results, subagent conversations and generated content are skipped. | implemented | unreleased | test | — |
-| extract-9 | Extracted messages are written to `.amber/.state/history/`, never to the inbox, in files no larger than the configured chunk size. | implemented | unreleased | test | — |
-| extract-10 | Values that look like credentials (long random tokens, `key=`, `token=` or `password=` assignments, private-key blocks) are masked in extracted history. | implemented | unreleased | test | — |
-| extract-11 | The extractor never copies credentials into findings. | implemented | unreleased | test | — |
-| extract-12 | Every extracted message keeps its session date, and messages longer than 4,000 characters are cut. | implemented | unreleased | test | — |
-| extract-13 | The transcript of a session is located by an explicit transcript path first, then by searching for the session ID in all project folders, and only then by the documented encoding of the project path. | implemented | unreleased | test | D00054 |
-| extract-14 | Records that cannot be interpreted are skipped and counted; when nothing can be interpreted, the command reports an unknown format with exit code 3 and extraction continues without this source. | implemented | unreleased | test | — |
+| extract-8 | Only messages typed by the human are extracted from session history; tool results, subagent conversations and generated content are skipped. | implemented | 0.1.0 | test | — |
+| extract-9 | Extracted messages are written to `.amber/.state/history/`, never to the inbox, in files no larger than the configured chunk size. | implemented | 0.1.0 | test | — |
+| extract-10 | Values that look like credentials (long random tokens, `key=`, `token=` or `password=` assignments, private-key blocks) are masked in extracted history. | implemented | 0.1.0 | test | — |
+| extract-11 | The extractor never copies credentials into findings. | implemented | 0.1.0 | test | — |
+| extract-12 | Every extracted message keeps its session date, and messages longer than 4,000 characters are cut. | implemented | 0.1.0 | test | — |
+| extract-13 | The transcript of a session is located by an explicit transcript path first, then by searching for the session ID in all project folders, and only then by the documented encoding of the project path. | implemented | 0.1.0 | test | D00054 |
+| extract-14 | Records that cannot be interpreted are skipped and counted; when nothing can be interpreted, the command reports an unknown format with exit code 3 and extraction continues without this source. | implemented | 0.1.0 | test | — |
 | extract-15 | The skill warns that old sessions are deleted after the retention period and suggests raising it, without editing the user's settings file. | planned | — | test | — |
-| extract-16 | The file list comes from the repository's tracked files when the project is a git repository, otherwise from a directory walk. | implemented | unreleased | test | — |
-| extract-17 | Binary files, files larger than 1 MB, lock files, dependency and build folders, `.amber/` and the files matching the configured exclude patterns are never inventoried. | implemented | unreleased | test | — |
-| extract-18 | Files are grouped into chunks of at most the configured chunk size (default 50,000 estimated tokens); a single larger file becomes several chunks by line range. | implemented | unreleased | test | — |
-| extract-19 | The chunk plan is written to `inbox/extract-plan.md` as a table with chunk ID, files, estimated tokens, likely area, status and content hash. | implemented | unreleased | test | — |
+| extract-16 | The file list comes from the repository's tracked files when the project is a git repository, otherwise from a directory walk. | implemented | 0.1.0 | test | — |
+| extract-17 | Binary files, files larger than 1 MB, lock files, dependency and build folders, `.amber/` and the files matching the configured exclude patterns are never inventoried. | implemented | 0.1.0 | test | — |
+| extract-18 | Files are grouped into chunks of at most the configured chunk size (default 50,000 estimated tokens); a single larger file becomes several chunks by line range. | implemented | 0.1.0 | test | — |
+| extract-19 | The chunk plan is written to `inbox/extract-plan.md` as a table with chunk ID, files, estimated tokens, likely area, status and content hash. | implemented | 0.1.0 | test | — |
 | extract-20 | ~~The skill proposes areas and creates the confirmed ones that do not exist yet.~~ | removed | — | test | D00111 |
 | extract-21 | Each chunk is analyzed by its own extractor agent that writes `inbox/extract-<chunk-id>.md`; at most the configured number of agents (default 4) run at the same time. | planned | — | test | — |
 | extract-22 | The main conversation receives only each agent's short result, never the findings. | planned | — | test | — |
-| extract-23 | After each agent the chunk is marked done or failed in the plan. | implemented | unreleased | test | — |
+| extract-23 | After each agent the chunk is marked done or failed in the plan. | implemented | 0.1.0 | test | — |
 | extract-24 | ~~Before starting agents the skill tells the user the number of chunks, the estimated input tokens and the model, and asks for confirmation when there are more than 20 chunks.~~ | removed | — | test | D00111 |
-| extract-25 | Extracting for one area processes only the chunks whose likely area is that area. | implemented | unreleased | test | — |
-| extract-26 | A later run keeps done chunks whose content hash is unchanged and processes only new, changed, todo and failed chunks. | implemented | unreleased | test | — |
+| extract-25 | Extracting for one area processes only the chunks whose likely area is that area. | implemented | 0.1.0 | test | — |
+| extract-26 | A later run keeps done chunks whose content hash is unchanged and processes only new, changed, todo and failed chunks. | implemented | 0.1.0 | test | — |
 | extract-27 | A chunk whose agent fails twice stays failed and is listed in the summary. | planned | — | test | — |
-| extract-28 | Session history is read only when the user typed the argument `--history`; the skill never asks about it. | implemented | unreleased | test | D00111 |
-| extract-29 | Areas that the chunks suggest and that do not exist yet are created without asking, and the cost notice never needs a confirmation. | implemented | unreleased | test | D00111 |
+| extract-28 | Session history is read only when the user typed the argument `--history`; the skill never asks about it. | implemented | 0.1.0 | test | D00111 |
+| extract-29 | Areas that the chunks suggest and that do not exist yet are created without asking, and the cost notice never needs a confirmation. | implemented | 0.1.0 | test | D00111 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.

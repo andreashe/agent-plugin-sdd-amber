@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-22
-- Version: unreleased
+- Version: 0.1.0
 - Origin: user
 - Supersedes: D00096
 - Rules: implement-21, implement-19

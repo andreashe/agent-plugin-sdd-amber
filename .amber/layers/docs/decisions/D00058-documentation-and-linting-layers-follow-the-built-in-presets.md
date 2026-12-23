@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-21
-- Version: unreleased
+- Version: 0.1.0
 - Origin: user
 - Supersedes: —
 - Rules: docs-1, docs-2, docs-3, presets-F2, linting-1, linting-2, linting-3, linting-4, linting-5

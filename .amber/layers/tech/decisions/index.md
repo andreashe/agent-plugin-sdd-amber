@@ -4,9 +4,9 @@
 
 | ID | Title | Status | Version |
 |---|---|---|---|
-| D00013 | Scripts are Python 3.9+ with the standard library only | accepted | unreleased |
-| D00014 | One CLI program with subcommands instead of many scripts | accepted | unreleased |
-| D00015 | Supported platforms: macOS, Linux, WSL, Windows with Git Bash | accepted | unreleased |
-| D00021 | Models are configured centrally and passed per agent invocation | accepted | unreleased |
-| D00022 | Subagents never ask the user; only skills do | accepted | unreleased |
-| D00057 | Area-to-path mapping of the plugin's own blueprint | accepted | unreleased |
+| D00013 | Scripts are Python 3.9+ with the standard library only | accepted | 0.1.0 |
+| D00014 | One CLI program with subcommands instead of many scripts | accepted | 0.1.0 |
+| D00015 | Supported platforms: macOS, Linux, WSL, Windows with Git Bash | accepted | 0.1.0 |
+| D00021 | Models are configured centrally and passed per agent invocation | accepted | 0.1.0 |
+| D00022 | Subagents never ask the user; only skills do | accepted | 0.1.0 |
+| D00057 | Area-to-path mapping of the plugin's own blueprint | accepted | 0.1.0 |
