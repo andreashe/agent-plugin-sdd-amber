@@ -20,6 +20,6 @@ First version, planned as 0.1.0. Nothing is released yet.
 - `progress.json` with phases, steps, durations and an estimate for runs.
 - Built-in presets `docs-split` and `linting` (JavaScript, TypeScript, Python, Rust, Go).
 - Migration framework with backup and dry run; an older blueprint is migrated by itself at session start or skill start.
-- Rebuild hand-over through one folder: `rebuild-export` in the old project, `rebuild-import` with one question in the new one. Extra files in the import folder are read by the rebuild.
+- Rebuild hand-over through one folder: `rebuild-export` in the old project, `rebuild-import` with one question in the new one. Extra files in the import folder are read by the rebuild. The rebuild runs through to the finished software; a pause after the architecture is optional. It ends like `implement`: a review loop with automatic fixes, then a release.
 - Example project `examples/club-manager` with a complete blueprint.
 - Documentation for users, developers and integrators, and a reference integration for Amazon Bedrock AgentCore.

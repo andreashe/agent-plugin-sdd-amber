@@ -15,17 +15,18 @@ from sdd_amber.arch.state import ArchError
 from sdd_amber.blueprint.model import Blueprint
 from sdd_amber.blueprint.spec import RULE_ID_RE
 from sdd_amber.checks import progress as checklist
+from sdd_amber.implement import review as review_mod, steps as implement_steps
 from sdd_amber.machine import jsonio
 from sdd_amber.platform import trust
-from sdd_amber.rebuild import gates, hashes, steps as steps_mod, testing
+from sdd_amber.rebuild import gates, hashes, notes, steps as steps_mod, testing
 from sdd_amber.rebuild_config import importer, model as config_model
 from sdd_amber.runs import clock, engine, live, output as run_output, state as run_state
 from sdd_amber.runs.state import RunError
 
 KIND = "rebuild"
 TOPIC = "overall architecture"
-PAUSE_REASON = ("pause after architecture: review the technology, module mapping, data migration plan and commands, "
-                "then start /sdd-amber:rebuild again")
+PAUSE_REASON = ("the software is not built yet: the design is ready and the run pauses because rebuild.md says "
+                "pause-after-architect: yes; start /sdd-amber:rebuild again to build it")
 USER_PAUSE = "paused by the user"
 RUNTIME_FILES = ("rebuild-state.json", "rebuild-progress.md", "rebuild-verdicts.json")
 
@@ -115,16 +116,28 @@ def _step_inputs(bp: Blueprint, state: Dict[str, Any], step: Dict[str, Any]) -> 
     if sid == "repair":
         failed = engine.step_by_id(state, "verify")
         return {"failures": (failed or {}).get("lastFailure"), "report": state.get("report")}
-    if sid == "review":
-        return {"reportFile": ".amber/inbox/review-%s.md" % clock.today()}
+    review = state.get("review")
+    if sid == "review" and isinstance(review, dict):
+        round_no, entries = int(step.get("round") or 1), bp.entry_map()
+        return {"round": round_no, "maxRounds": review["maxRounds"],
+                "findingsFile": review_mod.findings_file(review, round_no),
+                "implemented": sorted(r for r, item in state["rules"].items() if item["state"] == "done"),
+                "alreadyFixed": [{"id": i["id"], "problem": i["problem"]} for i in review["sent"]],
+                "checkRules": [{"id": r, "text": entries[r].text, "spec": bp.rel(bp.specs[entries[r].spec_id].path)}
+                               for r in sorted(state.get("reviewRules") or {}) if r in entries],
+                "report": state.get("report")}
+    if sid == "fix" and isinstance(review, dict):
+        return {"round": step.get("round"), "testPaths": bp.config.get("testPaths") or [], "findings": [
+            {k: i.get(k) for k in ("id", "severity", "rule", "file", "line", "problem", "fix")}
+            for i in review["open"]]}
     if sid == "docs":
-        return {"assumptionsFile": ".amber/inbox/rebuild-assumptions-%s.md" % clock.today(),
+        return {"assumptionsFile": notes.default_file(),
                 "report": state.get("report")}
     return {}
 
 
 def pause_summary(bp: Blueprint) -> Dict[str, Any]:
-    """What the orchestrator presents at the pause after architecture (rebuild-19)."""
+    """What the orchestrator presents at the pause after architecture (rebuild-52)."""
     tech = bp.specs.get("tech")
     rules = [{"id": e.id, "text": e.text} for e in (tech.rules if tech else []) if e.status != "removed"]
     decisions = [{"id": d.effective_id, "title": d.title, "path": bp.rel(d.path)} for d in bp.decisions
@@ -140,6 +153,8 @@ def output(bp: Blueprint, state: Dict[str, Any], command: str, gate: Optional[ga
                                 steps_mod.instruction_path, gate, gated, changed)
     if state["state"] == "paused" and state.get("reason") == PAUSE_REASON:
         body["summary"] = pause_summary(bp)
+    elif state["state"] == "done" and isinstance(state.get("summary"), dict):
+        body["summary"] = state["summary"]
     return run_output.document(body)
 
 
@@ -159,10 +174,14 @@ def _start_comparison(bp: Blueprint, state: Dict[str, Any]) -> List[str]:
 
 
 def _finish_done(bp: Blueprint, state: Dict[str, Any]) -> List[str]:
-    """The ``done`` step (rebuild-38): audit event, remove ``.lock-tests``, status done."""
+    """The ``done`` step: collect the notes of the run (rebuild-54), place the changelog (rebuild-53), audit event,
+    remove ``.lock-tests``, status done (rebuild-38)."""
     from sdd_amber.audit import events as audit_events
     changed = []  # type: List[str]
     engine.start_current(state)
+    changed += _finish_review(bp, state)
+    bp = Blueprint(bp.root)
+    changed += notes.collect(bp, state) + importer.place_changelog(bp.root)
     if not state.get("event"):
         options = state.get("options") or {}
         config = _config(bp)
@@ -194,6 +213,55 @@ def _finish_done(bp: Blueprint, state: Dict[str, Any]) -> List[str]:
     return changed
 
 
+def _prepare_review(bp: Blueprint, state: Dict[str, Any]) -> None:
+    """Set up the review loop when its first step is reached (also for a run started by an older version)."""
+    step = engine.current_step(state)
+    if step is None or step["id"] != "review" or isinstance(state.get("review"), dict):
+        return
+    rounds = implement_steps.review_rounds(bp.config)
+    if rounds < 1:
+        engine.skip_step(step)
+        engine.skip_to_active(state)
+        return
+    state["review"] = review_mod.new_state(state.get("runId") or "rebuild", rounds)
+    state["reviewRules"] = {e.id: "planned" for e in bp.all_entries() if e.status == "planned" and not e.struck and
+                            e.verify == "review" and e.id not in state["rules"]}
+
+
+def _finish_review(bp: Blueprint, state: Dict[str, Any]) -> List[str]:
+    """Record what stays open as a decision and promote the rules the reviewer checked (rebuild-58, rebuild-60)."""
+    review = state.get("review")
+    if not isinstance(review, dict) or state.get("summary"):
+        return []
+    changed = review_mod.record_unresolved(bp, review, state.get("runId") or "", list(state["rules"]), KIND)
+    promoted, kept = review_mod.promote_reviewed(Blueprint(bp.root), state)
+    state["summary"] = {"review": dict(review_mod.counts(review) or {}, decision=review.get("decision"),
+                                       low=len(review["low"])),
+                        "reviewed": promoted["rules"], "reviewOpen": kept}
+    run_state.save(bp.root, state)
+    return changed + promoted["changed"]
+
+
+def _nothing_to_build(bp: Blueprint, area: str) -> bool:
+    """No rule, fixed requirement, golden case, contract or attachment in the area."""
+    item = bp.specs.get(area)
+    if item is None or any(e.status != "removed" and not e.struck for e in item.entries):
+        return False
+    folder = item.path.parent
+    return not any(p.is_file() and p != item.path and folder / "decisions" not in p.parents
+                   for p in folder.rglob("*"))
+
+
+def _skip_empty_areas(bp: Blueprint, state: Dict[str, Any]) -> None:
+    """Skip the test and code steps of areas without content (rebuild-55)."""
+    step = engine.current_step(state)
+    while step is not None and step["id"] in ("red", "green") and step["state"] == "pending" and \
+            _nothing_to_build(bp, engine.area_id(step) or ""):
+        step["state"] = "skipped"
+        engine.skip_to_active(state)
+        step = engine.current_step(state)
+
+
 def next_step(bp: Blueprint) -> Dict[str, Any]:
     changed = []  # type: List[str]
     state = run_state.load(bp.root, KIND)
@@ -202,6 +270,8 @@ def next_step(bp: Blueprint) -> Dict[str, Any]:
         changed.append(".amber/rebuild-progress.md")
     if state["state"] != "running":
         return output(bp, state, "next")
+    _skip_empty_areas(bp, state)
+    _prepare_review(bp, state)
     step = engine.current_step(state)
     if step is None:
         engine.finish(state, "done")
@@ -251,6 +321,10 @@ def advance(bp: Blueprint, trigger: Optional[str] = None) -> Dict[str, Any]:
     bp = ctx.fresh()
     if gate.passed:
         engine.pass_current(state, bp.root, gate.rules)
+        if isinstance(state.get("review"), dict):
+            review_mod.continue_loop(state, step, steps_mod.step)
+        _skip_empty_areas(bp, state)
+        _prepare_review(bp, state)
     elif gate.stop:
         engine.fail_current(state, gate.failure, max_attempts=10 ** 6)
         engine.block_current(state, gate.failure)
@@ -265,6 +339,8 @@ def advance(bp: Blueprint, trigger: Optional[str] = None) -> Dict[str, Any]:
                                         if item["area"] == "area:%s" % engine.area_id(step)
                                         and item["state"] != "done"], "blocked")
                 engine.continue_after_block(state)
+            elif step["id"] == "review":
+                review_mod.skip_failed(state, step)
             else:
                 engine.stop_blocked(state, "%s blocked after %d failed attempts: %s" % (
                     step["label"], step["failures"], engine.first_line(gate.failure)))

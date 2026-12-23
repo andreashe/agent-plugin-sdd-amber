@@ -107,6 +107,14 @@ A refused import has changed nothing.
 
 See [workflow-rebuild.md](workflow-rebuild.md#blocked).
 
+## The rebuild ended, but there is no software
+
+**Symptom:** `.amber/layers/tech/` is filled and the inbox has `architect-…` notes, but there is no source code.
+
+**Cause:** The run is paused, not finished. `sdd-amber rebuild status` says `rebuild paused` and why. With `pause-after-architect: yes` in `.amber/rebuild.md` it stops after the design; earlier versions set this by themselves when the technology changed.
+
+**Fix:** Start `/sdd-amber:rebuild` again. It continues with the skeleton, tests and code.
+
 ## An implement run is paused or stopped
 
 **Symptom:** The session line says `implement paused`.

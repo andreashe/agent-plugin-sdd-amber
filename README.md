@@ -73,13 +73,11 @@ Step by step: [docs/user/example-rebuild-go-to-nodejs.md](docs/user/example-rebu
 | `/sdd-amber:resolve` | Processes the inbox: wishes, findings and answers become rules, decisions and audit events. |
 | `/sdd-amber:implement` | Builds planned rules from start to finish (tests red, code green) without questions. |
 | `/sdd-amber:status` | Shows where things stand: rules, tests, features, inbox, runs. |
-| `/sdd-amber:review` | Quality review by a fresh agent, after hard checks. Writes findings to the inbox. |
-| `/sdd-amber:architect` | Compares up to three architecture variants and records the winner as a decision. |
-| `/sdd-amber:release` | Proposes a version and writes the `CHANGELOG.md` section from the blueprint. |
-| `/sdd-amber:migrate` | Upgrades the blueprint format. Runs by itself after a plugin update; the skill is for details and problems. |
 | `/sdd-amber:rebuild-export` | Old project: collects everything a rebuild needs in one folder. |
 | `/sdd-amber:rebuild-import` | New project: takes the export in, asks once what should change, prepares the rebuild. |
 | `/sdd-amber:rebuild` | Rebuilds the software from the blueprint in the new project. |
+
+Architecture comparison, review, version and changelog, and format upgrades run by themselves where they are needed. Starting them by hand is possible but rarely necessary: see the [skills reference](docs/user/skills-reference.md#skills-that-run-by-themselves).
 
 ## Documentation
 

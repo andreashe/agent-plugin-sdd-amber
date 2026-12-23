@@ -77,7 +77,10 @@ def verify(bp: Blueprint, state: Dict[str, Any]):  # -> CheckResult
 
 
 def lock_files(bp: Blueprint, files: Sequence[str]) -> bool:
-    """Append files to ``.amber/.lock-tests`` (created when missing; an existing line is not repeated)."""
+    """Append files to ``.amber/.lock-tests`` (created when missing; an existing line is not repeated).
+    Without files nothing is written: an empty lock file would lock every test path."""
+    if not files:
+        return False
     path = fingerprint.lock_path(bp.root)
     lines = read_text_lf(path).split("\n") if path.is_file() else []
     present = {line.strip() for line in lines if line.strip()}

@@ -9,7 +9,7 @@
 
 If `entry.rerun` is true or `lastFailure` is set, add: "Your previous file was rejected: <lastFailure>. Cite only names that exist in the variant you score; K5, K6 and K8 stay within one point of the anchors in metrics.json."
 
-**May read:** exactly the listed files. **May write:** only `.amber/layers/tech/comparisons/A*/scores-*.json` (guard policy C). The judge cannot write the inbox; its result's `Open points:` line is for you: record each with `sdd-amber inbox add` when it is a real finding.
+**May read:** exactly the listed files. **May write:** only `.amber/layers/tech/comparisons/A*/scores-*.json` (guard policy C). The judge cannot write the inbox; its result's `Open points:` line is for you: record each with `sdd-amber inbox add --kind note --source architect --text "<point>"` when it is a real finding.
 
 **Gate (CLI):** `judge-1` needs a valid JSON score file; `judge-2` and `judge-3` run `arch score`: files valid, cited names exist, weighted result computed, tie-breaks applied. A rejected file moves aside and the step is retried with the problems in `lastFailure`. When a winner is determined the CLI records the decision record in `layers/tech` (supersede links) and the `architecture` audit event.
 

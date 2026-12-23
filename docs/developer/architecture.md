@@ -48,6 +48,19 @@ Three kinds of code work together:
 6. **Plugin files are read-only at runtime.** State goes into the project (`.amber/.state/`), never into the plugin folder.
 7. **A check that could not run is never "passed".** Results are `pass`, `fail` or `unverified`.
 
+## Skills that run without the user
+
+The `README.md` lists only the skills a user has to type. The other four are started by something else most of the time. `disable-model-invocation: true` means that only the user can start the skill.
+
+| Skill | Started by | `disable-model-invocation` | Not the same as |
+|---|---|---|---|
+| `architect` | Claude on a trigger T1-T5 (rulebook), and `resolve` through the Skill tool | `false` | the steps `variants` and `judge` of a rebuild: they use the same agents and `sdd-amber arch`, but not the skill |
+| `review` | Claude after a larger feature, or the user | `false` | the review steps of `implement` and `rebuild`: they start the agent `amber-reviewer` directly |
+| `release` | `implement` and `rebuild` through the Skill tool when a run is `done` (and no area is blocked), or the user | `false` | - |
+| `migrate` | the user only, after a message says that the automatic migration was not possible | `true` | the automatic migration (`migrate/auto.py`) at session start and in `preflight`: it does not use the skill |
+
+When you change this, keep `when_to_use` in the skill, this table and [skills-reference.md](../user/skills-reference.md) in step.
+
 ## Package map
 
 `scripts/sdd_amber/` is one Python package. Each module folder belongs to one area of the plugin's own blueprint (decisions D00057 and D00064). Commands register themselves; the dispatcher finds `scripts/sdd_amber/<module>/commands.py` and `cli/commands/*.py` without a central list (see [scripts.md](scripts.md)).
@@ -135,7 +148,7 @@ old project                            new project (own session)
                                            rebuild next / advance  (loop)
                                            0 setup -> 1 variants/judge -> 1 architecture
                                            -> 1 skeleton -> per area: 2 red, 3 green
-                                           -> 4 refactor -> 5 verify -> 6 review -> 7 docs -> done
+                                           -> 4 refactor -> 5 verify -> 6 review (-> 6 fix -> 6 review) -> 7 docs -> done -> release
 ```
 
 ### Machine control

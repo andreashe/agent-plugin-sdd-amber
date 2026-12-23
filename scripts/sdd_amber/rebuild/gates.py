@@ -402,12 +402,26 @@ def _recent_inbox_files(ctx: Context, pattern: str, since: Optional[str]) -> Lis
 
 
 def gate_review(ctx: Context) -> Gate:
-    found = _recent_inbox_files(ctx, "review-*.md", ctx.step.get("startedAt"))
-    if not found:
-        return fail("No review report of this run exists in .amber/inbox/ (review-<date>.md); run the review "
-                    "procedure with the configured review model.")
-    ctx.state["review"] = found[-1]
-    return ok()
+    """The reviewer wrote a valid findings file; the findings are sorted (rebuild-57, rebuild-58)."""
+    from sdd_amber.implement import review as review_mod
+    review, round_no = ctx.state["review"], int(ctx.step.get("round") or 1)
+    found, problem = review_mod.load(ctx.bp.root, review_mod.findings_file(review, round_no))
+    if problem:
+        return fail("The review gate failed:", "- " + problem)
+    review_mod.after_review(review, round_no, found or [])
+    return ok(data={"findings": len(found or []), "toFix": len(review["open"])})
+
+
+def gate_fix(ctx: Context) -> Gate:
+    """The fix changed verified code: lint, tests and all hard checks again, with the recorded verdicts
+    (rebuild-59)."""
+    from sdd_amber.rebuild import verify
+    gate = gate_refactor(ctx)
+    if not gate.passed:
+        return gate
+    gate = verify.gate(ctx)
+    gate.repair = False
+    return gate
 
 
 def gate_docs(ctx: Context) -> Gate:
@@ -436,5 +450,5 @@ GATES = {
     "setup": gate_setup, "variants": gate_variants, "judge-1": gate_judge, "judge-2": gate_judge,
     "judge-3": gate_judge, "architecture": gate_architecture, "skeleton": gate_skeleton, "red": gate_red,
     "green": gate_green, "refactor": gate_refactor, "verify": gate_verify, "repair": gate_repair,
-    "review": gate_review, "docs": gate_docs,
+    "review": gate_review, "fix": gate_fix, "docs": gate_docs,
 }  # type: Dict[str, Callable[[Context], Gate]]

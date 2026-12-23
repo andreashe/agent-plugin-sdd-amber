@@ -13,3 +13,4 @@
 | D00079 | Verification failures, repair steps and the verdict file | accepted | unreleased |
 | D00080 | A restarted rebuild resumes through rebuild resume | accepted | unreleased |
 | D00081 | Regressions are tracked per rule, and estimates fall back to the median of all steps | accepted | unreleased |
+| D00126 | A rebuild ends with the review loop and a release like implement | accepted | unreleased |

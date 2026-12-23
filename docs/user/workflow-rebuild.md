@@ -86,7 +86,7 @@ Then it prepares everything without another question:
 |---|---|
 | Models per phase | those of the old project's `amber.json` |
 | Old code | not used. `old-code: reference-only` lets only the architect read it (start with `claude --add-dir <old project>`) |
-| Pause after the architecture | yes when technology changes, otherwise no |
+| Pause after the architecture | no. `pause-after-architect: yes` stops the run once, so that you can review the design before code is written |
 | Review at the end | yes |
 | Build order | data first, then the areas, `api` and `integrations` last |
 | Shortcuts | kept as they are |
@@ -111,7 +111,9 @@ A rebuild runs for a long time and writes many files. If every action needs your
 
 Do not allow git write commands (`git commit`, `git push`, `git add`...). The plugin never uses them, and the guard denies them during a run. Rules that you do not pre-allow will cause a prompt at the moment they are first needed. Answer once ("don't ask again") and the run continues. Prompts of Claude Code are outside the plugin's control.
 
-The commands in `amber.json` that the architect configures are trusted automatically at the end of the architecture step. They are printed in the pause summary.
+The commands in `amber.json` that the architect configures are trusted automatically at the end of the architecture step. They are in `.amber/amber.json`.
+
+Areas without any rule (often `data` or `integrations`) are skipped in the test and code steps.
 
 ## Step 6: run the rebuild
 
@@ -128,14 +130,14 @@ The skill runs a loop. The state is in `.amber/rebuild-state.json`, not in the c
  0 setup           progress list, guard self-test (canary write must be denied)
  1 variants/judge  architecture comparison, when layers/tech is free
  1 architecture    the architect writes layers/tech: rules and decisions
-   [pause]         optional: you read the summary
+   [pause]         only with pause-after-architect: yes
  1 skeleton        build files, test runner with JUnit report, no domain logic
  per area:
  2 tests red       tests written; gate: none of them passes yet
  3 code green      code written; gate: tests pass, no test file changed
  4 refactor        all green, lint
  5 verify          hard checks + verifier agent -> report
- 6 review          optional
+ 6 review          another model reviews; findings are fixed, then reviewed again
  7 docs            docs and README, assumptions file
  done
 ```
@@ -151,7 +153,9 @@ What the gates guarantee:
 
 ## Pause
 
-With `pause-after-architect: yes` the run stops after the architecture step with status `paused`. The orchestrator prints a summary of about 15 lines: the chosen technology, the module mapping per area, the configured commands, the test report path, protected paths, and the migration plan for existing data. Read the decisions in `.amber/layers/tech/`. Change them if you want (supersede a decision with a new one). Then start `/sdd-amber:rebuild` again.
+By default the rebuild runs through until the software is finished.
+
+With `pause-after-architect: yes` the run stops once after the architecture step with status `paused`. **At this point there is no software yet, only the design.** Start `/sdd-amber:rebuild` again to build it. The orchestrator prints a summary of about 15 lines: the chosen technology, the module mapping per area, the configured commands, the test report path, protected paths, and the migration plan for existing data. Read the decisions in `.amber/layers/tech/`. Change them if you want (supersede a decision with a new one). Then start `/sdd-amber:rebuild` again.
 
 You can also pause any time with `sdd-amber rebuild pause`, to edit by hand. Resume with `/sdd-amber:rebuild` (or `sdd-amber rebuild resume`).
 
@@ -201,15 +205,39 @@ The report lists:
 
 The rebuild is not finished while any check fails, no matter what the model says.
 
+## The review loop
+
+After all checks have passed, a fresh agent (`review` model) that did not write the code reviews the project.
+
+```
+6 review -> 6 fix 1 -> 6 review 2 -> 7 docs
+```
+
+- Findings of severity high or medium go to a fix. Afterwards tests, lint and all checks run again.
+- **One finding is fixed at most once.** If it comes back, it is not tried again.
+- The number of rounds is `implement.reviewRounds` in `.amber/amber.json` (default 2, the same setting as for `implement`). New findings of the last round are not fixed any more.
+- What stays open is written down as one decision with status `shortcut`. Nothing blocks the rebuild. To have it solved, write a wish into `.amber/inbox/requests.md`.
+- `review-at-end: no` in `.amber/rebuild.md` switches the loop off.
+
 ## After the rebuild
 
-The CLI writes a `rebuild` audit event and removes the test lock. Run:
+The CLI writes a `rebuild` audit event, removes the test lock and copies the changelog of the old project into the project root (unless you already have one). These files are left in `.amber/inbox/`, on purpose:
+
+| File | What it is |
+|---|---|
+| `rebuild-report-<date>.md` | the result of all checks |
+| `rebuild-assumptions-<date>.md` | assumptions and open points of the agents, collected in one file |
+| `requests.md` | always there: the place for your wishes |
+
+While the rebuild runs you may also see `architect-<date>-<n>.md`: single open points. They need no action. At the end they are collected in the assumptions file.
+
+Then the version and the changelog section are written automatically, as after `implement` (`/sdd-amber:release` runs by itself). Run:
 
 ```
 /sdd-amber:resolve
 ```
 
-in the new project. It handles the assumptions file (`inbox/rebuild-assumptions-<date>.md`, written even if empty), the review findings and open items. Later, `sdd-amber rebuild clean` archives the run's state files.
+in the new project. It handles the assumptions file (`inbox/rebuild-assumptions-<date>.md`, written even if empty) and open items. Later, `sdd-amber rebuild clean` archives the run's state files.
 
 The new project is a normal sdd-amber project with its own blueprint. You can maintain it, or rebuild it again.
 

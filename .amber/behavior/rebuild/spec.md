@@ -13,7 +13,7 @@ The skill `/sdd-amber:rebuild` runs in the target directory and rebuilds the sof
 | rebuild-3 | The main conversation does no rebuild work. | planned | — | test | — |
 | rebuild-4 | The first request for the next step creates the state from `rebuild.md`. | implemented | unreleased | test | — |
 | rebuild-5 | A rebuild that is interrupted is resumed by starting the skill again in the target directory and continues at the recorded step. | implemented | unreleased | test | — |
-| rebuild-6 | The step order is: setup, architecture variants, judging passes, architecture, optional pause, skeleton, per area tests red then code green, refactor, verification, optional review, documentation, done. | implemented | unreleased | test | — |
+| rebuild-6 | ~~The step order is: setup, architecture variants, judging passes, architecture, optional pause, skeleton, per area tests red then code green, refactor, verification, optional review, documentation, done.~~ | removed | unreleased | test | D00126 |
 | rebuild-7 | When a step's gate fails, the failure output is handed to the agent in the next attempt and the attempt counter increases. | implemented | unreleased | test | — |
 | rebuild-8 | After the configured number of failed attempts (default 3) a step is blocked. | implemented | unreleased | test | — |
 | rebuild-9 | A blocked code-green step leaves that area's remaining items unchecked and the run continues with the next area; any other blocked step stops the run with status blocked. | implemented | unreleased | test | — |
@@ -26,7 +26,7 @@ The skill `/sdd-amber:rebuild` runs in the target directory and rebuilds the sof
 | rebuild-16 | The architecture variants comparison runs when the technology layer is set to free, and otherwise only when filling a gap meets an architecture trigger. | implemented | unreleased | test | D00032 |
 | rebuild-17 | The architecture step writes technology rules and decision records into the technology layer, rewrites free layers to the new truth (old rules removed, old decisions superseded, nothing deleted) and sets paths, test and lint settings, a JUnit test report and the protected test-configuration files in `amber.json`. | implemented | unreleased | test | — |
 | rebuild-18 | The architecture gate requires at least one non-removed technology rule, the settings above, and passing validation; on passing, command trust is recorded for the new commands. | implemented | unreleased | test | — |
-| rebuild-19 | When pause after architecture is on, the run becomes paused with a summary of the technology, module mapping, data migration plan and configured commands, and the user continues by starting the skill again. | implemented | unreleased | test | — |
+| rebuild-19 | ~~When pause after architecture is on, the run becomes paused with a summary of the technology, module mapping, data migration plan and configured commands, and the user continues by starting the skill again.~~ | removed | unreleased | test | D00124 |
 | rebuild-20 | The skeleton gate requires that running the test command produces a parseable JUnit report at the configured path, ignoring the exit code; on passing, hashes of the protected files and the test-related settings are stored and protected from then on. | implemented | unreleased | test | — |
 | rebuild-21 | The tests-red gate requires every non-removed rule and fixed requirement of the area that is verified by tests to have at least one tagged test. | implemented | unreleased | test | D00028, D00003 |
 | rebuild-22 | The tests-red gate requires that no tagged test of the area is reported as passed after the test run, where a failing, erroring or build-failing test counts as red. | implemented | unreleased | test | D00028 |
@@ -42,7 +42,7 @@ The skill `/sdd-amber:rebuild` runs in the target directory and rebuilds the sof
 | rebuild-32 | The verification result is passed when every item is checked and passes, passed-with-unverified when nothing failed but some items could not be checked mechanically, and failed when at least one item fails; the first line of the report states it. | implemented | unreleased | test | — |
 | rebuild-33 | A failed verification counts as a failed attempt, and the implementer receives the list of failures for a repair before verification runs again. | implemented | unreleased | test | — |
 | rebuild-34 | The documentation and review steps start only after a verification result of passed or passed-with-unverified. | implemented | unreleased | test | — |
-| rebuild-35 | The review step passes when a review report from this run exists in the inbox. | implemented | unreleased | test | — |
+| rebuild-35 | ~~The review step passes when a review report from this run exists in the inbox.~~ | removed | unreleased | test | D00126 |
 | rebuild-36 | The documentation step generates the documentation and the root `README.md` according to the documentation layer and always writes `inbox/rebuild-assumptions-<date>.md`; its gate requires that file, the `README.md`, passing tests and unchanged hashes. | implemented | unreleased | test | — |
 | rebuild-37 | With old code set to reference-only, only the architect agent may read files under the source path; with none nobody may; nobody may ever write there. | planned | — | test | D00030 |
 | rebuild-38 | When the rebuild finishes the command line creates a rebuild audit event with source path and version, layer choices, models, verification result and a link to the report, sets the status to done and removes `.lock-tests`. | implemented | unreleased | test | — |
@@ -50,7 +50,7 @@ The skill `/sdd-amber:rebuild` runs in the target directory and rebuilds the sof
 | rebuild-40 | The orchestrator's final summary states the verification result, points to the report and tells the user to run `/sdd-amber:resolve`. | planned | — | test | — |
 | rebuild-41 | `.amber/progress.json` is written atomically by the command line at every state change of a run: start, next, advance, pause, resume and abort, and when the stop hook pauses a run. | implemented | unreleased | test | D00040 |
 | rebuild-42 | The phase list has the same fixed phase IDs and order in every project, and phases a run does not use are listed as skipped. | implemented | unreleased | test | — |
-| rebuild-43 | The list of steps is complete from the start of a run, so the step total does not change, except that a repair attempt adds a step. | implemented | unreleased | test | — |
+| rebuild-43 | ~~The list of steps is complete from the start of a run, so the step total does not change, except that a repair attempt adds a step.~~ | removed | unreleased | test | D00126 |
 | rebuild-44 | Percentages are whole numbers from 0 to 100 computed from finished steps and from completed rules in scope. | implemented | unreleased | test | — |
 | rebuild-45 | Step durations are measured between starting and finishing a step in whole seconds and exclude time spent paused. | implemented | unreleased | test | — |
 | rebuild-46 | The estimate of remaining time is the number of remaining steps times the median duration of finished steps of the same phase, from this run or from earlier runs of the project, with a confidence of low, medium or high; without any basis the estimate is null. | implemented | unreleased | test | — |
@@ -59,6 +59,17 @@ The skill `/sdd-amber:rebuild` runs in the target directory and rebuilds the sof
 | rebuild-49 | The architecture, skeleton, tests, code and documentation steps receive the list of files the user added to `.amber/rebuild/import/`; a wish about technology or design there is binding for the architect, and for behavior the rules win over this material. | implemented | unreleased | test | D00121 |
 | rebuild-50 | A rule that was only planned in the source becomes implemented with `Since: unreleased` when its tests pass in the rebuild. | implemented | unreleased | test | — |
 | rebuild-51 | Started in a project that is not prepared for a rebuild, the skill changes nothing and names the steps in order: export in the old project, copy the export into the import folder, import here. | implemented | unreleased | test | D00121 |
+| rebuild-52 | When a pause after the architecture was asked for, the run becomes paused, says first that the software is not built yet and that starting the skill again builds it, and then shows a summary of the technology, module mapping, data migration plan and configured commands. | implemented | unreleased | test | D00124 |
+| rebuild-53 | When the rebuild finishes, the changelog of the source is placed in the project root, unless the project already has one. | implemented | unreleased | test | D00124 |
+| rebuild-54 | When the rebuild finishes, the open points its agents noted on the way are collected in the assumptions file and the single notes are archived; notes of the user and items that came with the import stay as they are. | implemented | unreleased | test | D00124 |
+| rebuild-55 | The test and code steps of an area that has no rule, fixed requirement, golden case, contract or attachment are skipped. | implemented | unreleased | test | — |
+| rebuild-56 | The step order is: setup, architecture variants, judging passes, architecture, optional pause, skeleton, per area tests red then code green, refactor, verification, optional review loop, documentation, done. | implemented | unreleased | test | D00126 |
+| rebuild-57 | After the verification a fresh reviewer checks the whole project and writes its findings to local state, never to the inbox; findings of severity high or medium that were never sent before go to a fix followed by another review, while review rounds are left (the same setting as for implement). A review that cannot be completed ends the loop and never blocks the rebuild. | implemented | unreleased | test | D00126 |
+| rebuild-58 | A finding of the review is sent to a fix at most once; what comes back or is found in the last round becomes one decision with status shortcut when the rebuild ends. | implemented | unreleased | test | D00126 |
+| rebuild-59 | A fix passes only when the lint check and all hard checks of the verification pass again, and the report is written anew. | implemented | unreleased | test | D00126 |
+| rebuild-60 | Planned rules verified by review that the rebuild's checklist does not contain, such as the technology rules of a new design, are checked by the reviewer and become implemented when the rebuild ends and no open finding names them. | implemented | unreleased | test | D00126 |
+| rebuild-61 | When a rebuild is done, the skill starts the release without asking, as after implement; a rebuild without any changed rule is released as a patch version. | implemented | unreleased | test | D00126 |
+| rebuild-62 | The list of steps is complete from the start of a run, so the step total does not change, except that a repair attempt and each further round of the review loop add steps. | implemented | unreleased | test | D00126 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -84,6 +95,12 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | rebuild-49 | The user may add more information before the rebuild starts and expects it to be used. | stated | D00121 |
 | rebuild-50 | A wish added shortly before the rebuild is built by it like every other rule and must not look unfinished afterwards. | derived | — |
 | rebuild-51 | The earlier message left the user without a clear next step. | stated | D00121 |
+| rebuild-52, rebuild-53 | The user took a paused run for a failed one, because a changelog was there but no software. | stated | D00124 |
+| rebuild-54 | Many small files left in the inbox confused the user. | stated | D00124 |
+| rebuild-55 | Working on an empty area costs time and produces files that nothing asks for. | derived | — |
+| rebuild-56, rebuild-57, rebuild-58, rebuild-59, rebuild-61 | Findings are to be solved without the user, by a model that did not write the code, and one issue is not tried twice because it does not get better. | stated | D00126 |
+| rebuild-60 | A finished rebuild must not look unfinished. | derived | D00126 |
+| rebuild-62 | Users need a reliable total to judge how far a run is. | derived | D00126 |
 
 ## Out of scope
 Configuring a rebuild (see `rebuild-config`), designing architecture variants (see `architect`), and using the old code as a template.

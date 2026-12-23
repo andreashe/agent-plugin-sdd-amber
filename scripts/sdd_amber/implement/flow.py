@@ -293,15 +293,8 @@ def _block_area(bp: Blueprint, state: Dict[str, Any], step: Dict[str, Any], fail
 
 def _after_loop_step(state: Dict[str, Any], step: Dict[str, Any]) -> None:
     """The review loop (D00116): after a review with findings to fix, a fix and the next review follow."""
-    review = state.get("review")
-    if not review:
-        return
-    if step["id"] == "review" and review["open"]:
-        round_no = int(step.get("round") or 1)
-        engine.insert_before_current(state, steps_mod.step("review", round_no=round_no + 1))
-        engine.insert_before_current(state, steps_mod.step("fix", round_no=round_no))
-    elif step["id"] == "fix":
-        review_mod.fix_passed(review)
+    if state.get("review"):
+        review_mod.continue_loop(state, step, steps_mod.step)
 
 
 def _fail_step(bp: Blueprint, state: Dict[str, Any], step: Dict[str, Any], failure: str) -> List[str]:
@@ -310,11 +303,7 @@ def _fail_step(bp: Blueprint, state: Dict[str, Any], step: Dict[str, Any], failu
     if outcome != "blocked":
         return []
     if step["id"] == "review":
-        # a review that cannot finish ends the loop; it never blocks the run (the code is green)
-        review_mod.give_up(state["review"], "the review of round %s could not be completed" % step.get("round"))
-        state["blocked"] = [b for b in state.get("blocked") or [] if b.get("ref") != "step:%s" % step["label"]]
-        step["state"] = "skipped"
-        engine.continue_after_block(state)
+        review_mod.skip_failed(state, step)
         return []
     if step["id"] == "tools":
         # the tools could not be set up: the run goes on, the settings stay deferred, the summary says why

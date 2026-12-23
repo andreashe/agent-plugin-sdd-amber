@@ -32,7 +32,7 @@ A project with sdd-amber goes through up to four phases. This page shows them, t
                   │   → 1 skeleton                                │
                   │   → per area: 2 tests red → 3 code green      │
                   │   → 4 refactor → 5 hard checks                │
-                  │   → 6 review → 7 docs                         │
+                  │   → 6 review ⇄ fix → 7 docs → release         │
                   │   → resolve (assumptions & findings)          │
                   └───────────────────────────────────────────────┘
  MAINTENANCE: after a plugin update the blueprint is migrated by itself

@@ -1,6 +1,6 @@
 # D00122 – The rebuild import asks one question and uses defaults for the rest
 
-- Status: accepted
+- Status: superseded by D00124
 - Date: 2026-12-22
 - Version: unreleased
 - Origin: ai

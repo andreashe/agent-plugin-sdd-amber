@@ -66,6 +66,7 @@ class RebuildBase(ProjectTestCase):
         clock.set_now(self.clock)
         self.addCleanup(clock.set_now, None)
         self.cases = {}
+        self.findings_by_round = {}
         self.target = self.tmp / "target \u00e9"
 
     # -- source and target ---------------------------------------------------------------------------------------
@@ -172,7 +173,7 @@ class RebuildBase(ProjectTestCase):
 
     def do_architecture(self, protected=("runner.py",)):
         config = self.tconfig()
-        config.update({"areaPaths": {"fees": ["src/fees/**"], "members": ["src/members/**"]},
+        config.update({"areaPaths": {"data": ["src/data/**"], "fees": ["src/fees/**"], "members": ["src/members/**"]},
                        "testPaths": ["tests/**"], "testCommand": [sys.executable, "runner.py"],
                        "testReport": {"format": "junit", "path": "reports/junit.xml"}, "lintOnEdit": False})
         config["rebuild"] = {"maxAttempts": 3, "protectedPaths": list(protected)}
@@ -183,7 +184,7 @@ class RebuildBase(ProjectTestCase):
         self.write_results()
 
     def do_red(self, area, rules=None):
-        rules = rules if rules is not None else AREA_TESTS[area]
+        rules = rules if rules is not None else AREA_TESTS.get(area, [])
         write(self.target / "tests" / ("test_%s.py" % area),
               "".join("def test():  # %s\n    pass\n" % self.case_name(r) for r in rules))
         for rule_id in rules:
@@ -191,7 +192,7 @@ class RebuildBase(ProjectTestCase):
         self.write_results()
 
     def do_green(self, area, rules=None):
-        for rule_id in rules if rules is not None else AREA_TESTS[area]:
+        for rule_id in rules if rules is not None else AREA_TESTS.get(area, []):
             self.cases[self.case_name(rule_id)] = "passed"
         self.write_results()
 
@@ -213,9 +214,11 @@ class RebuildBase(ProjectTestCase):
         self.touch_now(readme)
         self.touch_now(path)
 
-    def do_review(self):
-        path = write(self.target / ".amber" / "inbox" / ("review-%s.md" % clock.today()), "# Review\n\nNo findings.\n")
-        self.touch_now(path)
+    def do_review(self, doc):
+        """Write the findings of ``self.findings_by_round`` for the round the step names."""
+        inputs = doc["inputs"]
+        write(self.target / inputs["findingsFile"],
+              json.dumps({"findings": self.findings_by_round.get(inputs["round"], [])}))
 
     def play(self, doc):
         """Do the work of the agent the step names (the happy path)."""
@@ -233,7 +236,7 @@ class RebuildBase(ProjectTestCase):
         elif sid == "verify":
             self.write_verdicts()
         elif sid == "review":
-            self.do_review()
+            self.do_review(doc)
         elif sid == "docs":
             self.do_docs()
 

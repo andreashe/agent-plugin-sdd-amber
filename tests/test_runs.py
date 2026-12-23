@@ -157,7 +157,7 @@ class EngineTests(ProjectTestCase):
         self.assertEqual(len(live.status_document(self.root, "implement", full_rules=True)["rules"]), 2001)
 
     def test_repair_grows_total(self):
-        """[rebuild-43] Only an inserted repair step changes the step total."""
+        """[rebuild-62] Only an inserted repair step changes the step total."""
         state = synthetic()
         total = len(state["steps"])
         self.finish_step(state, 1)

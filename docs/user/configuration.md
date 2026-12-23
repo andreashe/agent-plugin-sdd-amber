@@ -28,7 +28,7 @@ All paths and globs are relative to the project root, use forward slashes and th
 | `hooks` | Switches: `sessionStart`, `stopCheck`, `testGuard`. A missing key means `true`. |
 | `extract` | `chunkTokens` (default 50000), `parallel` (default 4), `exclude` (globs). |
 | `rebuild` | `maxAttempts` (default 3, also used by `implement`), `protectedPaths` (test runner configuration files that nobody may change during a rebuild). |
-| `implement` | `reviewRounds` (0-5, default 2): rounds of the automatic review loop at the end of an `implement` run; `0` switches it off. |
+| `implement` | `reviewRounds` (0-5, default 2): rounds of the automatic review loop at the end of an `implement` run and of a rebuild; `0` switches it off. |
 | `resolve` | `confirmFeatures` (ask for a confirmation of every feature before its rules are written) and `requireReasons` (ask for the business reason when the source gives none). Both default to `false`. |
 | `counters` | Written by the CLI only. `question`: the highest question number ever used. |
 

@@ -77,7 +77,7 @@ class SkillFileTests(FileBase):
             self.assertEqual(set(front), expected, name)
             self.assertEqual(front["name"], name)
             self.assertEqual(front["disable-model-invocation"], invocation, name)
-            self.assertEqual(front["allowed-tools"], "Bash(sdd-amber *)" + (" Skill(sdd-amber:release)" if name == "implement" else ""), name)
+            self.assertEqual(front["allowed-tools"], "Bash(sdd-amber *)" + (" Skill(sdd-amber:release)" if name in ("implement", "rebuild") else ""), name)
             if hint:
                 self.assertEqual(front["argument-hint"], hint, name)
             self.assertTrue(0 < len(front["description"]) <= 300, "%s: description has %d characters" % (
@@ -121,6 +121,12 @@ class SkillFileTests(FileBase):
         self.assertIn("sdd-amber:release", self.skill_text("implement"))
         front, _, _ = split_file(SKILLS_DIR / "release" / "SKILL.md")
         self.assertEqual(front["disable-model-invocation"], "false")
+
+    def test_rebuild_releases_automatically(self):
+        """[rebuild-61] A finished rebuild starts the release skill; without changed rules it is a patch version."""
+        self.assertIn("start the `sdd-amber:release` skill now", self.skill_text("rebuild"))
+        self.assertIn("Skill(sdd-amber:release)", self.skill_text("rebuild"))
+        self.assertIn("the software was rebuilt", self.skill_text("release"))
 
     def test_skill_size_limit(self):
         """[integrations-13] Every SKILL.md has fewer than 200 lines."""

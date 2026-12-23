@@ -2,6 +2,8 @@
 
 Every skill is started as `/sdd-amber:<name>`. All skills run the plugin's command `sdd-amber`, so allow `Bash(sdd-amber *)` once (see [configuration.md](configuration.md#permissions)). Every skill checks first that the blueprint exists, that its format is current and that Python is available. It suggests `init` when there is no blueprint and migrates an older blueprint by itself. No skill ever runs a git write command.
 
+## Skills you start
+
 | Skill | Started by | Model key |
 |---|---|---|
 | [init](#init) | you only | none |
@@ -10,13 +12,20 @@ Every skill is started as `/sdd-amber:<name>`. All skills run the plugin's comma
 | [resolve](#resolve) | you, or Claude when the inbox has content | `models.resolve` |
 | [implement](#implement) | you only | `models.tests`, `models.implement` |
 | [status](#status) | you, or Claude | none |
-| [review](#review) | you, or Claude | `models.review` |
-| [architect](#architect) | Claude on triggers, or you | `models.architect`, `models.judge` |
-| [release](#release) | you only | none |
-| [migrate](#migrate) | you only | none |
 | [rebuild-export](#rebuild-export) | you only | none |
 | [rebuild-import](#rebuild-import) | you only | none |
 | [rebuild](#rebuild) | you only | rebuild.md |
+
+## Skills that run by themselves
+
+You rarely type these. The last column says when it makes sense.
+
+| Skill | Runs by itself | Start it by hand | Model key |
+|---|---|---|---|
+| [architect](#architect) | Claude or `resolve` starts it when a change is big enough (triggers T1-T5) | to compare architectures for a topic of your choice | `models.architect`, `models.judge` |
+| [review](#review) | `implement` and `rebuild` contain their own review; Claude may start it after a larger feature | for the whole project, or after work done without `implement` | `models.review` |
+| [release](#release) | at the end of a finished `implement` or `rebuild` run | to set the version yourself, or after work done in normal chat | none |
+| [migrate](#migrate) | the upgrade itself runs at session start and at the start of every skill | only when a message tells you to | none |
 
 Each skill ends by writing a small result file to `.amber/.state/last-run/<skill>.json`, which other software can read.
 
@@ -112,7 +121,7 @@ Answer values: option keys (`b`, or `a, c` for many), text, `skip` (ask again la
 ## release
 
 - **Purpose:** propose a version, write the changelog section, stamp the version.
-- **When:** when you ship.
+- **When:** it runs at the end of a finished `implement` or `rebuild` run. Start it yourself when you ship work that was built in normal chat, or to choose the version.
 - **Prerequisites:** a blueprint without validation errors.
 - **Reads:** unreleased rules and decisions (`sdd-amber changelog --json`).
 - **Writes:** `CHANGELOG.md` (Keep a Changelog, rule IDs in parentheses, grouped by feature), `Since` and `Version` values, `projectVersion` in `amber.json`. It never tags or commits and does not touch `package.json` unless you typed `--bump-files`.
@@ -154,5 +163,5 @@ Answer values: option keys (`b`, or `a, c` for many), text, `skip` (ask again la
 - **Prerequisites:** `.amber/rebuild.md` exists there (written by `rebuild-import`). Otherwise it names the steps to get there.
 - **Reads:** also every file you added to `.amber/rebuild/import/`.
 - **Writes:** the whole new project, plus `rebuild-state.json`, `rebuild-progress.md`, `rebuild-verdicts.json`, `.lock-tests`, the report in `inbox/`.
-- **Questions:** none, except the single pause summary after the architecture.
+- **Questions:** none. It runs through to the finished software; it stops once after the architecture only with `pause-after-architect: yes`.
 - **Common mistakes:** starting it in the old project. Using a permission mode that asks for every edit.

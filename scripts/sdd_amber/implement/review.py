@@ -1,4 +1,4 @@
-"""The review loop at the end of an implement run (D00116).
+"""The review loop at the end of an implement run (D00116) and of a rebuild (after ``5 verify``, rebuild-57).
 
 After ``5 docs`` a fresh reviewer agent checks the work of the run and writes its findings as JSON to
 ``.amber/.state/review/<run id>/round-<n>.json`` (never to the inbox: nothing there is for the user to answer). The CLI
@@ -100,6 +100,27 @@ def after_review(review: Dict[str, Any], round_no: int, findings: List[Dict[str,
     return new
 
 
+def continue_loop(state: Dict[str, Any], step: Dict[str, Any], make_step: Any) -> None:
+    """After a passed step: a review with findings to fix is followed by a fix and the next review."""
+    from sdd_amber.runs import engine
+    review = state["review"]
+    if step["id"] == "review" and review["open"]:
+        round_no = int(step.get("round") or 1)
+        engine.insert_before_current(state, make_step("review", round_no=round_no + 1))
+        engine.insert_before_current(state, make_step("fix", round_no=round_no))
+    elif step["id"] == "fix":
+        fix_passed(review)
+
+
+def skip_failed(state: Dict[str, Any], step: Dict[str, Any]) -> None:
+    """A review that cannot finish ends the loop; it never blocks the run (the code is green)."""
+    from sdd_amber.runs import engine
+    give_up(state["review"], "the review of round %s could not be completed" % (step.get("round") or 1))
+    state["blocked"] = [b for b in state.get("blocked") or [] if b.get("ref") != "step:%s" % step["label"]]
+    step["state"] = "skipped"
+    engine.continue_after_block(state)
+
+
 def fix_passed(review: Dict[str, Any]) -> None:
     review["fixed"] = int(review["fixed"]) + len(review["open"])
     review["open"] = []
@@ -121,7 +142,8 @@ def counts(review: Optional[Dict[str, Any]]) -> Optional[Dict[str, int]]:
             "fixed": int(review["fixed"]), "unresolved": len(review["unresolved"])}
 
 
-def record_unresolved(bp: Any, review: Dict[str, Any], run_id: str, rule_ids: List[str]) -> List[str]:
+def record_unresolved(bp: Any, review: Dict[str, Any], run_id: str, rule_ids: List[str],
+                      kind: str = "implement") -> List[str]:
     """Write the unresolved findings as one ``shortcut`` decision. Returns the changed files."""
     if not review or not review["unresolved"]:
         return []
@@ -133,7 +155,7 @@ def record_unresolved(bp: Any, review: Dict[str, Any], run_id: str, rule_ids: Li
     if not rules:
         return []
     try:
-        path, changed = new_decision(bp, None, "Open review findings after implement run %s" % run_id, origin="ai",
+        path, changed = new_decision(bp, None, "Open review findings after %s run %s" % (kind, run_id), origin="ai",
                                      status="shortcut", rules=rules, today=clock.today())
     except DecisionError:
         return []
@@ -146,9 +168,9 @@ def record_unresolved(bp: Any, review: Dict[str, Any], run_id: str, rule_ids: Li
                                                else ""))
         lines.append("  Why open: %s." % item.get("reason", "not fixed"))
     text = path.read_text(encoding="utf-8")
-    text = text.replace("## Context\n\n", "## Context\n\nThe automatic review at the end of implement run %s reported "
+    text = text.replace("## Context\n\n", "## Context\n\nThe automatic review at the end of %s run %s reported "
                         "findings that the run did not resolve. Each finding was sent to a fix at most once (no "
-                        "endless loop).\n\n" % run_id, 1)
+                        "endless loop).\n\n" % (kind, run_id), 1)
     text = text.replace("## Decision\n\n", "## Decision\n\nThe run ended with these findings open (known debt):\n\n%s\n\n"
                         % "\n".join(lines), 1)
     text = text.replace("## Consequences\n\n", "## Consequences\n\nThe implemented rules pass their tests. A finding "

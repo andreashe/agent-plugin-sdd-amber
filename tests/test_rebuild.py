@@ -1,14 +1,16 @@
 """The rebuild state machine: steps, gates, attempts, blocked, pause/resume, resume after interruption (5.10)."""
 import json
 import os
+import shutil
 import subprocess
 import sys
 import unittest
 
-from helpers import ROOT, read, rule, write
+from helpers import ROOT, read, rule, spec_text, write
 from rebuild_fixture import AREA_TESTS, RebuildBase, config_json
 from test_arch import CRITERIA, first_name, variant_a, variant_b
 
+from sdd_amber.blueprint import config as cfg
 from sdd_amber.blueprint.model import Blueprint
 from sdd_amber.checks import fingerprint
 from sdd_amber.machine import validator
@@ -22,7 +24,7 @@ ORDER = ["0 setup", "1 variants", "1 judge-1", "1 judge-2", "1 judge-3", "1 arch
 
 class StepOrderTests(unittest.TestCase):
     def test_step_order_for_every_option_combination(self):
-        """[rebuild-6] [rebuild-16] [rebuild-43] The order is fixed; unused optional steps are skipped from the
+        """[rebuild-56] [rebuild-16] [rebuild-62] The order is fixed; unused optional steps are skipped from the
         start; red and green alternate per area."""
         for comparison in (True, False):
             for pause in (True, False):
@@ -78,7 +80,7 @@ class FlowTests(RebuildBase):
         self.assertEqual(self.labels()[0], ("0 setup", None, "running"))
 
     def test_happy_path_to_done(self):
-        """[rebuild-6] [rebuild-26] [rebuild-38] [rebuild-39] [rebuild-F2] A full run ends with the audit event, the
+        """[rebuild-56] [rebuild-26] [rebuild-38] [rebuild-39] [rebuild-F2] A full run ends with the audit event, the
         original statuses restored, the test lock removed and the record files kept; clean archives them."""
         self.make_target(review=True)
         doc = self.run_until()
@@ -212,17 +214,19 @@ class FlowTests(RebuildBase):
         self.assertIn("layers/tech/spec.md has no rule that is not removed", doc["gate"]["failure"])
 
     def set_spec_target(self, name, rules):
-        from helpers import spec_text
         write(self.target / ".amber" / "layers" / name / "spec.md", spec_text(name, rules=rules, kind="layer"))
 
     def test_pause_after_architecture(self):
-        """[rebuild-19] [rebuild-11] The run pauses with a summary after the architecture; resume continues with
-        the skeleton."""
+        """[rebuild-52] [rebuild-11] The run pauses after the architecture, says that no software exists yet and shows
+        a summary; resume continues with the skeleton."""
         self.make_target(pause=True)
         doc = self.run_until("1 skeleton")
         self.assertEqual(doc["status"], "paused")
         self.assertEqual(doc["step"]["label"], "1 pause")
-        self.assertIn("pause after architecture", doc["reason"])
+        self.assertTrue(doc["reason"].startswith("the software is not built yet"), doc["reason"])
+        self.assertIn("/sdd-amber:rebuild again", doc["reason"])
+        text = read(ROOT / "skills" / "rebuild" / "SKILL.md")
+        self.assertIn("The software is not built yet", text)
         self.assertEqual(doc["summary"]["technology"][0]["id"], "tech-1")
         self.assertIn("testCommand", doc["summary"]["commands"])
         self.assertEqual(doc["summary"]["areaPaths"]["fees"], ["src/fees/**"])
@@ -280,6 +284,30 @@ class FlowTests(RebuildBase):
         self.assertIn("tests/test_fees.py", store["areas"]["fees"]["files"])
         self.assertEqual(self.state()["rules"]["fees-1"]["state"], "red")
         self.assertEqual(self.progress()["rules"][0], {"ref": "rule:fees-1", "area": "area:fees", "state": "red"})
+
+    def test_area_without_rules_does_not_stop_the_run(self):
+        """[rebuild-55] An area without any content is skipped, also as the first area."""
+        self.make_source()
+        self.transfer()
+        self.import_(answers={"buildOrder": ["data", "fees", "members"], "reviewAtEnd": False})
+        doc = self.run_until()
+        self.assertEqual((doc["status"], doc["result"]), ("done", "passed"))
+        self.assertEqual([state for _, area, state in self.labels() if area == "data"], ["skipped", "skipped"])
+        self.assertEqual([state for _, area, state in self.labels() if area == "fees"], ["done", "done"])
+
+    def test_first_area_without_tests_does_not_lock_all_tests(self):
+        """[rebuild-24] An area whose rules are only reviewed locks nothing, so the next area can write its tests."""
+        self.make_source(fees_rules=[rule("fees-1", "Fees are fair.", status="implemented", since="1.0.0",
+                                          verify="review")], fees_fixed=[])
+        self.make_target(source=False)
+        self.run_until("2 red")
+        self.next()
+        self.write_results()
+        self.advance(0)
+        self.assertEqual(self.state()["step"], "3 green")
+        self.assertFalse((self.target / ".amber" / ".lock-tests").exists())
+        self.advance(0)
+        self.assertEqual((self.next()["step"]["label"], self.next()["step"]["area"]), ("2 red", "members"))
 
     def test_red_with_build_failure_is_red(self):
         """[rebuild-22] A run that fails before producing results counts as red."""
@@ -405,7 +433,7 @@ class FlowTests(RebuildBase):
         self.assertEqual(len(self.state()["steps"]), 17)
 
     def test_verify_failed_repair_and_pass(self):
-        """[rebuild-31] [rebuild-32] [rebuild-33] [rebuild-34] [rebuild-43] A failed verification inserts a repair
+        """[rebuild-31] [rebuild-32] [rebuild-33] [rebuild-34] [rebuild-62] A failed verification inserts a repair
         step (the total grows), docs do not start; after the repair the verification runs again."""
         self.make_target()
         self.run_until("5 verify")
@@ -503,15 +531,143 @@ class FlowTests(RebuildBase):
         self.assertEqual(places, sorted(places))
         self.assertFalse((self.target / ".amber" / "rebuild-state.json").exists())
 
+    def finding(self, fid, problem, severity="high", rule="fees-1"):
+        return {"id": fid, "severity": severity, "rule": rule, "file": "src/fees/fees.py", "line": 1,
+                "problem": problem, "fix": "change it"}
+
+    def loop_labels(self):
+        return [label for label, _, _ in self.labels() if label.startswith("6 ")]
+
+    def test_review_loop_fixes_once(self):
+        """[rebuild-56] [rebuild-57] [rebuild-58] [rebuild-62] A finding goes to one fix; when it comes back it is not
+        sent again and ends in a shortcut decision. Nothing of the review lands in the inbox."""
+        self.findings_by_round = {1: [self.finding("F1", "Rounding is wrong."),
+                                      self.finding("F2", "Name could be clearer.", severity="low")],
+                                  2: [self.finding("F1", "Rounding is wrong.")]}
+        self.make_target(review=True)
+        total = len(self.next() and self.state()["steps"])
+        self.run_until("6 fix 1")
+        doc = self.next()
+        self.assertEqual((doc["agent"], [f["id"] for f in doc["inputs"]["findings"]]),
+                         ("sdd-amber:amber-implementer", ["F1"]))
+        doc = self.run_until()
+        self.assertEqual((doc["status"], doc["result"]), ("done", "passed"))
+        self.assertEqual(self.loop_labels(), ["6 review", "6 fix 1", "6 review 2"])
+        self.assertEqual(len(self.state()["steps"]), total + 2)
+        review = doc["summary"]["review"]
+        self.assertEqual((review["fixed"], review["unresolved"], review["low"]), (1, 1, 1))
+        text = read(list((self.target / ".amber").rglob(review["decision"] + "-*.md"))[0])
+        for part in ("Status: shortcut", "Rounding is wrong.", "rebuild run"):
+            self.assertIn(part, text)
+        self.assertEqual(list((self.target / ".amber" / "inbox").glob("review-*.md")), [])
+        self.assertEqual(self.progress()["counts"]["review"]["unresolved"], 1)
+        self.assertEqual(validator.validate_named(self.progress(), "progress"), [])
+        self.assertEqual(validator.validate_named(doc, "run-step"), [])
+
+    def test_fix_repeats_the_hard_checks(self):
+        """[rebuild-59] A fix that breaks a verified item does not pass, even when the tests are green."""
+        self.findings_by_round = {1: [self.finding("F1", "Rounding is wrong.")]}
+        self.make_target(review=True)
+        self.run_until("6 fix 1")
+        self.next()
+        self.write_verdicts(overrides={"members-2": "fail"})
+        code, doc = self.advance(1)
+        self.assertIn("members-2", doc["gate"]["failure"])
+        self.assertEqual(doc["step"]["label"], "6 fix 1")
+        self.write_verdicts()
+        self.results(**{self.case_name("fees-1"): "failed"})
+        self.assertIn("fees-1", self.advance(1)[1]["gate"]["failure"])
+        self.results(**{self.case_name("fees-1"): "passed"})
+        self.assertEqual(self.advance(0)[1]["step"]["label"], "6 review 2")
+
+    def test_review_that_cannot_finish_does_not_block(self):
+        """[rebuild-57] After the last invalid findings file the review is skipped and the rebuild goes on."""
+        self.make_target(review=True)
+        self.run_until("6 review")
+        for _ in range(3):
+            self.next()
+            self.advance(1)
+        self.assertEqual((self.state()["state"], self.next()["step"]["label"]), ("running", "7 docs"))
+
+    def test_rounds_zero_switches_the_loop_off(self):
+        """[rebuild-57] The setting of implement counts for the rebuild too."""
+        self.make_target(review=True)
+        config = self.tconfig()
+        config["implement"] = {"reviewRounds": 0}
+        cfg.write_config(self.target, config)
+        self.assertEqual(self.run_until()["status"], "done")
+        self.assertEqual([state for label, _, state in self.labels() if label == "6 review"], ["skipped"])
+
+    def test_new_design_rules_are_checked_and_implemented(self):
+        """[rebuild-60] Planned review rules outside the checklist become implemented unless a finding names them."""
+        self.make_target(review=True)
+        self.next()
+        path = self.target / ".amber" / "layers" / "design" / "spec.md"
+        rules = [rule("design-1", "Colors are calm.", verify="review"),
+                 rule("design-2", "Buttons are large.", verify="review")]
+        write(path, spec_text("design", rules=rules, kind="layer"))
+        self.findings_by_round = {n: [self.finding("F1", "Buttons are tiny.", rule="design-2")] for n in (1, 2)}
+        doc = self.run_until("6 review")
+        self.assertEqual([r["id"] for r in doc["inputs"]["checkRules"]], ["design-1", "design-2"])
+        doc = self.run_until()
+        entries = Blueprint(self.target).entry_map()
+        self.assertEqual((entries["design-1"].status, entries["design-2"].status), ("implemented", "planned"))
+        self.assertEqual(doc["summary"]["reviewed"], ["design-1"])
+
+    def test_changelog_arrives_with_the_finished_software(self):
+        """[rebuild-53] [rebuild-config-44] The source's changelog is not in the root before the rebuild is done; one
+        that the project has already is kept."""
+        self.make_source()
+        write(self.root / "CHANGELOG.md", "# Old history\n")
+        for own in (None, "# Own\n"):
+            with self.subTest(own=own):
+                shutil.rmtree(str(self.target), ignore_errors=True)
+                self.cases = {}
+                self.make_target(source=False)
+                target = self.target / "CHANGELOG.md"
+                self.assertFalse(target.exists())
+                if own:
+                    write(target, own)
+                self.run_until("7 docs")
+                self.assertEqual(target.exists(), bool(own))
+                self.assertEqual(self.run_until()["status"], "done")
+                self.assertEqual(read(target), own or "# Old history\n")
+
+    def test_notes_of_the_run_are_collected(self):
+        """[rebuild-54] At the end the agents' notes are one file; the user's notes and imported items stay."""
+        self.make_source()
+        header = "---\nsource: architect\ndate: 2026-01-01\nkind: note\nareas: fees\n---\n\n"
+        write(self.root / ".amber" / "inbox" / "architect-2026-01-01-1.md", header + "From the old project.\n")
+        self.make_target(source=False)
+        self.run_until("1 skeleton")
+        inbox = self.target / ".amber" / "inbox"
+        for text in ("Rounding is open.", "Port is assumed."):
+            code, doc, _ = self.cli_json(self.target, "inbox", "add", "--kind", "note", "--areas", "fees", "--source",
+                                         "architect", "--text", text)
+            self.assertEqual(code, 0, doc)
+        mine = write(inbox / "my-note.md", "Remember the logo.\n")
+        for path in inbox.glob("*.md"):
+            if path.name != "architect-2026-01-01-1.md":
+                self.touch_now(path)
+        self.assertEqual(self.run_until()["status"], "done")
+        self.assertEqual([p.name for p in sorted(inbox.glob("architect-*.md"))], ["architect-2026-01-01-1.md"])
+        self.assertTrue(mine.is_file())
+        text = read(list(inbox.glob("rebuild-assumptions-*.md"))[0])
+        for part in ("None.", "## Open points noted during the rebuild", "Rounding is open.", "Port is assumed."):
+            self.assertIn(part, text)
+        self.assertNotIn("From the old project.", text)
+        self.assertEqual(text.count("source: architect"), 0)
+        self.assertEqual(len(list((inbox / "archive").rglob("architect-*.md"))), 2)
+
     def test_review_and_docs_gates(self):
-        """[rebuild-35] [rebuild-36] Review needs a report of this run; docs need README.md, the assumptions file and
+        """[rebuild-57] [rebuild-36] Review needs a valid findings file; docs need README.md, the assumptions file and
         green tests."""
         self.make_target(review=True)
         self.run_until("6 review")
         self.next()
         code, doc = self.advance(1)
-        self.assertIn("No review report", doc["gate"]["failure"])
-        self.do_review()
+        self.assertIn("wrote no findings file", doc["gate"]["failure"])
+        self.do_review(self.next())
         self.advance(0)
         self.next()
         code, doc = self.advance(1)
@@ -593,7 +749,7 @@ class ComparisonTests(RebuildBase):
         write(self.folder() / ("scores-%d.json" % number), json.dumps(doc))
 
     def test_free_tech_runs_comparison(self):
-        """[rebuild-16] [rebuild-6] With layers/tech free the variants and judging steps run through the arch CLI;
+        """[rebuild-16] [rebuild-56] With layers/tech free the variants and judging steps run through the arch CLI;
         judge-3 is skipped when the passes agree, and the decision is recorded."""
         self.make_target(tech="free")
         doc = self.run_until("1 variants")

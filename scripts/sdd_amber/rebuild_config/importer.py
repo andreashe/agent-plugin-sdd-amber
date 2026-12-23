@@ -95,12 +95,12 @@ def project_state(bp: Blueprint) -> Dict[str, Any]:
     return {"empty": not (rules or decisions or events), "rules": rules, "decisions": decisions, "events": events}
 
 
-def defaults(manifest: Dict[str, Any], config: Dict[str, Any], tech_free: bool) -> Dict[str, Any]:
+def defaults(manifest: Dict[str, Any], config: Dict[str, Any]) -> Dict[str, Any]:
     models = config.get("models") if isinstance(config.get("models"), dict) else {}
     chosen = {key: models.get(key) for key in model.MODEL_KEYS}
     chosen["verify"] = chosen["verify"] or models.get("judge")
     return {"models": {key: value or "inherit" for key, value in chosen.items()}, "oldCode": "none",
-            "buildOrder": list(manifest["buildOrder"]), "pauseAfterArchitect": tech_free, "reviewAtEnd": True}
+            "buildOrder": list(manifest["buildOrder"]), "pauseAfterArchitect": False, "reviewAtEnd": True}
 
 
 def _export_config(folder: Path) -> Dict[str, Any]:
@@ -124,7 +124,7 @@ def check(bp: Blueprint) -> Dict[str, Any]:
         "folder": bp.rel(folder),
         "export": {key: manifest[key] for key in ("name", "source", "sourceVersion", "created", "blueprintFormat")},
         "aspects": manifest["aspects"], "openInbox": manifest["openInbox"], "shortcuts": manifest["shortcuts"],
-        "material": material(bp.root), "project": project_state(bp), "defaults": defaults(manifest, config, False)})
+        "material": material(bp.root), "project": project_state(bp), "defaults": defaults(manifest, config)})
 
 
 def _guard(bp: Blueprint, manifest: Dict[str, Any]) -> None:
@@ -198,7 +198,7 @@ def _config(manifest: Dict[str, Any], exported: Dict[str, Any], layers: List[str
         raise ImportFailed("import-choice", "unknown aspect %s; the export has: %s" % (", ".join(unknown),
                                                                                        ", ".join(known)))
     chosen = aspects_mod.layer_choices(layers, manifest["aspects"], change)
-    values = defaults(manifest, exported, chosen.get(aspects_mod.TECH) == "free")
+    values = defaults(manifest, exported)
     values["models"] = dict(values["models"], **(answers.get("models") or {}))
     values.update({key: answers[key] for key in ("oldCode", "buildOrder", "pauseAfterArchitect", "reviewAtEnd")
                    if key in answers})
@@ -305,9 +305,6 @@ def run(bp: Blueprint, answers: Dict[str, Any], replace: bool = False) -> Dict[s
     finally:
         shutil.rmtree(str(stage), ignore_errors=True)
     changed = [".amber/"] + refblocks.write_reference_blocks(root)
-    if (folder / CHANGELOG).is_file() and not (root / CHANGELOG).exists():
-        shutil.copy2(str(folder / CHANGELOG), str(root / CHANGELOG))
-        changed.append(CHANGELOG)
     create.ensure_import_folder(root)
     model.write(root, config)
     atomic_write_text(import_folder(root) / CHOICES,
@@ -323,6 +320,18 @@ def run(bp: Blueprint, answers: Dict[str, Any], replace: bool = False) -> Dict[s
             "defaults": {"models": config["models"], "oldCode": options["oldCode"], "buildOrder": config["buildOrder"],
                          "pauseAfterArchitect": options["pauseAfterArchitect"], "reviewAtEnd": options["reviewAtEnd"]},
             "next": next_steps(config, placed)}
+
+
+def place_changelog(root: Path) -> List[str]:
+    """Put the source's changelog into the project root when the software exists (at the end of the rebuild)."""
+    try:
+        source = find_export(root) / CHANGELOG
+    except ImportFailed:    # the user removed the export meanwhile
+        return []
+    if not source.is_file() or (Path(root) / CHANGELOG).exists():
+        return []
+    shutil.copy2(str(source), str(Path(root) / CHANGELOG))
+    return [CHANGELOG]
 
 
 def load_answers(path: Path) -> Dict[str, Any]:

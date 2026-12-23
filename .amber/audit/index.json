@@ -4937,7 +4937,9 @@
       "changes": [
         "E00025",
         "E00038",
-        "E00040"
+        "E00040",
+        "E00041",
+        "E00043"
       ],
       "requirements": [
         {
@@ -5304,6 +5306,79 @@
           ],
           "status": "done",
           "anchor": "E00040.R1"
+        },
+        {
+          "id": "E00041.R1",
+          "text": "Starting a prepared rebuild leads to working software in one go, whatever technology was chosen.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "rebuild-config-43",
+            "rebuild-55"
+          ],
+          "status": "done",
+          "anchor": "E00041.R1"
+        },
+        {
+          "id": "E00041.R2",
+          "text": "A run that stops on request before any code exists states this openly and names the way to go on.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "rebuild-52"
+          ],
+          "status": "done",
+          "anchor": "E00041.R2"
+        },
+        {
+          "id": "E00041.R3",
+          "text": "The product history shows up in the new project together with the software, not earlier.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "rebuild-config-44",
+            "rebuild-53"
+          ],
+          "status": "done",
+          "anchor": "E00041.R3"
+        },
+        {
+          "id": "E00041.R4",
+          "text": "After a rebuild the inbox holds a few recognisable documents instead of many single remarks.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "rebuild-54"
+          ],
+          "status": "done",
+          "anchor": "E00041.R4"
+        },
+        {
+          "id": "E00043.R1",
+          "text": "Problems found by an independent check of rebuilt software are repaired automatically, each with a single attempt.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "rebuild-56",
+            "rebuild-57",
+            "rebuild-58",
+            "rebuild-59",
+            "rebuild-60",
+            "rebuild-62"
+          ],
+          "status": "done",
+          "anchor": "E00043.R1"
+        },
+        {
+          "id": "E00043.R2",
+          "text": "Rebuilt software receives its version and history entry unattended.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "rebuild-61"
+          ],
+          "status": "done",
+          "anchor": "E00043.R2"
         }
       ],
       "rules": [
@@ -5753,7 +5828,7 @@
         },
         {
           "id": "rebuild-config-36",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
@@ -5966,18 +6041,176 @@
             "E00040.R1"
           ],
           "rationale": "A caller must be able to tell a prepared rebuild from an interrupted one."
+        },
+        {
+          "id": "rebuild-config-43",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-43",
+          "requirements": [
+            "E00041.R1"
+          ],
+          "rationale": "The user expects a started rebuild to create the software; a run that stopped after the design looked broken."
+        },
+        {
+          "id": "rebuild-config-44",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-44",
+          "requirements": [
+            "E00041.R3"
+          ],
+          "rationale": "A changelog in a project without software was mistaken for the result of the rebuild."
+        },
+        {
+          "id": "rebuild-52",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild/spec.md",
+          "anchor": "rebuild-52",
+          "requirements": [
+            "E00041.R2"
+          ],
+          "rationale": "The user took a paused run for a failed one, because a changelog was there but no software."
+        },
+        {
+          "id": "rebuild-53",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild/spec.md",
+          "anchor": "rebuild-53",
+          "requirements": [
+            "E00041.R3"
+          ],
+          "rationale": "The user took a paused run for a failed one, because a changelog was there but no software."
+        },
+        {
+          "id": "rebuild-54",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild/spec.md",
+          "anchor": "rebuild-54",
+          "requirements": [
+            "E00041.R4"
+          ],
+          "rationale": "Many small files left in the inbox confused the user."
+        },
+        {
+          "id": "rebuild-55",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild/spec.md",
+          "anchor": "rebuild-55",
+          "requirements": [
+            "E00041.R1"
+          ],
+          "rationale": "Working on an empty area costs time and produces files that nothing asks for."
+        },
+        {
+          "id": "rebuild-56",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild/spec.md",
+          "anchor": "rebuild-56",
+          "requirements": [
+            "E00043.R1"
+          ],
+          "rationale": "Findings are to be solved without the user, by a model that did not write the code, and one issue is not tried twice because it does not get better."
+        },
+        {
+          "id": "rebuild-57",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild/spec.md",
+          "anchor": "rebuild-57",
+          "requirements": [
+            "E00043.R1"
+          ],
+          "rationale": "Findings are to be solved without the user, by a model that did not write the code, and one issue is not tried twice because it does not get better."
+        },
+        {
+          "id": "rebuild-58",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild/spec.md",
+          "anchor": "rebuild-58",
+          "requirements": [
+            "E00043.R1"
+          ],
+          "rationale": "Findings are to be solved without the user, by a model that did not write the code, and one issue is not tried twice because it does not get better."
+        },
+        {
+          "id": "rebuild-59",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild/spec.md",
+          "anchor": "rebuild-59",
+          "requirements": [
+            "E00043.R1"
+          ],
+          "rationale": "Findings are to be solved without the user, by a model that did not write the code, and one issue is not tried twice because it does not get better."
+        },
+        {
+          "id": "rebuild-60",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild/spec.md",
+          "anchor": "rebuild-60",
+          "requirements": [
+            "E00043.R1"
+          ],
+          "rationale": "A finished rebuild must not look unfinished."
+        },
+        {
+          "id": "rebuild-61",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild/spec.md",
+          "anchor": "rebuild-61",
+          "requirements": [
+            "E00043.R2"
+          ],
+          "rationale": "Findings are to be solved without the user, by a model that did not write the code, and one issue is not tried twice because it does not get better."
+        },
+        {
+          "id": "rebuild-62",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild/spec.md",
+          "anchor": "rebuild-62",
+          "requirements": [
+            "E00043.R1"
+          ],
+          "rationale": "Users need a reliable total to judge how far a run is."
         }
       ],
       "counts": {
-        "implemented": 35,
+        "implemented": 47,
         "shortcut": 0,
         "planned": 1,
-        "removed": 19,
+        "removed": 20,
         "reviewOnly": 0
       },
       "decisions": [
         "D00121",
-        "D00122"
+        "D00122",
+        "D00124",
+        "D00126"
       ],
       "releasedIn": null
     },
@@ -5997,7 +6230,9 @@
       "changes": [
         "E00026",
         "E00038",
-        "E00040"
+        "E00040",
+        "E00041",
+        "E00043"
       ],
       "requirements": [
         {
@@ -6694,6 +6929,79 @@
           ],
           "status": "done",
           "anchor": "E00040.R1"
+        },
+        {
+          "id": "E00041.R1",
+          "text": "Starting a prepared rebuild leads to working software in one go, whatever technology was chosen.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "rebuild-config-43",
+            "rebuild-55"
+          ],
+          "status": "done",
+          "anchor": "E00041.R1"
+        },
+        {
+          "id": "E00041.R2",
+          "text": "A run that stops on request before any code exists states this openly and names the way to go on.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "rebuild-52"
+          ],
+          "status": "done",
+          "anchor": "E00041.R2"
+        },
+        {
+          "id": "E00041.R3",
+          "text": "The product history shows up in the new project together with the software, not earlier.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "rebuild-config-44",
+            "rebuild-53"
+          ],
+          "status": "done",
+          "anchor": "E00041.R3"
+        },
+        {
+          "id": "E00041.R4",
+          "text": "After a rebuild the inbox holds a few recognisable documents instead of many single remarks.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "rebuild-54"
+          ],
+          "status": "done",
+          "anchor": "E00041.R4"
+        },
+        {
+          "id": "E00043.R1",
+          "text": "Problems found by an independent check of rebuilt software are repaired automatically, each with a single attempt.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "rebuild-56",
+            "rebuild-57",
+            "rebuild-58",
+            "rebuild-59",
+            "rebuild-60",
+            "rebuild-62"
+          ],
+          "status": "done",
+          "anchor": "E00043.R1"
+        },
+        {
+          "id": "E00043.R2",
+          "text": "Rebuilt software receives its version and history entry unattended.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "rebuild-61"
+          ],
+          "status": "done",
+          "anchor": "E00043.R2"
         }
       ],
       "rules": [
@@ -6759,7 +7067,7 @@
         },
         {
           "id": "rebuild-6",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
@@ -6915,7 +7223,7 @@
         },
         {
           "id": "rebuild-19",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
@@ -7107,7 +7415,7 @@
         },
         {
           "id": "rebuild-35",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
@@ -7203,7 +7511,7 @@
         },
         {
           "id": "rebuild-43",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
@@ -7503,7 +7811,7 @@
         },
         {
           "id": "rebuild-config-36",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/rebuild-config/spec.md",
@@ -7716,18 +8024,176 @@
             "E00040.R1"
           ],
           "rationale": "A caller must be able to tell a prepared rebuild from an interrupted one."
+        },
+        {
+          "id": "rebuild-config-43",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-43",
+          "requirements": [
+            "E00041.R1"
+          ],
+          "rationale": "The user expects a started rebuild to create the software; a run that stopped after the design looked broken."
+        },
+        {
+          "id": "rebuild-config-44",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild-config/spec.md",
+          "anchor": "rebuild-config-44",
+          "requirements": [
+            "E00041.R3"
+          ],
+          "rationale": "A changelog in a project without software was mistaken for the result of the rebuild."
+        },
+        {
+          "id": "rebuild-52",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild/spec.md",
+          "anchor": "rebuild-52",
+          "requirements": [
+            "E00041.R2"
+          ],
+          "rationale": "The user took a paused run for a failed one, because a changelog was there but no software."
+        },
+        {
+          "id": "rebuild-53",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild/spec.md",
+          "anchor": "rebuild-53",
+          "requirements": [
+            "E00041.R3"
+          ],
+          "rationale": "The user took a paused run for a failed one, because a changelog was there but no software."
+        },
+        {
+          "id": "rebuild-54",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild/spec.md",
+          "anchor": "rebuild-54",
+          "requirements": [
+            "E00041.R4"
+          ],
+          "rationale": "Many small files left in the inbox confused the user."
+        },
+        {
+          "id": "rebuild-55",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild/spec.md",
+          "anchor": "rebuild-55",
+          "requirements": [
+            "E00041.R1"
+          ],
+          "rationale": "Working on an empty area costs time and produces files that nothing asks for."
+        },
+        {
+          "id": "rebuild-56",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild/spec.md",
+          "anchor": "rebuild-56",
+          "requirements": [
+            "E00043.R1"
+          ],
+          "rationale": "Findings are to be solved without the user, by a model that did not write the code, and one issue is not tried twice because it does not get better."
+        },
+        {
+          "id": "rebuild-57",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild/spec.md",
+          "anchor": "rebuild-57",
+          "requirements": [
+            "E00043.R1"
+          ],
+          "rationale": "Findings are to be solved without the user, by a model that did not write the code, and one issue is not tried twice because it does not get better."
+        },
+        {
+          "id": "rebuild-58",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild/spec.md",
+          "anchor": "rebuild-58",
+          "requirements": [
+            "E00043.R1"
+          ],
+          "rationale": "Findings are to be solved without the user, by a model that did not write the code, and one issue is not tried twice because it does not get better."
+        },
+        {
+          "id": "rebuild-59",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild/spec.md",
+          "anchor": "rebuild-59",
+          "requirements": [
+            "E00043.R1"
+          ],
+          "rationale": "Findings are to be solved without the user, by a model that did not write the code, and one issue is not tried twice because it does not get better."
+        },
+        {
+          "id": "rebuild-60",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild/spec.md",
+          "anchor": "rebuild-60",
+          "requirements": [
+            "E00043.R1"
+          ],
+          "rationale": "A finished rebuild must not look unfinished."
+        },
+        {
+          "id": "rebuild-61",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild/spec.md",
+          "anchor": "rebuild-61",
+          "requirements": [
+            "E00043.R2"
+          ],
+          "rationale": "Findings are to be solved without the user, by a model that did not write the code, and one issue is not tried twice because it does not get better."
+        },
+        {
+          "id": "rebuild-62",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild/spec.md",
+          "anchor": "rebuild-62",
+          "requirements": [
+            "E00043.R1"
+          ],
+          "rationale": "Users need a reliable total to judge how far a run is."
         }
       ],
       "counts": {
-        "implemented": 81,
+        "implemented": 89,
         "shortcut": 0,
         "planned": 4,
-        "removed": 0,
+        "removed": 5,
         "reviewOnly": 0
       },
       "decisions": [
         "D00121",
-        "D00122"
+        "D00122",
+        "D00124",
+        "D00126"
       ],
       "releasedIn": null
     },
@@ -16093,6 +16559,59 @@
         "D00120"
       ],
       "releasedIn": null
+    },
+    {
+      "event": "E00042",
+      "title": "README names only the commands users enter",
+      "date": "2026-12-23",
+      "source": "prompt",
+      "path": ".amber/audit/E00042-feature-readme-names-only-the-commands-users.md",
+      "summary": "Shortens the command list of the entry page and explains the remaining ones elsewhere.",
+      "businessReason": {
+        "text": "Commands that start on their own confuse people who read the entry page.",
+        "basis": "stated"
+      },
+      "sources": [],
+      "status": "done",
+      "changes": [],
+      "requirements": [
+        {
+          "id": "E00042.R1",
+          "text": "The entry page of the plugin presents just the commands people enter themselves; background on the remaining ones is found in the deeper pages.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "docs-16"
+          ],
+          "status": "done",
+          "anchor": "E00042.R1"
+        }
+      ],
+      "rules": [
+        {
+          "id": "docs-16",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "review",
+          "spec": ".amber/layers/docs/spec.md",
+          "anchor": "docs-16",
+          "requirements": [
+            "E00042.R1"
+          ],
+          "rationale": "Internally started skills in the README distract users from the commands they need."
+        }
+      ],
+      "counts": {
+        "implemented": 1,
+        "shortcut": 0,
+        "planned": 0,
+        "removed": 0,
+        "reviewOnly": 1
+      },
+      "decisions": [
+        "D00125"
+      ],
+      "releasedIn": null
     }
   ],
   "architecture": [],
@@ -16100,8 +16619,8 @@
   "rebuilds": [],
   "rulesWithoutOrigin": [],
   "summary": {
-    "features": 16,
-    "done": 0,
+    "features": 17,
+    "done": 1,
     "partial": 16,
     "planned": 0,
     "dropped": 0,

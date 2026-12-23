@@ -228,7 +228,7 @@ class ImportTests(RebuildBase):
         return model.read(self.target)
 
     def test_import_as_it_was(self):
-        """[rebuild-config-28] [rebuild-config-36] [rebuild-config-42] [rebuild-config-F4] Copying the export's content
+        """[rebuild-config-28] [rebuild-config-43] [rebuild-config-42] [rebuild-config-F4] Copying the export's content
         is enough; without a change every layer is kept and the defaults are used and shown."""
         self.make_source()
         self.transfer()
@@ -278,8 +278,8 @@ class ImportTests(RebuildBase):
             self.assertIn(part, text)
 
     def test_change_of_language_frees_technology(self):
-        """[rebuild-config-30] [rebuild-config-31] [rebuild-config-35] [rebuild-config-36] A changed language frees the
-        technology layer, clears its settings, records the wish and what stays, and pauses after the architecture."""
+        """[rebuild-config-30] [rebuild-config-31] [rebuild-config-35] [rebuild-config-43] A changed language frees the
+        technology layer, clears its settings, records the wish and what stays; the rebuild runs through."""
         self.make_source()
         config = self.config()
         config.update({"areaPaths": {"fees": ["src/**"]}, "testPaths": ["tests/**"], "testCommand": ["pytest"],
@@ -290,7 +290,7 @@ class ImportTests(RebuildBase):
         doc = self.import_("--change", "language=Rust = fast")
         layers = self.config_of()["layers"]
         self.assertEqual((layers["tech"], layers["design"]), ("free", "keep"))
-        self.assertTrue(self.config_of()["options"]["pauseAfterArchitect"])
+        self.assertFalse(self.config_of()["options"]["pauseAfterArchitect"])
         target = self.tconfig()
         self.assertEqual((target["areaPaths"], target["testPaths"], target["testCommand"], target["lintOnEdit"],
                           target["goldenCommand"], target["testReport"]), ({}, [], None, False, None, None))

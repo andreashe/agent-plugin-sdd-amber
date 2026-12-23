@@ -121,7 +121,7 @@ Everything you do not name stays. No more questions follow. The result (three ru
 ```text
 imported the blueprint of calculator: 3 rule(s) to build
 layers set free: tech
-defaults: old code none, pause after architecture yes, review at the end yes, models architect opus, judge sonnet, tests sonnet, implement sonnet, verify sonnet, review opus
+defaults: old code none, pause after architecture no, review at the end yes, models architect opus, judge sonnet, tests sonnet, implement sonnet, verify sonnet, review opus
 next:
   1. Optional: put more material (notes, screenshots, interface descriptions) into .amber/rebuild/import/. Edit your wishes in .amber/rebuild/import/choices.md and the settings in .amber/rebuild.md.
   2. Optional: write new or changed behavior into .amber/inbox/requests.md and run /sdd-amber:resolve.
@@ -158,9 +158,9 @@ claude --permission-mode acceptEdits
 What happens now:
 
 1. The architect reads the rules, `choices.md` and your material, and decides the technology with Node.js and `ws`.
-2. The run **pauses**, because the technology changed. Read the short summary. If you agree, type `/sdd-amber:rebuild` again.
+2. The run goes on by itself; there is no pause and no question.
 3. The project skeleton is created, then tests and code, area by area.
-4. All checks run, a reviewer reads the code, the documentation is written.
+4. All checks run. Another model reviews the code, its findings are fixed and reviewed again. The documentation is written, then version and changelog. The changelog of the old project appears in the project root.
 
 You can close the session at any time. `/sdd-amber:rebuild` continues where it stopped. Progress: `sdd-amber rebuild status`.
 
@@ -172,7 +172,7 @@ Read the report `.amber/inbox/rebuild-report-<date>.md`. Its first line is `pass
 /sdd-amber:resolve
 ```
 
-handles the assumptions and findings of the rebuild. You commit the new project yourself. From here on it is a normal project, see [workflow-daily-development.md](workflow-daily-development.md). The old project was not changed and can be kept or archived.
+handles the assumptions of the rebuild. You commit the new project yourself. From here on it is a normal project, see [workflow-daily-development.md](workflow-daily-development.md). The old project was not changed and can be kept or archived.
 
 ## Variations
 
@@ -182,7 +182,7 @@ handles the assumptions and findings of the rebuild. You commit the new project 
 | only a new design | step 4: `4 light theme, larger buttons` |
 | to leave the framework to the architect | step 4: `1 Node.js, 2` |
 | to let the architect look at the old code | set `old-code: reference-only` in `.amber/rebuild.md`, start with `claude --add-dir ../calculator` |
-| no pause after the architecture | set `pause-after-architect: no` in `.amber/rebuild.md` |
+| to review the design before code is written | set `pause-after-architect: yes` in `.amber/rebuild.md`; after the pause start `/sdd-amber:rebuild` again |
 | to change your mind before step 6 | run `/sdd-amber:rebuild-import` again and choose to replace the blueprint |
 
 ## See also

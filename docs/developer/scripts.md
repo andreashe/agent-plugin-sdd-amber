@@ -179,7 +179,7 @@ Step list (created from `rebuild.md`; optional steps are always present and `ski
 
 ```
 0 setup -> [1 variants -> 1 judge-1 -> 1 judge-2 -> [1 judge-3]] -> 1 architecture -> [1 pause]
- -> 1 skeleton -> per area: 2 red, 3 green -> 4 refactor -> 5 verify (-> 5 repair) -> [6 review] -> 7 docs -> done
+ -> 1 skeleton -> per area: 2 red, 3 green -> 4 refactor -> 5 verify (-> 5 repair) -> [6 review (-> 6 fix n -> 6 review n+1)] -> 7 docs -> done
 ```
 
 `judge-3` is skipped at run time when the two passes agree. `1 pause` and `done` are carried out by `next` itself.
@@ -196,7 +196,8 @@ Step list (created from `rebuild.md`; optional steps are always present and `ski
 | `3 green` | all tagged tests of the area pass; no regression (tracked per rule, D00081); locked test fingerprints and protected hashes unchanged. The CLI ticks the rules in `rebuild-progress.md` and restores their original status and `Since` (`rebuild/restore.py`) |
 | `4 refactor` | ticked tests still pass; fingerprints and protected hashes unchanged; `lintCheckCommand` succeeds if set |
 | `5 verify` | verdict file from `amber-verifier` complete; all hard checks (`progress --verify`, `fingerprint --verify`, protected hashes, `api-diff`, `golden`, fixed requirements, review verdicts, test doubts, blocked areas, inbox override). Result `passed`, `passed-with-unverified` or `failed` in the first line of `inbox/rebuild-report-<date>.md`. `failed` inserts `5 repair` (D00079) |
-| `6 review` | a review report of this run exists in the inbox |
+| `6 review` | a valid findings file `.amber/.state/review/<run>/round-<n>.json` exists; after the last attempt the review is skipped (`implement/review.py`, shared with `implement`) |
+| `6 fix <n>` | like `4 refactor`, then all hard checks of `5 verify` with the recorded verdicts |
 | `7 docs` | `README.md` and the assumptions file exist; tests green; fingerprints unchanged |
 | `done` | creates the `rebuild` audit event, state `done`, removes `.lock-tests` |
 

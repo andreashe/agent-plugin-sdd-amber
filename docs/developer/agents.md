@@ -47,7 +47,7 @@ An agent with `Bash` can technically change files through shell commands. The pr
 | `amber-test-writer` | outside-in tests tagged with rule IDs, red against the missing code | implement `red`, rebuild `2 red` | area, rules (`{id, text}`), test paths | test files |
 | `amber-implementer` | code for skeleton, green, refactor, repair, docs modes; never touches tests | implement `green`, `docs`; rebuild `skeleton`, `3 green`, `4 refactor`, `5 repair`, `7 docs` | the step's instruction file and the failure text of the last attempt | project files; `inbox/rebuild-test-doubt-<area>.md` or `inbox/implement-assumption-<date>.md` when needed |
 | `amber-verifier` | check what scripts cannot: review rules, kept layers, fixed requirements | rebuild `5 verify` | list of items to judge | `.amber/rebuild-verdicts.json` (`pass`, `fail`, `unverified`, one-line reason, evidence) |
-| `amber-reviewer` | review code and blueprint against `skills/review/checklist.md` in a fresh context | `review`, rebuild `6 review` | area or scope | inbox report of finding blocks |
+| `amber-reviewer` | review code and blueprint against `skills/review/checklist.md` in a fresh context | `review`, rebuild `6 review` | area or scope | inbox report of finding blocks; in `implement` and `rebuild` a JSON findings file |
 
 The judge reports open points in its result block only, because policy C lets it write nothing else; the architect skill records them with `inbox add` (B07 fix).
 

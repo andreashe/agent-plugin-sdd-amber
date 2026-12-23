@@ -161,7 +161,7 @@ class ScriptOwnedTests(GuardBase):
         self.assertIn(".amber/status.json", self.write_to(".amber/status.json"))
 
     def test_canary_always_denied(self):
-        """[hooks-46] [rebuild-6] The canary write is denied for everyone, with and without a run (self-test)."""
+        """[hooks-46] [rebuild-56] The canary write is denied for everyone, with and without a run (self-test)."""
         self.assertIn("self-test", self.write_to(CANARY))
         self.rebuild()
         for agent in (None, "amber-architect", "amber-implementer"):
