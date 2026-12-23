@@ -47,7 +47,7 @@ You can also say it to Claude ("put a family discount into the inbox"), or add a
 | 9 | the business reason (a missing reason is recorded as `not stated`, and is not a question) |
 
 3. For every open point it looks for a **defensible default** that follows from existing rules and the obvious intent. Defaults are written into the rules and listed in the audit event under `Readiness`. They need no question.
-4. It asks a question only when there is no defensible default, and always when the wish has several readings, contradicts an existing rule or fixed requirement, changes stored data or a contract incompatibly, or needs a literal wording that is missing.
+4. Where no default follows, it picks the best option itself. Your newer wish replaces an older rule, stored data gets a compatible solution or a migration, and a hard structural choice goes to an [architecture comparison](architecture-comparison.md). It asks only for a fact or a literal text that nobody but you can know.
 
 **If no question is needed, the feature is applied in the same round, without confirmation.** The rules are written as `planned` and the request is recorded in the audit trail (E00002 in the example). If questions are needed, only those are asked. Answer them in `.amber/inbox/questions.md` and run `/sdd-amber:resolve` again. Set `resolve.confirmFeatures` to `true` in `amber.json` if you want a confirmation of every feature first.
 

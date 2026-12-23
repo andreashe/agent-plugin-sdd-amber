@@ -112,7 +112,7 @@ You have code that was written without sdd-amber.
 
 1. `init` and `presets` as above.
 2. `/sdd-amber:extract` cuts the repository into chunks and starts a cheap agent per chunk. The agents write findings into the inbox. Nothing goes into a spec yet.
-3. `/sdd-amber:resolve` turns findings into questions. You answer them in `questions.md`. A second `resolve` writes the confirmed rules, decisions and a baseline audit event.
+3. `/sdd-amber:resolve` decides the findings without asking and writes the rules, a decision with its choices and a baseline audit event. You change a choice through a note in `requests.md`.
 
 Details: [workflow-existing-project.md](workflow-existing-project.md) and [extract-from-code-and-history.md](extract-from-code-and-history.md).
 

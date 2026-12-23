@@ -24,7 +24,7 @@ Each entry has a symptom, a cause and a fix. Run `/sdd-amber:status` or `sdd-amb
 - Add globs to `extract.exclude` in `amber.json` (`"extract": { "exclude": ["generated/**", "docs/**"] }`), delete `inbox/extract-plan.md`, and run `/sdd-amber:extract` again. Done chunks with an unchanged hash are kept.
 - Run it per area: `/sdd-amber:extract fees`.
 - Lock files, `node_modules`, `vendor`, `dist`, `build`, `target`, `.venv`, binaries and files over 1 MB are always excluded.
-- In `resolve`, answer `drop` for findings you do not want. `resolve` asks at most 25 new questions per round.
+- `resolve` decides the findings without asking. Remove a rule you do not want through a note in `requests.md`.
 
 ## A test was changed during rebuild
 

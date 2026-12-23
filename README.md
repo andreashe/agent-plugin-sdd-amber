@@ -53,17 +53,14 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  A["init"] --> B["presets"] --> C["extract"] --> D["resolve"]
-  D --> E{"questions?"}
-  E -- "yes: answer questions.md" --> D
-  E -- no --> F(["blueprint of the<br/>existing software"]) --> G["daily development"]
+  A["init"] --> B["presets"] --> C["extract"] --> D["resolve"] --> F(["blueprint of the<br/>existing software"]) --> G["daily development"]
 ```
 
 ```
 /sdd-amber:init
 /sdd-amber:presets docs-split
 /sdd-amber:extract
-/sdd-amber:resolve     # answer .amber/inbox/questions.md, run it again
+/sdd-amber:resolve     # decides the findings by itself, no questions
 ```
 
 ## Quick start: rebuild with another technology

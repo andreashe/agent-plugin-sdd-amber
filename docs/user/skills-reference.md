@@ -69,8 +69,8 @@ Each skill ends by writing a small result file to `.amber/.state/last-run/<skill
 - **Prerequisites:** a blueprint. No `implement` or `rebuild` run in progress.
 - **Reads:** the inbox, through resolver agents (one at a time). Specs and decisions of the affected areas.
 - **Writes:** specs, `Rationale`, decisions, audit events, `questions.md`, archives processed files to `inbox/archive/<date>/`.
-- **Questions:** at most 25 new questions per round, in `questions.md`. Nothing is asked in the conversation: you answer in the file, between two runs. The resolver decides conventional choices itself, so few questions remain.
-- **Example:** write a wish into `requests.md`, then `/sdd-amber:resolve`. Answer `questions.md`. Run it again.
+- **Questions:** usually none. Findings from `extract` are never asked about. Otherwise it asks only for facts or texts nobody but you can know, at most 25 per round, in `questions.md` and never in the conversation.
+- **Example:** write a wish into `requests.md`, then `/sdd-amber:resolve`. If it wrote a question, answer it in `questions.md` and run it again.
 - **Common mistakes:** editing the `Answer:` line of a question with a key that does not exist (the question becomes `invalid`). Expecting `resolve` to build code: it never does. Starting a rebuild with a non-empty inbox.
 
 Answer values: option keys (`b`, or `a, c` for many), text, `skip` (ask again later), `drop` (discard the items without a change), or `other` text.

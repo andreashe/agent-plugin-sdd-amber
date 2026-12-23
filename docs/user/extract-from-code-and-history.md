@@ -7,14 +7,13 @@
 | The repository: code, comments, tests, configuration, documentation | what the software does today | always read |
 | Your past Claude Code sessions in this project | what you asked for, and why | only with `--history` |
 
-The result is a list of findings in the inbox. `/sdd-amber:resolve` turns them into questions and, with your answers, into rules. This page explains both sources. The whole adoption of a project is in [workflow-existing-project.md](workflow-existing-project.md).
+The result is a list of findings in the inbox. `/sdd-amber:resolve` turns them into rules without asking you. This page explains both sources. The whole adoption of a project is in [workflow-existing-project.md](workflow-existing-project.md).
 
 ## In short
 
 ```
 /sdd-amber:init
 /sdd-amber:extract --history
-/sdd-amber:resolve            # writes .amber/inbox/questions.md; answer it
 /sdd-amber:resolve            # writes the rules
 /sdd-amber:status             # shows rules without a test and what is left
 ```
@@ -60,13 +59,13 @@ The class decides what happens next:
 
 | Class | Meaning | What `resolve` does |
 |---|---|---|
-| `intended` | There is evidence: a comment, a test, documentation or your own instruction. | usually takes it over, with few questions |
-| `unclear` | Plausible, but no evidence. | asks when no sensible default exists |
-| `suspicious` | Looks like an accident, a workaround or a bug. | asks whether it is intended, a known compromise, or wrong |
+| `intended` | There is evidence: a comment, a test, documentation or your own instruction. | takes it over as a rule |
+| `unclear` | Plausible, but no evidence. | takes over what the software does today; a detail without meaning for you is left out |
+| `suspicious` | Looks like an accident, a workaround or a bug. | keeps today's behavior, or writes the correct behavior as a planned rule when it is an evident defect |
 
-This is the reason for asking at all: code shows what happens, not whether somebody wanted it.
+The spec need not be perfect. What neither code nor history explains is taken as it is, and you change single points later.
 
-**Better code gives better findings.** Before a large extraction it pays to add a comment where you know the reason for something odd. One line with "because" turns a question into a rule.
+**Better code gives better findings.** Before a large extraction it pays to add a comment where you know the reason for something odd. One line with "because" gives the rule its reason.
 
 ## Extracting from Claude history
 
@@ -105,24 +104,19 @@ sdd-amber history-extract
 
 ## Code and history disagree
 
-It happens: in March you asked for monthly fees, today the code calculates yearly ones. Both findings reach the inbox. `resolve` groups them and asks which one is right, unless a later message already settles it. Answer with what should be true from now on. If the code is wrong, the rule is written as planned, and `/sdd-amber:implement` corrects the code.
+It happens: in March you asked for monthly fees, today the code calculates yearly ones. Both findings reach the inbox. `resolve` groups them and your own instruction wins, the latest one if there are several. The rule is then written as planned, and `/sdd-amber:implement` corrects the code.
 
-## Answering the questions
+## What resolve decides, and how you change it
 
 ```
 /sdd-amber:resolve
 ```
 
-Open `.amber/inbox/questions.md`, fill in the `Answer:` lines and run `resolve` again. At most 25 questions come per round.
+`resolve` asks nothing about extracted findings. It writes the rules, records its choices in a decision with origin `ai` ("Choices made while taking over the existing software") and names in its summary the choices that change the software.
 
-| Answer | Effect |
-|---|---|
-| `b`, or `a, c` where several are allowed | the option is taken |
-| `other` and a text, or only a text for `Select: text` | your own wording is the answer |
-| `skip` | ask again later |
-| `drop` | discard the finding; nothing is written |
+You disagree with one? Write it into `.amber/inbox/requests.md` in your own words, for example "the C key clears only the current entry", and run `/sdd-amber:resolve` again. Do this before `/sdd-amber:implement` if the choice changes the software.
 
-Confirmed rules that describe today's behavior get the status `implemented`. `status` lists them as "no test" until a test with their ID exists. Ask Claude for these tests; they are what protects the behavior later, above all in a [rebuild](workflow-rebuild.md).
+Rules that describe today's behavior get the status `implemented`. `status` lists them as "no test" until a test with their ID exists. Ask Claude for these tests; they are what protects the behavior later, above all in a [rebuild](workflow-rebuild.md).
 
 ## Later runs
 

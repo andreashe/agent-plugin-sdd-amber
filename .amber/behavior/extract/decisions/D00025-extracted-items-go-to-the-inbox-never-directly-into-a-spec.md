@@ -1,6 +1,6 @@
 # D00025 – Extracted items go to the inbox, never directly into a spec
 
-- Status: accepted
+- Status: superseded by D00130
 - Date: 2026-12-21
 - Version: unreleased
 - Origin: user

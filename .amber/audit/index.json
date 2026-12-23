@@ -1619,7 +1619,7 @@
           "requirements": [
             "E00003.R1"
           ],
-          "rationale": "Accidental or bad choices of the old code must not become requirements, and a cheap model will misclassify some items, so a person decides."
+          "rationale": "Accidental or bad choices of the old code must not become requirements, and a cheap model will misclassify some items, so the stronger resolver decides about them."
         },
         {
           "id": "extract-2",
@@ -1631,7 +1631,7 @@
           "requirements": [
             "E00003.R2"
           ],
-          "rationale": "Accidental or bad choices of the old code must not become requirements, and a cheap model will misclassify some items, so a person decides."
+          "rationale": "Accidental or bad choices of the old code must not become requirements, and a cheap model will misclassify some items, so the stronger resolver decides about them."
         },
         {
           "id": "extract-3",
@@ -1643,7 +1643,7 @@
           "requirements": [
             "E00003.R3"
           ],
-          "rationale": "Accidental or bad choices of the old code must not become requirements, and a cheap model will misclassify some items, so a person decides."
+          "rationale": "Accidental or bad choices of the old code must not become requirements, and a cheap model will misclassify some items, so the stronger resolver decides about them."
         },
         {
           "id": "extract-4",
@@ -1655,7 +1655,7 @@
           "requirements": [
             "E00003.R4"
           ],
-          "rationale": "Accidental or bad choices of the old code must not become requirements, and a cheap model will misclassify some items, so a person decides."
+          "rationale": "Accidental or bad choices of the old code must not become requirements, and a cheap model will misclassify some items, so the stronger resolver decides about them."
         },
         {
           "id": "extract-5",
@@ -1667,7 +1667,7 @@
           "requirements": [
             "E00003.R5"
           ],
-          "rationale": "Accidental or bad choices of the old code must not become requirements, and a cheap model will misclassify some items, so a person decides."
+          "rationale": "Accidental or bad choices of the old code must not become requirements, and a cheap model will misclassify some items, so the stronger resolver decides about them."
         },
         {
           "id": "extract-6",
@@ -1679,7 +1679,7 @@
           "requirements": [
             "E00003.R6"
           ],
-          "rationale": "Accidental or bad choices of the old code must not become requirements, and a cheap model will misclassify some items, so a person decides."
+          "rationale": "Accidental or bad choices of the old code must not become requirements, and a cheap model will misclassify some items, so the stronger resolver decides about them."
         },
         {
           "id": "extract-7",
@@ -2102,7 +2102,7 @@
           "rules": [
             "resolve-12"
           ],
-          "status": "planned",
+          "status": "done",
           "anchor": "E00004.R12"
         },
         {
@@ -2113,7 +2113,7 @@
           "rules": [
             "resolve-13"
           ],
-          "status": "planned",
+          "status": "done",
           "anchor": "E00004.R13"
         },
         {
@@ -2124,7 +2124,7 @@
           "rules": [
             "resolve-14"
           ],
-          "status": "planned",
+          "status": "done",
           "anchor": "E00004.R14"
         },
         {
@@ -2670,7 +2670,7 @@
         },
         {
           "id": "resolve-12",
-          "status": "planned",
+          "status": "removed",
           "since": "—",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
@@ -2682,7 +2682,7 @@
         },
         {
           "id": "resolve-13",
-          "status": "planned",
+          "status": "removed",
           "since": "—",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
@@ -2694,7 +2694,7 @@
         },
         {
           "id": "resolve-14",
-          "status": "planned",
+          "status": "removed",
           "since": "—",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
@@ -3152,8 +3152,8 @@
       "counts": {
         "implemented": 19,
         "shortcut": 0,
-        "planned": 30,
-        "removed": 2,
+        "planned": 27,
+        "removed": 5,
         "reviewOnly": 0
       },
       "decisions": [],
@@ -15177,7 +15177,8 @@
         "E00034",
         "E00035",
         "E00036",
-        "E00037"
+        "E00037",
+        "E00046"
       ],
       "requirements": [
         {
@@ -15811,6 +15812,62 @@
           ],
           "status": "done",
           "anchor": "E00037.R8"
+        },
+        {
+          "id": "E00046.R1",
+          "text": "Processing the findings of an extraction produces zero questions, whatever the class of a finding.",
+          "reason": "Asking about software that already exists has no value; a spec may stay imperfect.",
+          "from": null,
+          "rules": [
+            "resolve-51",
+            "resolve-52"
+          ],
+          "status": "done",
+          "anchor": "E00046.R1"
+        },
+        {
+          "id": "E00046.R2",
+          "text": "Where a settled finding differs from the existing program, the rule waits as planned work for the build step.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "resolve-53"
+          ],
+          "status": "done",
+          "anchor": "E00046.R2"
+        },
+        {
+          "id": "E00046.R3",
+          "text": "Open points in other inbox content are decided by the resolver, except facts only a person can supply.",
+          "reason": "The model's judgement is trusted.",
+          "from": null,
+          "rules": [
+            "resolve-54"
+          ],
+          "status": "done",
+          "anchor": "E00046.R3"
+        },
+        {
+          "id": "E00046.R4",
+          "text": "Hard structural choices are settled by the scored architecture comparison.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "resolve-55"
+          ],
+          "status": "done",
+          "anchor": "E00046.R4"
+        },
+        {
+          "id": "E00046.R5",
+          "text": "Automatic choices are visible afterwards and can be corrected with a new note.",
+          "reason": "Corrections are cheap once the result is visible.",
+          "from": null,
+          "rules": [
+            "resolve-56"
+          ],
+          "status": "done",
+          "anchor": "E00046.R5"
         }
       ],
       "rules": [
@@ -16260,7 +16317,7 @@
         },
         {
           "id": "resolve-49",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
@@ -16557,13 +16614,85 @@
             "E00037.R8"
           ],
           "rationale": "Other applications read inbox/status.json; it must not list notes that are gone."
+        },
+        {
+          "id": "resolve-51",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/resolve/spec.md",
+          "anchor": "resolve-51",
+          "requirements": [
+            "E00046.R1"
+          ],
+          "rationale": "The user trusts the model's choices, accepts an imperfect spec and corrects single points later through a new note; a long list of questions after an extraction has no value for them."
+        },
+        {
+          "id": "resolve-52",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/resolve/spec.md",
+          "anchor": "resolve-52",
+          "requirements": [
+            "E00046.R1"
+          ],
+          "rationale": "The user trusts the model's choices, accepts an imperfect spec and corrects single points later through a new note; a long list of questions after an extraction has no value for them."
+        },
+        {
+          "id": "resolve-53",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/resolve/spec.md",
+          "anchor": "resolve-53",
+          "requirements": [
+            "E00046.R2"
+          ],
+          "rationale": "The user trusts the model's choices, accepts an imperfect spec and corrects single points later through a new note; a long list of questions after an extraction has no value for them."
+        },
+        {
+          "id": "resolve-54",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/resolve/spec.md",
+          "anchor": "resolve-54",
+          "requirements": [
+            "E00046.R3"
+          ],
+          "rationale": "The user trusts the model's choices, accepts an imperfect spec and corrects single points later through a new note; a long list of questions after an extraction has no value for them."
+        },
+        {
+          "id": "resolve-55",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/resolve/spec.md",
+          "anchor": "resolve-55",
+          "requirements": [
+            "E00046.R4"
+          ],
+          "rationale": "The user trusts the model's choices, accepts an imperfect spec and corrects single points later through a new note; a long list of questions after an extraction has no value for them."
+        },
+        {
+          "id": "resolve-56",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/resolve/spec.md",
+          "anchor": "resolve-56",
+          "requirements": [
+            "E00046.R5"
+          ],
+          "rationale": "The user trusts the model's choices, accepts an imperfect spec and corrects single points later through a new note; a long list of questions after an extraction has no value for them."
         }
       ],
       "counts": {
-        "implemented": 44,
+        "implemented": 49,
         "shortcut": 0,
         "planned": 18,
-        "removed": 0,
+        "removed": 1,
         "reviewOnly": 4
       },
       "decisions": [
@@ -16582,7 +16711,9 @@
         "D00117",
         "D00118",
         "D00119",
-        "D00120"
+        "D00120",
+        "D00129",
+        "D00130"
       ],
       "releasedIn": null
     },

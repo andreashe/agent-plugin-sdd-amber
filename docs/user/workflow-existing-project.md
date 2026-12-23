@@ -9,10 +9,7 @@ flowchart TD
   A["init"] --> B["presets"] --> C["extract"]
   C --> D["one agent per chunk<br/>writes findings into the inbox"]
   D -- "chunk failed: run it again" --> C
-  D --> E["resolve"]
-  E --> Q{"questions?"}
-  Q -- "yes: answer questions.md" --> E
-  Q -- no --> F["rules, decisions and<br/>a baseline event are written"]
+  D --> E["resolve"] --> F["rules, decisions and<br/>a baseline event are written"]
   F --> G["add missing tests"] --> H["daily development"]
   classDef user fill:#dbeafe,stroke:#1d4ed8,color:#111827
   classDef auto fill:#dcfce7,stroke:#15803d,color:#111827
@@ -71,29 +68,20 @@ You can run `extract fees` for one area. A later run processes only new or chang
 /sdd-amber:resolve
 ```
 
-`resolve` groups the findings per area, merges duplicates and writes questions into `.amber/inbox/questions.md`. A question looks like this (from the example):
+`resolve` groups the findings per area, merges duplicates and decides them itself. It asks nothing about them:
 
-```
-## Q1 [events] Should a member be told when they move up from the waiting list?
-- Select: one
-- Context: events-5 moves the first waiting member up when a participant cancels (D00008). The decision does not say whether the member is informed.
-- Options:
-  - a: no notice, the board tells the member by hand
-  - b: a line is printed by the cancel command
-  - c: a mail is sent
-- Suggested: b
-- Answer:
-```
+1. Your own instruction from the session history wins.
+2. Otherwise the rule says what the software does today.
+3. An evident defect becomes a planned rule with the correct behavior; `/sdd-amber:implement` corrects the code.
+4. Details without meaning for you are left out.
 
-Answer by editing the `Answer:` line (`b`; several keys for `Select: many`; free text for `Select: text`). Other answers: `skip` defers the question, `drop` discards its items.
+Rules that describe existing behavior get the status `implemented`. They show up in `status` as "no test" until a tagged test exists. The choices are recorded in a decision, and one `baseline` event lists all rules for existing behavior.
 
-Run `/sdd-amber:resolve` again. It writes the confirmed rules into the specs. Rules that describe existing behavior get the status `implemented`. They show up in `status` as "no test" until a tagged test exists. Decisions are recorded, and one `baseline` event lists everything accepted in the round.
-
-Repeat until `sdd-amber inbox status` says the inbox is empty or `status` says nothing is left to do.
+To change a choice, write a note into `.amber/inbox/requests.md` and run `/sdd-amber:resolve` again.
 
 ## Step 4: close the gaps
 
-`status` lists rules without a tagged test. Ask Claude to write the tests, tagged with the rule IDs. Suspicious findings you accepted as deliberate become `shortcut` rules with a decision. Findings you rejected disappear.
+`status` lists rules without a tagged test. Ask Claude to write the tests, tagged with the rule IDs. If `status` shows planned rules, `/sdd-amber:implement` corrects the software where it differs from them.
 
 ## Step 5: develop
 
@@ -106,4 +94,4 @@ Chunk size is `extract.chunkTokens` (default 50,000 tokens). A repository of 500
 ## Common problems
 
 - Extract finds too much: see [troubleshooting.md](troubleshooting.md#extract-finds-too-much).
-- You get hundreds of questions: `resolve` asks at most 25 new questions per round. Answer them and run it again.
+- `questions.md` still holds questions about extracted findings from an older plugin version: answer `drop` where you do not care, or, before anything was applied, delete `questions.md` and run `resolve` again; the findings are then decided without you.

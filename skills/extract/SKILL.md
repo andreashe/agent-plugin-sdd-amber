@@ -10,7 +10,7 @@ allowed-tools: Bash(sdd-amber *)
 # extract — recover a blueprint from existing code
 
 ## The most important rules (keep them even after compaction)
-- **First action:** `sdd-amber preflight --skill extract --json`. Findings go to `.amber/inbox/` only; `/sdd-amber:resolve` turns them into questions and specs. You never write a `spec.md`.
+- **First action:** `sdd-amber preflight --skill extract --json`. Findings go to `.amber/inbox/` only; `/sdd-amber:resolve` decides them without asking and writes the specs. You never write a `spec.md`.
 - **Never read code, findings or transcripts into this conversation.** Extractor agents read their chunk; you only receive their short result block. Never ask an agent for file contents.
 - **No questions.** The session history lies outside the project (`~/.claude/projects/…`), so it is read only when the user typed `--history` (consent by argument); without it, or with `--no-history`, it is skipped. Never load whole transcripts, only `sdd-amber history-extract`.
 - **Cost notice before agents start:** number of chunks, estimated input tokens, model. It is information only; extraction starts without confirmation.

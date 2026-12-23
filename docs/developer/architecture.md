@@ -123,9 +123,9 @@ flowchart TD
 flowchart TD
   W["requests.md"] -- "inbox take-requests" --> N["request-DATE-N.md"]
   N --> R["skill resolve: agent amber-resolver<br/>atomic requirements, readiness check"]
-  R -- "real fork" --> Q["questions.md"]
+  R -- "only the user can know" --> Q["questions.md"]
   Q -- "user answers, or inbox answer" --> R
-  R -- "Architecture trigger" --> A["skill architect"]
+  R -- "Architecture trigger, or<br/>structural choice it cannot rank" --> A["skill architect"]
   A -- "decision exists" --> R
   R --> P["rules (planned), audit event"]
   P --> I["skill implement"]

@@ -85,11 +85,49 @@ class SkillFileTests(FileBase):
             self.assertTrue(front["when_to_use"], name)
             self.assertNotIn("context", front)
 
-    def test_resolver_decides_instead_of_asking(self):
-        """[resolve-49] The resolver prompt orders decisions for conventional choices and few questions."""
-        text = (ROOT / "agents" / "amber-resolver.md").read_text(encoding="utf-8")
+    def resolver_text(self):
+        return " ".join((ROOT / "agents" / "amber-resolver.md").read_text(encoding="utf-8").split())
+
+    def test_extraction_findings_never_become_questions(self):
+        """[resolve-51] Resolver and skill forbid questions about extracted findings; the acceptance bundle is gone."""
+        text = self.resolver_text()
+        self.assertIn("**A finding from `extract` never becomes a question**", text)
+        self.assertIn("never lead to a question", self.skill_text("resolve"))
+        for content in (text, self.skill_text("resolve")):
+            self.assertNotIn("rules as written?", content)
+            self.assertNotIn("Individual questions only for", content)
+
+    def test_findings_are_settled_in_a_fixed_order(self):
+        """[resolve-52] User instruction first, then today's behavior, then the correction of an evident defect."""
+        text = self.resolver_text()
+        places = [text.index(part) for part in ("the user's own instruction from the session history wins",
+                                                "keep what the software does today", "an evident defect",
+                                                "leave it out")]
+        self.assertEqual(places, sorted(places))
+
+    def test_deviating_rules_are_planned_in_a_feature_event(self):
+        """[resolve-53] A settled rule that the software does not follow yet is planned and gets a feature event."""
+        self.assertIn("differs from the software is `planned` and goes into a `--kind feature` event", self.resolver_text())
+
+    def test_resolver_decides_open_points(self):
+        """[resolve-54] The resolver decides all open points; only facts or texts known to nobody else are asked."""
+        text = self.resolver_text()
         self.assertIn("Decide, do not ask", text)
         self.assertIn("which linter or formatter", text)
+        self.assertIn("nobody but the user can know", text)
+        self.assertIn("newer wish of the user replaces", text)
+        self.assertNotIn("contradicts an existing rule, fixed requirement or", text)
+
+    def test_unrankable_structural_choice_goes_to_the_comparison(self):
+        """[resolve-55] Without a trigger the comparison still runs for a structural choice the resolver cannot rank."""
+        self.assertIn("`none`", self.resolver_text())
+        self.assertIn("cannot rank", self.resolver_text())
+        self.assertIn("omit the trigger", self.skill_text("resolve"))
+
+    def test_choices_of_an_extraction_are_visible(self):
+        """[resolve-56] The choices are recorded in a decision and the summary says how to change them."""
+        self.assertIn("Choices made while taking over the existing software", self.resolver_text())
+        self.assertIn("a note in `requests.md` changes any of them", self.skill_text("resolve"))
 
     def skill_text(self, name):
         return (SKILLS_DIR / name / "SKILL.md").read_text(encoding="utf-8")

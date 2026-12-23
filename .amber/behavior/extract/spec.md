@@ -8,7 +8,7 @@ The skill `/sdd-amber:extract` reconstructs a blueprint for a project developed 
 ## Rules
 | ID | Rule | Status | Since | Verify | Decision |
 |---|---|---|---|---|---|
-| extract-1 | Extraction writes every finding to the inbox and never writes into a `spec.md`. | planned | — | test | D00025 |
+| extract-1 | Extraction writes every finding to the inbox and never writes into a `spec.md`. | planned | — | test | D00130 |
 | extract-2 | Every finding is classified as intended, unclear or suspicious and carries evidence (file and line, session date, or 'none'). | planned | — | test | — |
 | extract-3 | A finding carries a reason when the evidence states or clearly implies one, and marks a concluded reason as derived. | planned | — | test | — |
 | extract-4 | For important intended rules, especially interfaces, extraction proposes behavior tests as findings of type test proposal. | planned | — | test | — |
@@ -50,7 +50,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 
 | Rules | Reason | Basis | Origin |
 |---|---|---|---|
-| extract-1, extract-2, extract-3, extract-4, extract-5, extract-6 | Accidental or bad choices of the old code must not become requirements, and a cheap model will misclassify some items, so a person decides. | stated | D00025 |
+| extract-1, extract-2, extract-3, extract-4, extract-5, extract-6 | Accidental or bad choices of the old code must not become requirements, and a cheap model will misclassify some items, so the stronger resolver decides about them. | stated | D00130 |
 | extract-7, extract-8, extract-9, extract-10, extract-11, extract-12, extract-13, extract-14, extract-15 | Transcripts can hold secrets and live outside the project, and old sessions are deleted after a retention period. | stated | D00054 |
 | extract-16, extract-17, extract-18, extract-19, extract-20, extract-21, extract-22, extract-23, extract-24 | A large repository must not overflow the context window, and an interrupted run must continue. | stated | D00025 |
 | extract-25, extract-26, extract-27 | Partial and repeated extraction must be cheap and must not redo finished work. | derived | D00025 |

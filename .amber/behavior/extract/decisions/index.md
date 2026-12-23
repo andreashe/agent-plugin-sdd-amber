@@ -4,7 +4,8 @@
 
 | ID | Title | Status | Version |
 |---|---|---|---|
-| D00025 | Extracted items go to the inbox, never directly into a spec | accepted | unreleased |
+| D00025 | Extracted items go to the inbox, never directly into a spec | superseded by D00130 | unreleased |
 | D00054 | History extraction finds transcripts by hook path, session ID or documented encoding | accepted | unreleased |
 | D00067 | Chunk IDs are area-based and the plan keeps the file list in sections | accepted | unreleased |
 | D00098 | The chunk plan is archived by resolve, not by extract | accepted | unreleased |
+| D00130 | Extracted findings go to the inbox and are decided there without the user | accepted | unreleased |

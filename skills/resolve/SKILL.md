@@ -1,6 +1,6 @@
 ---
 name: resolve
-description: Processes the sdd-amber inbox in rounds - takes over requests.md, applies answered questions and ready features to specs, decisions and audit events, then writes new questions. Clarifies features but builds nothing.
+description: Processes the sdd-amber inbox in rounds - takes over requests.md, decides findings, notes and features itself and writes them into specs, decisions and audit events. Asks only what nobody but the user can know. Builds nothing.
 when_to_use: When the inbox has notes, requests, extract or review findings, or answered questions. Also when the status says run-resolve or answer-questions, or after the user wrote wishes into .amber/inbox/requests.md.
 disable-model-invocation: false
 allowed-tools: Bash(sdd-amber *)
@@ -10,11 +10,11 @@ allowed-tools: Bash(sdd-amber *)
 
 ## The most important rules (keep them even after compaction)
 - **First action:** `sdd-amber preflight --skill resolve --json`. Then **always** `sdd-amber inbox take-requests --json` before anything else.
-- **Order of a round:** take over requests → apply answered questions and ready features → ask new questions → archive → report. Apply first, ask second; either may have nothing to do.
+- **Order of a round:** take over requests → apply answered questions → settle the rest of the inbox → archive → report. Either step may have nothing to do.
 - **All reading and writing of inbox content is done by `sdd-amber:amber-resolver` agents** (model alias `models.resolve` from preflight as the Agent tool's `model` parameter; `inherit` → omit it). Run them **one at a time** (they share `questions.md`, indexes and the audit counter). You never read inbox files, findings or specs into this conversation and never ask an agent for file contents; you only see its short result.
 - **Resolve builds nothing.** Features are clarified (atomic requirements, readiness check, defaults, questions) and written as `planned` rules; `/sdd-amber:implement` builds them. Features that need no question are applied in the same round **without confirmation** (unless `resolve.confirmFeatures` is true in `amber.json`).
 - **You never number questions or archive by hand:** `sdd-amber inbox number` assigns `Q?` → `Q<n>`; `sdd-amber inbox archive` archives. Nothing in `inbox/archive/` is read by anyone.
-- **Never ask in the conversation.** The inbox is the dialog: new questions are written to `.amber/inbox/questions.md` and the user answers there (`Answer:` line) between two runs. Never call the question tool and never ask in plain text. Resolvers decide everything with a defensible default themselves (see their instructions) and write a question only for a real, unrankable fork.
+- **Never ask in the conversation.** The inbox is the dialog: new questions are written to `.amber/inbox/questions.md` and the user answers there (`Answer:` line) between two runs. Never call the question tool and never ask in plain text. Findings from `extract` never lead to a question: the resolver settles all of them. For everything else it decides too and writes a question only for a fact or literal text nobody but the user can know. Never send a resolver back to ask more.
 - **Answers file:** `--answers <path>` (schema `templates/schemas/answers-resolve.schema.json`: `answers` = list of `{question, keys | none | text | other | skip | drop}`) is an optional second input channel: apply it through `inbox answer`; unanswered questions stay.
 - A refused permission to run `sdd-amber` is an operator error: say so clearly (allow `Bash(sdd-amber *)` permanently) and stop. Never perform git write operations.
 
@@ -31,22 +31,21 @@ For each area with answered questions (take the area from the question's `[area]
 
 Afterwards: `sdd-amber index`, `sdd-amber validate`; errors are shown and fixed by one more resolver (mode apply, task: "fix these validation errors: …") at most once. Then archive: `sdd-amber inbox archive --answered-questions` and `sdd-amber inbox archive <names>` for the file names in the `.amber/.state/work/resolved-apply-*.txt` lists the resolvers reported (read these tiny lists). `skip` questions and unanswered questions stay.
 
-## Step 2 — ask (when unprocessed inbox files exist)
+## Step 2 — settle (when unprocessed inbox files exist)
 `sdd-amber phase step ask` (progress for other applications; never fails the skill).
 1. Group `items` by their first area (no area → `general`). **Fewer cold starts are faster:** when there are at most 12 inbox files in total, or at most 3 groups, start **one** resolver for all of them (name every area and file in the task); otherwise one resolver per group. Run them one at a time, with the remaining question budget (at most **25 new questions in the whole round**; stop starting resolvers when it is used up and count what remains):
-> Mode: ask. Area: `<area>`. Inbox files: <names>. Question budget: <n>. Settings: confirmFeatures=<bool>, requireReasons=<bool>, projectVersion=<value>. Group and de-duplicate, derive atomic requirements, run the readiness check, apply what needs no question, write the questions with `Q?`.
+> Mode: ask. Area: `<area>`. Inbox files: <names>. Question budget: <n>. Settings: confirmFeatures=<bool>, requireReasons=<bool>, projectVersion=<value>. Group and de-duplicate, decide every finding and open point yourself, derive atomic requirements, run the readiness check, apply the result. Findings from extract never become a question; a question that is still unavoidable elsewhere is written with `Q?`.
 2. After the resolvers: `sdd-amber phase step archive`, `sdd-amber inbox number --json` (assigns the final IDs), then `sdd-amber index`, `sdd-amber validate` (fix once as in step 1) and archive the files of `.amber/.state/work/resolved-ask-*.txt`.
-3. **Architecture trigger.** A resolver result `Open points:` line starting `Architecture trigger:` (`T-id | topic | areas | rules`) means: invoke the `sdd-amber:architect` skill (Skill tool, arguments: the topic, plus the areas, rules and trigger in the same text). It runs without asking the user and records a decision. Afterwards start one more resolver in mode apply for that feature ("the architecture decision `<D-id>` exists; apply the feature"). If the comparison is blocked, say so in the summary: the feature stays in the inbox.
+3. **Architecture trigger.** A resolver result `Open points:` line starting `Architecture trigger:` (`T-id | topic | areas | rules`) means: invoke the `sdd-amber:architect` skill (Skill tool, arguments: the topic, plus the areas, rules and trigger in the same text). With `none` as T-id the resolver could not rank a structural choice: omit the trigger. The comparison runs without asking the user and records a decision. Afterwards start one more resolver in mode apply for that feature ("the architecture decision `<D-id>` exists; apply the feature"). If the comparison is blocked, say so in the summary: the feature stays in the inbox.
 4. Extract plan: once no other file with source `extract` is left in the inbox, and `inbox/extract-plan.md` has no row with status `todo` or `failed` (look with Grep), archive it: `sdd-amber inbox archive extract-plan.md`. If chunks are still open, leave it: `/sdd-amber:extract` continues from it.
 
 ## Step 3 — finish
 `sdd-amber phase step finish` (progress for other applications; never fails the skill).
-1. `sdd-amber inbox status --json --exit-zero`. Summary in a few lines, no file contents: questions answered and applied, features applied (with their event IDs from the resolvers' counts), rules added, decisions created, new questions asked, **how many items and questions remain** and what the user must do.
+1. `sdd-amber inbox status --json --exit-zero`. Summary in a few lines, no file contents: questions answered and applied, features applied (with their event IDs from the resolvers' counts), rules added, decisions created, **the choices that change the software** (from the resolvers' results) with the hint that a note in `requests.md` changes any of them, new questions if any, **how many items and questions remain** and what the user must do.
 2. Next step as a concrete command or action: unanswered questions → "answer them in `.amber/inbox/questions.md` (edit the `Answer:` lines) and run `/sdd-amber:resolve` again"; ready planned rules → `/sdd-amber:implement`; empty inbox → "everything resolved".
 3. `sdd-amber last-run --skill resolve --result <ok|partial|blocked> --summary "<summary>" --changed <specs, decisions, events> --questions <Q ids asked>`.
 
 ## Notes
 - A note that is a clear instruction needs no question; the resolver applies it directly (with a decision record where a rule is removed or replaced).
 - `Answer: skip` defers a question, `Answer: drop` discards its items without a blueprint change.
-- Bundled questions ("Accept these N rules as written?"): unticked rules come back as individual questions in the next round.
 - A feature is clarified only here; `implement` never asks.

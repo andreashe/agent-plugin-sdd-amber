@@ -1,6 +1,6 @@
 # D00110 – Resolve decides instead of asking
 
-- Status: accepted
+- Status: superseded by D00129
 - Date: 2026-12-22
 - Version: unreleased
 - Origin: user

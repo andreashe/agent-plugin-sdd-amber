@@ -11,5 +11,6 @@
 | D00063 | Inbox command details: add sources, taking requests, archiving answered questions, exit code of write | accepted | unreleased |
 | D00099 | Resolver work files live in inbox/archive/work | superseded by D00101 | unreleased |
 | D00101 | Resolver work files live in the local state folder under work | accepted | unreleased |
-| D00110 | Resolve decides instead of asking | accepted | unreleased |
+| D00110 | Resolve decides instead of asking | superseded by D00129 | unreleased |
 | D00111 | No skill asks in the conversation: the inbox is the dialog | accepted | unreleased |
+| D00129 | The resolver decides everything itself, extraction never leads to a question | accepted | unreleased |

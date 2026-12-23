@@ -63,7 +63,7 @@ Areas (`behavior/<area>/spec.md`):
 - `init` – Sets up the blueprint in a project, the reference blocks and the project settings.
 - `presets` – Lists and installs standard practices (presets) into empty layers.
 - `extract` – Recovers candidate rules from an existing project, session history and code, into the inbox.
-- `resolve` – Processes the inbox: asks questions, applies answers and clarified features, writes rules and decisions.
+- `resolve` – Processes the inbox: decides open points itself, applies clarified features and answers, writes rules and decisions.
 - `status` – Shows where things stand: rules, tests, features, inbox, trust, runs.
 - `review` – Quality review of code against the blueprint by a fresh agent with hard checks first.
 - `release` – Chooses the next version and writes the changelog from the blueprint.

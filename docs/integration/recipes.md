@@ -92,7 +92,7 @@ The CLI output (`--json`) is:
 
 Keep the note's file name. The inbox now has one more unprocessed item (`sdd-amber inbox status --json` → `counts.itemsUnprocessed`), and `nextAction` stays `answer-questions` while questions are open, then becomes `run-resolve`.
 
-**Step 2 — let `resolve` run** (recipe 1, or by hand: `claude -p "/sdd-amber:resolve"`). It reads the note, asks questions if the wish is unclear (they appear in `inbox status`, recipe 3), and creates a feature event with rules, decisions and a reason. The archived note is then listed under the event's `sources`.
+**Step 2 — let `resolve` run** (recipe 1, or by hand: `claude -p "/sdd-amber:resolve"`). It reads the note, decides open points itself, asks only for what nobody but a person can know (such questions appear in `inbox status`, recipe 3), and creates a feature event with rules, decisions and a reason. The archived note is then listed under the event's `sources`.
 
 **Step 3 — follow.** `follow-feature.sh club --note ticketsystem-2026-12-21-1.md --max-polls 2 --interval 0` polls `sdd-amber audit status --json` and looks for the feature whose `sources` contain the note. Before `resolve` has run:
 

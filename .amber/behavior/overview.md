@@ -9,7 +9,7 @@ The plugin `sdd-amber` keeps the what and the why of a software project in a fol
 | init | Sets up the blueprint in a project, the reference blocks and the project settings. | init, setup, new project, CLAUDE.md, AGENTS.md, requests.md, detect, repair |
 | presets | Lists and installs standard practices (presets) into empty layers. | preset, docs-split, linting, layer, install, variant, team preset, conflict |
 | extract | Recovers candidate rules from an existing project, session history and code, into the inbox. | extract, existing project, inventory, chunk, history, findings, intended, suspicious |
-| resolve | Processes the inbox: asks questions, applies answers and clarified features, writes rules and decisions. | resolve, inbox, requests, questions, answers, feature, readiness, archive, wish |
+| resolve | Processes the inbox: decides open points itself, applies clarified features and answers, writes rules and decisions. | resolve, inbox, requests, questions, answers, feature, readiness, archive, wish |
 | status | Shows where things stand: rules, tests, features, inbox, trust, runs. | status, progress, features, audit status, nextAction, tests, validation, report |
 | review | Quality review of code against the blueprint by a fresh agent with hard checks first. | review, quality, findings, hard checks, report, severity, lint, security |
 | release | Chooses the next version and writes the changelog from the blueprint. | release, version, changelog, semantic versioning, unreleased, ship |
