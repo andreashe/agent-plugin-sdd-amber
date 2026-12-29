@@ -1,4 +1,4 @@
-"""Integration docs: every script in docs/integration/examples runs against a copy of examples/club-manager and
+"""Integration docs: every script in examples/integration runs against a copy of examples/club-manager and
 produces the documented output (POSIX sh + jq and Python variants), and the pages are consistent."""
 import json
 import os
@@ -17,7 +17,7 @@ from helpers import ROOT  # noqa: E402
 from sdd_amber.machine import validator  # noqa: E402
 
 DOCS = ROOT / "docs" / "integration"
-EXAMPLES = DOCS / "examples"
+EXAMPLES = ROOT / "examples" / "integration"
 EXAMPLE_PROJECT = ROOT / "examples" / "club-manager"
 GENERATED = ("__pycache__", ".state", "reports", "status.json", "progress.json")
 
@@ -458,8 +458,6 @@ class PagesTests(unittest.TestCase):
     def test_relative_links_resolve(self):
         """[api-38] Every relative Markdown link in docs/integration resolves to a file."""
         for path in DOCS.rglob("*.md"):
-            if "agentcore" in path.parts:
-                continue
             for target in re.findall(r"\]\(([^)#\s]+)(?:#[^)]*)?\)", path.read_text(encoding="utf-8")):
                 if re.match(r"[a-z]+:", target):
                     continue

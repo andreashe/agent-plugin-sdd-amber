@@ -31,7 +31,7 @@ Rules for how the plugin's documentation is structured. The documentation itself
 
 ## Current tools (replaceable)
 - Markdown files in `docs/user/`, `docs/developer/` and `docs/integration/`.
-- Example scripts in POSIX shell with `jq` and in Python (standard library only) under `docs/integration/examples/`.
+- Example scripts in POSIX shell with `jq` and in Python (standard library only) under `examples/integration/`.
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.

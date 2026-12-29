@@ -1,6 +1,6 @@
 # Recipes
 
-Seven complete scenarios. Each one names its scripts in [examples/](examples/) — a POSIX shell version (needs `jq`) and a Python version (standard library only) with identical behavior — and shows the commands and the JSON or text seen at every step. Everything was produced with the scripts against a fresh copy of `examples/club-manager`; the tests in `tests/test_integration_examples.py` run every script this way, so the output below cannot drift from the interface.
+Seven complete scenarios. Each one names its scripts in [examples/](../../examples/integration/) — a POSIX shell version (needs `jq`) and a Python version (standard library only) with identical behavior — and shows the commands and the JSON or text seen at every step. Everything was produced with the scripts against a fresh copy of `examples/club-manager`; the tests in `tests/test_integration_examples.py` run every script this way, so the output below cannot drift from the interface.
 
 All scripts take the project directory as the first argument and read the command from the environment:
 
@@ -137,7 +137,7 @@ Q3 [members] text: Which address parts should be stored separately?
 
 (`Q2` is answered already; `--all` lists it too: `Q2 [fees] many: …` with its options and `answer: {"keys":["a"]}`.) Exit code `10` = a question waits for a person. The bot renders `select: one` as single choice, `many` as multi-select and `text` as a text box; the full question is in `inbox status` (`context`, `evidence`).
 
-The replies go into an answers file in the format of `answers-resolve` ([examples/answers-resolve.example.json](examples/answers-resolve.example.json)); `Q2` is the multi-select question:
+The replies go into an answers file in the format of `answers-resolve` ([examples/answers-resolve.example.json](../../examples/integration/answers-resolve.example.json)); `Q2` is the multi-select question:
 
 ```json
 {
@@ -213,13 +213,13 @@ features: 1 not done
 exit 4
 ```
 
-Exit codes: `0` valid and every feature done, `1` validation errors (their codes and messages are printed, e.g. `error rule-decision-missing: fees-7 references decision D99999, which does not exist`), `4` features not done, `2` a command could not run. The script is two commands: `sdd-amber validate --json` (exit `1` on errors) and `sdd-amber audit status --json --open` (the features that are not done). Use only the first line in a pipeline that may run while features are in progress. In a GitLab or GitHub job it is one line: `sh docs/integration/examples/ci-gate.sh .` (needs `jq`) or `python docs/integration/examples/ci-gate.py .`. After `implement` has built the planned rules the same job ends with `features: all done` and exit `0`.
+Exit codes: `0` valid and every feature done, `1` validation errors (their codes and messages are printed, e.g. `error rule-decision-missing: fees-7 references decision D99999, which does not exist`), `4` features not done, `2` a command could not run. The script is two commands: `sdd-amber validate --json` (exit `1` on errors) and `sdd-amber audit status --json --open` (the features that are not done). Use only the first line in a pipeline that may run while features are in progress. In a GitLab or GitHub job it is one line: `sh examples/integration/ci-gate.sh .` (needs `jq`) or `python examples/integration/ci-gate.py .`. After `implement` has built the planned rules the same job ends with `features: all done` and exit `0`.
 
 ## 6. Move a blueprint into a new project and prepare a rebuild
 
 **Idea:** a rebuild runs in a new project. The old one writes everything into one folder (`rebuild export`), the new one takes it in (`rebuild import`). Both are plain commands without a model, the same ones the skills `rebuild-export` and `rebuild-import` use. The old project gets only the folder `.amber/rebuild/export/`.
 
-What should change is an optional answers file ([examples/answers-rebuild-import.example.json](examples/answers-rebuild-import.example.json), schema `answers-rebuild-import`); without it everything stays as it was:
+What should change is an optional answers file ([examples/answers-rebuild-import.example.json](../../examples/integration/answers-rebuild-import.example.json), schema `answers-rebuild-import`); without it everything stays as it was:
 
 ```json
 {
@@ -248,7 +248,7 @@ Step by step:
 3. The content of the export folder is copied into the import folder. `sdd-amber rebuild import --check --json` shows what was found without writing anything.
 4. `sdd-amber -C club-v2 rebuild import --answers <file> --json` takes over the blueprint, sets every built rule back to `planned` (the former status is remembered) and writes `.amber/rebuild.md`. It prints `layers`, `toBuild` (number of rules), `reset`, `defaults`, `openInbox`, `backup` and `next`. An unknown aspect, a damaged export or a project that already has rules of its own exits `1` and changes nothing. Open inbox items of the old project come along and do not stop anything.
 
-`sdd-amber -C club-v2 rebuild config --json` prints the resulting settings; [examples/rebuild-config.json](examples/rebuild-config.json) shows the format (schema `rebuild-config`). To change them, edit `.amber/rebuild.md` before the start.
+`sdd-amber -C club-v2 rebuild config --json` prints the resulting settings; [examples/rebuild-config.json](../../examples/integration/rebuild-config.json) shows the format (schema `rebuild-config`). To change them, edit `.amber/rebuild.md` before the start.
 
 Afterwards `status --json` in the new project has the next action `run-rebuild` (or `run-resolve` when open inbox items came along).
 
@@ -307,7 +307,7 @@ With `pauseAfterArchitect: true` the run pauses after the architecture phase: `n
 ./progress-monitor.sh .amber/progress.json        # or the project directory
 ```
 
-With a run in the middle of `green` (fixture [examples/fixtures/progress-running.json](examples/fixtures/progress-running.json), a clock of 10:00 so that it is fresh):
+With a run in the middle of `green` (fixture [examples/fixtures/progress-running.json](../../examples/integration/fixtures/progress-running.json), a clock of 10:00 so that it is fresh):
 
 ```text
 implement running 55% phase=green area=area:fees steps 5/9 rules 1/3 estimate 1150s finish 2026-12-21T10:00:22+01:00 (low confidence)

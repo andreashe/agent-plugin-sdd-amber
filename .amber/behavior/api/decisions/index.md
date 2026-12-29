@@ -9,8 +9,9 @@
 | D00029 | Check results are pass, fail or unverified; unverified is never pass | accepted | 0.1.0 |
 | D00039 | Everything is readable as versioned JSON with schemas, references use one format, and every step can be driven from outside | accepted | 0.1.0 |
 | D00040 | Build runs publish their progress, phases, durations and an estimate in `progress.json` | accepted | 0.1.0 |
-| D00041 | The reference integration uses the Claude Agent SDK on Amazon Bedrock AgentCore: CLI for deterministic actions, skills through the SDK | accepted | 0.1.0 |
+| D00041 | The reference integration uses the Claude Agent SDK on Amazon Bedrock AgentCore: CLI for deterministic actions, skills through the SDK | superseded by D00131 | 0.1.0 |
 | D00061 | Skills write their result through the last-run command | accepted | 0.1.0 |
 | D00064 | Checks live in a shared checks package under the api area | accepted | 0.1.0 |
 | D00066 | Fingerprints are stored in the local state folder | accepted | 0.1.0 |
 | D00115 | Failed commands are logged and the inbox status can exit zero | accepted | 0.1.0 |
+| D00131 | The AgentCore reference integration's code lives in examples/, its pages in docs/integration/ | accepted | unreleased |

@@ -4,7 +4,9 @@
 
 This is an example to copy and adapt, not part of the plugin's runtime. It follows the pattern of [section 8.6](../overview.md): deterministic actions through the CLI, skills through Claude Code, state through the JSON files. See [architecture.md](architecture.md) for the diagram, the flow per action and the security notes.
 
-## What is in this folder
+## The code
+
+The code is in [examples/agentcore/](../../../examples/agentcore/) in the plugin's repository.
 
 | File | Purpose |
 |---|---|
@@ -33,7 +35,7 @@ All paths are relative to the plugin's repository root.
 **1. Build.**
 
 ```sh
-docker buildx build --platform linux/arm64 -f docs/integration/agentcore/Dockerfile \
+docker buildx build --platform linux/arm64 -f examples/agentcore/Dockerfile \
     --build-arg TOOLCHAIN_PACKAGES="nodejs npm" -t sdd-amber-agent .
 ```
 
@@ -42,7 +44,7 @@ docker buildx build --platform linux/arm64 -f docs/integration/agentcore/Dockerf
 **2. Test locally, without AWS.**
 
 ```sh
-PYTHONPATH=scripts python -m unittest discover -s docs/integration/agentcore/tests
+PYTHONPATH=scripts python -m unittest discover -s examples/agentcore/tests
 ```
 
 These tests use a fake SDK, a copy of `examples/club-manager` and a local bare git repository. They also run as part of `python tests/run.py`. To start the real container locally (needs Bedrock credentials in your shell; never bake them into the image):
@@ -79,11 +81,11 @@ curl -X POST localhost:8080/invocations -H 'Content-Type: application/json' \
 
 ```sh
 pip install boto3
-python docs/integration/agentcore/client.py --arn <runtime-arn> --session <uuid> submit "Members may pause their membership for up to three months"
-python docs/integration/agentcore/client.py --arn <runtime-arn> --session <uuid> resolve
-python docs/integration/agentcore/client.py --arn <runtime-arn> --session <uuid> questions     # shows the questions, asks for answers
-python docs/integration/agentcore/client.py --arn <runtime-arn> --session <uuid> resolve       # again, with the answers in the inbox
-python docs/integration/agentcore/client.py --arn <runtime-arn> --session <uuid> implement     # starts the run, polls progress to the end
+python examples/agentcore/client.py --arn <runtime-arn> --session <uuid> submit "Members may pause their membership for up to three months"
+python examples/agentcore/client.py --arn <runtime-arn> --session <uuid> resolve
+python examples/agentcore/client.py --arn <runtime-arn> --session <uuid> questions     # shows the questions, asks for answers
+python examples/agentcore/client.py --arn <runtime-arn> --session <uuid> resolve       # again, with the answers in the inbox
+python examples/agentcore/client.py --arn <runtime-arn> --session <uuid> implement     # starts the run, polls progress to the end
 ```
 
 Each call prints the response's `nextAction`; follow it. The raw request is plain JSON: `{"schema": "sdd-amber/agentcore-request", "schemaVersion": 1, "action": "resolve", "args": {"arguments": ["--area", "members"]}, "answers": null, "model": "sonnet", "project": null}`.

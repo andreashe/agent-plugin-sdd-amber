@@ -153,7 +153,7 @@ def main(argv=None):
     tests_dir = os.path.abspath(args.tests_dir)
     if tests_dir not in sys.path:
         sys.path.insert(0, tests_dir)
-    extra = os.path.join(ROOT, "docs", "integration", "agentcore", "tests")   # the AgentCore example's offline tests
+    extra = os.path.join(ROOT, "examples", "agentcore", "tests")   # the AgentCore example's offline tests
     dirs = [tests_dir]
     if tests_dir == HERE and os.path.isdir(extra):
         sys.path.insert(0, extra)

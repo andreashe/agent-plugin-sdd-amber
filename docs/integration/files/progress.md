@@ -10,7 +10,7 @@ The file is written by the CLI at every state change. It is not committed. It do
 and keeps the last state after a run. Schema: `sdd-amber/progress`.
 
 Run the commands in the project root (the folder with `.amber/`). The outputs are real. They come from a copy of `examples/club-manager`. The commands need `jq`. Here the file is
-[progress-running.json](../examples/fixtures/progress-running.json): an `implement` run in the middle of its work.
+[progress-running.json](../../../examples/integration/fixtures/progress-running.json): an `implement` run in the middle of its work.
 Some use cases use the paused or blocked file from the same folder; the text says so.
 
 ## How far is the run?
@@ -80,7 +80,7 @@ print("stalled" if stalled else "alive", "- last update", age, "s ago, limit", l
 stalled - last update 6528 s ago, limit 1388 s
 ```
 
-[progress-monitor.py](../examples/progress-monitor.py) does this and raises alarms.
+[progress-monitor.py](../../../examples/integration/progress-monitor.py) does this and raises alarms.
 
 ## Does it need me?
 

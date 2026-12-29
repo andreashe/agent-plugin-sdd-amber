@@ -13,7 +13,7 @@ from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 AGENTCORE = HERE.parent
-REPO = AGENTCORE.parents[2]
+REPO = AGENTCORE.parents[1]
 sys.path.insert(0, str(AGENTCORE))
 sys.path.insert(0, str(REPO / "scripts"))
 

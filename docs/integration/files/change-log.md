@@ -25,7 +25,7 @@ new changes
 ```
 
 The log is rotated at 5 MB, so a file that became smaller starts again. See
-[dashboard-mirror.py](../examples/dashboard-mirror.py) for a full reader.
+[dashboard-mirror.py](../../../examples/integration/dashboard-mirror.py) for a full reader.
 
 ## Did somebody add or answer something in the inbox?
 

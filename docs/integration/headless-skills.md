@@ -19,7 +19,7 @@ claude -p "/sdd-amber:resolve" --output-format json \
 - **Long runs:** `claude -p` waits for background subagents only until a 10-minute idle ceiling, then exits with code 0 and a warning on standard error — the run may then be unfinished. Set `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` (no ceiling) for `resolve`, `extract`, `implement` and `rebuild`, and add your own timeout around the process.
 - Cost control: `--max-budget-usd <amount>` and `--max-turns <n>` stop a run that costs more than you allow; the skill then ends `partial` or `stopped` and can be started again (runs resume where they stopped).
 
-This invocation was verified with Claude Code 2.1.353 (see the plugin's `docs/developer/architecture.md`, fact V8). The integration scripts in [examples/](examples/) are tested against the CLI only; they never start `claude` in the tests.
+This invocation was verified with Claude Code 2.1.353 (see the plugin's `docs/developer/architecture.md`, fact V8). The integration scripts in [examples/](../../examples/integration/) are tested against the CLI only; they never start `claude` in the tests.
 
 ## Reading the result
 
@@ -194,4 +194,4 @@ The same rules can be put once into the project's `.claude/settings.json` (`perm
 | `run-migrate` | a person looks first: the automatic migration was not possible. `claude -p "/sdd-amber:migrate"` shows why |
 | anything else | a person acts; there is no headless command |
 
-A complete loop is [examples/poll-next-action.sh](examples/poll-next-action.sh) ([.py](examples/poll-next-action.py)).
+A complete loop is [examples/poll-next-action.sh](../../examples/integration/poll-next-action.sh) ([.py](../../examples/integration/poll-next-action.py)).

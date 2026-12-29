@@ -1,6 +1,6 @@
 # D00041 – The reference integration uses the Claude Agent SDK on Amazon Bedrock AgentCore: CLI for deterministic actions, skills through the SDK
 
-- Status: accepted
+- Status: superseded by D00131
 - Date: 2026-12-21
 - Version: 0.1.0
 - Origin: user

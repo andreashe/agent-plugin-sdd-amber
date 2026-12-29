@@ -1,5 +1,5 @@
 # Build from the plugin's repository root so that the plugin can be copied into the image:
-#   docker buildx build --platform linux/arm64 -f docs/integration/agentcore/Dockerfile \
+#   docker buildx build --platform linux/arm64 -f examples/agentcore/Dockerfile \
 #       --build-arg TOOLCHAIN_PACKAGES="nodejs npm" -t sdd-amber-agent .
 # AgentCore Runtime runs ARM64 containers by default; Python 3.10+ is required by claude-agent-sdk.
 FROM --platform=linux/arm64 python:3.12-slim
@@ -14,7 +14,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 # Claude Code itself is bundled in the claude-agent-sdk wheel: no separate install.
-COPY docs/integration/agentcore/requirements.txt /tmp/requirements.txt
+COPY examples/agentcore/requirements.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir -r /tmp/requirements.txt
 
 # The plugin, copied (not installed from a marketplace) at a pinned version.
@@ -29,9 +29,9 @@ COPY templates /opt/sdd-amber/templates
 RUN grep -q "\"version\": \"${SDD_AMBER_VERSION}\"" /opt/sdd-amber/.claude-plugin/plugin.json \
     && chmod +x /opt/sdd-amber/bin/sdd-amber
 
-COPY docs/integration/agentcore/agent.py docs/integration/agentcore/actions.py docs/integration/agentcore/contract.py \
-     docs/integration/agentcore/workspace.py docs/integration/agentcore/settings.json /app/
-COPY docs/integration/agentcore/schemas /app/schemas
+COPY examples/agentcore/agent.py examples/agentcore/actions.py examples/agentcore/contract.py \
+     examples/agentcore/workspace.py examples/agentcore/settings.json /app/
+COPY examples/agentcore/schemas /app/schemas
 
 # Non-root user; no credentials in the image. AWS access comes from the runtime's execution role.
 RUN useradd --create-home --uid 1000 agent && mkdir -p /workspace && chown agent /workspace

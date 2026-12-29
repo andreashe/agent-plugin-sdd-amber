@@ -75,7 +75,7 @@ Always work on a copy: the commands create local files. Run `sdd-amber trust` on
 
 ## Integration example tests
 
-Every script under `docs/integration/examples/` must run against a copy of `examples/club-manager` and produce the output the documentation shows (section 10 of the instructions). The test file for them is `tests/test_integration_examples.py`; it lives next to the example project test and uses the same copy helper. The AgentCore reference integration has its own offline tests in `docs/integration/agentcore/tests/test_agentcore.py` (no AWS, no model); they are part of the suite.
+Every script under `examples/integration/` must run against a copy of `examples/club-manager` and produce the output the documentation shows (section 10 of the instructions). The test file for them is `tests/test_integration_examples.py`; it lives next to the example project test and uses the same copy helper. The AgentCore reference integration has its own offline tests in `docs/integration/agentcore/tests/test_agentcore.py` (no AWS, no model); they are part of the suite.
 
 ## Writing a new test
 

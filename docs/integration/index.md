@@ -4,7 +4,7 @@
 
 Everything the plugin knows is available as JSON. Everything a person can do can also be done by a program. The Markdown files in `.amber/` stay the place where people read and write; JSON is the stable interface for programs.
 
-All examples in this guide come from the sample project `examples/club-manager` (members, fees, events). The scripts in [examples/](examples/) run against a copy of it in the plugin's tests, so what you read here is what the tools print.
+All examples in this guide come from the sample project `examples/club-manager` (members, fees, events). The scripts in [examples/](../../examples/integration/) run against a copy of it in the plugin's tests, so what you read here is what the tools print.
 
 ## Which page answers which question
 
@@ -35,6 +35,6 @@ sdd-amber status --json | jq '.nextAction'       # live, or read .amber/status.j
 1. Read `nextAction.what` — one of `none`, `answer-questions`, `run-resolve`, `run-implement`, `resume-run`, `run-rebuild`, `fix-blocked`, `run-migrate`, `update-plugin`, `trust-commands`, `fix-validation`.
 2. `answer-questions`: show `sdd-amber inbox status --json` → `questions` to a person and write the answers with `sdd-amber inbox answer Q1 --select b`.
 3. `run-resolve` / `run-implement` / `resume-run` / `run-rebuild`: start the skill in `nextAction.command` headless (`claude -p "/sdd-amber:resolve" …`, see [headless-skills.md](headless-skills.md)).
-4. Anything else needs a person (the `hint` says what). Then read `status` again. A complete, bounded loop is [examples/poll-next-action.sh](examples/poll-next-action.sh).
+4. Anything else needs a person (the `hint` says what). Then read `status` again. A complete, bounded loop is [examples/poll-next-action.sh](../../examples/integration/poll-next-action.sh).
 
 Every command in this guide is run from the project directory, or with `sdd-amber -C <project> …`. If `sdd-amber` is not on the `PATH`, call `<plugin>/bin/sdd-amber` (or `bin/sdd-amber.cmd` on Windows).
