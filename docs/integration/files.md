@@ -7,7 +7,7 @@ Reading a file costs nothing and needs no Python. The plugin keeps a handful of 
 | Question | File | Field |
 |---|---|---|
 | Must a human answer or do something? What is the next step? | `.amber/status.json` | `nextAction` |
-| Is the blueprint valid, trusted, current? | `.amber/status.json` | `blueprint` |
+| Is the blueprint valid and current? | `.amber/status.json` | `blueprint` |
 | How many rules are planned / implemented / without test? | `.amber/status.json` | `rules` |
 | Is a run going? Paused? | `.amber/status.json` | `runs` |
 | Which questions are open, and with which options? | `.amber/inbox/status.json` | `questions` |

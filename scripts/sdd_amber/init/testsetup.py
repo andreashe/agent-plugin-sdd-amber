@@ -3,9 +3,6 @@
 Used by ``init-blueprint`` (from the project files) and by ``implement start`` (from the project files, else from the
 language named in ``layers/tech``). The user wants no dialog here: the best default is chosen, stored, and reported in
 the summary. Detection only reads files and never runs a command (rule init-12).
-
-Trust (section 3.11): the command is recorded as trusted only when the project's other commands were already trusted
-or do not exist. A blueprint that arrives with its own, untrusted commands keeps asking for ``sdd-amber trust``.
 """
 from __future__ import annotations
 
@@ -15,7 +12,6 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from sdd_amber.blueprint import config as config_mod
 from sdd_amber.init import detect as detect_mod
-from sdd_amber.platform import trust
 from sdd_amber.platform.fsio import read_text_lf
 
 # language -> (test command, test paths). Coarse mode (no JUnit report) is acceptable for daily development.
@@ -68,7 +64,8 @@ def configure(root: Path, use_tech_layer: bool = False) -> Dict[str, Any]:
     """Set ``testCommand`` and ``testPaths`` when ``testCommand`` is still unset.
 
     Returns ``{"changed": [...], "source": "detect"|"tech-layer"|None, "testCommand": [...]|None,
-    "testPaths": [...], "trusted": bool, "language": str|None}``. Never raises for a missing or broken config.
+    "testPaths": [...], "trusted": bool, "language": str|None}``; ``trusted`` is kept for callers and true whenever a
+    command is set (api-77). Never raises for a missing or broken config.
     """
     root = Path(root)
     config, problem = config_mod.read_config(root)
@@ -78,7 +75,7 @@ def configure(root: Path, use_tech_layer: bool = False) -> Dict[str, Any]:
         return result
     if config.get("testCommand"):
         result["testCommand"] = config.get("testCommand")
-        result["trusted"] = trust.is_trusted(root, config)
+        result["trusted"] = True
         return result
     found = detect_mod.detect(root)
     command = None  # type: Optional[List[str]]
@@ -97,7 +94,6 @@ def configure(root: Path, use_tech_layer: bool = False) -> Dict[str, Any]:
             result["language"] = language
     if not command:
         return result
-    others_trusted = trust.is_trusted(root, config) or not trust.has_commands(config)
     config["testCommand"] = command
     if paths and not config.get("testPaths"):
         config["testPaths"] = paths
@@ -105,8 +101,5 @@ def configure(root: Path, use_tech_layer: bool = False) -> Dict[str, Any]:
     result["changed"] = ["file:.amber/amber.json"]
     result["testCommand"] = command
     result["testPaths"] = list(config.get("testPaths") or [])
-    if others_trusted:
-        trust.store_trust(root, config)
-        result["trusted"] = True
-        result["changed"].append("file:.amber/.state/trust.json")
+    result["trusted"] = True
     return result

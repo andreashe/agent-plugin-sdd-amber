@@ -93,6 +93,7 @@
       }
     },
     "trustCommands": {
+      "description": "Accepted for older files and ignored.",
       "type": "boolean"
     },
     "addMissing": {

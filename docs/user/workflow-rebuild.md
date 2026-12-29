@@ -112,7 +112,7 @@ A rebuild runs for a long time and writes many files. If every action needs your
 
 Do not allow git write commands (`git commit`, `git push`, `git add`...). The plugin never uses them, and the guard denies them during a run. Rules that you do not pre-allow will cause a prompt at the moment they are first needed. Answer once ("don't ask again") and the run continues. Prompts of Claude Code are outside the plugin's control.
 
-The commands in `amber.json` that the architect configures are trusted automatically at the end of the architecture step. They are in `.amber/amber.json`.
+The commands in `amber.json` that the architect configures are used from then on. They are in `.amber/amber.json`.
 
 Areas without any rule (often `data` or `integrations`) are skipped in the test and code steps.
 

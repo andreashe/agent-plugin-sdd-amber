@@ -353,7 +353,7 @@ class AutomaticMigrationTests(MigrateBase):
         self.assertIsNone(self.preflight()["migrated"])
 
     def test_session_start_refreshes_the_rulebook(self):
-        """[migrate-10] [migrate-11] [hooks-69] A session start replaces an outdated rulebook and says so once."""
+        """[migrate-10] [migrate-11] [hooks-73] A session start replaces an outdated rulebook and says so once."""
         path = self.outdate_rulebook()
         line = self.session_line()
         self.assertNotIn("OLD LINE", read(path))

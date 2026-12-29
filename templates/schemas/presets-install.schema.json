@@ -103,6 +103,7 @@
       ]
     },
     "trustRequired": {
+      "description": "Kept for older callers: always false.",
       "type": "boolean"
     },
     "languages": {

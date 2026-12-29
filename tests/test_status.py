@@ -7,7 +7,6 @@ from helpers import DASH, ProjectTestCase, read, rule, run_cli, write
 
 from sdd_amber.blueprint.model import Blueprint
 from sdd_amber.machine import lastrun, validator
-from sdd_amber.platform import trust as trust_mod
 from sdd_amber.status import collect as collect_mod
 
 
@@ -101,17 +100,15 @@ class StatusTests(ProjectTestCase):
         self.assertNotIn("configure testReport", out)
 
     def test_run_tests_reports_failing_rules(self):
-        """[status-10] With --run-tests and trusted commands, implemented rules with failing tests are listed."""
+        """[status-33] With --run-tests, implemented rules with failing tests are listed."""
         script = ("import os; os.makedirs('reports', exist_ok=True); open('reports/junit.xml','w').write("
                   "'<testsuites><testsuite><testcase name=\"t [fees-1]\"><failure/></testcase></testsuite></testsuites>')")
         data = self.config()
         data["testCommand"] = [sys.executable, "-c", script]
         data["testReport"] = {"format": "junit", "path": "reports/junit.xml"}
         self.save_config(data)
-        code, doc = self.status("--run-tests")
-        self.assertIn("not trusted", doc["details"]["tests"]["unverified"])
+        code, doc = self.status()
         self.assertFalse(doc["details"]["tests"]["ran"])
-        trust_mod.store_trust(self.root, data)
         code, doc = self.status("--run-tests")
         self.assertEqual(doc["details"]["tests"]["failing"], ["fees-1"])
         code, out, _ = run_cli(["status", "--run-tests"], self.root)
@@ -223,11 +220,11 @@ class NextActionTests(ProjectTestCase):
         return doc["nextAction"]
 
     def test_none(self):
-        """[status-32][api-69] A quiet blueprint has the next action none."""
+        """[status-35][api-76] A quiet blueprint has the next action none."""
         self.assertEqual(self.action()["what"], "none")
 
     def test_priority_chain(self):
-        """[status-32][api-69] The next action follows the documented priority."""
+        """[status-35][api-76] The next action follows the documented priority."""
         data = self.config()
         data["formatVersion"] = 2
         self.save_config(data)
@@ -245,8 +242,7 @@ class NextActionTests(ProjectTestCase):
         write(path, original)
         data["testCommand"] = ["npm", "test"]
         self.save_config(data)
-        self.assertEqual(self.action()["what"], "trust-commands")
-        trust_mod.store_trust(self.root, data)
+        self.assertEqual(self.action()["what"], "none")      # set commands need no confirmation
         write(self.root / ".amber" / "inbox" / "note.md", "# note\n")
         self.assertEqual(self.action()["what"], "run-resolve")
         data["counters"]["question"] = 1
@@ -266,7 +262,7 @@ class NextActionTests(ProjectTestCase):
         self.assertEqual(self.action()["what"], "none")
 
     def test_run_implement(self):
-        """[status-32] Planned rules of a feature that is not done lead to run-implement."""
+        """[status-35] Planned rules of a feature that is not done lead to run-implement."""
         write(self.root / ".amber" / "audit" / "E00001-feature-f.md", event_text(1, "feature", "fees-1"))
         self.assertEqual(self.action()["what"], "run-implement")
 

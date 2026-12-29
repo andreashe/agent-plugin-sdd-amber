@@ -9,7 +9,6 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 from sdd_amber.platform import globbing, junit
 from sdd_amber.platform.procs import RunResult, run_command
-from sdd_amber.platform.trust import is_trusted
 
 PASS, FAIL, UNTESTED = "pass", "fail", "untested"
 DEFAULT_TAG_PATTERN = r"\[(?P<rule>[a-z][a-z0-9-]*-F?[0-9]+)\]"
@@ -118,12 +117,11 @@ def evaluate_cases(cases: Sequence[junit.TestCaseResult], regex: "re.Pattern[str
     return outcomes
 
 
-def run_tests(root: Path, config: Dict[str, Any], check_trust: bool = True,
-              runner: Callable[..., RunResult] = run_command) -> TestRun:
+def run_tests(root: Path, config: Dict[str, Any], runner: Callable[..., RunResult] = run_command) -> TestRun:
     """Run ``testCommand`` and evaluate the result.
 
     Precise mode when ``testReport`` is configured, otherwise coarse mode. Returns a run with
-    ``unverified`` set (and nothing executed) when no command is configured or it is not trusted.
+    ``unverified`` set (and nothing executed) when no command is configured.
     """
     root = Path(root)
     report = config.get("testReport")
@@ -133,9 +131,6 @@ def run_tests(root: Path, config: Dict[str, Any], check_trust: bool = True,
     command = config.get("testCommand")
     if not command:
         run.unverified = "no testCommand configured"
-        return run
-    if check_trust and not is_trusted(root, config):
-        run.unverified = "project commands are not trusted (run: sdd-amber trust)"
         return run
     started = time.time()
     result = runner(command, cwd=str(root), timeout=TEST_TIMEOUT)

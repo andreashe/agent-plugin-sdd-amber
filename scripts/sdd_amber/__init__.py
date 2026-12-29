@@ -5,7 +5,7 @@ Python 3.9+, standard library only. Package layout follows decision D00057:
 * ``cli``        argparse dispatcher and the subcommand registry (see ``sdd_amber.cli``)
 * ``blueprint``  discovery and parsers of the ``.amber/`` blueprint, ``validate``, ``index``, decisions
 * ``machine``    JSON helpers, schemas, references, change log, last-run files
-* ``platform``   atomic writes, paths, globs, process execution, trust, JUnit, test evaluation
+* ``platform``   atomic writes, paths, globs, process execution, JUnit, test evaluation
 * ``status``     the ``status`` command and ``status.json``
 * ``init``       ``init-blueprint``, ``area add``, ``layer add``, ``detect``, ``CLAUDE.md`` blocks
 """

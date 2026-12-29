@@ -32,7 +32,7 @@ class BuiltinFormat(unittest.TestCase):
             self.assertEqual(ids, ["%s-%d" % (layer, n) for n in range(1, len(ids) + 1)])
 
     def test_language_setups_are_argument_lists(self):
-        """[presets-15][presets-18][presets-27][presets-24] Every language setup sets the lint keys with argument lists."""
+        """[presets-15][presets-18][presets-29][presets-24] Every language setup sets the lint keys with argument lists."""
         preset = sources.Preset(BUILTIN / "linting", "built-in")
         sources.check_preset(preset)
         self.assertEqual(sorted(preset.language_setups), sorted(LANGUAGES))
@@ -87,7 +87,7 @@ class BuiltinInstall(ProjectTestCase):
         self.assertEqual(status["docs/developer/index.md"], "copy")
 
     def test_linting_per_language(self):
-        """[presets-18][presets-27] linting picks the setup of the detected language and sets the lint keys; lint on edit waits for the setup."""
+        """[presets-18][presets-29] linting picks the setup of the detected language and sets the lint keys; lint on edit waits for the setup."""
         for lang in LANGUAGES:
             with self.subTest(language=lang):
                 self.setUp()
@@ -96,7 +96,7 @@ class BuiltinInstall(ProjectTestCase):
                 doc = self.install("linting")
                 self.assertEqual(doc["languages"], [lang])
                 self.assertFalse(doc["noLanguage"])
-                self.assertTrue(doc["trustRequired"])
+                self.assertFalse(doc["trustRequired"])
                 self.assertTrue(doc["setup"])
                 apply = doc["amberJson"]["apply"]
                 self.assertNotIn("lintOnEdit", apply)  # waits for the setup (presets-27)

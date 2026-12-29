@@ -82,7 +82,6 @@ curl -X POST localhost:8080/invocations -H 'Content-Type: application/json' \
 | `SDD_AMBER_WORKSPACE` | `git` or `volume` | `git` |
 | `SDD_AMBER_WORK_ROOT` / `SDD_AMBER_VOLUME` | clone directory / mounted file system | `/workspace` / `/mnt/workspace` |
 | `SDD_AMBER_PUSH` | `1` = commit results to a run branch `sdd-amber/<skill>-<time>` and push it | off |
-| `SDD_AMBER_TRUST` | `1` = run `sdd-amber trust` when a workspace is prepared | `1` |
 | `SDD_AMBER_MODEL` | model alias when a request names none | `sonnet` |
 | `ANTHROPIC_DEFAULT_{SONNET,OPUS,HAIKU}_MODEL` | pins the Bedrock model behind each alias | Claude Code's defaults |
 | `AGENT_ENV` | set to `agentcore` in the image; conditions of [notifications](notifications.md) use it | `agentcore` |
@@ -129,7 +128,7 @@ Each call prints the response's `nextAction`; follow it. The raw request is plai
 - **Skill actions cost model tokens.** One request is bounded by `max_turns` per skill (`MAX_TURNS` in `actions.py`: for example 80 for `resolve`, 400 for `implement`) and by the plugin's own attempt limits. Choose the model with `model` (`sonnet`, `opus`, `haiku`) in the request; the alias is mapped to the pinned Bedrock model through `ANTHROPIC_DEFAULT_*_MODEL`. The response's `result.sdk` reports turns and `costUsd`.
 - **Request and session limits (AgentCore):** a synchronous request lasts at most 15 minutes; a session at most 8 hours (microVM runtimes); the idle timeout is 15 minutes by default. Long runs therefore start in the background and report busy through `add_async_task` so the session stays alive, but when a session ends, the container and its clone are gone. Skills are written to resume from the state files: after a lost session, start the same skill again (`implement` without arguments resumes its run) with `SDD_AMBER_PUSH=1` so progress is also on a run branch.
 - A request's payload may be up to 100 MB; session IDs must have 33 to 256 characters (`client.py` uses UUIDs).
-- Cold start: the first request of a session clones the repository and records trust; later requests reuse the checkout.
+- Cold start: the first request of a session clones the repository; later requests reuse the checkout.
 - One skill run per container at a time. A second skill action while one runs is refused with the error code `busy`.
 
 ## Not covered

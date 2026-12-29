@@ -23,7 +23,7 @@ import client  # noqa: E402
 import contract  # noqa: E402
 import workspace  # noqa: E402
 
-ENV = {"SDD_AMBER_PLUGIN": str(REPO), "SDD_AMBER_TRUST": "0",
+ENV = {"SDD_AMBER_PLUGIN": str(REPO),
        "PYTHONPATH": str(REPO / "scripts") + os.pathsep + os.environ.get("PYTHONPATH", "")}
 CLI = json.dumps([sys.executable, "-m", "sdd_amber"])
 HAS_GIT = shutil.which("git") is not None
@@ -91,8 +91,7 @@ class Base(unittest.TestCase):
 class DeterministicActions(Base):
     def test_status(self):
         """[api-53] status returns the CLI document and a response that matches the schema, nextAction included"""
-        with mock.patch.dict(os.environ, {"SDD_AMBER_TRUST": "1"}):          # workspace preparation records trust
-            response = self.call("status")
+        response = self.call("status")
         self.assertTrue(response["ok"], response["error"])
         self.assertEqual(response["result"]["schema"], "sdd-amber/status")
         self.assertEqual(response["status"]["nextAction"]["what"], "answer-questions")

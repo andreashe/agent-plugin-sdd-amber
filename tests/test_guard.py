@@ -687,7 +687,7 @@ class BashPolicyTests(GuardBase):
 
 class ImplementNoSelfTest(GuardBase):
     def test_implement_start_ignores_an_existing_canary(self):
-        """[implement-21] implement start no longer runs a guard self-test: an existing canary file is not an error."""
+        """[implement-29] implement start no longer runs a guard self-test: an existing canary file is not an error."""
         write(self.root / CANARY, "")
         code, out, err = run_cli(["implement", "start", "--json"], self.root)
         self.assertNotIn("guard-inactive", out + err)

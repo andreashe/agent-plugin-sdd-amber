@@ -15,6 +15,6 @@
 
 **May read:** the whole blueprint; the old code **only** this agent and only with `reference-only`. **May write:** only inside `.amber/` (not script-owned files).
 
-**Gate (CLI):** `layers/tech/spec.md` has at least one non-removed rule; `areaPaths` for every area, `testPaths`, `testCommand`, JUnit `testReport`, `lintOnEdit`, `rebuild.protectedPaths` present (`goldenCommand`/`apiExportCommand` when needed); `validate` passes. On passing the CLI records command trust for the new commands.
+**Gate (CLI):** `layers/tech/spec.md` has at least one non-removed rule; `areaPaths` for every area, `testPaths`, `testCommand`, JUnit `testReport`, `lintOnEdit`, `rebuild.protectedPaths` present (`goldenCommand`/`apiExportCommand` when needed); `validate` passes.
 
 **Result format:** short result block with the chosen technology, mapping and configured commands.

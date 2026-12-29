@@ -100,7 +100,7 @@ Blue: you do or type it. Green: runs by itself.
 
 You start with an empty folder or a fresh repository.
 
-1. `/sdd-amber:init` creates `.amber/` and adds a reference to `.amber/README.md` in `CLAUDE.md` or `AGENTS.md`. It needs no argument and asks nothing. If the project files show a test command, it is stored and trusted; otherwise `implement` chooses one later from the language in `layers/tech`.
+1. `/sdd-amber:init` creates `.amber/` and adds a reference to `.amber/README.md` in `CLAUDE.md` or `AGENTS.md`. It needs no argument and asks nothing. If the project files show a test command, it is stored; otherwise `implement` chooses one later from the language in `layers/tech`.
 2. `/sdd-amber:presets` lets you adopt standard practices, for example `docs-split` and `linting`.
 3. You develop. Claude reads the rulebook in every session and follows it.
 

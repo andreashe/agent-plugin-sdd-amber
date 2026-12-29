@@ -46,7 +46,6 @@ The test names carry the rule IDs, so `sdd-amber rules promote` knows which rule
 
 ```
 cp -r examples/club-manager /tmp/club-manager && cd /tmp/club-manager
-sdd-amber trust                 # review and store the trust hash of the test and golden commands
 sdd-amber validate              # 0 errors, 1 warning: events-5 is mentioned by no audit event
 sdd-amber status                # areas, features (family discount: partial), inbox
 sdd-amber golden                # pass: bank-export-basic

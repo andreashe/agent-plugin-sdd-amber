@@ -29,7 +29,6 @@ Every JSON document the plugin writes or prints has a JSON Schema (draft 2020-12
 | `rebuild-state` | `sdd-amber/rebuild-state` | 1 | `templates/schemas/rebuild-state.schema.json` | Rebuild run state (.amber/rebuild-state.json) |
 | `implement-state` | `sdd-amber/implement-state` | 1 | `templates/schemas/implement-state.schema.json` | Implement run state (.amber/.state/implement-state.json) |
 | `rebuild-verdicts` | `sdd-amber/rebuild-verdicts` | 1 | `templates/schemas/rebuild-verdicts.schema.json` | Verdicts of the rebuild verifier (.amber/rebuild-verdicts.json, written by amber-verifier) |
-| `trust-state` | `sdd-amber/trust-state` | 1 | `templates/schemas/trust-state.schema.json` | Stored trust (.amber/.state/trust.json) |
 
 ### Output of reading commands
 
@@ -38,7 +37,6 @@ Every JSON document the plugin writes or prints has a JSON Schema (draft 2020-12
 | `export` | `sdd-amber/export` | 1 | `templates/schemas/export.schema.json` | Whole blueprint (sdd-amber export --json) |
 | `get` | `sdd-amber/get` | 1 | `templates/schemas/get.schema.json` | Resolved reference (sdd-amber get <ref> --json) |
 | `validate` | `sdd-amber/validate` | 1 | `templates/schemas/validate.schema.json` | Validation result (sdd-amber validate --json) |
-| `trust` | `sdd-amber/trust` | 1 | `templates/schemas/trust.schema.json` | Command trust (sdd-amber trust --json) |
 | `preflight` | `sdd-amber/preflight` | 1 | `templates/schemas/preflight.schema.json` | Start check of a skill (sdd-amber preflight --skill <name> --json) |
 | `detect` | `sdd-amber/detect` | 1 | `templates/schemas/detect.schema.json` | Project detection (sdd-amber detect --json) |
 | `decision` | `sdd-amber/decision` | 1 | `templates/schemas/decision.schema.json` | Decision record (sdd-amber decision show --json) |

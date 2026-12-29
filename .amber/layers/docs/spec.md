@@ -17,8 +17,8 @@ Rules for how the plugin's documentation is structured. The documentation itself
 | docs-7 | The developer documentation includes the verified platform facts with the date and the Claude Code version checked, the exact file formats and format versioning, the guard policies and their limits, and the rebuild state machine. | planned | — | test | — |
 | docs-8 | `README.md` and the user documentation state that the plugin targets Claude Code (command line, IDE extensions and Agent SDK) and is not installable on Claude.ai or Cowork. | planned | — | review | D00056 |
 | docs-9 | `README.md` and `docs/user/configuration.md` state the minimum Claude Code version 2.1.353 and the Python 3.9 requirement. | planned | — | review | D00045 |
-| docs-10 | The troubleshooting page explains the Git Bash requirement on Windows, missing Python, untrusted commands, a blocked rebuild and the hook switches. | planned | — | test | — |
-| docs-11 | The configuration page explains the permanent permission rule `Bash(sdd-amber *)`, command trust, test reports, model overrides and the retention setting for session history. | planned | — | test | — |
+| docs-10 | ~~The troubleshooting page explains the Git Bash requirement on Windows, missing Python, untrusted commands, a blocked rebuild and the hook switches.~~ | removed | — | test | D00138 |
+| docs-11 | ~~The configuration page explains the permanent permission rule `Bash(sdd-amber *)`, command trust, test reports, model overrides and the retention setting for session history.~~ | removed | — | test | D00138 |
 | docs-12 | The user documentation contains the lifecycle diagram and the decision table 'which skill when'. | planned | — | test | — |
 | docs-13 | The reference integration's README lists what was verified and when, under 'Verified on <date>'. | planned | — | test | — |
 | docs-14 | ~~Documentation uses ASCII diagrams and concrete examples and keeps sentences short.~~ | removed | — | review | D00128 |
@@ -28,6 +28,8 @@ Rules for how the plugin's documentation is structured. The documentation itself
 | docs-18 | In the root `README.md` the quick starts for a new and for an existing project each have a left-to-right Mermaid diagram of their steps. | implemented | 0.1.0 | test | D00128 |
 | docs-19 | The integration documentation has a page that shows how another system finds out which requirements are covered by rules, built and proven by tests. | implemented | 0.1.0 | test | — |
 | docs-20 | The quick start for a rebuild in the root `README.md` has a left-to-right Mermaid diagram too, and all diagrams name skills by their short name, for example `init`, without the prefix `/sdd-amber:`. | implemented | 0.1.0 | test | D00128 |
+| docs-21 | The troubleshooting page explains the Git Bash requirement on Windows, missing Python, a blocked rebuild and the hook switches. | implemented | unreleased | test | D00138 |
+| docs-22 | The configuration page explains the permanent permission rule `Bash(sdd-amber *)`, who may change the project commands, test reports, model overrides and the retention setting for session history. | implemented | unreleased | test | D00138 |
 
 ## Current tools (replaceable)
 - Markdown files in `docs/user/`, `docs/developer/` and `docs/integration/`.
@@ -49,6 +51,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | docs-14, docs-15, docs-17 | The documentation must use one style so that it is quickly readable. | derived | D00058 |
 | docs-16 | Internally started skills in the README distract users from the commands they need. | stated | D00125 |
 | docs-17, docs-18, docs-19, docs-20 | not stated | not stated | — |
+| docs-21, docs-22 | Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection. | stated | D00138 |
 
 ## Out of scope
 Marketing pages and translations.

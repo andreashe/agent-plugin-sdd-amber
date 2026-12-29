@@ -31,10 +31,6 @@ class ExampleProjectTests(unittest.TestCase):
     def cli(self, *args):
         return run_cli(list(args), self.root)
 
-    def trusted(self):
-        code, out, err = self.cli("trust")
-        self.assertEqual(code, 0, out + err)
-
     def test_validate_has_no_errors(self):
         """[data-90] The example blueprint validates with 0 errors; its only warning is the planned rule without origin."""
         code, out, err = self.cli("validate", "--json")
@@ -45,7 +41,6 @@ class ExampleProjectTests(unittest.TestCase):
 
     def test_status_json_matches_schema(self):
         """[status-5] status --json of the example is valid against the status schema."""
-        self.trusted()
         code, out, err = self.cli("status", "--json")
         self.assertEqual(code, 0, out + err)
         doc = json.loads(out)
@@ -53,10 +48,7 @@ class ExampleProjectTests(unittest.TestCase):
         self.assertEqual(doc["inbox"]["state"], "needs-user")
 
     def test_golden_case_passes(self):
-        """[api-36] The golden case bank-export-basic passes through the adapter once the commands are trusted."""
-        code, out, _ = self.cli("golden")
-        self.assertEqual(code, 3, out)
-        self.trusted()
+        """[api-36] The golden case bank-export-basic passes through the adapter."""
         code, out, err = self.cli("golden", "--json")
         self.assertEqual(code, 0, out + err)
         self.assertEqual(json.loads(out)["result"], "pass")
@@ -83,7 +75,6 @@ class ExampleProjectTests(unittest.TestCase):
 
     def test_promote_leaves_planned_rules_planned(self):
         """[api-30] rules promote --all-planned does not promote rules without a passing tagged test."""
-        self.trusted()
         amber = self.root / ".amber"
         specs = list(amber.glob("behavior/*/spec.md")) + list(amber.glob("layers/*/spec.md"))
         before = {str(p): p.read_text(encoding="utf-8") for p in specs}

@@ -6,4 +6,4 @@
 |---|---|---|---|
 | D00132 | Changed documents are pushed to configured targets, the only network use of the program | accepted | unreleased |
 | D00133 | Targets are reached with the standard library and secrets come from the environment | accepted | unreleased |
-| D00134 | Switched-on notification targets need the same trust as project commands | accepted | unreleased |
+| D00134 | Switched-on notification targets need the same trust as project commands | superseded by D00138 | unreleased |

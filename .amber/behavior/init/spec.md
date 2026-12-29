@@ -32,9 +32,10 @@ The skill `/sdd-amber:init` creates the `.amber/` blueprint of a project from te
 | init-22 | Running the skill twice in a row leaves every file unchanged. | implemented | 0.1.0 | test | — |
 | init-23 | At the end the skill tells the user about `/sdd-amber:presets`, about `/sdd-amber:extract` (for existing codebases) and that new wishes go into `.amber/inbox/requests.md` followed by `/sdd-amber:resolve`. | planned | — | test | — |
 | init-24 | The skill needs no argument and asks the user nothing: it creates the standard files and reference blocks and ends with a summary. | implemented | 0.1.0 | test | D00108 |
-| init-25 | When project files show a test command, the skill stores it with the test paths in `amber.json` and records command trust for it without asking, and names both in the summary. | implemented | 0.1.0 | test | D00108 |
+| init-25 | ~~When project files show a test command, the skill stores it with the test paths in `amber.json` and records command trust for it without asking, and names both in the summary.~~ | removed | 0.1.0 | test | D00138 |
 | init-26 | `init` also creates the folder `.amber/rebuild/import/` with a short page that says which files belong there and what to do next; when an export already lies there, the summary names `/sdd-amber:rebuild-import` as the next step. | implemented | 0.1.0 | test | D00121 |
 | init-27 | Only `init` creates `.amber/`; no other skill creates one as a side effect. | implemented | 0.1.0 | test | D00121 |
+| init-28 | When project files show a test command, the skill stores it with the test paths in `amber.json` without asking, and names both in the summary. | implemented | unreleased | test | D00138 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -59,6 +60,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | init-F1, init-F2, init-F3 | The skill name, who may start it, and the exact reference blocks are user mandates. | stated | D00012 |
 | init-24, init-25 | Starting must be possible before anything is known about the project; details come from wishes and `resolve`. | stated | D00108 |
 | init-26, init-27 | The place for a rebuild import must exist and explain itself before the user needs it. | stated | D00121 |
+| init-28 | Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection. | stated | D00138 |
 
 ## Out of scope
 Choosing presets (see `presets`), recovering rules from code (see `extract`), and editing existing project files other than `CLAUDE.md` and `AGENTS.md`.

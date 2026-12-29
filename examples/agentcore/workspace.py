@@ -103,8 +103,8 @@ def record_session(session_id: str, run_cli) -> None:
         run_cli("notify", "session", session_id)
 
 
-def prepare_project(ws: Workspace, run_cli, log=print) -> None:
-    """Project-level settings for unattended runs, then the trust record for the project's commands."""
+def prepare_project(ws: Workspace) -> None:
+    """Project-level settings for unattended runs."""
     amber = ws.path / ".amber" / "amber.json"
     if not amber.is_file():
         return
@@ -121,6 +121,3 @@ def prepare_project(ws: Workspace, run_cli, log=print) -> None:
         if ws.strategy == "git":
             with open(ws.path / ".git" / "info" / "exclude", "a", encoding="utf-8") as handle:
                 handle.write("\n.claude/settings.json\n")
-    if os.environ.get("SDD_AMBER_TRUST", "1") == "1":
-        log("commands recorded as trusted: %s" % run_cli("trust", "--check", "--json").stdout.strip()[:2000])
-        run_cli("trust", "--json")

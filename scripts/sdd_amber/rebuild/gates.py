@@ -14,10 +14,9 @@ from typing import Any, Callable, Dict, List, Optional
 
 from sdd_amber.arch import flow as arch_flow, state as arch_state
 from sdd_amber.arch.state import ArchError
-from sdd_amber.blueprint import golden as golden_parse, validate as validate_mod
+from sdd_amber.blueprint import config as cfg, golden as golden_parse, validate as validate_mod
 from sdd_amber.blueprint.model import Blueprint
 from sdd_amber.checks import apidiff, progress as checklist
-from sdd_amber.platform import trust
 from sdd_amber.platform.procs import run_command
 from sdd_amber.rebuild import hashes, restore as restore_mod, testing
 from sdd_amber.rebuild_config import model as config_model
@@ -241,8 +240,7 @@ def gate_architecture(ctx: Context) -> Gate:
     problems += ["validation: " + e for e in _validation_errors(bp)]
     if problems:
         return fail("The architecture gate failed:", *["- " + p for p in problems])
-    trust.store_trust(bp.root, config)
-    return ok(data={"trusted": trust.command_keys_of(config)})
+    return ok(data={"trusted": cfg.project_commands(config)})  # kept field (api-77)
 
 
 def gate_skeleton(ctx: Context) -> Gate:
@@ -355,9 +353,7 @@ def gate_refactor(ctx: Context) -> Gate:
         return fail(problem)
     lines = _still_green(ctx, run) + _fingerprint_lines(ctx)
     command = bp.config.get("lintCheckCommand")
-    if command and not trust.is_trusted(bp.root, bp.config):
-        lines.append("lintCheckCommand is configured but the project commands are not trusted (run: sdd-amber trust)")
-    elif command:
+    if command:
         outcome = run_command(command, cwd=str(bp.root), timeout=LINT_TIMEOUT)
         if not outcome.ok:
             tail = (outcome.stdout + outcome.stderr).strip().split("\n")[-20:]

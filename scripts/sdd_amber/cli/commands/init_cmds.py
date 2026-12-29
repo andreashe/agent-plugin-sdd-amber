@@ -28,7 +28,7 @@ def init_blueprint(ctx, args) -> Outcome:
         changed += refblocks.write_reference_blocks(root, only_missing=not result["created"])
     setup = {}  # type: dict
     if (result["created"] or args.repair) and (root / ".amber" / "amber.json").is_file():
-        # No dialog: store the detected test setup (if any) and trust it. The summary names what was chosen.
+        # No dialog: store the detected test setup (if any). The summary names what was chosen.
         setup = testsetup.configure(root, use_tech_layer=False)
         changed += setup["changed"]
     if result["created"]:  # a repair or a second run changes nothing (init-22)
@@ -46,8 +46,7 @@ def init_blueprint(ctx, args) -> Outcome:
     else:
         text = "blueprint created" if result["created"] else "missing standard files added"
     if setup.get("testCommand") and setup.get("changed"):
-        text += "; test command set to `%s` (%s)%s" % (" ".join(setup["testCommand"]), setup["source"],
-                                                          ", trusted" if setup["trusted"] else "")
+        text += "; test command set to `%s` (%s)" % (" ".join(setup["testCommand"]), setup["source"])
     data = result_document("init-blueprint", changed, created=bool(result["created"]),
                            existed=bool(result["existed"]), repair=bool(args.repair),
                            testSetup={k: setup.get(k) for k in ("source", "testCommand", "testPaths", "trusted")}

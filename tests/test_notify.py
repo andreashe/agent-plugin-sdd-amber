@@ -18,7 +18,6 @@ from sdd_amber.blueprint.config import notification_issues
 from sdd_amber.hooks import dispatch
 from sdd_amber.machine import validator
 from sdd_amber.notify import aws, config as targets_mod, documents, mq, publish, session
-from sdd_amber.platform import trust
 
 SESSION = "session-0123456789-0123456789-0123456789"
 FAKE_ENV = {"AWS_ACCESS_KEY_ID": "AKIDEXAMPLE", "AWS_SECRET_ACCESS_KEY": "example-secret", "AWS_REGION": "eu-central-1"}
@@ -69,12 +68,10 @@ class NotifyCase(ProjectTestCase):
         return dict({"name": "web", "type": "rest", "enabled": True, "send": ["status"],
                      "url": url + "/sessions/{runtimeSessionId}/{type}"}, **extra)
 
-    def configure(self, *targets, **options):
+    def configure(self, *targets):
         data = self.config()
         data["notifications"] = list(targets)
         self.save_config(data)
-        if options.get("trusted", True):
-            trust.store_trust(self.root, self.config())
 
     def document(self, rel, content):
         write(self.root / ".amber" / rel, json.dumps(content))
@@ -176,24 +173,17 @@ class ChangeTests(NotifyCase):
             self.configure(self.rest(server.url + "/v2"))
             self.assertEqual(len(self.deliver()), 1)
 
-    def test_trust_is_needed(self):
-        """[notify-4][api-71] Nothing is sent before trust; a changed target needs trust again; without targets the
-        hash is the one of the commands."""
+    def test_no_confirmation_is_needed(self):
+        """[notify-14][api-74] A switched-on target receives deliveries at once, also after a change; an off one never."""
         self.document("status.json", {"a": 1})
         with web_server() as server:
-            before = trust.compute_hash(self.config())
-            self.configure(self.rest(server.url, enabled=False), trusted=False)
-            self.assertEqual(trust.compute_hash(self.config()), before)
-            self.configure(self.rest(server.url), trusted=False)
+            self.configure(self.rest(server.url, enabled=False))
             self.assertEqual(self.deliver(), [])
-            code, _, err = run_cli(["notify", "send"], self.root)
-            self.assertEqual((code, "trust" in err), (1, True))
-            self.assertEqual(server.seen, [])
-            code, out, _ = run_cli(["trust"], self.root)
-            self.assertIn(server.url, out)
-            self.assertEqual(len(server.seen), 1)
-            self.configure(self.rest(server.url, name="other"), trusted=False)
-            self.assertEqual(self.deliver(), [])
+            self.configure(self.rest(server.url))
+            self.assertEqual(len(self.deliver()), 1)
+            self.configure(self.rest(server.url, name="other"))
+            self.assertEqual(len(self.deliver()), 1)
+            self.assertEqual(len(server.seen), 2)
 
 
 class FailureTests(NotifyCase):
@@ -257,14 +247,13 @@ class FailureTests(NotifyCase):
                dict(base, name="c", type="rest", url="https://x/status"), dict(base, name="d", type="sqs"),
                dict(base, name="e", type="kinesis"), dict(base, name="f", type="mq", engine="rabbitmq", url="https://x")]
         for target in bad:
-            self.configure(target, trusted=False)
+            self.configure(target)
             self.assertIn("config-notification", self.validate_codes()[1], target["name"])
-        self.configure(dict(base, name="a", type="sqs", queueUrl="u"), dict(base, name="a", type="sqs", queueUrl="u"),
-                       trusted=False)
+        self.configure(dict(base, name="a", type="sqs", queueUrl="u"), dict(base, name="a", type="sqs", queueUrl="u"))
         self.assertIn("config-notification", self.validate_codes()[1])
         for wrong in ({"send": ["nonsense"]}, {"type": "smtp"}, {"passwort": "x"}):
             self.configure(dict(base, name="a", type="sqs", queueUrl="u", **wrong) if "type" not in wrong else
-                           dict(base, name="a", **wrong), trusted=False)
+                           dict(base, name="a", **wrong))
             self.assertIn("config-type", self.validate_codes()[1], wrong)
 
     def test_missing_variable(self):

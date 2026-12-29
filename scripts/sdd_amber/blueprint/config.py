@@ -21,6 +21,19 @@ ID_PATTERN = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 MAX_ID_LENGTH = 30
 
 
+# The project's own commands: argument lists that run as soon as they are set (api-74).
+COMMAND_KEYS = ("testCommand", "lintRules", "lintCheckCommand", "goldenCommand", "apiExportCommand")
+
+
+def project_commands(config: Dict[str, Any]) -> Dict[str, Any]:
+    """The five project command keys of an ``amber.json`` dict; missing keys count as ``null``."""
+    return {key: config.get(key) for key in COMMAND_KEYS}
+
+
+def has_commands(config: Dict[str, Any]) -> bool:
+    return any(value not in (None, [], "") for value in project_commands(config).values())
+
+
 def config_path(root: Path) -> Path:
     return Path(root) / ".amber" / "amber.json"
 

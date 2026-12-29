@@ -22,7 +22,6 @@ from sdd_amber.blueprint.decision_ops import DecisionError, new_decision
 from sdd_amber.blueprint.model import Blueprint
 from sdd_amber.init import create, detect as detect_mod, testsetup
 from sdd_amber.init.templating import render
-from sdd_amber.platform import trust as trust_mod
 from sdd_amber.platform.fsio import atomic_write_text, read_text_lf
 from sdd_amber.platform.procs import RunResult, run_command
 from sdd_amber.presets import sources
@@ -239,7 +238,7 @@ def _complete_languages(bp: Blueprint, preset: Preset, config: Dict[str, Any], r
     result.update({"action": "completed", "languages": chosen, "noLanguage": False,
                    "reason": "tools chosen for %s now that the language is known" % ", ".join(chosen),
                    "setup": _plain_steps(steps), "amberJson": {"apply": amber_extra, "replaced": []},
-                   "trustRequired": any(key in trust_mod.COMMAND_KEYS for key in amber_extra), "files": []})
+                   "files": []})
     if dry_run:
         return True
     layer_path = bp.layers_dir / preset.layer / "spec.md"
@@ -256,7 +255,6 @@ def _complete_languages(bp: Blueprint, preset: Preset, config: Dict[str, Any], r
     result["decision"] = decision_path.name.split("-", 1)[0]
     result["changed"] += [p for p in decision_changed if p not in result["changed"]]
     fresh = Blueprint(bp.root)
-    was_trusted = trust_mod.is_trusted(bp.root, fresh.config) or not trust_mod.has_commands(fresh.config)
     new_config = dict(fresh.config)
     new_config.update(amber_extra)
     registry = dict(new_config.get("installedPresets") or {})
@@ -270,10 +268,6 @@ def _complete_languages(bp: Blueprint, preset: Preset, config: Dict[str, Any], r
     new_config["installedPresets"] = registry
     cfg.write_config(bp.root, new_config)
     result["changed"].append(".amber/amber.json")
-    if was_trusted and result["trustRequired"]:
-        # the commands come from a built-in or configured preset the project already adopted (D00118)
-        trust_mod.store_trust(bp.root, new_config)
-        result["changed"].append(".amber/.state/trust.json")
     return True
 
 
@@ -316,7 +310,6 @@ def setup_done(root: Path) -> List[str]:
         config, _ = cfg.read_config(root)
         if config is None:
             return []
-        was_trusted = trust_mod.is_trusted(root, config) or not trust_mod.has_commands(config)
         registry = dict(config.get("installedPresets") or {})
         changed = False
         for name, item in list(registry.items()):
@@ -330,11 +323,7 @@ def setup_done(root: Path) -> List[str]:
             return []
         config["installedPresets"] = registry
         cfg.write_config(root, config)
-        out = [".amber/amber.json"]
-        if was_trusted:
-            trust_mod.store_trust(root, config)
-            out.append(".amber/.state/trust.json")
-        return out
+        return [".amber/amber.json"]
 
 
 def install(bp: Blueprint, name: str, dry_run: bool = False, run_setup: bool = False,
@@ -408,7 +397,6 @@ def install(bp: Blueprint, name: str, dry_run: bool = False, run_setup: bool = F
     replaced = [{"key": key, "old": config[key], "new": value} for key, value in amber_extra.items()
                 if key in config and config[key] != value and config[key] not in (None, [], {}, "")]
     result["amberJson"] = {"apply": amber_extra, "replaced": replaced}
-    result["trustRequired"] = any(key in trust_mod.COMMAND_KEYS for key in amber_extra)
     result["files"] = file_plan(preset, root)
     result["noLanguageFile"] = None  # no question is written: tools are chosen once the language is known
     if dry_run:

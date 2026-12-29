@@ -51,7 +51,7 @@ No argument and no questions: `init` does not need to know anything about the pr
 
 1. A check of Python and of an existing blueprint.
 2. The creation of `.amber/` with the three standard areas `data`, `api` and `integrations`, the six layers and `inbox/requests.md`. Further areas are created later by `resolve` when your wishes need them.
-3. If the project files already show a test command (for example a `go.mod` gives `go test ./...`), it is stored in `.amber/amber.json` and trusted. In a new project there is usually nothing to detect; then `implement` chooses the command itself from the language in `layers/tech` and records trust.
+3. If the project files already show a test command (for example a `go.mod` gives `go test ./...`), it is stored in `.amber/amber.json`. In a new project there is usually nothing to detect; then `implement` chooses the command itself from the language in `layers/tech`.
 4. A summary of the files created. `init` also adds a short reference to `.amber/README.md` in `CLAUDE.md` (and `AGENTS.md` if you use it), so that every session loads the rules.
 
 The folder `.amber/rebuild/import/` is only for [rebuilds](workflow-rebuild.md). Ignore it in a normal project. Running `init` again only adds what is missing.

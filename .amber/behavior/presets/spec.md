@@ -34,8 +34,9 @@ The skill `/sdd-amber:presets` lets a user adopt ready-made practices (a documen
 | presets-24 | Linting tools are installed as project dev dependencies of the language's package manager, never globally. | implemented | 0.1.0 | test | — |
 | presets-25 | Heavy analysis tools are not run on every edit; their findings may be put into the inbox. | planned | — | test | — |
 | presets-26 | When no supported language is known, installing `linting` installs the rules, states "none chosen yet" for the tools and writes no question; installing it again once a language is known (project files or the technology layer) fills in the tools. | implemented | 0.1.0 | test | D00109 |
-| presets-27 | Installing `linting` stores lint rules and a project-wide lint command in `amber.json` and records command trust only after the user confirmed the commands; lint on edit is switched on at once only when the setup ran, otherwise it waits with the setup until the setup ran. | implemented | 0.1.0 | test | D00118 |
+| presets-27 | ~~Installing `linting` stores lint rules and a project-wide lint command in `amber.json` and records command trust only after the user confirmed the commands; lint on edit is switched on at once only when the setup ran, otherwise it waits with the setup until the setup ran.~~ | removed | 0.1.0 | test | D00138 |
 | presets-28 | When an implement run starts, every installed language preset whose tools were never chosen gets the tools of the known language, also when its tools section holds other text, without a question. | implemented | 0.1.0 | test | D00118 |
+| presets-29 | Installing `linting` stores lint rules and a project-wide lint command in `amber.json`; lint on edit is switched on at once only when the setup ran, otherwise it waits with the setup until the setup ran. | implemented | unreleased | test | D00138 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -57,6 +58,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | presets-F1, presets-F2 | Skill name, access and the built-in preset names are user mandates. | stated | D00058 |
 | presets-26 | Tools follow the language, which often is not known at the start; waiting needs no question. | stated | D00109 |
 | presets-27, presets-28 | Lint on edit must not fail for a tool that is not installed yet, and a language chosen late must still get its tools. | stated | D00118 |
+| presets-29 | Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection. | stated | D00138 |
 
 ## Out of scope
 Cloning or updating team preset repositories, merging a preset into a filled layer, and writing the documentation itself.

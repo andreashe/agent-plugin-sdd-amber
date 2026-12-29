@@ -12,7 +12,6 @@ from sdd_amber.blueprint.model import Blueprint
 from sdd_amber.checks.result import FAIL, PASS, UNVERIFIED, CheckResult
 from sdd_amber.platform.fsio import read_text_lf
 from sdd_amber.platform.procs import RunResult, run_command
-from sdd_amber.platform.trust import is_trusted
 
 TIMEOUT = 10 * 60
 
@@ -43,7 +42,7 @@ def substitute(command: List[str], case_dir: Path, actual: Path) -> List[str]:
     return [part.replace("{case}", str(case_dir)).replace("{actual}", str(actual)) for part in command]
 
 
-def run(bp: Blueprint, area: Optional[str] = None, case: Optional[str] = None, check_trust: bool = True,
+def run(bp: Blueprint, area: Optional[str] = None, case: Optional[str] = None,
         runner: Callable[..., RunResult] = run_command) -> CheckResult:
     """Run the golden cases (optionally only those of ``area`` / the case ``case``). Items are ``golden:<area>/<case>``."""
     result = CheckResult("golden")
@@ -55,8 +54,6 @@ def run(bp: Blueprint, area: Optional[str] = None, case: Optional[str] = None, c
         reason = "no goldenCommand configured"
     elif not (any("{case}" in part for part in command) and any("{actual}" in part for part in command)):
         reason = "goldenCommand must contain the placeholders {case} and {actual}"
-    elif check_trust and not is_trusted(bp.root, bp.config):
-        reason = "project commands are not trusted (run: sdd-amber trust)"
     for case_area, name, folder in cases:
         item_id = "golden:%s/%s" % (case_area, name)
         problems = golden_parse.check_case(folder)

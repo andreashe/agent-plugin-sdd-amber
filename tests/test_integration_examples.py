@@ -59,14 +59,13 @@ def _env(**extra):
 
 
 class Fixture:
-    """A fresh trusted copy of the example project in a temporary folder."""
+    """A fresh copy of the example project in a temporary folder."""
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="integ-"))
         self.addCleanup(shutil.rmtree, str(self.tmp), True)
         self.project = self.tmp / "club"
         shutil.copytree(str(EXAMPLE_PROJECT), str(self.project), ignore=shutil.ignore_patterns(*GENERATED))
-        self.cli("trust")
 
     def cli(self, *args):
         cmd = AMBER.split() + ["-C", str(self.project)] + list(args)
@@ -94,13 +93,13 @@ class Scenarios(Fixture):
     """The recipes; subclasses decide how a script is started."""
 
     def test_poll_stops_for_a_human(self):
-        """[api-69] The polling loop stops with exit 10 when the next action needs a person."""
+        """[api-76] The polling loop stops with exit 10 when the next action needs a person."""
         code, out = self.script("poll-next-action", str(self.project), "--max-iterations", "3", "--interval", "0")
         self.assertEqual(code, 10, out)
         self.assertIn("[1] nextAction=answer-questions: a human is needed: Answer the open questions", out)
 
     def test_poll_dry_run_names_the_headless_command(self):
-        """[api-69] After the questions are answered, the loop would start /sdd-amber:resolve headless."""
+        """[api-76] After the questions are answered, the loop would start /sdd-amber:resolve headless."""
         self.cli("inbox", "answer", "Q1", "--select", "b", "Q3", "--text", "x")
         code, out = self.script("poll-next-action", str(self.project), "--dry-run")
         self.assertEqual(code, 0, out)
@@ -237,7 +236,7 @@ class Scenarios(Fixture):
         self.assertIn("  error ", out)
 
     def test_rebuild_from_json_prepares_the_new_project(self):
-        """[api-17] [api-F10] Export, copy and import; the old project only gets the export folder."""
+        """[api-17] [api-F12] Export, copy and import; the old project only gets the export folder."""
         target = self.tmp / "club-v2"
         code, out = self.script("rebuild-from-json", str(self.project), str(target),
                                 str(EXAMPLES / "answers-rebuild-import.example.json"))
@@ -355,7 +354,10 @@ class RequirementCoverageTests(Fixture, unittest.TestCase):
                          encoding="utf-8", newline="\n")
         proof = {line.split("\t")[2]: line.split("\t")[4] for line in self.shell(script)}
         self.assertEqual(proof, {"fees-7": "failing", "fees-8": "no test", "members-4": "proven"})
-        (self.project / ".amber" / ".state" / "trust.json").unlink()
+        settings = self.project / ".amber" / "amber.json"
+        config = json.loads(settings.read_text(encoding="utf-8"))
+        config["testCommand"] = None
+        settings.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8", newline="\n")
         proof = {line.split("\t")[2]: line.split("\t")[4] for line in self.shell(script)}
         self.assertEqual(proof, {"fees-7": "unverified", "fees-8": "no test", "members-4": "unverified"})
 
@@ -518,6 +520,24 @@ class PagesTests(unittest.TestCase):
         self.assertEqual(validator.validate_named(doc, "answers-rebuild-import"), [])
         doc = json.loads((EXAMPLES / "rebuild-config.json").read_text(encoding="utf-8"))
         self.assertEqual(validator.validate_named(doc, "rebuild-config"), [])
+
+
+class UserPageTests(unittest.TestCase):
+    def page(self, name):
+        return (ROOT / "docs" / "user" / name).read_text(encoding="utf-8")
+
+    def test_troubleshooting_topics(self):
+        """[docs-21] The troubleshooting page covers Git Bash, missing Python, a blocked rebuild and hook switches."""
+        text = self.page("troubleshooting.md")
+        for topic in ("Git Bash", "## Python not found", "## The rebuild is blocked", "hooks."):
+            self.assertIn(topic, text)
+
+    def test_configuration_topics(self):
+        """[docs-22] The configuration page covers the permission rule, who may change commands, reports, models, retention."""
+        text = self.page("configuration.md")
+        for topic in ("Bash(sdd-amber *)", "## Who may change amber.json", "## Test reports", "## Models and cost",
+                      "cleanupPeriodDays"):
+            self.assertIn(topic, text)
 
 
 if __name__ == "__main__":

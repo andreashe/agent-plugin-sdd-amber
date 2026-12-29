@@ -34,7 +34,7 @@ while [ "$i" -le "$max" ]; do
   hint=$(printf '%s' "$doc" | jq -r '.nextAction.hint // ""' | tr -d '\r')
   case $what in
     none) echo "[$i] nextAction=none: nothing to do"; exit 0 ;;
-    answer-questions|fix-blocked|fix-validation|run-migrate|update-plugin|trust-commands)
+    answer-questions|fix-blocked|fix-validation|run-migrate|update-plugin)
       echo "[$i] nextAction=$what: a human is needed: $hint"; exit 10 ;;
     run-implement)
       if [ "$implement" -eq 0 ]; then echo "[$i] nextAction=$what: a human is needed: $hint"; exit 10; fi ;;

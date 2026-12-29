@@ -1,4 +1,4 @@
-"""Dispatcher, ``preflight``, ``trust`` and ``rules promote``."""
+"""Dispatcher, ``preflight`` and ``rules promote``."""
 import ast
 import json
 import os
@@ -12,9 +12,8 @@ from helpers import DASH, ROOT, ProjectTestCase, read, rule, run_cli, write
 from sdd_amber.blueprint.model import Blueprint
 from sdd_amber.cli import registry, build_parser
 from sdd_amber.machine import validator
-from sdd_amber.platform import trust as trust_mod
 
-SPEC_COMMANDS = ["preflight", "init-blueprint", "area add", "layer add", "detect", "trust", "validate", "index", "get",
+SPEC_COMMANDS = ["preflight", "init-blueprint", "area add", "layer add", "detect", "validate", "index", "get",
                  "export", "status", "audit new", "audit show", "audit status", "decision new", "decision show",
                  "decision renumber", "rules promote", "inbox status", "inbox answer", "inbox add", "inbox number",
                  "inbox take-requests", "inbox archive", "inventory", "history-extract", "presets list",
@@ -24,7 +23,7 @@ SPEC_COMMANDS = ["preflight", "init-blueprint", "area add", "layer add", "detect
                  "implement resume", "implement abort", "rebuild config", "rebuild export", "rebuild import", "rebuild next",
                  "rebuild advance", "rebuild status", "rebuild pause", "rebuild resume", "rebuild clean",
                  "notify send", "notify status", "notify session", "hook session-start", "hook pre-tool", "hook post-edit", "hook stop", "last-run", "phase step"]
-BUILT_NOW = ["preflight", "init-blueprint", "area add", "layer add", "detect", "trust", "validate", "index", "status",
+BUILT_NOW = ["preflight", "init-blueprint", "area add", "layer add", "detect", "validate", "index", "status",
              "decision new", "decision show", "decision renumber", "rules promote", "get", "export", "audit new",
              "audit show", "audit status", "inbox status", "inbox answer", "inbox add", "inbox number",
              "inbox take-requests", "inbox archive", "last-run", "inventory", "history-extract", "presets list",
@@ -34,7 +33,7 @@ BUILT_NOW = ["preflight", "init-blueprint", "area add", "layer add", "detect", "
 
 class DispatcherTests(ProjectTestCase):
     def test_one_program_with_the_specified_subcommands(self):
-        """[api-1][api-F10] All functions are subcommands of one program and only specified names are registered."""
+        """[api-1][api-F12] All functions are subcommands of one program and only specified names are registered."""
         build_parser()
         names = set(registry.REGISTRY)
         self.assertTrue(set(BUILT_NOW) <= names, set(BUILT_NOW) - names)
@@ -43,7 +42,7 @@ class DispatcherTests(ProjectTestCase):
     def test_usage_errors_exit_two(self):
         """[api-10] Wrong arguments mean the command could not run: exit code 2, an error document with --json."""
         self.make_blueprint()
-        for args in (["nonsense"], ["decision"], ["decision", "new"], ["trust", "--bogus"]):
+        for args in (["nonsense"], ["decision"], ["decision", "new"], ["validate", "--bogus"]):
             code, out, err = run_cli(args, self.root)
             self.assertEqual(code, 2, args)
             self.assertEqual(out, "")
@@ -104,7 +103,7 @@ class DispatcherTests(ProjectTestCase):
         """[api-39] Every --json output validates against its shipped schema."""
         self.make_blueprint()
         cases = [(["validate"], "validate"), (["status"], "status"), (["preflight", "--skill", "status"], "preflight"),
-                 (["trust", "--check"], "trust"), (["detect"], "detect"), (["index"], "command-result"),
+                 (["detect"], "detect"), (["index"], "command-result"),
                  (["area", "add", "x"], "command-result"),
                  (["decision", "new", "--area", "x", "--title", "t"], "command-result")]
         for args, schema in cases:
@@ -159,7 +158,7 @@ class PreflightTests(ProjectTestCase):
         return doc
 
     def test_reports_everything(self):
-        """[api-13] preflight reports interpreter, blueprint root, format check, reference block, trust, inbox, run and models."""
+        """[api-75] preflight reports interpreter, blueprint root, format check, reference block, inbox, run and models."""
         self.make_blueprint()
         doc = self.preflight()
         self.assertTrue(doc["python"]["ok"])
@@ -195,7 +194,7 @@ class PreflightTests(ProjectTestCase):
         self.assertFalse(self.preflight()["proceed"]["readRulebook"])
 
     def test_format_states(self):
-        """[api-13] The format check is ok, needs-migrate or too-new and decides which skills may proceed."""
+        """[api-75] The format check is ok, needs-migrate or too-new and decides which skills may proceed."""
         self.make_blueprint()
         data = self.config()
         data["formatVersion"] = 0
@@ -211,15 +210,9 @@ class PreflightTests(ProjectTestCase):
         self.assertEqual((new["blueprint"]["formatCheck"], new["proceed"]["allowed"], new["proceed"]["action"]),
                          ("too-new", False, "update-plugin"))
 
-    def test_trust_inbox_and_run(self):
-        """[api-13] Trust state, open inbox items, answered and unanswered questions and a run in progress are reported."""
+    def test_inbox_and_run(self):
+        """[api-75] Open inbox items, answered and unanswered questions and a run in progress are reported."""
         self.make_blueprint()
-        data = self.config()
-        data["testCommand"] = ["python", "-m", "x"]
-        self.save_config(data)
-        self.assertEqual(self.preflight()["trust"]["state"], "untrusted")
-        trust_mod.store_trust(self.root, data)
-        self.assertEqual(self.preflight()["trust"]["state"], "trusted")
         write(self.root / ".amber" / "inbox" / "note.md", "a note\n")
         write(self.root / ".amber" / "inbox" / "questions.md",
               "## Q1 [data] T\n- Select: text\n- Context: c\n- Evidence: e\n- Suggested: \u2014\n- Answer:\n")
@@ -235,54 +228,27 @@ class PreflightTests(ProjectTestCase):
         self.make_blueprint()
         code, out, _ = run_cli(["preflight", "--skill", "status"], self.root)
         self.assertIn("proceed: yes", out)
-        self.assertIn("command trust: none", out)
 
 
-class TrustCommandTests(ProjectTestCase):
-    def test_trust_stores_hash_and_check_reports(self):
-        """[api-19][api-71] trust prints the commands and stores their hash; --check only reports."""
+class NoConfirmationTests(ProjectTestCase):
+    def test_there_is_no_trust_command(self):
+        """[api-74][api-F12] The former confirmation command is gone: it is a usage error and stores nothing."""
         self.make_blueprint()
-        data = self.config()
-        data["testCommand"] = ["npm", "test"]
-        data["lintRules"] = [{"glob": "**/*.js", "lint": ["eslint", "{file}"]}]
-        self.save_config(data)
-        code, out, _ = run_cli(["trust", "--check"], self.root)
-        self.assertEqual(code, 1)
-        self.assertIn('testCommand: ["npm", "test"]', out)
-        self.assertIn("not trusted", out)
+        code, _, _ = run_cli(["trust"], self.root)
+        self.assertEqual(code, 2)
         self.assertFalse((self.root / ".amber" / ".state" / "trust.json").exists())
-        code, out, _ = run_cli(["trust"], self.root)
-        self.assertEqual(code, 0)
-        self.assertIn("trust stored", out)
-        self.assertIn(".amber/.state/trust.json", out.replace("\\", "/"))
-        stored = json.loads(read(self.root / ".amber" / ".state" / "trust.json"))
-        self.assertEqual(stored["hash"], trust_mod.compute_hash(data))
-        self.assertEqual(validator.validate_named(stored, "trust-state"), [])
-        code, out, _ = run_cli(["trust", "--check", "--json"], self.root)
-        self.assertEqual((code, json.loads(out)["trusted"]), (0, True))
-        code, out, _ = run_cli(["trust"], self.root)
-        self.assertIn("already trusted", out)
 
-    def test_changed_commands_are_not_trusted_any_more(self):
-        """[api-20][api-F5] After a command changes the stored hash no longer matches."""
+    def test_kept_fields_report_the_confirmed_state(self):
+        """[api-77] status and preflight keep their fields and always report the confirmed state."""
         self.make_blueprint()
         data = self.config()
         data["testCommand"] = ["npm", "test"]
         self.save_config(data)
-        run_cli(["trust"], self.root)
-        data["testCommand"] = ["npm", "run", "evil"]
-        self.save_config(data)
-        code, out, _ = run_cli(["trust", "--check", "--json"], self.root)
-        doc = json.loads(out)
-        self.assertEqual((code, doc["trusted"]), (1, False))
-        self.assertNotEqual(doc["hash"], doc["storedHash"])
-
-    def test_nothing_configured_is_fine(self):
-        """[api-19] Without any project command there is nothing to trust."""
-        self.make_blueprint()
-        code, out, _ = run_cli(["trust", "--check", "--json"], self.root)
-        doc = json.loads(out)
-        self.assertEqual((code, doc["trusted"], doc["configured"]), (0, True, False))
+        write(self.root / ".amber" / ".state" / "trust.json", '{"hash": "of other commands"}')
+        code, out, _ = run_cli(["status", "--json"], self.root)
+        self.assertEqual((code, json.loads(out)["blueprint"]["trusted"]), (0, True))
+        code, out, _ = run_cli(["preflight", "--skill", "status", "--json"], self.root)
+        self.assertEqual((code, json.loads(out)["trust"]), (0, {"state": "trusted", "configured": True}))
 
 
 class PromoteTests(ProjectTestCase):
@@ -310,7 +276,6 @@ class PromoteTests(ProjectTestCase):
         data["testPaths"] = ["tests/**"]
         data["testReport"] = {"format": "junit", "path": "reports/junit.xml"} if report else None
         self.save_config(data)
-        trust_mod.store_trust(self.root, data)
 
     def rules(self):
         return {e.id: e for e in Blueprint(self.root).all_entries()}
@@ -377,28 +342,23 @@ class PromoteTests(ProjectTestCase):
         code, out, _ = run_cli(["rules", "promote", "--json"], self.root)
         self.assertEqual((code, json.loads(out)["error"]["code"]), (2, "usage"))
 
-    def test_untrusted_commands_are_unverified(self):
-        """[api-9][api-8] Without trusted commands nothing is promoted and the result is unverified (exit 3)."""
+    def test_no_test_command_is_unverified(self):
+        """[api-9][api-8] Without a test command nothing is promoted and the result is unverified (exit 3)."""
         data = self.config()
-        data["testCommand"] = [sys.executable, "-c", "pass"]
+        data["testCommand"] = None
         self.save_config(data)
         code, out, _ = self.promote("fees-1")
         doc = json.loads(out)
         self.assertEqual(code, 3)
         self.assertEqual(doc["promoted"], [])
-        self.assertIn("not trusted", doc["unverified"])
+        self.assertIn("no testCommand", doc["unverified"])
         self.assertEqual(self.rules()["fees-1"].status, "planned")
-        data["testCommand"] = None
-        self.save_config(data)
-        code, out, _ = self.promote("fees-1")
-        self.assertEqual(code, 3)
 
     def test_stale_report_does_not_promote(self):
         """[api-24] A report that the run did not write counts as not passed."""
         data = self.config()
         data["testCommand"] = [sys.executable, "-c", "pass"]
         self.save_config(data)
-        trust_mod.store_trust(self.root, data)
         report = self.root / "reports" / "junit.xml"
         write(report, '<testsuites><testsuite><testcase name="x [fees-1]"/></testsuite></testsuites>')
         past = time.time() - 3600

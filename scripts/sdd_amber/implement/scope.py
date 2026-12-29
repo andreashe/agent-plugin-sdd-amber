@@ -24,7 +24,6 @@ from sdd_amber.audit import status as audit_status
 from sdd_amber.blueprint import inbox as inbox_parse, spec as spec_mod, validate as validate_mod
 from sdd_amber.blueprint.audit import Event
 from sdd_amber.blueprint.model import Blueprint
-from sdd_amber.platform import trust
 from sdd_amber.rebuild_config import preconditions
 
 FEATURE_KINDS = ("feature", "feature-change")
@@ -224,8 +223,6 @@ def check(bp: Blueprint, area: Optional[str] = None, feature: Optional[str] = No
     config = bp.config
     if not config.get("testCommand"):
         problems.append(("no-test-command", "amber.json has no testCommand; implement needs the tests to run"))
-    elif not trust.is_trusted(bp.root, config):
-        problems.append(("not-trusted", "the project commands are not trusted (run: sdd-amber trust)"))
     if rebuild_state:
         problems.append(("rebuild-running", "a rebuild is in progress (%s); finish or abort it first" %
                          rebuild_state))

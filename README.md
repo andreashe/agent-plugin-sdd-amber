@@ -108,7 +108,7 @@ Step by step: [docs/user/example-rebuild-go-to-nodejs.md](docs/user/example-rebu
 
 | Skill | What it does |
 |---|---|
-| `/sdd-amber:init` | Creates the `.amber/` blueprint, proposes areas, detects the test setup, records command trust. |
+| `/sdd-amber:init` | Creates the `.amber/` blueprint, proposes areas, detects the test setup. |
 | `/sdd-amber:presets` | Installs standard practices (`docs-split`, `linting`, your own) into a layer. |
 | `/sdd-amber:extract` | Recovers candidate rules from an existing project into the inbox. |
 | `/sdd-amber:resolve` | Processes the inbox: wishes, findings and answers become rules, decisions and audit events. |

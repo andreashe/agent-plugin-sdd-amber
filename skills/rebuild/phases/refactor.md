@@ -9,6 +9,6 @@
 
 **May read:** the project and the blueprint. **Not** the old code. **May write:** the project outside `testPaths`, locked files and `rebuild.protectedPaths`; `.amber/inbox/**`.
 
-**Gate (CLI):** every previously ticked test still passes; fingerprints and protected hashes unchanged; `lintCheckCommand` succeeds if configured (and the commands are trusted).
+**Gate (CLI):** every previously ticked test still passes; fingerprints and protected hashes unchanged; `lintCheckCommand` succeeds if configured.
 
 **Result format:** short result block.

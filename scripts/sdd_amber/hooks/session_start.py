@@ -44,7 +44,6 @@ def parts(root: Path, config: Dict[str, Any]) -> List[str]:
     """The parts of the line that apply, in the order of section 6.6."""
     from sdd_amber.blueprint import config as cfg
     from sdd_amber.blueprint.model import Blueprint
-    from sdd_amber.platform import trust
     bp = Blueprint(root)
     found = []  # type: List[str]
     info = bp.inbox_summary()
@@ -61,8 +60,6 @@ def parts(root: Path, config: Dict[str, Any]) -> List[str]:
         found.append("%d planned rule%s" % (planned, "" if planned == 1 else "s"))
     if cfg.format_check(config) == "needs-migrate":
         found.append("blueprint format outdated, run /sdd-amber:migrate")
-    if trust.has_commands(config) and not trust.is_trusted(root, config):
-        found.append('project commands not trusted, run "sdd-amber trust"')
     if common.run_state_exists(root):
         from sdd_amber.runs import live
         found += live.session_parts(root)

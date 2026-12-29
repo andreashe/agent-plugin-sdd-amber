@@ -14,7 +14,6 @@ from sdd_amber.blueprint import config as cfg
 from sdd_amber.blueprint.model import Blueprint
 from sdd_amber.checks import fingerprint
 from sdd_amber.machine import validator
-from sdd_amber.platform import trust
 from sdd_amber.rebuild import steps as steps_mod
 from sdd_amber.runs import clock
 
@@ -182,7 +181,7 @@ class FlowTests(RebuildBase):
 
     # -- architecture, pause, skeleton -----------------------------------------------------------------------------
     def test_architecture_gate(self):
-        """[rebuild-17] [rebuild-18] [rebuild-29] Missing settings fail the gate; passing records command trust."""
+        """[rebuild-17] [rebuild-63] [rebuild-29] Missing settings fail the gate."""
         self.make_target()
         self.run_until("1 architecture")
         self.next()
@@ -199,12 +198,10 @@ class FlowTests(RebuildBase):
         code, doc = self.advance(1)
         self.assertIn("JUnit report", doc["gate"]["failure"])
         self.do_architecture()
-        self.assertFalse(trust.is_trusted(self.target, self.tconfig()))
         self.advance(0)
-        self.assertTrue(trust.is_trusted(self.target, self.tconfig()))
 
     def test_tech_rule_required(self):
-        """[rebuild-18] The technology layer needs a rule that is not removed."""
+        """[rebuild-63] The technology layer needs a rule that is not removed."""
         self.make_target()
         self.set_spec_target("tech", [rule("tech-1", "Old.", status="removed", decision="D00001")])
         self.run_until("1 architecture")
@@ -412,9 +409,7 @@ class FlowTests(RebuildBase):
         config["lintCheckCommand"] = [sys.executable, "-c", "import sys; print('lint says no'); sys.exit(1)"]
         from sdd_amber.blueprint import config as cfg
         cfg.write_config(self.target, config)
-        code, doc = self.advance(1)
-        self.assertIn("not trusted", doc["gate"]["failure"])
-        trust.store_trust(self.target, self.tconfig())
+        self.advance(1)
         code, doc = self.advance(1)
         self.assertEqual(doc["status"], "blocked")
         self.assertIn("lint says no", self.state()["steps"][12]["lastFailure"])

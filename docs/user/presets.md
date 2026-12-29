@@ -17,7 +17,7 @@ docs-split v1.0.0 (layer docs, built-in, not installed): Documentation in docs/ 
 linting v1.0.0 (layer linting, built-in, not installed): Linter and formatter after every edit, no warnings; tools chosen per detected language.
 ```
 
-The skill shows the exact setup commands and the files it would copy, and asks for confirmation before it runs anything. Command trust is recorded only after you confirm the commands. It never overwrites a project file. A conflicting file is reported and skipped.
+The skill shows the exact setup commands and the files it would copy, and asks for confirmation before it runs anything. The lint commands it stores in `amber.json` are used from then on. It never overwrites a project file. A conflicting file is reported and skipped.
 
 Installing the same preset and version twice changes nothing.
 

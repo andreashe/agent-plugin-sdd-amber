@@ -14,7 +14,7 @@ from sdd_amber.machine import jsonio
 from sdd_amber.notify import config as targets_mod, documents, session as session_mod
 from sdd_amber.notify.config import NotifyError
 from sdd_amber.notify.documents import Item
-from sdd_amber.platform import locking, trust
+from sdd_amber.platform import locking
 from sdd_amber.platform.fsio import atomic_write_text
 
 HOOK_SECONDS = 3.0
@@ -141,12 +141,12 @@ def _serve(root: Path, target: Dict[str, Any], state: Dict[str, Any], session: O
 def publish(root: Path, config: Mapping[str, Any], env: Optional[Mapping[str, str]] = None,
             budget: Optional[float] = None, force: bool = False, only: Optional[str] = None) -> List[Dict[str, Any]]:
     """Deliver what changed (``force``: everything); ``budget`` limits the total time in seconds.
-    Nothing is sent without trust (notify-4) or with faulty settings."""
+    Nothing is sent with faulty settings."""
     env = os.environ if env is None else env
     if not targets_mod.enabled(config) or notification_issues(dict(config)):
         return []
     chosen = [t for t in targets_mod.active(config, env) if only in (None, t["name"])]
-    if not chosen or not trust.is_trusted(root, dict(config)):
+    if not chosen:
         return []
     deadline = None if budget is None else time.monotonic() + budget
     results = []  # type: List[Dict[str, Any]]

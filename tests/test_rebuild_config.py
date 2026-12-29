@@ -417,7 +417,7 @@ class ImportTests(RebuildBase):
         self.assertTrue((self.target / ".amber" / "behavior" / "marker.md").is_file())
 
     def test_end_message_and_next_action(self):
-        """[rebuild-config-41] [api-68] [api-69] [status-32] The end names the import folder, requests.md and the rebuild; the status'
+        """[rebuild-config-41] [api-68] [api-76] [status-35] The end names the import folder, requests.md and the rebuild; the status'
         next action starts the rebuild."""
         self.make_source()
         self.transfer()

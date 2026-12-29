@@ -25,7 +25,7 @@ A preset can be a variant of another one by setting `"variantOf": "<base>"` in `
 
 ## The `linting` preset by language
 
-`setup.<language>.json` is chosen by the languages `sdd-amber detect` returns: `javascript`, `typescript` (when both are detected, only `typescript` is used), `python`, `rust`, `go`. With several languages the setup steps and `lintRules` entries of all of them are combined. Each setup sets `lintOnEdit`, `lintRules` (`{file}` is the edited file) and `lintCheckCommand`; all commands are argument lists. Command trust is recorded only after you confirm the commands.
+`setup.<language>.json` is chosen by the languages `sdd-amber detect` returns: `javascript`, `typescript` (when both are detected, only `typescript` is used), `python`, `rust`, `go`. With several languages the setup steps and `lintRules` entries of all of them are combined. Each setup sets `lintOnEdit`, `lintRules` (`{file}` is the edited file) and `lintCheckCommand`; all commands are argument lists.
 
 | Language | Tools | Install |
 |---|---|---|

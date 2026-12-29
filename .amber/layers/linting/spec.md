@@ -19,7 +19,7 @@ Language-independent quality rules for the plugin's code and the tools currently
 ## Current tools (replaceable)
 - Python: Ruff (lint and format), configured in the repository, installed only as a development tool by the developer.
 - Shell launcher: the shell's own syntax check (`sh -n`), and `shellcheck` where available.
-- Lint on edit is switched off in `amber.json` until the user has chosen and trusted the commands.
+- Lint on edit is switched off in `amber.json` until the user has chosen the commands.
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.

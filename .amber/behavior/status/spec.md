@@ -17,7 +17,7 @@ The skill `/sdd-amber:status` shows the state of the blueprint without model rea
 | status-7 | For every area the status shows the number of rules per status and the number of rules that are verified by review only. | implemented | 0.1.0 | test | — |
 | status-8 | The status lists the non-removed rules marked for tests that have no tagged test. | implemented | 0.1.0 | test | — |
 | status-9 | The status lists tests that reference unknown rule IDs. | implemented | 0.1.0 | test | — |
-| status-10 | The status lists rules marked implemented or shortcut whose tests fail, but only when asked to run the tests and the test command is trusted; in precise mode per rule, in coarse mode as one overall result. | implemented | 0.1.0 | test | — |
+| status-10 | ~~The status lists rules marked implemented or shortcut whose tests fail, but only when asked to run the tests and the test command is trusted; in precise mode per rule, in coarse mode as one overall result.~~ | removed | 0.1.0 | test | D00138 |
 | status-11 | The status says which test result mode is active and recommends a test report when only the coarse mode is possible. | implemented | 0.1.0 | test | — |
 | status-12 | The status lists superseded decisions that non-removed rules still reference. | implemented | 0.1.0 | test | — |
 | status-13 | The status counts per area the rules without a rationale entry and the rules whose reason is not stated. | implemented | 0.1.0 | test | — |
@@ -25,7 +25,7 @@ The skill `/sdd-amber:status` shows the state of the blueprint without model rea
 | status-15 | The status shows features by computed status (done, partial, planned, dropped) and lists the features that are not done. | implemented | 0.1.0 | test | — |
 | status-16 | The status shows the number of architecture decisions, the rules without origin, the open inbox items and the unanswered questions. | implemented | 0.1.0 | test | — |
 | status-17 | When area paths are configured, the status lists changed files that belong to no area. | implemented | 0.1.0 | test | — |
-| status-18 | The status shows validation errors, the format version, the command trust state, a rebuild or implement run in progress, and the number of implement assumptions. | implemented | 0.1.0 | test | — |
+| status-18 | ~~The status shows validation errors, the format version, the command trust state, a rebuild or implement run in progress, and the number of implement assumptions.~~ | removed | 0.1.0 | test | D00138 |
 | status-19 | ~~The project overview states one next action out of: none, answer-questions, run-resolve, run-implement, resume-run, fix-blocked, run-migrate, update-plugin, trust-commands, fix-validation.~~ | removed | 0.1.0 | test | D00121 |
 | status-20 | The audit status command prints all features with their computed status, can restrict the output to features that are not done, and can print the live index as JSON. | implemented | 0.1.0 | test | — |
 | status-21 | Showing an audit event prints the event together with its computed status. | planned | — | test | — |
@@ -39,7 +39,10 @@ The skill `/sdd-amber:status` shows the state of the blueprint without model rea
 | status-29 | Every skill without a run state writes `.amber/progress.json` with the skill as kind, its steps and the current step, from its start check to its end, unless an implement or rebuild run is open. | implemented | 0.1.0 | test | D00117 |
 | status-30 | A skill started by another skill while that skill's progress is open does not replace that progress. | implemented | 0.1.0 | test | D00117 |
 | status-31 | `inbox/status.json` is rewritten by every command that changes inbox files, and an area list in a note header may be written with or without square brackets. | implemented | 0.1.0 | test | — |
-| status-32 | The project overview states one next action out of: none, answer-questions, run-resolve, run-implement, resume-run, run-rebuild, fix-blocked, run-migrate, update-plugin, trust-commands, fix-validation. | implemented | 0.1.0 | test | D00121 |
+| status-32 | ~~The project overview states one next action out of: none, answer-questions, run-resolve, run-implement, resume-run, run-rebuild, fix-blocked, run-migrate, update-plugin, trust-commands, fix-validation.~~ | removed | 0.1.0 | test | D00138 |
+| status-33 | The status lists rules marked implemented or shortcut whose tests fail, but only when asked to run the tests; in precise mode per rule, in coarse mode as one overall result. | implemented | unreleased | test | D00138 |
+| status-34 | The status shows validation errors, the format version, a rebuild or implement run in progress, and the number of implement assumptions. | implemented | unreleased | test | D00138 |
+| status-35 | The project overview states one next action out of: none, answer-questions, run-resolve, run-implement, resume-run, run-rebuild, fix-blocked, run-migrate, update-plugin, fix-validation. | implemented | unreleased | test | D00138 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -61,6 +64,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | status-29, status-30 | Other applications must see what is going on in every phase from one file. | stated | D00117 |
 | status-31 | Other applications read inbox/status.json; it must not list notes that are gone. | derived | — |
 | status-32 | A caller must be able to tell a prepared rebuild from an interrupted one. | derived | D00121 |
+| status-33, status-34, status-35 | Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection. | stated | D00138 |
 
 ## Out of scope
 Changing any rule, decision or event; interpreting results with a model.

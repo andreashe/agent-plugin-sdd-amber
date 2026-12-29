@@ -18,16 +18,16 @@ allowed-tools: Bash(sdd-amber *)
 - Never perform git write operations. Never write anything except through `sdd-amber` and the agent's report.
 
 ## Step 0 — preflight
-`sdd-amber preflight --skill review --json`: no blueprint → stop, point to `/sdd-amber:init`; `needs-migrate` → `/sdd-amber:migrate`; `too-new` → update the plugin; `referenceBlock.rulebookImport` false → read `.amber/README.md`. A rebuild or implement run in progress (`run.inProgress`) → stop: review runs outside runs (the rebuild has its own review phase). Remember `models.review` and `trust.state`. Arguments: `--area <name>` (scope), `--model <alias>` (a model alias or `inherit`).
+`sdd-amber preflight --skill review --json`: no blueprint → stop, point to `/sdd-amber:init`; `needs-migrate` → `/sdd-amber:migrate`; `too-new` → update the plugin; `referenceBlock.rulebookImport` false → read `.amber/README.md`. A rebuild or implement run in progress (`run.inProgress`) → stop: review runs outside runs (the rebuild has its own review phase). Remember `models.review`. Arguments: `--area <name>` (scope), `--model <alias>` (a model alias or `inherit`).
 
 ## Step 1 — hard checks (outside a rebuild)
 `sdd-amber phase step checks` (progress for other applications; never fails the skill).
 Run each, keep only `result` (`pass` | `fail` | `unverified`), the counts and a short list of failing items. Failing output goes into the task for the agent, trimmed to what is needed (at most ~30 lines per check).
 1. `sdd-amber validate --json`.
-2. `sdd-amber status --run-tests --json` (tests only run with a trusted `testCommand`; `trust.state` other than `trusted` → unverified: say "run `sdd-amber trust` after checking the commands").
+2. `sdd-amber status --run-tests --json` (without a `testCommand` the tests are unverified).
 3. `sdd-amber api-diff --json` — exit 3 / `unverified` when the project has no API contract or export command.
 4. `sdd-amber golden --json` (with `--area <name>` when scoped).
-5. `lintCheckCommand` of `.amber/amber.json`, if set: run it exactly as stored, only when `trust.state` is `trusted`; otherwise report it as unverified. No command configured → not applicable (not a finding).
+5. `lintCheckCommand` of `.amber/amber.json`, if set: run it exactly as stored. No command configured → not applicable (not a finding).
 A failed check does not stop the review.
 
 ## Step 2 — scope and agents

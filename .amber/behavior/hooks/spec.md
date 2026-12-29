@@ -30,7 +30,7 @@ The plugin registers exactly four hooks (SessionStart, PreToolUse, PostToolUse, 
 | hooks-20 | The session-start hook deletes edit logs older than 7 days and regenerates the inbox status file and the project status file. | implemented | 0.1.0 | test | — |
 | hooks-21 | After `Write`, `Edit`, `MultiEdit` and `NotebookEdit`, the hook appends the edited file's project-relative path to the session's edit log; files outside the project root are ignored. | implemented | 0.1.0 | test | D00019 |
 | hooks-22 | When the edited file lies under `.amber/inbox/`, the inbox status file is regenerated. | implemented | 0.1.0 | test | — |
-| hooks-23 | Linting runs only when lint on edit is on, the commands are trusted, and the file lies inside the project root, outside `.amber/`, and matches a lint rule; the first matching rule is used. | implemented | 0.1.0 | test | — |
+| hooks-23 | ~~Linting runs only when lint on edit is on, the commands are trusted, and the file lies inside the project root, outside `.amber/`, and matches a lint rule; the first matching rule is used.~~ | removed | 0.1.0 | test | D00138 |
 | hooks-24 | Linting runs the rule's format command and then its lint command, each limited to 60 seconds and without a shell. | implemented | 0.1.0 | test | — |
 | hooks-25 | When the linter exits non-zero, the hook blocks with the linter output cut to 4,000 characters, keeping the beginning. | implemented | 0.1.0 | test | — |
 | hooks-26 | When the formatter changed the file, the feedback says the file was reformatted and must be read again. | implemented | 0.1.0 | test | — |
@@ -49,7 +49,7 @@ The plugin registers exactly four hooks (SessionStart, PreToolUse, PostToolUse, 
 | hooks-66 | The stop check collects planned rules of areas whose source files were edited (not of areas whose spec alone was edited), and the non-removed rules of areas whose source files or spec were edited that no audit event mentions. | implemented | 0.1.0 | test | D00112 |
 | hooks-67 | Only the reviewer may write the review findings files under `.amber/.state/review/`. | implemented | 0.1.0 | test | D00116 |
 | hooks-68 | While a run is running and has made no progress since the previous block, the stop check allows the stop; it pauses the run with the reason 'stopped without progress' unless the current step was handed out and the run is not stalled, in which case the run keeps running. | implemented | 0.1.0 | test | D00120 |
-| hooks-69 | The session line contains only the parts that apply: an automatic migration that was just done with its backup path, open inbox items with unanswered questions, planned rules, a blueprint format that could not be migrated, untrusted project commands, and a rebuild or implement run in progress or paused with its progress. | implemented | 0.1.0 | test | D00123 |
+| hooks-69 | ~~The session line contains only the parts that apply: an automatic migration that was just done with its backup path, open inbox items with unanswered questions, planned rules, a blueprint format that could not be migrated, untrusted project commands, and a rebuild or implement run in progress or paused with its progress.~~ | removed | 0.1.0 | test | D00138 |
 | hooks-39 | The edit log is cleared after each evaluation, so the same edits never cause a second reminder. | implemented | 0.1.0 | test | — |
 | hooks-40 | The stop check blocks only when an edited area is not covered or planned or origin-less rules were collected, and its feedback names the areas and rule IDs and tells Claude how to proceed (update the spec, say 'Blueprint unchanged: <reason>', promote the rules, or record the request). | implemented | 0.1.0 | test | — |
 | hooks-41 | The stop check neither runs tests nor reads git. | implemented | 0.1.0 | test | — |
@@ -79,6 +79,8 @@ The plugin registers exactly four hooks (SessionStart, PreToolUse, PostToolUse, 
 | hooks-65 | A path counts as outside the project only when it is outside both by its written form and after symbolic links and junctions are resolved. | implemented | 0.1.0 | test | D00105 |
 | hooks-70 | The implementer may write the project and `.amber/inbox/`, but not the test paths, locked files or the rest of `.amber/`; it may write the protected paths only while a rebuild is running whose skeleton step is not finished. | implemented | 0.1.0 | test | D00127 |
 | hooks-71 | A hook never calls a model, uses the network only to deliver notifications after its own work, never performs a git write operation and never writes outside `.amber/.state/`, except that the lint step runs the project's formatter on the edited file. | implemented | unreleased | test | D00136 |
+| hooks-72 | Linting runs only when lint on edit is on and the file lies inside the project root, outside `.amber/`, and matches a lint rule; the first matching rule is used. | implemented | unreleased | test | D00138 |
+| hooks-73 | The session line contains only the parts that apply: an automatic migration that was just done with its backup path, open inbox items with unanswered questions, planned rules, a blueprint format that could not be migrated, and a rebuild or implement run in progress or paused with its progress. | implemented | unreleased | test | D00138 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -109,6 +111,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | hooks-69 | The session line costs tokens in every session and must say only what matters; a change made without a question must be visible. | stated | D00123 |
 | hooks-70 | The skeleton step has to create the test runner that is protected afterwards; without this a rebuild can never get past it. | stated | D00127 |
 | hooks-71 | Changes must reach other systems also when a hook wrote them; everything else keeps working offline. | derived | D00136 |
+| hooks-72, hooks-73 | Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection. | stated | D00138 |
 
 ## Out of scope
 Running tests, calling a model, reading git, editing code, and analysing shell commands completely.

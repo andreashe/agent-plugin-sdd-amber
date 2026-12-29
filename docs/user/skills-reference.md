@@ -35,8 +35,8 @@ Each skill ends by writing a small result file to `.amber/.state/last-run/<skill
 - **When:** at the start, or to repair a blueprint with missing standard files.
 - **Prerequisites:** Python 3.9+. A project folder.
 - **Reads:** project files (`detect` reads manifests and config, runs nothing).
-- **Writes:** `.amber/` (rulebook, `amber.json`, `.gitignore`, `behavior/overview.md`, areas `data`, `api`, `integrations`, six layers, `inbox/requests.md`, the import folder `rebuild/import/`), reference blocks in `CLAUDE.md` and `AGENTS.md`, `.amber/.state/trust.json` after you confirm.
-- **Questions:** project description (free text), areas (numbered list), the detected test command, test paths and report path, whether to trust the commands. Headless: `--answers <file>`.
+- **Writes:** `.amber/` (rulebook, `amber.json`, `.gitignore`, `behavior/overview.md`, areas `data`, `api`, `integrations`, six layers, `inbox/requests.md`, the import folder `rebuild/import/`), reference blocks in `CLAUDE.md` and `AGENTS.md`.
+- **Questions:** project description (free text), areas (numbered list), the detected test command, test paths and report path. Headless: `--answers <file>`.
 - **Example:** `/sdd-amber:init a program for a sports club that manages members, fees and events`
 - **Common mistakes:** confirming commands without reading them. Creating `.amber/` by hand. Running it in a subfolder: it finds the blueprint by walking up from the current directory, so run it at the project root.
 
@@ -79,7 +79,7 @@ Answer values: option keys (`b`, or `a, c` for many), text, `skip` (ask again la
 
 - **Purpose:** build planned rules from start to finish without asking: red, green, promote, docs.
 - **When:** after `resolve` settled all questions. Without arguments it resumes a paused, blocked or interrupted run.
-- **Prerequisites:** `validate` passes, commands trusted, a test command, no unanswered question about a rule in scope, every rule in scope belongs to a ready feature, no rebuild running.
+- **Prerequisites:** `validate` passes, a test command, no unanswered question about a rule in scope, every rule in scope belongs to a ready feature, no rebuild running.
 - **Reads:** the specs of the areas in scope.
 - **Writes:** tests and code, `.amber/.lock-tests` entries during the run, `inbox/implement-assumption-<date>.md`, rule statuses (through `promote`), `progress.json`, `.amber/.state/implement-state.json`.
 - **Questions:** none.
@@ -100,7 +100,7 @@ Answer values: option keys (`b`, or `a, c` for many), text, `skip` (ask again la
 
 - **Purpose:** quality review of code and blueprint by a fresh agent, after the hard checks.
 - **When:** after a larger feature, before a release. Not after every small change.
-- **Prerequisites:** a blueprint. Trusted commands for the checks that run commands.
+- **Prerequisites:** a blueprint.
 - **Reads:** results of `validate`, `status --run-tests`, `api-diff`, `golden`, the lint command, and the code of the scope.
 - **Writes:** `inbox/review-<date>.md` only. It never changes code or specs.
 - **Questions:** none.

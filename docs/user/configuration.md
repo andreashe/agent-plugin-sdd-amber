@@ -36,24 +36,20 @@ All paths and globs are relative to the project root, use forward slashes and th
 
 The example's file is [examples/club-manager/.amber/amber.json](../../examples/club-manager/.amber/amber.json).
 
-## Command trust
+## Who may change amber.json
 
-Scripts and hooks execute `testCommand`, `lintRules`, `lintCheckCommand`, `goldenCommand` and `apiExportCommand`, sometimes without a separate prompt. A blueprint cloned from somewhere else must not be able to run commands silently. Therefore the commands run only if the SHA-256 hash of these five keys equals the hash stored in `.amber/.state/trust.json`. Switched-on `notifications` are part of the hash too, because they send project data away. `init`, `presets` and `rebuild` store it after you confirmed the commands. You can do it yourself:
+Scripts and hooks run `testCommand`, `lintRules`, `lintCheckCommand`, `goldenCommand` and `apiExportCommand` as soon as they are set, sometimes without a separate prompt. Switched-on `notifications` are sent at once. There is no confirmation step.
+
+**Whoever can change `.amber/amber.json` decides which commands run on your machine and where project data is sent.** So let only trusted people change it. On GitHub, name them in `.github/CODEOWNERS` and turn on "Require review from Code Owners" in the branch protection:
 
 ```
-$ sdd-amber trust
-Project commands in amber.json:
-  testCommand: ["python", "tests/run.py"]
-  lintRules: -
-  lintCheckCommand: ["python", "-m", "flake8", "--max-line-length", "120", "src", "tests", "tools"]
-  goldenCommand: ["python", "tools/golden_adapter.py", "{case}", "{actual}"]
-  apiExportCommand: -
-trust stored
+/.amber/amber.json @your-org/maintainers
 ```
 
-`sdd-amber trust --check` only reports. When the commands change (a pull, an edit), trust is lost. Hooks then skip the commands silently, skills stop and explain, and the session start line says `project commands not trusted, run "sdd-amber trust"`. Read the commands before you trust them.
+- The review protects the main branch only. Before you check out somebody else's branch or pull request, read its change to `amber.json`.
+- Before you open a foreign repository with the plugin, read its `amber.json`.
 
-`.amber/.state/` is local and ignored by git.
+Older versions had the command `sdd-amber trust`. It is gone: remove it from your scripts. A leftover `.amber/.state/trust.json` has no effect and can be deleted.
 
 ## Permissions
 
@@ -89,15 +85,15 @@ The plugin registers four hooks. None calls a model or performs git writes. The 
 
 | Hook | Does | Switch |
 |---|---|---|
-| SessionStart | Prints at most one line: open inbox items, planned rules, outdated format, untrusted commands, a run in progress or paused. Deletes edit logs older than 7 days. | `hooks.sessionStart` |
+| SessionStart | Prints at most one line: open inbox items, planned rules, outdated format, a run in progress or paused. Deletes edit logs older than 7 days. | `hooks.sessionStart` |
 | PreToolUse (the guard) | Denies writes to script-owned files, to locked tests, outside an agent's allowed paths, during a run, and reads of old code. Never allows anything the user's permissions deny. | `hooks.testGuard` (test lock only) |
-| PostToolUse | Logs edited files for the Stop hook. Refreshes `inbox/status.json` after inbox edits. Runs the linter after an edit if `lintOnEdit` is `true` and commands are trusted. | `lintOnEdit` |
+| PostToolUse | Logs edited files for the Stop hook. Refreshes `inbox/status.json` after inbox edits. Runs the linter after an edit if `lintOnEdit` is `true`. | `lintOnEdit` |
 | Stop | Asks Claude once to check the blueprint when code of an area was edited and its blueprint was not. Keeps a run going while it makes progress. | `hooks.stopCheck` |
 
 Session line example:
 
 ```
-sdd-amber: 3 open inbox items (2 unanswered questions) · 4 planned rules · project commands not trusted, run "sdd-amber trust"
+sdd-amber: 3 open inbox items (2 unanswered questions) · 4 planned rules
 ```
 
 The guard also protects script-owned files in every session: `.amber/audit/**`, every `decisions/index.md`, `.amber/.state/**`, `inbox/status.json`, `status.json`, `progress.json`. The reason in a denial names the command to use instead. `sdd-amber lock-tests on` locks all tests under `testPaths` by hand; `off` unlocks (refused during a rebuild).

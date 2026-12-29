@@ -1,4 +1,4 @@
-"""Platform helpers: atomic writes, paths, globs, process execution, trust, JUnit and test evaluation."""
+"""Platform helpers: atomic writes, paths, globs, process execution, JUnit and test evaluation."""
 import os
 import sys
 import time
@@ -7,7 +7,8 @@ from pathlib import Path
 
 from helpers import ProjectTestCase, write
 
-from sdd_amber.platform import fsio, globbing, junit, paths, procs, testresults, trust
+from sdd_amber.blueprint import config
+from sdd_amber.platform import fsio, globbing, junit, paths, procs, testresults
 
 
 class FileWriteTests(ProjectTestCase):
@@ -123,31 +124,13 @@ class ProcessTests(ProjectTestCase):
         self.assertEqual(second.stdout.strip(), "bat-ok")
 
 
-class TrustTests(ProjectTestCase):
-    def test_hash_is_canonical(self):
-        """[api-71] The trust hash covers the canonical JSON of the five command keys."""
-        first = {"testCommand": ["npm", "test"], "lintRules": [{"glob": "*.py", "lint": ["ruff", "{file}"]}]}
-        reordered = {"lintRules": [{"lint": ["ruff", "{file}"], "glob": "*.py"}], "testCommand": ["npm", "test"],
-                     "projectVersion": "9.9.9", "lintOnEdit": True}
-        self.assertEqual(trust.compute_hash(first), trust.compute_hash(reordered))
-        self.assertEqual(len(trust.compute_hash(first)), 64)
-        for key, value in (("testCommand", ["npm", "run", "x"]), ("lintCheckCommand", ["a"]),
-                           ("goldenCommand", ["g", "{case}", "{actual}"]), ("apiExportCommand", ["e"]),
-                           ("lintRules", [])):
-            changed = dict(first, **{key: value})
-            self.assertNotEqual(trust.compute_hash(first), trust.compute_hash(changed), key)
-
-    def test_store_and_check(self):
-        """[api-71] Commands are trusted only when the stored hash equals the current hash."""
-        self.make_blueprint(areas=())
-        config = {"testCommand": ["python", "run.py"]}
-        self.assertFalse(trust.is_trusted(self.root, config))
-        trust.store_trust(self.root, config)
-        self.assertTrue((self.root / ".amber" / ".state" / "trust.json").is_file())
-        self.assertTrue(trust.is_trusted(self.root, config))
-        self.assertFalse(trust.is_trusted(self.root, {"testCommand": ["python", "evil.py"]}))
-        self.assertTrue(trust.has_commands(config))
-        self.assertFalse(trust.has_commands({"testCommand": None, "lintRules": []}))
+class ProjectCommandTests(unittest.TestCase):
+    def test_has_commands(self):
+        """[api-74] The five keys are the project commands; empty values count as not set."""
+        self.assertTrue(config.has_commands({"testCommand": ["python", "run.py"]}))
+        self.assertFalse(config.has_commands({"testCommand": None, "lintRules": []}))
+        self.assertEqual(sorted(config.project_commands({})), ["apiExportCommand", "goldenCommand", "lintCheckCommand",
+                                                               "lintRules", "testCommand"])
 
 
 def _case(name, status="passed", classname="suite.Class"):
@@ -214,7 +197,6 @@ class TestEvaluationTests(ProjectTestCase):
         script = ("import os; os.makedirs('reports', exist_ok=True); open('reports/junit.xml','w').write("
                   "'<testsuites><testsuite>%s</testsuite></testsuites>')" % report)
         config = self._config([sys.executable, "-c", script])
-        trust.store_trust(self.root, config)
         run = testresults.run_tests(self.root, config)
         self.assertEqual(run.mode, "precise")
         self.assertTrue(run.executed)
@@ -226,7 +208,6 @@ class TestEvaluationTests(ProjectTestCase):
         """[api-24] A missing report, or one older than the run, makes every test count as not passed."""
         self.make_blueprint(areas=())
         config = self._config([sys.executable, "-c", "pass"])
-        trust.store_trust(self.root, config)
         run = testresults.run_tests(self.root, config)
         self.assertEqual(run.outcome("fees-1").state, testresults.FAIL)
         self.assertIn("missing", run.outcome("fees-1").reason)
@@ -241,27 +222,23 @@ class TestEvaluationTests(ProjectTestCase):
         """[api-25] In coarse mode every tagged rule passes when the command exits with 0, otherwise none."""
         self.make_blueprint(areas=())
         config = self._config([sys.executable, "-c", "pass"], report=False)
-        trust.store_trust(self.root, config)
         run = testresults.run_tests(self.root, config)
         self.assertEqual(run.mode, "coarse")
         self.assertEqual({r for r, o in run.outcomes.items() if o.passed}, {"fees-1", "fees-2", "fees-3"})
         self.assertEqual(run.outcome("fees-4").state, testresults.UNTESTED)
         failing = dict(config, testCommand=[sys.executable, "-c", "import sys; sys.exit(1)"])
-        trust.store_trust(self.root, failing)
         run = testresults.run_tests(self.root, failing)
         self.assertFalse(any(o.passed for o in run.outcomes.values()))
         self.assertEqual(len(run.outcomes), 3)
 
-    def test_untrusted_or_missing_command_is_unverified(self):
+    def test_missing_command_is_unverified(self):
         """[api-9] A test run that cannot be performed is unverified, never passed."""
         self.make_blueprint(areas=())
         config = self._config([sys.executable, "-c", "pass"], report=False)
-        run = testresults.run_tests(self.root, config)
+        run = testresults.run_tests(self.root, dict(config, testCommand=None))
         self.assertFalse(run.executed)
-        self.assertIn("not trusted", run.unverified)
+        self.assertIn("no testCommand", run.unverified)
         self.assertFalse(any(o.passed for o in run.outcomes.values()))
-        none = testresults.run_tests(self.root, dict(config, testCommand=None))
-        self.assertIn("no testCommand", none.unverified)
 
     def test_tag_scan(self):
         """[api-26] The tag scan finds tags in test files, also with underscore patterns and non-ASCII paths."""

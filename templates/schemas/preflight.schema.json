@@ -111,6 +111,7 @@
       ]
     },
     "trust": {
+      "description": "Kept for older callers: trusted when project commands are set, else none.",
       "anyOf": [
         {
           "type": "object",

@@ -40,13 +40,7 @@ flowchart LR
    AGENT_ENV=agentcore sdd-amber notify send --dry-run
    ```
 
-3. Confirm the target. **Nothing is sent before this step**, see [Trust](#trust-nothing-leaves-without-your-consent):
-
-   ```sh
-   sdd-amber trust
-   ```
-
-4. Send once by hand and look at the result:
+3. Send once by hand and look at the result:
 
    ```sh
    AGENT_ENV=agentcore sdd-amber notify send
@@ -259,11 +253,12 @@ In AgentCore you configure nothing: add the permission to the execution role. Li
   "Resource": "arn:aws:sqs:eu-central-1:123456789012:amber-events" }
 ```
 
-## Trust: nothing leaves without your consent
+## Who decides where data goes
 
-`amber.json` comes with the repository. Without a safeguard a cloned project could send its content, or a value from your environment, to a stranger. Therefore switched-on targets need the same confirmation as the project's commands: `sdd-amber trust` shows them and stores your consent. Changing or adding a switched-on target needs a new confirmation.
+A target with `"enabled": true` is used at once; there is no confirmation. `amber.json` comes with the repository, so **whoever can change it decides where project data is sent**, and which environment variables (`${NAME}`) go along, with the container's execution role.
 
-**In the AgentCore example the container confirms by itself** (`SDD_AMBER_TRUST=1` is the default). Whoever can change `amber.json` in the repository then decides where data goes, with the container's environment and execution role. Point the runtime only at repositories you control, or set `SDD_AMBER_TRUST=0`.
+- Let only trusted people change `.amber/amber.json`, for example with a code owner rule: [Who may change amber.json](../../user/configuration.md#who-may-change-amberjson).
+- Point the runtime only at repositories you control.
 
 ## When something does not arrive
 
@@ -273,7 +268,6 @@ In AgentCore you configure nothing: add the permission to the execution role. Li
 |---|---|---|
 | `inactive (off)` | `enabled` is not `true` | switch it on |
 | `inactive (environment)` | `whenEnv` or `unlessEnv` does not fit here | check the variable in the container |
-| `inactive (not-trusted)` | not confirmed, or changed since | `sdd-amber trust` |
 | `error: HTTP status 403` | the receiver refused | permission of the role, or the token |
 | `error: environment variable … is not set` | a `${NAME}` has no value | set it in the runtime's environment |
 | `error: no connection (…)` | address, network or TLS | network configuration, security group |

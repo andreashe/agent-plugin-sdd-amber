@@ -12,12 +12,12 @@ from typing import Any, Dict, List, Optional
 
 from sdd_amber.arch import flow as arch_flow, state as arch_state
 from sdd_amber.arch.state import ArchError
+from sdd_amber.blueprint import config as cfg
 from sdd_amber.blueprint.model import Blueprint
 from sdd_amber.blueprint.spec import RULE_ID_RE
 from sdd_amber.checks import progress as checklist
 from sdd_amber.implement import review as review_mod, steps as implement_steps
 from sdd_amber.machine import jsonio
-from sdd_amber.platform import trust
 from sdd_amber.rebuild import gates, hashes, notes, steps as steps_mod, testing
 from sdd_amber.rebuild_config import importer, model as config_model
 from sdd_amber.runs import clock, engine, live, output as run_output, state as run_state
@@ -143,7 +143,7 @@ def pause_summary(bp: Blueprint) -> Dict[str, Any]:
     decisions = [{"id": d.effective_id, "title": d.title, "path": bp.rel(d.path)} for d in bp.decisions
                  if d.owner == "tech" and not d.superseded_by]
     return {"technology": rules, "decisions": decisions, "areaPaths": bp.config.get("areaPaths") or {},
-            "commands": trust.command_keys_of(bp.config), "testReport": bp.config.get("testReport"),
+            "commands": cfg.project_commands(bp.config), "testReport": bp.config.get("testReport"),
             "protectedPaths": (bp.config.get("rebuild") or {}).get("protectedPaths") or []}
 
 

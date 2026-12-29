@@ -1,9 +1,9 @@
-"""``rules promote``, ``trust``, ``preflight``."""
+"""``rules promote`` and ``preflight``."""
 from __future__ import annotations
 
 import argparse
 import sys
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 from sdd_amber import plugin_version
 from sdd_amber.blueprint import config as cfg
@@ -11,7 +11,6 @@ from sdd_amber.cli import promote as promote_mod
 from sdd_amber.cli.registry import CommandError, Outcome, command, result_document
 from sdd_amber.init import refblocks
 from sdd_amber.machine import jsonio
-from sdd_amber.platform import trust as trust_mod
 
 
 # --- rules promote -------------------------------------------------------------------------------------
@@ -57,47 +56,6 @@ def rules_promote(ctx, args) -> Outcome:
     return Outcome(exit_code, "\n".join(lines), data, changed)
 
 
-# --- trust ----------------------------------------------------------------------------------------------
-
-def _trust_args(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("--check", action="store_true", help="only report whether the commands are trusted")
-
-
-def _commands_text(commands: Dict[str, Any]) -> str:
-    lines = []
-    for key, value in commands.items():
-        lines.append("  %s: %s" % (key, "-" if value in (None, [], "") else
-                                    __import__("json").dumps(value, ensure_ascii=False)))
-    return "\n".join(lines)
-
-
-@command("trust", help="print the project commands and notification targets of amber.json and store their hash (--check only reports)",
-         configure=_trust_args, changes=True)
-def trust_command(ctx, args) -> Outcome:
-    bp = ctx.blueprint
-    commands = trust_mod.command_keys_of(bp.config)
-    digest = trust_mod.compute_hash(bp.config)
-    configured = trust_mod.has_commands(bp.config)
-    trusted_before = trust_mod.is_trusted(bp.root, bp.config)
-    header = "Project commands and notification targets in amber.json:\n" if "notifications" in commands \
-        else "Project commands in amber.json:\n"
-    header += _commands_text(commands)
-    if args.check:
-        state = "trusted" if (trusted_before or not configured) else "not trusted"
-        data = jsonio.document("trust", {"trusted": bool(trusted_before or not configured), "configured": configured,
-                                         "hash": digest, "storedHash": trust_mod.stored_hash(bp.root),
-                                         "commands": commands, "stored": False})
-        return Outcome(0 if (trusted_before or not configured) else 1, "%s\n%s" % (header, state), data)
-    changed = []  # type: List[str]
-    if not trusted_before:
-        trust_mod.store_trust(bp.root, bp.config)
-        changed.append(".amber/.state/trust.json")
-    data = jsonio.document("trust", {"trusted": True, "configured": configured, "hash": digest,
-                                     "storedHash": digest, "commands": commands, "stored": bool(changed)})
-    text = "%s\n%s" % (header, "trust stored" if changed else "already trusted")
-    return Outcome(0, text, data, changed)
-
-
 # --- preflight ------------------------------------------------------------------------------------------
 
 def _preflight_args(parser: argparse.ArgumentParser) -> None:
@@ -120,7 +78,7 @@ def _proceed(skill: str, found: bool, format_state: str, config_ok: bool) -> Dic
     return {"allowed": True, "action": "proceed", "reason": None}
 
 
-@command("preflight", help="start check of every skill: interpreter, blueprint, format, trust, inbox, runs, models",
+@command("preflight", help="start check of every skill: interpreter, blueprint, format, inbox, runs, models",
          configure=_preflight_args, blueprint="optional")
 def preflight(ctx, args) -> Outcome:
     version = "%d.%d.%d" % sys.version_info[:3]
@@ -148,9 +106,7 @@ def preflight(ctx, args) -> Outcome:
     config_ok = bp.config_error is None
     format_state = cfg.format_check(bp.config) if config_ok else "needs-migrate"
     reference = refblocks.reference_status(bp.root)
-    configured = trust_mod.has_commands(bp.config)
-    trusted = trust_mod.is_trusted(bp.root, bp.config)
-    trust_state = "none" if not configured else ("trusted" if trusted else "untrusted")
+    configured = cfg.has_commands(bp.config)
     inbox = bp.inbox_summary()
     open_items = inbox["itemsUnprocessed"] + inbox["questionsUnanswered"] + inbox["questionsInvalid"] + (
         1 if inbox["requestsPending"] else 0)
@@ -167,13 +123,12 @@ def preflight(ctx, args) -> Outcome:
         "blueprint": {"found": True, "root": str(bp.root), "formatVersion": cfg.format_version(bp.config),
                       "formatCheck": format_state},
         "referenceBlock": reference,
-        "trust": {"state": trust_state, "configured": configured},
+        "trust": {"state": "trusted" if configured else "none", "configured": configured},  # kept field (api-77)
         "inbox": dict(inbox, openItems=open_items),
         "run": run, "models": models, "migrated": migrated, "proceed": proceed})
     lines = ["blueprint: %s (format %s)" % (bp.root, format_state),
              "reference block: CLAUDE.md %s, AGENTS.md %s, rulebook import %s" % (
                  reference["claude"], reference["agents"], "yes" if reference["rulebookImport"] else "no"),
-             "command trust: " + trust_state,
              "inbox: %s (%d open)" % (inbox["state"], open_items),
              "run in progress: " + (run["kind"] + " " + run["state"] if run["inProgress"] else "no"),
              "proceed: %s" % ("yes" if proceed["allowed"] else "no - " + str(proceed["reason"]))]

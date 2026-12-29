@@ -80,7 +80,7 @@ On Linux and macOS the numbers are lower. Review rule hooks-9 records that the 5
 Prints at most one line, only the parts that apply, separated by ` · `:
 
 ```
-sdd-amber: 3 open inbox items (2 unanswered questions) · 4 planned rules · blueprint format outdated, run /sdd-amber:migrate · project commands not trusted, run "sdd-amber trust" · rebuild in progress: 3 green (fees) · implement paused: run /sdd-amber:implement to resume
+sdd-amber: 3 open inbox items (2 unanswered questions) · 4 planned rules · blueprint format outdated, run /sdd-amber:migrate · rebuild in progress: 3 green (fees) · implement paused: run /sdd-amber:implement to resume
 ```
 
 When the plugin is newer than the blueprint, the hook first migrates it (`migrate/auto.py`, waits at most 3 seconds for the write lock) and the line starts once with `blueprint updated to the installed plugin (backup .amber/.state/backup-…)`. The part "blueprint format outdated" appears only when that was not possible.
@@ -93,7 +93,7 @@ Runs after `Write`, `Edit`, `MultiEdit`, `NotebookEdit`.
 
 1. **Edit log.** Appends the project-relative path to `.amber/.state/edits-<session_id>.json`. Files outside the project are ignored.
 2. **Inbox status.** An edit under `.amber/inbox/` regenerates `inbox/status.json`.
-3. **Lint on edit**, only if `lintOnEdit` is `true`, the commands are trusted, and the file is inside the project, outside `.amber/`, and matches a `lintRules` glob (first match wins):
+3. **Lint on edit**, only if `lintOnEdit` is `true` and the file is inside the project, outside `.amber/`, and matches a `lintRules` glob (first match wins):
    - runs `format`, then `lint`, each without a shell and with a 60 s limit;
    - non-zero exit of the linter → `{"decision": "block", "reason": <output>}`, cut to 4,000 characters;
    - formatter changed the file → note "The file was reformatted; read it again before the next edit.";

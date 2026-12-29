@@ -9,8 +9,6 @@ export SDD_AMBER=sdd-amber            # default; may hold several words, e.g. "p
 export CLAUDE=claude                  # only poll-next-action: the claude command
 ```
 
-Before the first run in a project, a person looks at the project commands and runs `sdd-amber trust` once (see [troubleshooting.md](troubleshooting.md)).
-
 | # | Recipe | Scripts |
 |---|---|---|
 | 1 | Keep a project moving | `poll-next-action.sh`, `poll-next-action.py` |
@@ -50,7 +48,7 @@ and ends with exit code `10`. What it does for each `nextAction.what`:
 | `what` | The loop |
 |---|---|
 | `none` | prints `nothing to do`, exit `0` |
-| `answer-questions`, `fix-blocked`, `fix-validation`, `run-migrate`, `update-plugin`, `trust-commands` | a person is needed: prints the `hint`, exit `10` |
+| `answer-questions`, `fix-blocked`, `fix-validation`, `run-migrate`, `update-plugin` | a person is needed: prints the `hint`, exit `10` |
 | `run-resolve` | starts `claude -p "/sdd-amber:resolve" …` headless, checks `is_error`, prints `summary` of the last-run file, repeats |
 | `resume-run` | waits while `runs[0].state` is `running`; otherwise starts the skill named in `command` |
 | `run-implement` | only with `--implement` (building code unattended is the operator's decision); otherwise exit `10` |

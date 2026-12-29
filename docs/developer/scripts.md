@@ -10,7 +10,7 @@ All deterministic work is done by one program: `sdd-amber <subcommand>`. Python 
 - **Files are written atomically** (`platform/fsio.py`): a temporary file in the same directory, then rename (retried for up to two seconds while Windows reports the target as in use). UTF-8, the line-ending style of an existing file is kept.
 - **One write lock per blueprint** (`platform/locking.py`, D00119): an operating-system lock on a file in the system temporary folder named after the blueprint path, re-entrant inside a process, released by the OS when a process dies. The dispatcher holds it for every short changing command; long commands (`rules promote`, `implement`/`rebuild` `start`/`next`/`advance`, `presets install`, `arch metrics`, `golden`) take it only around their writes. ID allocation, index regeneration, run state, `status.json`, `inbox/status.json`, the logs and the edit log are always written under it. Parallel agents may call the CLI at the same time.
 - **A command that changes blueprint files lists them**, appends a line to `.amber/.state/log.jsonl`, and refreshes `status.json`.
-- **Project commands run only when trusted** and without a shell (`platform/procs.py`: executable search including `.cmd`/`.bat`, timeouts).
+- **Project commands run without a shell** (`platform/procs.py`: executable search including `.cmd`/`.bat`, timeouts).
 
 ```
 python -m sdd_amber <args>
@@ -55,7 +55,7 @@ The dispatcher guarantees: `--json` on every command, error documents, exit code
 | 0 | pass |
 | 1 | fail: checked and at least one problem (also validation errors, unknown references, invalid answers) |
 | 2 | could not run: wrong arguments, no blueprint, no Python |
-| 3 | unverified: nothing failed, but something could not be checked (no adapter, YAML unreadable, command not trusted) |
+| 3 | unverified: nothing failed, but something could not be checked (no adapter, YAML unreadable) |
 | 10, 11 | `inbox status` only: `needs-user`, `needs-resolve` |
 
 A check that could not be performed is never reported as passed. Hooks follow their own rules (exit 0, or 1 for internal errors; never 2).
@@ -82,7 +82,6 @@ Codes in use include `no-blueprint`, `usage`, `unknown-ref`, `unknown-rule`, `un
 |---|---|
 | `.amber/.state/log.jsonl` | one line `{at, command, skill, changed, result}` per blueprint-changing command; rotated at 5 MB (`machine/log.py`) |
 | `.amber/.state/last-run/<skill>.json` | written by `sdd-amber last-run` at the end of each skill (D00061) |
-| `.amber/.state/trust.json` | hash of the five project commands |
 | `.amber/.state/fingerprints.json` | test hashes (D00066) |
 | `.amber/.state/edits-<session>.json`, `lint-<session>.json`, `stop-progress.json` | hook state |
 | `.amber/.state/progress-history.jsonl` | finished steps of earlier runs (estimate) |
@@ -90,9 +89,9 @@ Codes in use include `no-blueprint`, `usage`, `unknown-ref`, `unknown-rule`, `un
 | `.amber/rebuild-state.json` | rebuild run (committed, so another clone can continue) |
 | `.amber/status.json`, `.amber/progress.json`, `.amber/inbox/status.json` | generated views |
 
-## Trust
+## Project commands
 
-`testCommand`, `lintRules`, `lintCheckCommand`, `goldenCommand` and `apiExportCommand` run only when the SHA-256 of their canonical JSON equals `.amber/.state/trust.json` (`platform/trust.py`). Switched-on notification targets join the hash only when there are any. `sdd-amber trust` prints the commands and stores the hash; `--check` only reports. Untrusted: hooks skip silently, skills stop and explain, checks return `unverified`.
+`testCommand`, `lintRules`, `lintCheckCommand`, `goldenCommand` and `apiExportCommand` are used as soon as they are set (`COMMAND_KEYS` in `blueprint/config.py`). The settings file is trusted (D00138). The JSON fields `trusted`, `trust` and `trustRequired` remain for older callers and always report the confirmed state (api-77).
 
 ## Precise and coarse tests
 
@@ -111,11 +110,10 @@ A test belongs to a rule when `testRuleTagPattern` matches its `name` (or `class
 
 | Command | Purpose |
 |---|---|
-| `preflight --skill <n>` | start check of every skill: interpreter, blueprint, format, trust, inbox, runs, models |
+| `preflight --skill <n>` | start check of every skill: interpreter, blueprint, format, inbox, runs, models |
 | `init-blueprint [--repair]` | create `.amber/` from templates; never overwrites |
 | `area add`, `layer add` | create folder with standard files, register, run `index` |
 | `detect` | languages, test command, test paths, JUnit options, lint tools (runs nothing) |
-| `trust [--check]` | print and store the command hash |
 | `validate` | blueprint errors and warnings |
 | `index` | regenerate decision indexes, audit index, README generated block |
 | `status [--write]` | overview, next action, `status.json` |
@@ -203,7 +201,7 @@ flowchart TD
 |---|---|
 | `0 setup` | `validate` passes; `rebuild.md` complete; progress list generated; guard canary absent (otherwise `stop`) |
 | `1 variants`, `1 judge-n` | `arch metrics` / `arch score` accept the files; a blocked comparison stops the run |
-| `1 architecture` | `layers/tech/spec.md` has a non-removed rule; `areaPaths`, `testPaths`, `testCommand`, `testReport` (JUnit), lint and golden/API settings present; `validate` passes; then command trust is recorded |
+| `1 architecture` | `layers/tech/spec.md` has a non-removed rule; `areaPaths`, `testPaths`, `testCommand`, `testReport` (JUnit), lint and golden/API settings present; `validate` passes |
 | `1 skeleton` | `testCommand` produces a parseable JUnit report (exit code ignored); then hashes of `rebuild.protectedPaths` and the test keys of `amber.json` are stored |
 | `2 red` | every non-removed `Verify: test` rule and fixed requirement of the area has a tagged test; after the run **no** tagged test of the area passes (red proof); no earlier passing test fails. Then the area's test files are fingerprinted and appended to `.lock-tests` |
 | `3 green` | all tagged tests of the area pass; no regression (tracked per rule, D00081); locked test fingerprints and protected hashes unchanged. The CLI ticks the rules in `rebuild-progress.md` and restores their original status and `Since` (`rebuild/restore.py`) |
@@ -234,7 +232,7 @@ flowchart TD
 
 `implement start [--area A] [--feature E] [rule-ids]` collects every failed precondition and reports them together; nothing is written before all pass:
 
-- `validate` passes; commands trusted; no rebuild in progress; a test command exists or is chosen by `implement start` from the project files or `layers/tech`, stored and trusted (D00107);
+- `validate` passes; no rebuild in progress; a test command exists or is chosen by `implement start` from the project files or `layers/tech` and stored (D00107);
 - no unanswered question *concerns* a rule in scope;
 - every rule in scope belongs to a *ready* feature event: `Source: prompt`, or a `Readiness` section without a failed point (D00083, D00106): a point fails only when a line (or the value after its label) starts with `not ready`, `not passed` or `failed`, or has an unticked `[ ]`; the same words inside a sentence do not count. Without explicit selection not-ready rules are left out and reported; an explicit selection with a not-ready rule fails the start.
 

@@ -245,7 +245,7 @@ class InstallTests(PresetBase):
         self.assertEqual(config["formatVersion"], 1)
         self.assertEqual(config["counters"], {"question": 0})
         self.assertTrue(config["lintOnEdit"])
-        self.assertTrue(doc["trustRequired"])
+        self.assertFalse(doc["trustRequired"])
 
 
 class SetupTests(PresetBase):
@@ -293,7 +293,7 @@ class LanguageTests(PresetBase):
             "rust": {"tools": "Clippy + rustfmt", "setup": [], "amberJson": {"lintRules": [{"glob": "**/*.rs", "lint": ["cargo", "clippy"]}]}}})
 
     def test_run_setup_switches_lint_on_edit_on_at_once(self):
-        """[presets-27] With --run-setup nothing waits: lint on edit is on and no setup is pending."""
+        """[presets-29] With --run-setup nothing waits: lint on edit is on and no setup is pending."""
         self.make_preset(self.builtin, "lint-quick", layer="linting", language_setups={
             "python": {"tools": "a quick tool", "setup": [{"description": "nothing", "command": [sys.executable, "-c", "pass"]}],
                        "amberJson": {"lintOnEdit": True, "lintRules": [{"glob": "**/*.py", "lint": ["x", "{file}"]}]}}})
@@ -305,7 +305,7 @@ class LanguageTests(PresetBase):
         self.assertNotIn("setupPending", config["installedPresets"]["lint-quick"])
 
     def test_steps_are_chosen_by_the_detected_language(self):
-        """[presets-18][presets-27] The setup depends on the detected languages; one lintRules entry per language;
+        """[presets-18][presets-29] The setup depends on the detected languages; one lintRules entry per language;
         without the setup run, lint on edit waits for it."""
         write(self.root / "pyproject.toml", "[project]\nname = 'x'\n")
         write(self.root / "Cargo.toml", "[package]\nname = 'x'\n")
@@ -320,7 +320,7 @@ class LanguageTests(PresetBase):
         text = self.layer_text("linting")
         self.assertIn("- python: Ruff (lint + format)", text)
         self.assertIn("- rust: Clippy + rustfmt", text)
-        self.assertTrue(doc["trustRequired"])
+        self.assertFalse(doc["trustRequired"])
 
     def test_no_supported_language(self):
         """[presets-26] Without a supported language the rules are installed, the tools stay 'None chosen yet.' and no question is written."""

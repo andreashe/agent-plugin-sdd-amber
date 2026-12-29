@@ -6,7 +6,7 @@ sdd-amber has a **blueprint** (`.amber/`) that holds what a project does and why
 |---|---|---|---|
 | 1 | **Generated files** | `.amber/status.json`, `.amber/inbox/status.json`, `.amber/audit/index.json`, `.amber/progress.json`, `.amber/.state/last-run/<skill>.json`, `.amber/.state/log.jsonl` — read them, nothing runs. | no |
 | 2 | **Live CLI output** | `sdd-amber <subcommand> --json`: the same documents computed now, plus `get <ref>` and `export`. | no |
-| 3 | **Deterministic CLI actions** | `inbox add`, `inbox answer`, `inbox take-requests`, `implement pause|resume|abort`, `rebuild pause|resume`, `rebuild export`, `rebuild import`, `lock-tests`, `trust`, `index`, `validate`. | no |
+| 3 | **Deterministic CLI actions** | `inbox add`, `inbox answer`, `inbox take-requests`, `implement pause|resume|abort`, `rebuild pause|resume`, `rebuild export`, `rebuild import`, `lock-tests`, `index`, `validate`. | no |
 | 4 | **Headless skills** | `claude -p "/sdd-amber:<skill> [args]"` in the project directory, with `--answers <file>` where the skill would ask. The result is read from `.amber/.state/last-run/<skill>.json`. | yes |
 
 Prefer 1–3 whenever possible: they are fast, free, and need no credentials.
@@ -39,7 +39,7 @@ Prefer 1–3 whenever possible: they are fast, free, and need no credentials.
 | Answers to questions | `sdd-amber inbox answer` |
 | Run control | `implement pause|resume|abort`, `rebuild pause|resume` |
 | The rebuild configuration | `rebuild import --change` or `--answers`, in the new project |
-| Trust and lock | `trust` (after a person has looked at the commands), `lock-tests on|off` |
+| Lock | `lock-tests on|off` |
 | Generated files | `index`, `status --write`, `inbox status --write` (these only regenerate) |
 
 **Never from outside:** **rules, decisions and events** are not written directly. They come from the skills (`resolve`, `implement`, `rebuild`, …), so the readiness check, the audit trail and the validation always run. Likewise never edit generated files (`status.json`, `inbox/status.json`, `audit/index.json`, `progress.json`, run state files), never write inside `.amber/.state/`, and never pass `--bare` to `claude` (it switches the plugin's hooks off).
@@ -66,12 +66,11 @@ Seen from an external system the project is always in one state that `nextAction
 | 1 | The blueprint is newer than the plugin | `update-plugin` |
 | 2 | The blueprint format is older than the plugin | `run-migrate` |
 | 3 | Validation errors | `fix-validation` |
-| 4 | Project commands changed and are not trusted | `trust-commands` |
-| 5 | Questions wait for a person | `answer-questions` |
-| 6 | A run is blocked (retries used up) | `fix-blocked` |
-| 7 | A run is paused or running | `resume-run` |
-| 8 | Answers, wishes or a pending `requests.md` wait to be processed | `run-resolve` |
-| 9 | Planned rules of a feature that is not done exist | `run-implement` |
-| 10 | None of the above | `none` |
+| 4 | Questions wait for a person | `answer-questions` |
+| 5 | A run is blocked (retries used up) | `fix-blocked` |
+| 6 | A run is paused or running | `resume-run` |
+| 7 | Answers, wishes or a pending `requests.md` wait to be processed | `run-resolve` |
+| 8 | Planned rules of a feature that is not done exist | `run-implement` |
+| 9 | None of the above | `none` |
 
 `resume-run` also appears while a run is `running`; check `runs[].state` in `status.json` and wait instead of starting a second skill (a running run that stopped updating is *stalled*, see [progress.md](files/progress.md)). When a skill needs a person, it stops, writes its last-run file and the next `nextAction` says so.

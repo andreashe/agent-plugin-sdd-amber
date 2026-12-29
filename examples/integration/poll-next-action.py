@@ -18,7 +18,7 @@ import sys
 import time
 
 HUMAN = {"answer-questions", "fix-blocked", "fix-validation", "run-migrate",
-         "update-plugin", "trust-commands"}
+         "update-plugin"}
 ALLOWED = "Bash(sdd-amber *),Edit,Write,Read,Glob,Grep,Agent"
 
 

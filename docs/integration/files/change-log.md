@@ -63,7 +63,6 @@ No output means every logged command was ok.
 ## Example lines
 
 ```json
-{"at": "2026-12-21T20:23:34+01:00", "command": "trust", "skill": null, "changed": ["file:.amber/.state/trust.json"], "result": "ok"}
 {"at": "2026-12-21T20:23:59+01:00", "command": "inbox add", "skill": null, "changed": ["file:.amber/inbox/ticketsystem-2026-12-21-1.md"], "result": "ok"}
 {"at": "2026-12-21T20:24:08+01:00", "command": "inbox answer", "skill": null, "changed": ["file:.amber/inbox/questions.md"], "result": "ok"}
 ```

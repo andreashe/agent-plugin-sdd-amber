@@ -26,7 +26,6 @@ class PreconditionTests(ImplementBase):
         config = self.config()
         config["counters"] = dict(config.get("counters") or {}, question=9)
         self.save_config(config)
-        self.trust()
 
     def assert_refused(self, *args, fragment, code=1):
         before = self.state_path().is_file()
@@ -39,19 +38,19 @@ class PreconditionTests(ImplementBase):
         return doc
 
     def test_unanswered_question_naming_a_rule_blocks_the_start(self):
-        """[implement-1] [implement-6] An unanswered question that names a rule in scope stops the start."""
+        """[implement-28] [implement-6] An unanswered question that names a rule in scope stops the start."""
         write(self.root / ".amber" / "inbox" / "questions.md",
               "# Questions\n\n" + question("Q1", "fees", "Rounding of fees-2", "Which rounding for the discount?"))
         self.assert_refused(fragment="Q1 (fees-2)")
 
     def test_unanswered_question_naming_the_feature_event_blocks_the_start(self):
-        """[implement-1] A question of an area of the scope that names the feature's event concerns the scope."""
+        """[implement-28] A question of an area of the scope that names the feature's event concerns the scope."""
         write(self.root / ".amber" / "inbox" / "questions.md",
               "# Questions\n\n" + question("Q1", "members", "Open point", "Concerns %s as a whole." % self.event))
         self.assert_refused(fragment="Q1 (%s)" % self.event)
 
     def test_questions_that_do_not_concern_the_scope_are_ignored(self):
-        """[implement-1] An answered question, an unrelated one, and an event named in another area do not block."""
+        """[implement-28] An answered question, an unrelated one, and an event named in another area do not block."""
         write(self.root / ".amber" / "inbox" / "questions.md", "# Questions\n\n" + "\n".join([
             question("Q1", "fees", "About fees-2", answer="skip"),
             question("Q2", "fees", "About something else"),
@@ -59,7 +58,7 @@ class PreconditionTests(ImplementBase):
         self.start()
 
     def test_question_about_a_rule_outside_the_scope_is_ignored(self):
-        """[implement-1] [implement-3] A question about a rule that is not in the narrowed scope does not block."""
+        """[implement-28] [implement-3] A question about a rule that is not in the narrowed scope does not block."""
         write(self.root / ".amber" / "inbox" / "questions.md",
               "# Questions\n\n" + question("Q1", "members", "Rule members-1 is unclear"))
         self.start("--area", "fees")
@@ -98,7 +97,7 @@ class PreconditionTests(ImplementBase):
             self.assert_refused("fees-1", fragment="did not pass")
 
     def test_missing_test_command_is_chosen_from_the_technology_layer(self):
-        """[implement-21] Without a testCommand the run takes the language of layers/tech, stores it and trusts it."""
+        """[implement-29] Without a testCommand the run takes the language of layers/tech, and stores it."""
         config = self.config()
         config["testCommand"] = None
         config["testPaths"] = []
@@ -123,33 +122,30 @@ class PreconditionTests(ImplementBase):
         self.assertNotIn("fees-3", doc["summary"]["rules"])
         self.assertIn("fees-3", [s["rule"] for s in doc["summary"]["skipped"]])
 
-    def test_untrusted_commands(self):
-        """[implement-1] Untrusted project commands stop the start."""
-        (self.root / ".amber" / ".state" / "trust.json").unlink()
-        self.assert_refused(fragment="not trusted")
-
     def test_rebuild_in_progress(self):
-        """[implement-1] A rebuild in progress stops the start."""
+        """[implement-28] A rebuild in progress stops the start."""
         write(self.root / ".amber" / "rebuild-state.json", json.dumps({"state": "paused"}))
         self.assert_refused(fragment="a rebuild is in progress (paused)")
 
     def test_no_test_command(self):
-        """[implement-1] Without a test command there is no start."""
+        """[implement-28] Without a test command there is no start."""
         config = self.config()
         config["testCommand"] = None
         self.save_config(config)
         self.assert_refused(fragment="no testCommand")
 
     def test_validation_errors(self):
-        """[implement-1] A blueprint that does not validate stops the start."""
+        """[implement-28] A blueprint that does not validate stops the start."""
         write(self.root / ".amber" / "behavior" / "fees" / "spec.md", "broken\n")
         self.assert_refused(fragment="validate reports")
 
     def test_all_failures_are_reported_together(self):
         """[implement-6] Every failed precondition appears in one message and nothing is changed."""
-        (self.root / ".amber" / ".state" / "trust.json").unlink()
+        config = self.config()
+        config["testCommand"] = None
+        self.save_config(config)
         write(self.root / ".amber" / "rebuild-state.json", json.dumps({"state": "running"}))
-        doc = self.assert_refused(fragment="not trusted")
+        doc = self.assert_refused(fragment="no testCommand")
         self.assertIn("a rebuild is in progress", doc["error"]["message"])
         self.assertEqual(doc["error"]["code"], "preconditions")
 
@@ -281,7 +277,6 @@ class RunTests(ImplementBase):
         config = self.config()
         config["models"].update({"tests": "haiku", "implement": "inherit"})
         self.save_config(config)
-        self.trust()
         self.start()
         red = self.inext()
         self.assertEqual(red["model"], "haiku")
@@ -534,7 +529,6 @@ class GateTests(ImplementBase):
         config = self.config()
         config["testReport"] = None
         self.save_config(config)
-        self.trust()
         self.start("--area", "fees")
         self.assertEqual(self.state()["passing"], [])
         self.inext()
@@ -628,7 +622,6 @@ class BlockedTests(ImplementBase):
         config = self.config()
         config["rebuild"] = {"maxAttempts": 1}
         self.save_config(config)
-        self.trust()
         self.start("--area", "fees")
         self.assertEqual(self.state()["maxAttempts"], 1)
         self.inext()
@@ -723,7 +716,6 @@ class ControlTests(ImplementBase):
         """[implement-5] After done, `start` creates a new run."""
         self.start("--area", "members")
         self.assertEqual(self.run_all()["status"], "done")
-        self.trust()
         doc = self.start("--area", "fees")
         self.assertEqual(doc["status"], "running")
         self.assertEqual(self.state()["scope"], [{"ref": "area:fees"}])
@@ -814,7 +806,6 @@ class ReviewLoopTests(ImplementBase):
         config = self.config()
         config["implement"] = {"reviewRounds": 2}
         self.save_config(config)
-        self.trust()
 
     def finding(self, fid, problem, severity="high", rule="fees-1"):
         return {"id": fid, "severity": severity, "rule": rule, "file": "src/fees/fees.py", "line": 1,
@@ -896,7 +887,6 @@ class ToolsStepTests(ImplementBase):
                                                  "deferred": {"lintOnEdit": True}}}
         config["lintCheckCommand"] = [sys.executable, "-c", "import sys; sys.exit(%d)" % check_exit]
         self.save_config(config)
-        self.trust()
 
     def test_tools_step_runs_the_lint_check_and_switches_lint_on_edit_on(self):
         """[implement-27] Pending preset setup adds a tools step; its gate runs the lint check; on success the
@@ -937,7 +927,6 @@ class ReviewRulesTests(ImplementBase):
         config["implement"] = {"reviewRounds": 2}
         self.save_config(config)
         self.reindex()
-        self.trust()
 
     def status_of(self, rule_id):
         from sdd_amber.blueprint.model import Blueprint

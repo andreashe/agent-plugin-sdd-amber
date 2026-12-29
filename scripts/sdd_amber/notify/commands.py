@@ -8,7 +8,6 @@ from typing import Any, Dict, List, Optional
 from sdd_amber.blueprint.config import notification_issues
 from sdd_amber.cli.registry import CommandError, Outcome, command, result_document
 from sdd_amber.notify import config as targets_mod, documents, publish as publish_mod, session as session_mod
-from sdd_amber.platform import trust
 
 
 def _send_args(parser: argparse.ArgumentParser) -> None:
@@ -45,9 +44,6 @@ def notify_send(ctx, args) -> Outcome:
     chosen = _active_targets(config, args.target)
     if args.dry_run:
         return _dry_run(ctx.root, chosen)
-    if chosen and not trust.is_trusted(ctx.root, config):
-        raise CommandError("not-trusted", "the notification targets are not confirmed: review them in amber.json, then "
-                           "run sdd-amber trust", exit_code=1)
     results = publish_mod.publish(ctx.root, config, force=True, only=args.target)
     failed = any(r["result"] == "failed" for r in results)
     lines = ["%s: %s" % (r["target"], r["error"] or "%d document(s) delivered" % r["documents"]) for r in results]
@@ -55,14 +51,12 @@ def notify_send(ctx, args) -> Outcome:
     return Outcome(1 if failed else 0, "\n".join(lines) or "nothing to send", data)
 
 
-def _row(target: Dict[str, Any], entry: Dict[str, Any], trusted: bool) -> Dict[str, Any]:
+def _row(target: Dict[str, Any], entry: Dict[str, Any]) -> Dict[str, Any]:
     reason = None
     if target.get("enabled") is not True:
         reason = "off"
     elif not targets_mod.conditions_met(target, os.environ):
         reason = "environment"
-    elif not trusted:
-        reason = "not-trusted"
     return {"target": target.get("name"), "type": target.get("type"), "send": target.get("send"),
             "active": reason is None, "inactiveReason": reason, "lastDeliveryAt": entry.get("lastDeliveryAt"),
             "failures": entry.get("failures") or 0, "lastError": entry.get("lastError")}
@@ -77,8 +71,8 @@ def _row_text(row: Dict[str, Any]) -> str:
 @command("notify status", help="show every notification target: active or not, last delivery, last error")
 def notify_status(ctx, args) -> Outcome:
     config, state = ctx.blueprint.config, publish_mod.load_state(ctx.root)
-    trusted, session = trust.is_trusted(ctx.root, config), session_mod.read(ctx.root)
-    rows = [_row(t, state.get(t.get("name")) or {}, trusted) for t in targets_mod.targets(config)]
+    session = session_mod.read(ctx.root)
+    rows = [_row(t, state.get(t.get("name")) or {}) for t in targets_mod.targets(config)]
     text = "\n".join(["session: %s" % (session or "none")] + [_row_text(row) for row in rows])
     return Outcome(0, text, result_document("notify status", [], runtimeSessionId=session, targets=rows))
 

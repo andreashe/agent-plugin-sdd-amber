@@ -96,7 +96,7 @@ presets install <name>
      -> never overwrite or merge: write inbox/preset-<name>-conflict.md (kind: question)
 ```
 
-`--dry-run` prints the plan. The skill shows the exact commands and target paths, asks for confirmation, then runs `--run-setup`. Command trust for new commands is recorded only after that confirmation.
+`--dry-run` prints the plan. The skill shows the exact commands and target paths, asks for confirmation, then runs `--run-setup`.
 
 ## Sources and locations
 

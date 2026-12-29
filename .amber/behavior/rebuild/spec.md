@@ -25,7 +25,7 @@ The skill `/sdd-amber:rebuild` runs in the target directory and rebuilds the sof
 | rebuild-15 | The setup gate also requires that validation passes and `rebuild.md` is complete. | implemented | 0.1.0 | test | — |
 | rebuild-16 | The architecture variants comparison runs when the technology layer is set to free, and otherwise only when filling a gap meets an architecture trigger. | implemented | 0.1.0 | test | D00032 |
 | rebuild-17 | The architecture step writes technology rules and decision records into the technology layer, rewrites free layers to the new truth (old rules removed, old decisions superseded, nothing deleted) and sets paths, test and lint settings, a JUnit test report and the protected test-configuration files in `amber.json`. | implemented | 0.1.0 | test | — |
-| rebuild-18 | The architecture gate requires at least one non-removed technology rule, the settings above, and passing validation; on passing, command trust is recorded for the new commands. | implemented | 0.1.0 | test | — |
+| rebuild-18 | ~~The architecture gate requires at least one non-removed technology rule, the settings above, and passing validation; on passing, command trust is recorded for the new commands.~~ | removed | 0.1.0 | test | D00138 |
 | rebuild-19 | ~~When pause after architecture is on, the run becomes paused with a summary of the technology, module mapping, data migration plan and configured commands, and the user continues by starting the skill again.~~ | removed | 0.1.0 | test | D00124 |
 | rebuild-20 | The skeleton gate requires that running the test command produces a parseable JUnit report at the configured path, ignoring the exit code; on passing, hashes of the protected files and the test-related settings are stored and protected from then on. | implemented | 0.1.0 | test | — |
 | rebuild-21 | The tests-red gate requires every non-removed rule and fixed requirement of the area that is verified by tests to have at least one tagged test. | implemented | 0.1.0 | test | D00028, D00003 |
@@ -70,6 +70,7 @@ The skill `/sdd-amber:rebuild` runs in the target directory and rebuilds the sof
 | rebuild-60 | Planned rules verified by review that the rebuild's checklist does not contain, such as the technology rules of a new design, are checked by the reviewer and become implemented when the rebuild ends and no open finding names them. | implemented | 0.1.0 | test | D00126 |
 | rebuild-61 | When a rebuild is done, the skill starts the release without asking, as after implement; a rebuild without any changed rule is released as a patch version. | implemented | 0.1.0 | test | D00126 |
 | rebuild-62 | The list of steps is complete from the start of a run, so the step total does not change, except that a repair attempt and each further round of the review loop add steps. | implemented | 0.1.0 | test | D00126 |
+| rebuild-63 | The architecture gate requires at least one non-removed technology rule, the settings above, and passing validation. | implemented | unreleased | test | D00138 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -101,6 +102,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | rebuild-56, rebuild-57, rebuild-58, rebuild-59, rebuild-61 | Findings are to be solved without the user, by a model that did not write the code, and one issue is not tried twice because it does not get better. | stated | D00126 |
 | rebuild-60 | A finished rebuild must not look unfinished. | derived | D00126 |
 | rebuild-62 | Users need a reliable total to judge how far a run is. | derived | D00126 |
+| rebuild-63 | Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection. | stated | D00138 |
 
 ## Out of scope
 Configuring a rebuild (see `rebuild-config`), designing architecture variants (see `architect`), and using the old code as a template.

@@ -17,7 +17,6 @@ from sdd_amber.blueprint.model import Blueprint
 from sdd_amber.checks.result import FAIL, PASS, UNVERIFIED, CheckResult
 from sdd_amber.platform.fsio import read_text_lf
 from sdd_amber.platform.procs import RunResult, run_command
-from sdd_amber.platform.trust import is_trusted
 
 METHODS = ("get", "put", "post", "delete", "options", "head", "patch", "trace")
 CONTRACT_NAMES = ("openapi.json", "openapi.yaml", "openapi.yml")
@@ -282,9 +281,9 @@ def mentions_rest(bp: Blueprint) -> bool:
     return any(pattern.search(entry.text) for entry in spec.entries if entry.status != "removed")
 
 
-def run(bp: Blueprint, check_trust: bool = True, runner: Callable[..., RunResult] = run_command) -> CheckResult:
+def run(bp: Blueprint, runner: Callable[..., RunResult] = run_command) -> CheckResult:
     """Run ``api-diff``. Unverified without ``apiExportCommand``, without a contract while ``api`` has REST rules,
-    when the command is not trusted or the contract is YAML that cannot be read."""
+    or when the contract is YAML that cannot be read."""
     result = CheckResult("api-diff")
     path = contract_file(bp)
     if path is None:
@@ -301,8 +300,6 @@ def run(bp: Blueprint, check_trust: bool = True, runner: Callable[..., RunResult
     command = bp.config.get("apiExportCommand")
     if not command:
         return result.unverified_all("no apiExportCommand configured")
-    if check_trust and not is_trusted(bp.root, bp.config):
-        return result.unverified_all("project commands are not trusted (run: sdd-amber trust)")
     outcome = runner(command, cwd=str(bp.root), timeout=TIMEOUT)
     if outcome.timed_out:
         return result.unverified_all("apiExportCommand timed out")

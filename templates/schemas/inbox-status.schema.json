@@ -80,7 +80,6 @@
             "fix-blocked",
             "run-migrate",
             "update-plugin",
-            "trust-commands",
             "fix-validation"
           ]
         },

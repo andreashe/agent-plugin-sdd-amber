@@ -10,7 +10,7 @@ from sdd_amber.status import collect as collect_mod, document, render, writer
 
 def _status_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--area", default=None, help="show the details of one area or layer")
-    parser.add_argument("--run-tests", action="store_true", help="run the trusted test command and report failing rules")
+    parser.add_argument("--run-tests", action="store_true", help="run the test command and report failing rules")
     parser.add_argument("--write", action="store_true", help="only rewrite .amber/status.json")
 
 

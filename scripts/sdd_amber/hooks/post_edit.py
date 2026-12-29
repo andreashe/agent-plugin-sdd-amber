@@ -68,10 +68,8 @@ def _argv(command: Any, absolute: str) -> Optional[List[str]]:
 
 def lint(root: Path, config: Dict[str, Any], session_id: str, rel: str) -> Tuple[Optional[str], List[str]]:
     """Run the format and lint commands for ``rel``. Returns ``(block reason or None, notes)``."""
-    from sdd_amber.platform import procs, trust
+    from sdd_amber.platform import procs
     if config.get("lintOnEdit") is not True or rel.startswith(".amber/"):
-        return None, []
-    if not trust.is_trusted(root, config):
         return None, []
     rule = matching_rule(config, rel)
     if rule is None:

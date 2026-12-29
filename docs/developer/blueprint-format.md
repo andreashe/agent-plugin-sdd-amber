@@ -365,7 +365,7 @@ Key order is fixed; unknown keys are preserved; two-space indent, trailing newli
 
 All commands are argument lists, never shell strings. Paths use forward slashes. Globs: `*`, `**`, `?`, `{a,b}`.
 
-**Command trust.** The five keys `testCommand`, `lintRules`, `lintCheckCommand`, `goldenCommand`, `apiExportCommand` are executed only when the SHA-256 of their canonical JSON equals the hash in `.amber/.state/trust.json`. Switched-on `notifications` are part of that JSON when there are any, and are sent only when it is trusted. `sdd-amber trust` stores it after the user has seen the commands. Hooks skip untrusted commands silently.
+**Project commands.** The five keys `testCommand`, `lintRules`, `lintCheckCommand`, `goldenCommand`, `apiExportCommand` are used as soon as they are set, and switched-on `notifications` are sent at once (D00138). There is no confirmation: whoever can change `amber.json` decides what runs. Protect the file with a review rule, see [configuration.md](../user/configuration.md#who-may-change-amberjson).
 
 ## Rulebook `.amber/README.md`
 
@@ -400,10 +400,10 @@ Every JSON file and every `--json` output has a schema in `templates/schemas/<na
 
 | Group | Schemas |
 |---|---|
-| Project files | `amber`, `status`, `inbox-status`, `audit-index`, `progress`, `last-run`, `log-entry`, `trust-state`, `case`, `preset` |
+| Project files | `amber`, `status`, `inbox-status`, `audit-index`, `progress`, `last-run`, `log-entry`, `case`, `preset` |
 | Runs | `rebuild-config`, `rebuild-state`, `rebuild-verdicts`, `rebuild-export`, `rebuild-import-check`, `implement-state`, `run-step` |
 | Architecture | `variant`, `metrics`, `scores`, `arch-state`, `arch-status` |
-| Command output | `command-result`, `check-result`, `error`, `validate`, `preflight`, `detect`, `trust`, `get`, `export`, `decision`, `inventory`, `history-extract`, `changelog`, `migrate`, `presets-list`, `presets-install` |
+| Command output | `command-result`, `check-result`, `error`, `validate`, `preflight`, `detect`, `get`, `export`, `decision`, `inventory`, `history-extract`, `changelog`, `migrate`, `presets-list`, `presets-install` |
 | `--answers` files | `answers-init`, `answers-presets`, `answers-extract`, `answers-resolve`, `answers-rebuild-import`, `answers-release` |
 
 Add a schema together with the code that writes the document. The test suite validates real outputs against them (`tests/test_machine_interface.py`).

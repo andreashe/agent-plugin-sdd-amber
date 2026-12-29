@@ -14,7 +14,6 @@ from test_inbox import Q1
 from test_runs import synthetic
 
 from sdd_amber.hooks import common, dispatch, post_edit, stop as stop_hook
-from sdd_amber.platform import trust as trust_mod
 from sdd_amber.runs import engine, live, state as run_state
 
 LAUNCHER = ROOT / "bin" / "sdd-amber"
@@ -225,7 +224,7 @@ class SessionStartTests(HookBase):
         self.assertEqual(self.start(), "")
 
     def test_one_line_with_the_parts_that_apply(self):
-        """[hooks-18][hooks-69] One line: inbox items with unanswered questions, planned rules, format, trust."""
+        """[hooks-18][hooks-73] One line: inbox items with unanswered questions, planned rules, format."""
         write(self.root / ".amber" / "inbox" / "questions.md", Q1)
         write(self.root / ".amber" / "inbox" / "note.md", "# a note\n")
         self.set_spec("fees", rules=[rule("fees-1"), rule("fees-2"), rule("fees-3", status="implemented")])
@@ -237,20 +236,18 @@ class SessionStartTests(HookBase):
         self.assertTrue(text.endswith("\n"))
         self.assertEqual(text.count("\n"), 1)
         self.assertEqual(text, "sdd-amber: 4 open inbox items (3 unanswered questions) \u00b7 2 planned rules \u00b7 "
-                               "blueprint format outdated, run /sdd-amber:migrate \u00b7 project commands not trusted, "
-                               'run "sdd-amber trust"\n')
+                               "blueprint format outdated, run /sdd-amber:migrate\n")
 
-    def test_trusted_commands_and_singular(self):
-        """[hooks-69] Trusted commands are not mentioned; counts use the singular."""
+    def test_project_commands_and_singular(self):
+        """[hooks-73] Project commands are not mentioned; counts use the singular."""
         self.set_spec("fees", rules=[rule("fees-1")])
         config = self.config()
         config["testCommand"] = [sys.executable, "-c", "pass"]
         self.save_config(config)
-        trust_mod.store_trust(self.root, config)
         self.assertEqual(self.start(), "sdd-amber: 1 planned rule\n")
 
     def test_run_parts(self):
-        """[hooks-69] A run in progress or paused is part of the line, with its progress."""
+        """[hooks-73] A run in progress or paused is part of the line, with its progress."""
         self.set_spec("fees", rules=[rule("fees-1", status="implemented")])
         state = synthetic("rebuild")
         run_state.save(self.root, state)
@@ -356,7 +353,7 @@ class LintTests(HookBase):
         write(self.file, "x=1\n")
         self.marker = self.root / "lint-ran.txt"
 
-    def configure(self, lint=None, fmt=None, trusted=True, on=True, glob="**/*.py", extra_rules=()):
+    def configure(self, lint=None, fmt=None, on=True, glob="**/*.py", extra_rules=()):
         rule_entry = {"glob": glob}
         if fmt is not None:
             rule_entry["format"] = fmt
@@ -366,8 +363,6 @@ class LintTests(HookBase):
         config["lintOnEdit"] = on
         config["lintRules"] = list(extra_rules) + [rule_entry]
         self.save_config(config)
-        if trusted:
-            trust_mod.store_trust(self.root, config)
 
     def py(self, code, *args):
         return [sys.executable, "-c", code] + list(args) + ["{file}"]
@@ -378,24 +373,17 @@ class LintTests(HookBase):
     def lint_edit(self):
         return self.edit("src/my pkg/m\u00f6dule.py")
 
-    def test_untrusted_commands_not_run(self):
-        """[hooks-23] Untrusted commands are never run."""
-        self.configure(lint=self.py(self.touch_marker() + "; import sys; sys.exit(1)"), trusted=False)
-        result = self.lint_edit()
-        self.assertEqual(result.stdout, "")
-        self.assertFalse(self.marker.exists())
-
-    def test_command_change_after_trust_not_run(self):
-        """[hooks-23] A changed command hash (edited amber.json) is untrusted again."""
+    def test_changed_command_runs_at_once(self):
+        """[hooks-72][api-74] A lint command runs as soon as it is set in amber.json, also after a change."""
         self.configure(lint=self.py("pass"))
         config = self.config()
         config["lintRules"][0]["lint"] = self.py(self.touch_marker())
         self.save_config(config)
         self.lint_edit()
-        self.assertFalse(self.marker.exists())
+        self.assertTrue(self.marker.exists())
 
     def test_switch_off_and_scope(self):
-        """[hooks-23] Not run when lintOnEdit is off, for files under .amber/, and without a matching rule."""
+        """[hooks-72] Not run when lintOnEdit is off, for files under .amber/, and without a matching rule."""
         self.configure(lint=self.py(self.touch_marker()), on=False)
         self.lint_edit()
         self.assertFalse(self.marker.exists())
@@ -410,7 +398,7 @@ class LintTests(HookBase):
         self.assertTrue(self.marker.exists())
 
     def test_first_matching_rule_wins(self):
-        """[hooks-23] The first lintRules entry that matches is used, only that one."""
+        """[hooks-72] The first lintRules entry that matches is used, only that one."""
         first = {"glob": "src/**/*.py", "lint": self.py(self.touch_marker() + "; import sys; sys.exit(1)")}
         self.configure(lint=self.py("pass"), extra_rules=[first])
         result = self.lint_edit()

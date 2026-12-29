@@ -8,7 +8,7 @@ The skill `/sdd-amber:implement` is the explicit 'now build it' command. It buil
 ## Rules
 | ID | Rule | Status | Since | Verify | Decision |
 |---|---|---|---|---|---|
-| implement-1 | A run starts only when validation passes, the project commands are trusted, no rebuild is in progress, no unanswered question concerns a rule in scope, and a test command is configured or can be chosen by the run (rule implement-21). | implemented | 0.1.0 | test | — |
+| implement-1 | ~~A run starts only when validation passes, the project commands are trusted, no rebuild is in progress, no unanswered question concerns a rule in scope, and a test command is configured or can be chosen by the run (rule implement-21).~~ | removed | 0.1.0 | test | D00138 |
 | implement-2 | A run starts only when every rule in scope belongs to a feature event whose readiness check passed; rules planned directly by a prompt are accepted. | implemented | 0.1.0 | test | — |
 | implement-3 | Without arguments the scope is all planned rules of ready features; the arguments `--area`, `--feature` and a list of rule IDs narrow it. | implemented | 0.1.0 | test | — |
 | implement-4 | The areas are ordered by dependency and the run state is written to `.amber/.state/implement-state.json`. | implemented | 0.1.0 | test | — |
@@ -28,13 +28,15 @@ The skill `/sdd-amber:implement` is the explicit 'now build it' command. It buil
 | implement-18 | If the session ends before the run is done, starting the skill without arguments resumes the run from its state file. | implemented | 0.1.0 | test | — |
 | implement-19 | ~~Before every start or resume the skill tries to write the guard self-test file; when that file exists afterwards, the hooks are not active, so the run deletes it and does not start.~~ | removed | 0.1.0 | test | D00107 |
 | implement-20 | A readiness point fails only when a line, or the value after a label on a line, starts with "not ready", "not passed" or "failed", or when a task-list box is unticked; the same words inside a sentence do not fail it. | implemented | 0.1.0 | test | D00106 |
-| implement-21 | When no test command is configured, the run chooses one itself from the project files, otherwise from the language named in the technology layer, stores it with test paths and records command trust for it without asking; the choice is named in the start summary. | implemented | 0.1.0 | test | D00107 |
+| implement-21 | ~~When no test command is configured, the run chooses one itself from the project files, otherwise from the language named in the technology layer, stores it with test paths and records command trust for it without asking; the choice is named in the start summary.~~ | removed | 0.1.0 | test | D00138 |
 | implement-22 | When a run ends, the assumptions the agents recorded become decision records with origin ai, linked to the rules they name, and the notes leave the inbox, so that they cause no questions. | implemented | 0.1.0 | test | D00113 |
 | implement-23 | When a run ends done with no blocked area, the skill starts the release skill without arguments and reports its result in the summary. | implemented | 0.1.0 | test | D00114 |
 | implement-24 | After the docs step a fresh reviewer checks the run and writes its findings to local state, never to the inbox; findings of severity high or medium that were never sent before go to a fix step followed by another review, while review rounds are left (default 2, configurable, 0 switches the loop off). | implemented | 0.1.0 | test | D00116 |
 | implement-25 | A finding is sent to a fix at most once; findings that come back after their fix and new findings of the last round stay unresolved and become one decision with status shortcut when the run ends; the progress shows the review round, the maximum and the open, fixed and unresolved findings. | implemented | 0.1.0 | test | D00116 |
 | implement-26 | While the review loop is on, the planned rules verified by review (of areas of ready features and of all layers) are given to the reviewer to check; when the run ends, those that no open finding names are set to implemented, the others stay planned. | implemented | 0.1.0 | test | D00118 |
 | implement-27 | When an installed preset has setup commands that never ran, the run gets a tools step before the docs step whose gate requires the project lint check to pass and the tests to stay green; on success the settings that waited for the setup are switched on; a tools step that keeps failing is skipped and does not block the run. | implemented | 0.1.0 | test | D00118 |
+| implement-28 | A run starts only when validation passes, no rebuild is in progress, no unanswered question concerns a rule in scope, and a test command is configured or can be chosen by the run (rule implement-21). | implemented | unreleased | test | D00138 |
+| implement-29 | When no test command is configured, the run chooses one itself from the project files, otherwise from the language named in the technology layer, stores it with test paths without asking; the choice is named in the start summary. | implemented | unreleased | test | D00138 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -59,6 +61,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | implement-23 | The user wants a stamped version and changelog without a further command. | stated | D00114 |
 | implement-24, implement-25 | An independent check improves the result without asking the user, and a bounded loop cannot run forever. | stated | D00116 |
 | implement-26, implement-27 | Rules that tests cannot prove and the chosen tools must also be finished by a run; work that is done must not look planned. | stated | D00118 |
+| implement-28, implement-29 | Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection. | stated | D00138 |
 
 ## Out of scope
 Clarifying wishes (see `resolve`), choosing architecture (see `architect`), and rebuilding whole projects (see `rebuild`).

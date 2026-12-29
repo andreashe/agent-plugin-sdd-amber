@@ -15,11 +15,7 @@ def render(data: Dict[str, Any], area: Optional[str] = None) -> str:
         data["formatVersion"], data["formatCheck"], data["projectVersion"], data["pluginVersion"]))
     out.append("Validation: %s (%d errors, %d warnings)" % ("ok" if data["valid"] else "FAILED", len(data["errors"]),
                                                           len(data["warnings"])))
-    if not data["commandsConfigured"]:
-        trust = "no project commands configured"
-    else:
-        trust = "trusted" if data["trusted"] else "NOT trusted (run: sdd-amber trust)"
-    out.append("Project commands: " + trust)
+    out.append("Project commands: %s" % ("configured" if data["commandsConfigured"] else "none configured"))
     tests = data["tests"]
     if tests["mode"] == "precise":
         out.append("Test results: precise mode (JUnit report)")

@@ -27,7 +27,6 @@ urgent one wins.
 | `update-plugin` | the blueprint is newer than the plugin | update the plugin |
 | `run-migrate` | the blueprint format is old | `/sdd-amber:migrate` |
 | `fix-validation` | the blueprint has errors | `sdd-amber validate` |
-| `trust-commands` | the test commands are not approved | `sdd-amber trust` |
 | `answer-questions` | the plugin has questions | `/sdd-amber:resolve` |
 | `fix-blocked` | a run cannot go on | the skill of the run |
 | `resume-run` | a run is paused or still running: check `runs[].state` | the skill of the run |
@@ -46,7 +45,7 @@ jq -r '.blueprint | "valid=\(.valid) trusted=\(.trusted)"' .amber/status.json
 valid=true trusted=true
 ```
 
-`valid=false`: fix the blueprint first. `trusted=false`: tests do not run, so nothing can be promoted.
+`valid=false`: fix the blueprint first. `trusted` is always `true`; the field stays only for older callers.
 
 ## How much is built, and how much is untested?
 

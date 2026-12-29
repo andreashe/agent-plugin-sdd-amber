@@ -3607,7 +3607,7 @@
         },
         {
           "id": "status-10",
-          "status": "implemented",
+          "status": "removed",
           "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
@@ -3703,7 +3703,7 @@
         },
         {
           "id": "status-18",
-          "status": "implemented",
+          "status": "removed",
           "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
@@ -3847,10 +3847,10 @@
         }
       ],
       "counts": {
-        "implemented": 21,
+        "implemented": 19,
         "shortcut": 0,
         "planned": 7,
-        "removed": 1,
+        "removed": 3,
         "reviewOnly": 0
       },
       "decisions": [],
@@ -4886,7 +4886,7 @@
         },
         {
           "id": "hooks-69",
-          "status": "implemented",
+          "status": "removed",
           "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
@@ -4910,10 +4910,10 @@
         }
       ],
       "counts": {
-        "implemented": 13,
+        "implemented": 12,
         "shortcut": 0,
         "planned": 1,
-        "removed": 2,
+        "removed": 3,
         "reviewOnly": 0
       },
       "decisions": [
@@ -6020,7 +6020,7 @@
         },
         {
           "id": "api-69",
-          "status": "implemented",
+          "status": "removed",
           "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
@@ -6032,7 +6032,7 @@
         },
         {
           "id": "status-32",
-          "status": "implemented",
+          "status": "removed",
           "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
@@ -6200,10 +6200,10 @@
         }
       ],
       "counts": {
-        "implemented": 46,
+        "implemented": 44,
         "shortcut": 0,
         "planned": 1,
-        "removed": 21,
+        "removed": 23,
         "reviewOnly": 0
       },
       "decisions": [
@@ -7211,7 +7211,7 @@
         },
         {
           "id": "rebuild-18",
-          "status": "implemented",
+          "status": "removed",
           "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/rebuild/spec.md",
@@ -8003,7 +8003,7 @@
         },
         {
           "id": "api-69",
-          "status": "implemented",
+          "status": "removed",
           "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
@@ -8015,7 +8015,7 @@
         },
         {
           "id": "status-32",
-          "status": "implemented",
+          "status": "removed",
           "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/status/spec.md",
@@ -8183,10 +8183,10 @@
         }
       ],
       "counts": {
-        "implemented": 88,
+        "implemented": 85,
         "shortcut": 0,
         "planned": 4,
-        "removed": 6,
+        "removed": 9,
         "reviewOnly": 0
       },
       "decisions": [
@@ -9307,7 +9307,7 @@
       "rules": [
         {
           "id": "implement-1",
-          "status": "implemented",
+          "status": "removed",
           "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
@@ -9559,10 +9559,10 @@
         }
       ],
       "counts": {
-        "implemented": 17,
+        "implemented": 16,
         "shortcut": 0,
         "planned": 3,
-        "removed": 1,
+        "removed": 2,
         "reviewOnly": 0
       },
       "decisions": [],
@@ -10602,7 +10602,7 @@
         },
         {
           "id": "hooks-23",
-          "status": "implemented",
+          "status": "removed",
           "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
@@ -11154,10 +11154,10 @@
         }
       ],
       "counts": {
-        "implemented": 60,
+        "implemented": 59,
         "shortcut": 0,
         "planned": 3,
-        "removed": 5,
+        "removed": 6,
         "reviewOnly": 4
       },
       "decisions": [
@@ -13509,7 +13509,8 @@
       "sources": [],
       "status": "partial",
       "changes": [
-        "E00031"
+        "E00031",
+        "E00049"
       ],
       "requirements": [
         {
@@ -14257,7 +14258,7 @@
           "rules": [
             "api-F5"
           ],
-          "status": "done",
+          "status": "dropped",
           "anchor": "E00031.R5"
         },
         {
@@ -14292,6 +14293,65 @@
           ],
           "status": "planned",
           "anchor": "E00031.R8"
+        },
+        {
+          "id": "E00049.R1",
+          "text": "Commands configured for a project are executed without an earlier approval step.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "api-74",
+            "api-F11",
+            "hooks-72",
+            "implement-28",
+            "implement-29",
+            "init-28",
+            "presets-29",
+            "rebuild-63",
+            "status-33"
+          ],
+          "status": "done",
+          "anchor": "E00049.R1"
+        },
+        {
+          "id": "E00049.R2",
+          "text": "Switched-on receivers get their documents without an earlier approval step.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "notify-14"
+          ],
+          "status": "done",
+          "anchor": "E00049.R2"
+        },
+        {
+          "id": "E00049.R3",
+          "text": "The approval command and every hint that points to it disappear from the product.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "api-F12",
+            "api-75",
+            "api-76",
+            "api-77",
+            "hooks-73",
+            "status-34",
+            "status-35"
+          ],
+          "status": "done",
+          "anchor": "E00049.R3"
+        },
+        {
+          "id": "E00049.R4",
+          "text": "The user documentation names the owners of the settings file as the safeguard.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "docs-21",
+            "docs-22"
+          ],
+          "status": "done",
+          "anchor": "E00049.R4"
         }
       ],
       "rules": [
@@ -14441,7 +14501,7 @@
         },
         {
           "id": "api-13",
-          "status": "implemented",
+          "status": "removed",
           "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
@@ -14513,7 +14573,7 @@
         },
         {
           "id": "api-19",
-          "status": "implemented",
+          "status": "removed",
           "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
@@ -14525,7 +14585,7 @@
         },
         {
           "id": "api-20",
-          "status": "implemented",
+          "status": "removed",
           "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
@@ -15101,7 +15161,7 @@
         },
         {
           "id": "api-F5",
-          "status": "implemented",
+          "status": "removed",
           "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
@@ -15146,16 +15206,246 @@
             "E00031.R8"
           ],
           "rationale": "The program name, the exit codes and the exact output formats are user mandates."
+        },
+        {
+          "id": "api-74",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-74",
+          "requirements": [
+            "E00049.R1"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "api-75",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-75",
+          "requirements": [
+            "E00049.R3"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "api-76",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-76",
+          "requirements": [
+            "E00049.R3"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "api-77",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-77",
+          "requirements": [
+            "E00049.R3"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "api-F11",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-F11",
+          "requirements": [
+            "E00049.R1"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "api-F12",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-F12",
+          "requirements": [
+            "E00049.R3"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "notify-14",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/notify/spec.md",
+          "anchor": "notify-14",
+          "requirements": [
+            "E00049.R2"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "hooks-72",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/hooks/spec.md",
+          "anchor": "hooks-72",
+          "requirements": [
+            "E00049.R1"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "hooks-73",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/hooks/spec.md",
+          "anchor": "hooks-73",
+          "requirements": [
+            "E00049.R3"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "implement-28",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/implement/spec.md",
+          "anchor": "implement-28",
+          "requirements": [
+            "E00049.R1"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "implement-29",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/implement/spec.md",
+          "anchor": "implement-29",
+          "requirements": [
+            "E00049.R1"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "init-28",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/init/spec.md",
+          "anchor": "init-28",
+          "requirements": [
+            "E00049.R1"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "presets-29",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/presets/spec.md",
+          "anchor": "presets-29",
+          "requirements": [
+            "E00049.R1"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "rebuild-63",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild/spec.md",
+          "anchor": "rebuild-63",
+          "requirements": [
+            "E00049.R1"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "status-33",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/status/spec.md",
+          "anchor": "status-33",
+          "requirements": [
+            "E00049.R1"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "status-34",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/status/spec.md",
+          "anchor": "status-34",
+          "requirements": [
+            "E00049.R3"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "status-35",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/status/spec.md",
+          "anchor": "status-35",
+          "requirements": [
+            "E00049.R3"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "docs-21",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/layers/docs/spec.md",
+          "anchor": "docs-21",
+          "requirements": [
+            "E00049.R4"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "docs-22",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/layers/docs/spec.md",
+          "anchor": "docs-22",
+          "requirements": [
+            "E00049.R4"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
         }
       ],
       "counts": {
-        "implemented": 51,
+        "implemented": 66,
         "shortcut": 0,
         "planned": 16,
-        "removed": 4,
+        "removed": 8,
         "reviewOnly": 0
       },
-      "decisions": [],
+      "decisions": [
+        "D00138"
+      ],
       "releasedIn": null
     },
     {
@@ -16269,7 +16559,7 @@
         },
         {
           "id": "implement-21",
-          "status": "implemented",
+          "status": "removed",
           "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
@@ -16293,7 +16583,7 @@
         },
         {
           "id": "init-25",
-          "status": "implemented",
+          "status": "removed",
           "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/init/spec.md",
@@ -16557,7 +16847,7 @@
         },
         {
           "id": "presets-27",
-          "status": "implemented",
+          "status": "removed",
           "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/presets/spec.md",
@@ -16689,10 +16979,10 @@
         }
       ],
       "counts": {
-        "implemented": 48,
+        "implemented": 45,
         "shortcut": 0,
         "planned": 18,
-        "removed": 2,
+        "removed": 5,
         "reviewOnly": 4
       },
       "decisions": [
@@ -16906,7 +17196,8 @@
       "sources": [],
       "status": "done",
       "changes": [
-        "E00048"
+        "E00048",
+        "E00049"
       ],
       "requirements": [
         {
@@ -17072,6 +17363,65 @@
           ],
           "status": "done",
           "anchor": "E00048.R1"
+        },
+        {
+          "id": "E00049.R1",
+          "text": "Commands configured for a project are executed without an earlier approval step.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "api-74",
+            "api-F11",
+            "hooks-72",
+            "implement-28",
+            "implement-29",
+            "init-28",
+            "presets-29",
+            "rebuild-63",
+            "status-33"
+          ],
+          "status": "done",
+          "anchor": "E00049.R1"
+        },
+        {
+          "id": "E00049.R2",
+          "text": "Switched-on receivers get their documents without an earlier approval step.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "notify-14"
+          ],
+          "status": "done",
+          "anchor": "E00049.R2"
+        },
+        {
+          "id": "E00049.R3",
+          "text": "The approval command and every hint that points to it disappear from the product.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "api-F12",
+            "api-75",
+            "api-76",
+            "api-77",
+            "hooks-73",
+            "status-34",
+            "status-35"
+          ],
+          "status": "done",
+          "anchor": "E00049.R3"
+        },
+        {
+          "id": "E00049.R4",
+          "text": "The user documentation names the owners of the settings file as the safeguard.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "docs-21",
+            "docs-22"
+          ],
+          "status": "done",
+          "anchor": "E00049.R4"
         }
       ],
       "rules": [
@@ -17113,7 +17463,7 @@
         },
         {
           "id": "notify-4",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/notify/spec.md",
@@ -17365,7 +17715,7 @@
         },
         {
           "id": "api-71",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
@@ -17401,7 +17751,7 @@
         },
         {
           "id": "api-F10",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
@@ -17482,13 +17832,241 @@
             "E00048.R1"
           ],
           "rationale": "Changes must reach other systems also when a hook wrote them; everything else keeps working offline."
+        },
+        {
+          "id": "api-74",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-74",
+          "requirements": [
+            "E00049.R1"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "api-75",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-75",
+          "requirements": [
+            "E00049.R3"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "api-76",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-76",
+          "requirements": [
+            "E00049.R3"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "api-77",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-77",
+          "requirements": [
+            "E00049.R3"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "api-F11",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-F11",
+          "requirements": [
+            "E00049.R1"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "api-F12",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-F12",
+          "requirements": [
+            "E00049.R3"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "notify-14",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/notify/spec.md",
+          "anchor": "notify-14",
+          "requirements": [
+            "E00049.R2"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "hooks-72",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/hooks/spec.md",
+          "anchor": "hooks-72",
+          "requirements": [
+            "E00049.R1"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "hooks-73",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/hooks/spec.md",
+          "anchor": "hooks-73",
+          "requirements": [
+            "E00049.R3"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "implement-28",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/implement/spec.md",
+          "anchor": "implement-28",
+          "requirements": [
+            "E00049.R1"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "implement-29",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/implement/spec.md",
+          "anchor": "implement-29",
+          "requirements": [
+            "E00049.R1"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "init-28",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/init/spec.md",
+          "anchor": "init-28",
+          "requirements": [
+            "E00049.R1"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "presets-29",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/presets/spec.md",
+          "anchor": "presets-29",
+          "requirements": [
+            "E00049.R1"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "rebuild-63",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/rebuild/spec.md",
+          "anchor": "rebuild-63",
+          "requirements": [
+            "E00049.R1"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "status-33",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/status/spec.md",
+          "anchor": "status-33",
+          "requirements": [
+            "E00049.R1"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "status-34",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/status/spec.md",
+          "anchor": "status-34",
+          "requirements": [
+            "E00049.R3"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "status-35",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/status/spec.md",
+          "anchor": "status-35",
+          "requirements": [
+            "E00049.R3"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "docs-21",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/layers/docs/spec.md",
+          "anchor": "docs-21",
+          "requirements": [
+            "E00049.R4"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
+        },
+        {
+          "id": "docs-22",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/layers/docs/spec.md",
+          "anchor": "docs-22",
+          "requirements": [
+            "E00049.R4"
+          ],
+          "rationale": "Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection."
         }
       ],
       "counts": {
-        "implemented": 34,
+        "implemented": 50,
         "shortcut": 0,
         "planned": 0,
-        "removed": 0,
+        "removed": 3,
         "reviewOnly": 1
       },
       "decisions": [
@@ -17496,7 +18074,8 @@
         "D00133",
         "D00134",
         "D00135",
-        "D00136"
+        "D00136",
+        "D00138"
       ],
       "releasedIn": null
     }

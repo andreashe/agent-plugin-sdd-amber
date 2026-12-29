@@ -1,6 +1,6 @@
 # D00016 – Project commands are argument lists and run only when trusted
 
-- Status: accepted
+- Status: superseded by D00138
 - Date: 2026-12-21
 - Version: 0.1.0
 - Origin: user

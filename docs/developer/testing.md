@@ -57,7 +57,7 @@ Convention:
 - `tests/helpers.py`: `ProjectTestCase` gives every test a temporary project (`self.root`) under a path with spaces and umlauts; `make_blueprint()`, `set_spec()`, `rule()`, `write()`, `read()`, `run_cli(args, cwd)`.
 - `tests/fixtures/`: transcript samples for `history-extract` (a mixed file with unknown records and secrets, a file in an unknown format).
 - `tests/rebuild_fixture.py`: the **fake project** for rebuild and run-engine tests. A source project with areas `fees` and `members` (implemented and shortcut rules, a fixed requirement, a review rule) and a `tech` rule. `rebuild export`, a copy and `rebuild import` create the target. The tests play the agents: the "architect" sets test settings, the "skeleton" writes `runner.py` (a test command that turns `fake/results.json` into a JUnit report), the "test writer" writes tagged test files, the "implementer" flips cases to passed. No model is ever called.
-- `tests/implement_fixture.py`: the same idea for `implement` (planned rules of one ready feature event, `runner.py`, trusted commands).
+- `tests/implement_fixture.py`: the same idea for `implement` (planned rules of one ready feature event, `runner.py`).
 - `runs.clock.set_now()` replaces the clock so durations and estimates are deterministic.
 
 Rule of thumb: **tests never call a model and never use the network.** Agents are played by test code that writes the files the real agent would write.
@@ -71,7 +71,7 @@ Rule of thumb: **tests never call a model and never use the network.** Agents ar
 - `golden`, `rules promote` on the copy;
 - JSON outputs against their schemas.
 
-Always work on a copy: the commands create local files. Run `sdd-amber trust` on the copy before golden or tests.
+Always work on a copy: the commands create local files.
 
 ## Integration example tests
 

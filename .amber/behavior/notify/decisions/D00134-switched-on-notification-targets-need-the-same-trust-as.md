@@ -1,6 +1,6 @@
 # D00134 – Switched-on notification targets need the same trust as project commands
 
-- Status: accepted
+- Status: superseded by D00138
 - Date: 2026-12-29
 - Version: unreleased
 - Origin: ai

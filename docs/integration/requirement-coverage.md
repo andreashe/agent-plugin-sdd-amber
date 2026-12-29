@@ -54,7 +54,7 @@ The committed file `.amber/audit/index.json` holds the same data and needs no co
 
 ## Which requirements are proven by tests
 
-Two documents are needed: the audit index, and a status with a fresh test run. `--run-tests` runs the project's test command, so a person must have run `sdd-amber trust` once. The script needs `jq`.
+Two documents are needed: the audit index, and a status with a fresh test run. `--run-tests` runs the project's test command. The script needs `jq`.
 
 ```sh
 sdd-amber audit status --json > audit.json
@@ -93,7 +93,7 @@ E00002.R3	planned	fees-8	planned	not built
 | `failing` | a tagged test failed, was skipped or did not run | fix the code |
 | `no test` | the rule is built, but no test carries its ID | write a tagged test |
 | `review` | the rule is marked `Verify: review`; a script cannot check it | a person or `/sdd-amber:review` checks it |
-| `unverified` | the tests did not run (commands not trusted), or there is no JUnit report (`tests.mode` is `coarse`) | run `sdd-amber trust`, or configure `testReport` |
+| `unverified` | the tests did not run (no `testCommand`), or there is no JUnit report (`tests.mode` is `coarse`) | configure `testCommand` and `testReport` |
 | `not built` | the rule is `planned`: not yet verified, so it counts as not built | `/sdd-amber:implement`; if the code already exists, write a tagged test and run `sdd-amber rules promote <id>` |
 | `removed` | the rule no longer applies | nothing |
 

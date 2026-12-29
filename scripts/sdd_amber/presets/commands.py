@@ -73,8 +73,6 @@ def presets_install_command(ctx, args) -> Outcome:
         if result["noLanguage"]:
             lines.append("  no language known yet: tools stay 'None chosen yet.'; run this again once the language is known "
                          "(project files or layers/tech); nothing to answer")
-        if result["trustRequired"]:
-            lines.append("  project commands changed: show them to the user, then run `sdd-amber trust`")
         if (result["setup"] or result["files"]) and not args.run_setup:
             lines.append("  nothing was run or copied; after confirmation use --run-setup")
     failed = [run for run in result["setupRun"] if not run["ok"]]

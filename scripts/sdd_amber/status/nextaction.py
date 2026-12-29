@@ -3,14 +3,13 @@
 1. update-plugin   the blueprint's format is newer than the plugin
 2. run-migrate     the blueprint's format is older
 3. fix-validation  validation errors exist
-4. trust-commands  project commands are configured and not trusted
-5. answer-questions  unanswered or invalid questions
-6. fix-blocked     a run is blocked
-7. resume-run      a run is paused or running
-8. run-resolve     answered questions, unprocessed inbox items or a pending requests.md
-9. run-rebuild     a rebuild is prepared (`rebuild import`) but not started: start it
-10. run-implement  planned rules of a feature that is not done
-11. none
+4. answer-questions  unanswered or invalid questions
+5. fix-blocked     a run is blocked
+6. resume-run      a run is paused or running
+7. run-resolve     answered questions, unprocessed inbox items or a pending requests.md
+8. run-rebuild     a rebuild is prepared (`rebuild import`) but not started: start it
+9. run-implement   planned rules of a feature that is not done
+10. none
 """
 from __future__ import annotations
 
@@ -29,10 +28,6 @@ def next_action(data: Dict[str, Any]) -> Dict[str, Any]:
     if data["errors"]:
         return _action("user", "fix-validation", "sdd-amber validate", None,
                        "Fix the %d validation error(s)." % len(data["errors"]))
-    # a prepared rebuild records command trust itself in its architecture step (rebuild-18)
-    if data["commandsConfigured"] and not data["trusted"] and not data["rebuildPrepared"]:
-        return _action("user", "trust-commands", "sdd-amber trust", None,
-                       "Review the project commands in amber.json, then run sdd-amber trust.")
     inbox = data["inbox"]
     if inbox["state"] == "needs-user":
         return _action("user", "answer-questions", "/sdd-amber:resolve", "file:.amber/inbox/questions.md",

@@ -9,19 +9,9 @@
 - Compare `generatedAt` / `updatedAt` with your clock. A `running` run whose `updatedAt` is much older than its longest step is *stalled*, see below.
 - A file that never existed is not an error: `progress.json` appears with the first run, a last-run file with the first run of that skill.
 
-## "not trusted": project commands do not run
+## `sdd-amber trust` is an unknown command
 
-The project commands in `amber.json` (`testCommand`, `lintRules`, `lintCheckCommand`, `goldenCommand`, `apiExportCommand`) run only when a person trusted their exact content. After a change the stored hash no longer matches:
-
-```text
-$ sdd-amber trust --check
-Project commands in amber.json:
-  testCommand: ["python", "tests/run.py"]
-  …
-not trusted
-```
-
-(exit `1`; with `--json`, `"trusted": false` and `"storedHash": null`). `status` then reports `nextAction.what = "trust-commands"` with the command `sdd-amber trust`, hooks skip the commands silently and skills stop with an explanation. **An integration does not run `sdd-amber trust` by itself:** the whole point is that a person reads the commands first. In a CI job that builds a throw-away checkout, run `sdd-amber trust` as an explicit step *after* the checkout was reviewed. Checks that depend on the commands (`golden`, `api-diff`, `status --run-tests`) end `unverified` (exit `3`) until then; an unverified result is never a pass.
+The command was removed: project commands in `amber.json` run as soon as they are set. Delete the call from your scripts and pipelines. `nextAction.what` is never `trust-commands` any more, and the fields `trusted` (status) and `trust` (preflight) stay for older callers with the confirmed state. Who may change `amber.json` is now the safeguard, see [configuration.md](../user/configuration.md#who-may-change-amberjson).
 
 ## A run is paused and nothing happens
 

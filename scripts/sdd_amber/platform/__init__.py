@@ -1,1 +1,1 @@
-"""Platform helpers: atomic writes, paths, globs, process execution, command trust, JUnit, test evaluation."""
+"""Platform helpers: atomic writes, paths, globs, process execution, JUnit, test evaluation."""

@@ -83,12 +83,11 @@ Six skills ask questions. Give each the answers as a JSON file and pass it as an
   "testPaths": ["tests/**"],
   "testReport": { "format": "junit", "path": "tests/reports/junit.xml" },
   "areaPaths": { "members": ["src/members/**"], "fees": ["src/fees/**"], "events": ["src/events/**"] },
-  "trustCommands": true,
   "addMissing": false
 }
 ```
 
-Defaults: `description` — the skill argument, else derived from the README, else the folder name; `areas` — none created; `testCommand`, `testPaths`, `testReport`, `areaPaths` — only values detected with high confidence are stored; `trustCommands` — `false` (run `sdd-amber trust` yourself after reading the commands); `addMissing` (blueprint already exists) — `false`.
+Defaults: `description` — the skill argument, else derived from the README, else the folder name; `areas` — none created; `testCommand`, `testPaths`, `testReport`, `areaPaths` — only values detected with high confidence are stored; `addMissing` (blueprint already exists) — `false`.
 
 ### `presets` — `answers-presets`
 
@@ -97,12 +96,11 @@ Defaults: `description` — the skill argument, else derived from the README, el
   "schema": "sdd-amber/answers-presets",
   "schemaVersion": 1,
   "presets": ["docs-split", "linting"],
-  "confirmSetup": false,
-  "trustCommands": false
+  "confirmSetup": false
 }
 ```
 
-Defaults: `presets` — those named in the skill arguments; `confirmSetup` — `false` (rules and settings are installed, setup commands stay planned and are printed); `trustCommands` — `false`.
+Defaults: `presets` — those named in the skill arguments; `confirmSetup` — `false` (rules and settings are installed, setup commands stay planned and are printed). The former answer `trustCommands` is accepted and ignored.
 
 ### `extract` — `answers-extract`
 

@@ -12,7 +12,6 @@ from sdd_amber.blueprint import golden as golden_parse
 from sdd_amber.blueprint.model import Blueprint
 from sdd_amber.checks import apidiff, fingerprint, golden, locktests, progress
 from sdd_amber.machine import validator
-from sdd_amber.platform import trust as trust_mod
 
 PY = sys.executable
 
@@ -25,12 +24,10 @@ class CheckBase(ProjectTestCase):
     def bp(self):
         return Blueprint(self.root)
 
-    def configure(self, trusted=True, **values):
+    def configure(self, **values):
         data = self.config()
         data.update(values)
         self.save_config(data)
-        if trusted:
-            trust_mod.store_trust(self.root, data)
 
     def check(self, *args, expect=0):
         code, out, err = run_cli(list(args) + ["--json"], self.root)
@@ -204,8 +201,8 @@ class GoldenTests(CheckBase):
         write(folder / "expected.txt", expected)
         return folder
 
-    def adapter(self, trusted=True):
-        self.configure(trusted=trusted, goldenCommand=[PY, "adapter.py", "{case}", "{actual}"])
+    def adapter(self):
+        self.configure(goldenCommand=[PY, "adapter.py", "{case}", "{actual}"])
 
     def test_pass_fail_with_the_adapter(self):
         """[api-36] Every case runs through goldenCommand with {case} and {actual} and is compared with the expected file."""
@@ -251,13 +248,11 @@ class GoldenTests(CheckBase):
         self.assertEqual(doc["result"], "unverified")
         self.assertEqual(self.states(doc), {"golden:fees/good": "unverified"})
 
-    def test_unverified_when_not_trusted(self):
-        """[api-71] An adapter that is not trusted is not run: the cases are unverified."""
+    def test_adapter_runs_as_soon_as_it_is_set(self):
+        """[api-74][api-F11] The adapter runs without any confirmation step."""
         self.case("good", "ABC\nXYZ\n")
-        self.adapter(trusted=False)
-        doc = self.check("golden", expect=3)
-        self.assertIn("not trusted", doc["items"][0]["detail"])
-        self.assertFalse((self.root / "made.txt").exists())
+        self.adapter()
+        self.assertEqual(self.check("golden")["result"], "pass")
 
     def test_missing_files_fail_and_area_filter(self):
         """[data-92] A case that names a missing file fails; --area and --case select cases."""
@@ -383,12 +378,10 @@ class ApiDiffTests(CheckBase):
         self.assertEqual(self.run_diff(0)["result"], "pass")
 
     def test_unverified_cases(self):
-        """[api-37][api-38] No adapter, an untrusted command, no contract with REST rules, or YAML that cannot be read are unverified."""
+        """[api-37][api-38] No adapter, no contract with REST rules, or YAML that cannot be read are unverified."""
         self.configure(apiExportCommand=None)
         doc = self.run_diff(3)
         self.assertEqual((doc["result"], doc["reason"]), ("unverified", "no apiExportCommand configured"))
-        self.configure(trusted=False, apiExportCommand=[PY, "export.py", "actual.json"])
-        self.assertIn("not trusted", self.run_diff(3)["reason"])
         self.configure(apiExportCommand=[PY, "export.py", "actual.json"])
         self.contract_path.unlink()
         self.assertEqual(self.run_diff(0)["result"], "pass")          # no contract and no REST rules: nothing to check
@@ -511,12 +504,12 @@ class ProgressTests(CheckBase):
         """[api-32] No checklist yet: unverified (exit 3)."""
         self.assertEqual(self.check("progress", "--verify", expect=3)["result"], "unverified")
 
-    def test_untrusted_tests_are_unverified(self):
-        """[api-32][api-71] When the tests cannot be run nothing is ticked and the result is unverified."""
-        self.configure(trusted=False, testCommand=[PY, "runner.py", "changed"])
+    def test_unset_tests_are_unverified(self):
+        """[api-32] When the tests cannot be run nothing is ticked and the result is unverified."""
+        self.configure(testCommand=None)
         doc = self.check("progress", expect=3)
         self.assertEqual(doc["result"], "unverified")
-        self.assertIn("not trusted", doc["reason"])
+        self.assertIn("no testCommand", doc["reason"])
         self.assertTrue(all(not item.ticked for item in self.items().values()))
 
     def test_ticks_survive_regeneration_and_library_ticks(self):

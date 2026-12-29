@@ -11,7 +11,7 @@ Other systems, for example a dashboard behind a hosted agent, need to know at on
 | notify-1 | A project lists any number of notification targets in its settings; each target has a unique name, a kind, a switch that is off when it is missing, and a list of the document kinds it receives. | implemented | unreleased | test | D00132 |
 | notify-2 | After every command and every hook that can change a generated document, each active target receives the documents of its list whose content differs from the last delivery to that target; a new generation time alone is no difference, and states that existed only within one command are not delivered. | implemented | unreleased | test | D00132 |
 | notify-3 | A target can name environment conditions: it is active only when every listed variable has the given value, one of the given values or, for `*`, any value; exclusion conditions switch it off in the same way. | implemented | unreleased | test | D00132 |
-| notify-4 | Nothing is delivered until the user has confirmed the switched-on targets with the trust command, and a later change to a switched-on target needs a new confirmation. | implemented | unreleased | test | D00134 |
+| notify-4 | ~~Nothing is delivered until the user has confirmed the switched-on targets with the trust command, and a later change to a switched-on target needs a new confirmation.~~ | removed | unreleased | test | D00138 |
 | notify-5 | A failed delivery never changes the output or the exit code of the command, is recorded locally without secrets, and is repeated by later commands after a waiting time that grows up to five minutes. | implemented | unreleased | test | D00132 |
 | notify-6 | The document kinds are `status`, `progress`, `audit`, `request`, `inbox`, `last-run`, `run-state` and `log`; of the change log only the lines not yet delivered are sent. | implemented | unreleased | test | D00132 |
 | notify-7 | Every delivery names the runtime session, or `null` when none is recorded, and a new session or a changed connection makes a target receive every document again. | implemented | unreleased | test | D00132 |
@@ -21,6 +21,7 @@ Other systems, for example a dashboard behind a hosted agent, need to know at on
 | notify-11 | One command delivers all documents again at once or only shows what would be delivered, one shows for every target whether it is active and how the last delivery went, and one records the runtime session. | implemented | unreleased | test | D00132 |
 | notify-12 | Access to AWS comes from the environment, the container's or machine's role or a locally configured AWS profile, and is never written to a file. | implemented | unreleased | test | D00133 |
 | notify-13 | A delivery has a time limit per target, and hooks spend at most three seconds on deliveries. | implemented | unreleased | test | D00133 |
+| notify-14 | Switched-on targets receive deliveries without any further confirmation; switching a target on in the settings is the consent. | implemented | unreleased | test | D00138 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -40,6 +41,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | notify-1, notify-2, notify-3, notify-6, notify-7, notify-9, notify-11, notify-F1, notify-F2, notify-F3, notify-F4 | Other systems must learn about a change without polling, and a developer must be able to use different targets locally and in a hosted agent. | stated | D00132 |
 | notify-4, notify-8, notify-12 | The settings are shared through git; a foreign project must not be able to send data or credentials away unnoticed. | derived | D00134 |
 | notify-5, notify-10, notify-13 | An unreachable receiver must not stop the work on the project. | derived | D00133 |
+| notify-14 | Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection. | stated | D00138 |
 
 ## Out of scope
 None.

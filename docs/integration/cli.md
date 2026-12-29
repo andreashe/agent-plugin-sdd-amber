@@ -2,7 +2,7 @@
 
 `sdd-amber <command> [arguments]` is one program, run from the project directory (or with `-C <dir>` in front of the command: `sdd-amber -C /work/club status --json`). **Every command offers `--json`.** No command uses the network or performs a git write operation, and files are written atomically.
 
-Project commands from `amber.json` (test command, lint, golden, API export) run only when they are **trusted** (`sdd-amber trust`, after a person has looked at them).
+Project commands from `amber.json` (test command, lint, golden, API export) run as soon as they are set; let only trusted people change that file ([why](../user/configuration.md#who-may-change-amberjson)).
 
 ## Exit codes
 
@@ -11,7 +11,7 @@ Project commands from `amber.json` (test command, lint, golden, API export) run 
 | `0` | pass |
 | `1` | fail: a check found a problem (validation errors, an unknown reference, an invalid answer) |
 | `2` | the command could not run: wrong arguments, no blueprint, no run to act on |
-| `3` | unverified: nothing failed, but something could not be checked (no adapter configured, command not trusted) |
+| `3` | unverified: nothing failed, but something could not be checked (no adapter configured) |
 | `10`, `11` | **`inbox status` only:** `10` = `needs-user` (a question waits for a person), `11` = `needs-resolve`; `0` for `empty` and `idle` |
 
 So a loop around `inbox status` must accept 0, 10 and 11 as normal results. With `--exit-zero` the command always exits 0 when it ran (the skills use this, because Claude Code shows every non-zero exit as a failed command).
@@ -51,8 +51,7 @@ With `--json` a failing command still prints a JSON document (on standard output
 | `sdd-amber rebuild status --json [--rules]` | the same for a rebuild | 0; 2 no run |
 | `sdd-amber arch status [<id>] --json` | architecture comparisons and their state | 0; 2 |
 | `sdd-amber decision show D00003 --json` | one decision | 0; 1 |
-| `sdd-amber trust --check --json` | `trust` document: `trusted`, `configured`, the commands and hashes | 0 trusted; 1 not |
-| `sdd-amber preflight --skill <name> --json` | interpreter, blueprint, format check, trust, inbox, runs | 0; 2 |
+| `sdd-amber preflight --skill <name> --json` | interpreter, blueprint, format check, inbox, runs | 0; 2 |
 | `sdd-amber index --check --json` | exits 1 when a generated file is stale; changes nothing | 0; 1 |
 
 `validate` — real output for the club project (one warning, no errors):
@@ -98,8 +97,7 @@ After pointing `fees-7` at a decision that does not exist, the same command exit
 | `sdd-amber rebuild import [--check] [--change <aspect>[=<wish>]]… [--answers <file>] [--replace] --json` | in the new project: prepares the rebuild from `.amber/rebuild/import/`; `--check` only shows the export | 0; 1 refused, nothing changed; 2 no blueprint or answers unreadable |
 | `sdd-amber rebuild config --json` | prints `.amber/rebuild.md` as JSON | 0; 1 invalid; 2 missing |
 | `sdd-amber lock-tests on\|off --json` | protects all tests against edits (refused during a rebuild) | 0; 1 |
-| `sdd-amber trust --json` | stores the hash of the project commands and switched-on notification targets (a person should review them first) | 0 |
-| `sdd-amber notify send [--target <name>] [--dry-run] --json` | sends all selected documents to the active [notification targets](agentcore/notifications.md) now; `--dry-run` only shows the messages | 0; 1 a delivery failed or targets not trusted |
+| `sdd-amber notify send [--target <name>] [--dry-run] --json` | sends all selected documents to the active [notification targets](agentcore/notifications.md) now; `--dry-run` only shows the messages | 0; 1 a delivery failed |
 | `sdd-amber notify status --json` | per target: active or why not, last delivery, last error | 0 |
 | `sdd-amber notify session [<id>\|--clear] --json` | records, shows or forgets the [runtime session](agentcore/session.md) | 0; 1 invalid ID |
 | `sdd-amber index --json` | regenerates decision indexes, `audit/index.json` and the README block | 0 |

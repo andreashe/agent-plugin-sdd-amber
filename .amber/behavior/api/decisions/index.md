@@ -4,7 +4,7 @@
 
 | ID | Title | Status | Version |
 |---|---|---|---|
-| D00016 | Project commands are argument lists and run only when trusted | accepted | 0.1.0 |
+| D00016 | Project commands are argument lists and run only when trusted | superseded by D00138 | 0.1.0 |
 | D00017 | Test results come from JUnit XML (precise) or the exit code (coarse) | accepted | 0.1.0 |
 | D00029 | Check results are pass, fail or unverified; unverified is never pass | accepted | 0.1.0 |
 | D00039 | Everything is readable as versioned JSON with schemas, references use one format, and every step can be driven from outside | accepted | 0.1.0 |
@@ -15,3 +15,4 @@
 | D00066 | Fingerprints are stored in the local state folder | accepted | 0.1.0 |
 | D00115 | Failed commands are logged and the inbox status can exit zero | accepted | 0.1.0 |
 | D00131 | The AgentCore reference integration's code lives in examples/, its pages in docs/integration/ | accepted | unreleased |
+| D00138 | Settings in amber.json are trusted, there is no confirmation command | accepted | unreleased |

@@ -2,7 +2,7 @@
 
 The project has the areas ``fees`` and ``members`` with planned rules (``fees-1``, ``fees-2``, the fixed requirement
 ``fees-F1``, ``members-1`` and the review rule ``members-2``) of one ready feature event (path A, ``Source: prompt``),
-a ``runner.py`` test command that reads ``fake/results.json`` (see the B08 fixture) and trusted commands. The tests
+a ``runner.py`` test command that reads ``fake/results.json`` (see the B08 fixture). The tests
 play the agents: the "test writer" writes tagged test files and the "implementer" turns the cases green.
 """
 import json
@@ -51,13 +51,8 @@ class ImplementBase(RebuildBase):
         self.write_results()
         self.event = self.make_event(["fees-1", "fees-2", "fees-F1", "members-1", "members-2"])
         self.reindex()
-        self.trust()
 
     # -- setup helpers -------------------------------------------------------------------------------------------
-    def trust(self):
-        code, _, err = run_cli(["trust"], self.root)
-        self.assertEqual(code, 0, err)
-
     def make_event(self, rules, kind="feature", title="Fees", relates=None, requirements=None):
         """A ``prompt`` event (path A) written through ``audit new``; returns its ID."""
         write(self.root / ".amber" / ".state" / "audit-draft-source.md", DRAFT)

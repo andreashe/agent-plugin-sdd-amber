@@ -44,7 +44,7 @@ Three kinds of code work together:
 2. **The model never moves a state machine.** A rebuild or an `implement` run is a list of steps stored on disk. The model calls `next`, does the step, calls `advance`. The CLI runs the gate and decides.
 3. **Files are the interface.** Markdown for people, JSON (with JSON Schema) for programs. Everything a skill needs survives context compaction because it is on disk.
 4. **A hook never breaks a session.** No blueprint, no Python, a broken `amber.json`, an internal error: do nothing. Hooks never exit with code 2.
-5. **No git writes, no installs, no network except `notify/`** (delivery of changed documents to targets the user switched on and trusted, D00132). Python 3.9+ standard library only. The user commits.
+5. **No git writes, no installs, no network except `notify/`** (delivery of changed documents to targets the user switched on, D00132). Python 3.9+ standard library only. The user commits.
 6. **Plugin files are read-only at runtime.** State goes into the project (`.amber/.state/`), never into the plugin folder.
 7. **A check that could not run is never "passed".** Results are `pass`, `fail` or `unverified`.
 
@@ -67,11 +67,11 @@ When you change this, keep `when_to_use` in the skill, this table and [skills-re
 
 | Module | Responsibility | Blueprint area |
 |---|---|---|
-| `cli/` | argparse dispatcher, command registry, `rules promote`, `preflight`, `trust`, `validate`, `index`, `decision`, `status` entry points | api |
+| `cli/` | argparse dispatcher, command registry, `rules promote`, `preflight`, `validate`, `index`, `decision`, `status` entry points | api |
 | `machine/` | JSON output form, references (`rule:fees-7`), `get`, `export`, `last-run`, `log.jsonl`, minimal JSON Schema validator | api |
 | `checks/` | `fingerprint`, `progress`, `api-diff`, `golden`, `lock-tests`; the shared `CheckResult` (D00064) | api |
 | `blueprint/` | parsers and writers of every `.amber/` file, validation, index generation, decision allocation | data |
-| `platform/` | atomic writes, paths, globs, process execution without a shell, command trust, JUnit, test evaluation | integrations |
+| `platform/` | atomic writes, paths, globs, process execution without a shell, JUnit, test evaluation | integrations |
 | `init/` | `init-blueprint`, `area add`, `layer add`, `detect`, `CLAUDE.md` reference blocks | init |
 | `presets/` | `presets list`, `presets install`, preset sources | presets |
 | `extract/` | `inventory` (chunk plan), `history-extract` | extract |

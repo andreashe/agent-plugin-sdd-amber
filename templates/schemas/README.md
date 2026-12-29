@@ -44,8 +44,6 @@ Documents that carry `schema` and `schemaVersion` require them with `const` valu
 | `presets-install` | `sdd-amber presets install <name>` |
 | `changelog` | `sdd-amber changelog` (without `--apply`) |
 | `migrate` | `sdd-amber migrate [--dry-run]` |
-| `trust` | `sdd-amber trust --json` |
-| `trust-state` | `.amber/.state/trust.json` |
 | `detect` | `sdd-amber detect --json` |
 | `decision` | `sdd-amber decision show --json` |
 | `preflight` | `sdd-amber preflight --skill <name> --json` |

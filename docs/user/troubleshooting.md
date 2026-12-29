@@ -62,14 +62,6 @@ Each entry has a symptom, a cause and a fix. Run `/sdd-amber:status` or `sdd-amb
 - Restart Claude Code after changing the `PATH`.
 - Hooks stay silent without Python (the session start hook prints one line saying so). Skills stop with a clear message.
 
-## Commands not trusted
-
-**Symptom:** The session line says `project commands not trusted, run "sdd-amber trust"`. Skills stop. Lint on edit does nothing.
-
-**Cause:** `testCommand`, `lintRules`, `lintCheckCommand`, `goldenCommand` or `apiExportCommand` changed since you last trusted them. A pull, a preset or your own edit can do this.
-
-**Fix:** Read the commands that `sdd-amber trust` prints. If they are what you expect, the same command stores the hash. If a command came from somewhere you do not know, do not trust it. See [configuration.md](configuration.md#command-trust).
-
 ## "This project is not prepared for a rebuild"
 
 **Symptom:** `/sdd-amber:rebuild` stops at once.

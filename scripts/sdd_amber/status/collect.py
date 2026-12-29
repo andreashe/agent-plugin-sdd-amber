@@ -11,7 +11,7 @@ from sdd_amber import SUPPORTED_FORMAT_VERSION, plugin_version
 from sdd_amber.audit import status as audit_status
 from sdd_amber.blueprint import config as cfg, index as index_mod, validate as validate_mod
 from sdd_amber.blueprint.model import Blueprint
-from sdd_amber.platform import globbing, procs, trust as trust_mod
+from sdd_amber.platform import globbing, procs
 from sdd_amber.platform.testresults import PASS, TestRun, run_tests, scan_tags
 
 MAX_LISTED = 50
@@ -136,8 +136,7 @@ def collect(bp: Blueprint, run_test_command: bool = False, area: Optional[str] =
     issues = validate_mod.validate(bp)
     errors, warnings = validate_mod.errors_of(issues), validate_mod.warnings_of(issues)
     format_state = cfg.format_check(config) if not bp.config_error else "needs-migrate"
-    commands_configured = trust_mod.has_commands(config)
-    trusted = (not commands_configured) or trust_mod.is_trusted(bp.root, config)
+    commands_configured = cfg.has_commands(config)
     report = config.get("testReport")
     mode = "precise" if isinstance(report, dict) and report.get("path") else "coarse"
     test_paths = [str(p) for p in config.get("testPaths", []) if isinstance(p, str)]
@@ -205,7 +204,7 @@ def collect(bp: Blueprint, run_test_command: bool = False, area: Optional[str] =
         "pluginVersion": plugin_version(), "root": str(bp.root), "formatVersion": cfg.format_version(config),
         "formatCheck": format_state, "projectVersion": config.get("projectVersion", "0.0.0"),
         "valid": not errors, "errors": errors, "warnings": warnings, "commandsConfigured": commands_configured,
-        "trusted": trusted, "tests": tests, "areas": areas, "unknownTags": unknown_tags, "features": features,
+        "trusted": True, "tests": tests, "areas": areas, "unknownTags": unknown_tags, "features": features,
         "architectureDecisions": len([e for e in bp.events if e.kind == "architecture"]),
         "rulesWithoutOrigin": origin, "inbox": inbox, "runs": runs, "lastRuns": _last_runs(bp),
         "rebuildPrepared": _rebuild_prepared(bp),
