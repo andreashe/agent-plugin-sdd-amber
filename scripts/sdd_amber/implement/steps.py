@@ -2,7 +2,8 @@
 
 ``0 setup`` (carried out by ``start``) -> per area in dependency order ``2 red`` -> ``3 green`` -> ``4 promote`` ->
 [``tools``] -> ``5 docs`` -> ``6 review 1`` [-> ``7 fix 1`` -> ``6 review 2`` ...] -> ``done``. The review loop (D00116) adds a fix and
-another review only while the reviewer reports new findings and rounds are left (``implement.reviewRounds``). With two areas that are 9 steps, the example of section 8.6.1. ``promote`` and ``done`` are
+another review only while the reviewer reports new findings and rounds are left (``implement.reviewRounds``).
+With ``implement.testStrength.enabled`` a ``strength`` step follows, and ``strengthen`` when a test is weak. With two areas that are 9 steps, the example of section 8.6.1. ``promote`` and ``done`` are
 carried out by the CLI itself (``next``); the others name an agent.
 """
 from __future__ import annotations
@@ -27,9 +28,11 @@ DEFINITIONS = {
     "docs": ("5 docs", "docs", IMPLEMENTER, "implement", "docs.md"),
     "review": ("6 review", "review", REVIEWER, "review", "review.md"),
     "fix": ("7 fix", "refactor", IMPLEMENTER, "implement", "fix.md"),
+    "strength": ("strength", "verify", None, None, None),
+    "strengthen": ("strengthen", "red", TEST_WRITER, "tests", "strengthen.md"),
     "done": ("done", "done", None, None, None),
 }
-INSTRUCTION_FILES = ["docs.md", "fix.md", "green.md", "red.md", "review.md", "tools.md"]
+INSTRUCTION_FILES = ["docs.md", "fix.md", "green.md", "red.md", "review.md", "strengthen.md", "tools.md"]
 INSTRUCTION_DIR = "skills/implement/steps"
 
 
@@ -49,7 +52,8 @@ def review_rounds(config: Dict[str, Any]) -> int:
     return value if isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= 5 else DEFAULT_REVIEW_ROUNDS
 
 
-def build(areas: List[str], rounds: int = DEFAULT_REVIEW_ROUNDS, tools: bool = False) -> List[Dict[str, Any]]:
+def build(areas: List[str], rounds: int = DEFAULT_REVIEW_ROUNDS, tools: bool = False,
+          strength: bool = False) -> List[Dict[str, Any]]:
     steps = [step("setup")]
     for area in areas:
         steps += [step("red", area), step("green", area), step("promote", area)]
@@ -58,6 +62,8 @@ def build(areas: List[str], rounds: int = DEFAULT_REVIEW_ROUNDS, tools: bool = F
     steps.append(step("docs"))
     if rounds > 0:
         steps.append(step("review", round_no=1))
+        if strength:  # needs the places the reviewer names (implement-33)
+            steps.append(step("strength"))
     steps.append(step("done"))
     return steps
 

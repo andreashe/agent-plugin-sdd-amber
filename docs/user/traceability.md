@@ -104,6 +104,38 @@ Reading it: of the three requirements, one is done (R2, the rule `members-4` is 
 
 An `architecture` event records the question, the winner, the scores and the link to the comparison folder `layers/tech/comparisons/A<nnnnn>/` and to the decision record. Run `sdd-amber audit status` for the count, or open the event. See [architecture-comparison.md](architecture-comparison.md).
 
+## Question 3: is everything I asked for built and proven?
+
+```sh
+sdd-amber audit coverage              # features of the next release
+sdd-amber audit coverage --run-tests  # the same, and run the tests now
+sdd-amber audit coverage --all        # all features, also old ones
+```
+
+You do not have to run it: the plugin checks at three points and stops when something is missing.
+
+| When | What is checked | What happens with a gap |
+|---|---|---|
+| `resolve` | Every line of your wish leads to a requirement or has a stated reason. A second agent compares your line with the rules made from it. | It is corrected once. If the agents still disagree, you get a question and the wish stays in the inbox. |
+| `implement` | The reviewer names file and lines for every rule **of this run**. Older rules are not checked again. | A rule that is not met becomes a finding and is fixed. |
+| `release` | Every requirement of the features in this release is proven. | The release stops and lists the gaps. |
+
+A requirement is **proven** when all its rules are built and each has a tagged test, or, for `Verify: review` rules, a place in the project that still looks the way it did when it was reviewed.
+
+What to do with a gap:
+
+| Reason shown | Do |
+|---|---|
+| `not built, or built without proof` | `/sdd-amber:implement` |
+| `no tagged test` | ask Claude for a test with the rule ID in its name |
+| `reviewed without a named place`, `the reviewed place changed since` | the next `implement` run checks it again; or look yourself and run `sdd-amber rules promote <rule> --reviewed --evidence <file>:<line>` |
+| `the reviewer says it is not met` | fix it, then the same command as above |
+| `its tests do not notice changes of the code` | write a stricter test, then the same command as above |
+
+You can release with a gap. Name each open requirement: `sdd-amber changelog --apply 1.3.0 --accept-open E00005.R2`. A wish with open lines can be archived with `sdd-amber inbox archive <file> --accept-gaps`. Both are written down, and no skill does this for you.
+
+**What this cannot promise.** The meaning is judged by a language model. A second one can misread a sentence in the same way as the first. And a passing test proves only what it checks. For the few requirements that must never be wrong, read the rule text yourself.
+
 ## Files
 
 | File | What |
@@ -111,8 +143,9 @@ An `architecture` event records the question, the winner, the scores and the lin
 | `audit/E<nnnnn>-*.md` | One event each. |
 | `audit/index.md` | A readable overview, generated. |
 | `audit/index.json` | The same, as data, generated. Other software reads this. |
+| `audit/evidence.json` | What the reviewer confirmed, with file and lines, and the gaps you accepted. |
 
-Both index files are written by `sdd-amber index`. Do not edit them.
+The index files are written by `sdd-amber index`, the evidence by the commands above. Do not edit them, but commit them.
 
 ## For other software: audit/index.json
 

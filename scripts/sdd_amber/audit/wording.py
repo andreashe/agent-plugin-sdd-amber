@@ -24,10 +24,13 @@ class Source:
     def __init__(self, label: str, lines: List[str]) -> None:
         self.label = label
         self.lines = lines
+        self.path = None  # type: Optional[Path]
 
     @classmethod
     def from_file(cls, path: Path, label: Optional[str] = None) -> "Source":
-        return cls(label or Path(path).name, split_lines(read_text_lf(path)))
+        source = cls(label or Path(path).name, split_lines(read_text_lf(path)))
+        source.path = Path(path)
+        return source
 
     def numbered(self) -> str:
         return "".join("%d: %s\n" % (number, line) for number, line in enumerate(self.lines, 1))

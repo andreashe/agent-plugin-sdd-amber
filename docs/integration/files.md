@@ -13,6 +13,7 @@ Reading a file costs nothing and needs no Python. The plugin keeps a handful of 
 | Which questions are open, and with which options? | `.amber/inbox/status.json` | `questions` |
 | Is anything in the inbox waiting for `resolve`? | `.amber/inbox/status.json` | `state`, `items` |
 | Is feature E00002 done? Which requirement is missing? | `.amber/audit/index.json` | `features` |
+| Which requirements of the next release are not proven yet? | `.amber/status.json` | `coverage` |
 | Why was this architecture chosen? | `.amber/audit/index.json` | `architecture` |
 | Which rule came from which wish? | `.amber/audit/index.json` | `features[].requirements`, `rules[].requirements` |
 | What changed since I last looked? | `.amber/.state/log.jsonl` | new lines |
@@ -26,6 +27,7 @@ Reading a file costs nothing and needs no Python. The plugin keeps a handful of 
 | `.amber/inbox/status.json` | CLI, hooks | no | `sdd-amber/inbox-status` |
 | `.amber/inbox/request.json` (when switched on) | CLI, hooks, **and other systems** (answers, requests) | no | `sdd-amber/request` |
 | `.amber/audit/index.json` | `index` and every command that creates an event | **yes** | `sdd-amber/audit-index` |
+| `.amber/audit/evidence.json` | review, `rules promote --evidence`, accepted gaps | **yes** | `sdd-amber/evidence` |
 | `.amber/progress.json` | run engine and skill progress (every phase) | no | `sdd-amber/progress` |
 | `.amber/.state/last-run/<skill>.json` | each skill at its end (`last-run`) | no | `sdd-amber/last-run` |
 | `.amber/rebuild-state.json` | rebuild engine | no (it is the run's working state) | `sdd-amber/rebuild-state` |

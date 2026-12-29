@@ -9,6 +9,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from sdd_amber import SUPPORTED_FORMAT_VERSION, plugin_version
 from sdd_amber.audit import status as audit_status
+from sdd_amber.audit import coverage
 from sdd_amber.blueprint import config as cfg, index as index_mod, validate as validate_mod
 from sdd_amber.blueprint.model import Blueprint
 from sdd_amber.platform import globbing, procs
@@ -209,7 +210,7 @@ def collect(bp: Blueprint, run_test_command: bool = False, area: Optional[str] =
         "rulesWithoutOrigin": origin, "inbox": inbox, "runs": runs, "lastRuns": _last_runs(bp),
         "rebuildPrepared": _rebuild_prepared(bp),
         "changedWithoutArea": changed_files_without_area(bp) if with_git else None,
-        "assumptions": _assumptions(bp),
+        "assumptions": _assumptions(bp), "coverage": coverage.build(bp),
     }
     from sdd_amber.status.nextaction import next_action
     data["nextAction"] = next_action(data)

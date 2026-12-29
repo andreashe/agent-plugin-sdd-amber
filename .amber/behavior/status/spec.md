@@ -43,6 +43,7 @@ The skill `/sdd-amber:status` shows the state of the blueprint without model rea
 | status-33 | The status lists rules marked implemented or shortcut whose tests fail, but only when asked to run the tests; in precise mode per rule, in coarse mode as one overall result. | implemented | unreleased | test | D00138 |
 | status-34 | The status shows validation errors, the format version, a rebuild or implement run in progress, and the number of implement assumptions. | implemented | unreleased | test | D00138 |
 | status-35 | The project overview states one next action out of: none, answer-questions, run-resolve, run-implement, resume-run, run-rebuild, fix-blocked, run-migrate, update-plugin, fix-validation. | implemented | unreleased | test | D00138 |
+| status-36 | The status shows how many requirements of the features in the next release are proven and names the open ones. | implemented | unreleased | test | D00139 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -65,6 +66,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | status-31 | Other applications read inbox/status.json; it must not list notes that are gone. | derived | — |
 | status-32 | A caller must be able to tell a prepared rebuild from an interrupted one. | derived | D00121 |
 | status-33, status-34, status-35 | Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection. | stated | D00138 |
+| status-36 | The user wants to rely on it that every wish is built and proven, with as little checking of their own as possible and without long runs. | stated | D00139 |
 
 ## Out of scope
 Changing any rule, decision or event; interpreting results with a model.

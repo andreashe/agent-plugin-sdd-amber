@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List
 
+from sdd_amber.audit import evidence, lines as wish_lines
 from sdd_amber.blueprint import inbox as inbox_parse
 from sdd_amber.cli.registry import CommandError, Outcome, command, result_document
 from sdd_amber.inbox import exchange, ops, status as inbox_status
@@ -217,6 +218,33 @@ def _archive_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("files", nargs="*", help="inbox files to move to inbox/archive/<date>/")
     parser.add_argument("--answered-questions", action="store_true",
                         help="move answered and dropped questions out of questions.md")
+    parser.add_argument("--accept-gaps", action="store_true",
+                        help="your decision as the user: archive a wish although lines of it are not covered")
+
+
+def _check_wishes(bp, paths: List[Path], accept: bool) -> List[Dict[str, Any]]:
+    """The line coverage of every wish among ``paths``; refuses gaps unless the user accepts them (resolve-64)."""
+    if not wish_lines.switched_on(bp.config):
+        return []
+    found = [wish_lines.report(bp, path) for path in paths if wish_lines.is_wish(path)]
+    gaps = [item for item in found if not item["complete"]]
+    if gaps and not accept:
+        raise CommandError("wish-not-covered", "nothing was archived:\n" + "\n".join("- %s: %s" % (
+            item["file"].rsplit("/", 1)[-1], wish_lines.gap_text(item)) for item in gaps) +
+            "\nsee `sdd-amber audit lines <file>`", "file:" + gaps[0]["file"], exit_code=1)
+    return found
+
+
+def _record_wishes(bp, wishes: List[Dict[str, Any]], moved: List[Dict[str, str]]) -> List[str]:
+    if not wishes:
+        return []
+    targets = {item["from"]: item["to"] for item in moved}
+    data = evidence.load(bp.root)
+    for wish in wishes:
+        data["wishes"][targets[wish["file"]]] = {"requirements": wish["requirements"], "lines": len(wish["lines"]),
+                                                  "acceptedLines": wish["gaps"]}
+        wish_lines.forget(bp.root, wish["file"].rsplit("/", 1)[-1])
+    return [evidence.save(bp.root, data)]
 
 
 @command("inbox archive", help="move files (and answered questions) to inbox/archive/<date>/",
@@ -225,7 +253,10 @@ def inbox_archive(ctx, args) -> Outcome:
     if not args.files and not args.answered_questions:
         raise CommandError("usage", "give files to archive and/or --answered-questions")
     bp = ctx.blueprint
+    paths = _wrap(lambda: [ops.resolve_inbox_file(bp, name, Path(ctx.cwd)) for name in args.files])
+    wishes = _check_wishes(bp, paths, args.accept_gaps)
     result = _wrap(lambda: ops.archive(bp, args.files, args.answered_questions, Path(ctx.cwd)))
+    result["changed"] += _record_wishes(bp, wishes, result["moved"])
     inbox_status.refresh(bp.root)
     lines = ["%s -> %s" % (m["from"], m["to"]) for m in result["moved"]]
     if result["questions"]:

@@ -3,9 +3,10 @@ from __future__ import annotations
 
 import argparse
 import sys
-from typing import Any, Dict
+from typing import Any, Dict, List
 
 from sdd_amber import plugin_version
+from sdd_amber.audit import evidence
 from sdd_amber.blueprint import config as cfg
 from sdd_amber.cli import promote as promote_mod
 from sdd_amber.cli.registry import CommandError, Outcome, command, result_document
@@ -19,7 +20,25 @@ def _promote_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("rules", nargs="*", metavar="rule-id")
     parser.add_argument("--area", help="promote the planned rules of this area or layer")
     parser.add_argument("--all-planned", action="store_true", help="promote every planned rule that passes")
-    parser.add_argument("--reviewed", action="store_true", help="also promote Verify: review rules")
+    parser.add_argument("--reviewed", action="store_true", help="also promote Verify: review rules (needs --evidence)")
+    parser.add_argument("--evidence", action="append", default=[], metavar="[RULE=]FILE:LINE[-LINE]",
+                        help="place that shows a reviewed rule; without RULE= it counts for all given review rules")
+
+
+def _evidence(bp, texts: List[str], selected) -> Dict[str, List[Dict[str, Any]]]:
+    """``rule -> places`` from the ``--evidence`` options."""
+    known = evidence.load(bp.root)["rules"]
+    review = [entry.id for entry in selected if entry.verify == "review" or entry.id in known]
+    found = {}  # type: Dict[str, List[Dict[str, Any]]]
+    for text in texts:
+        name, sep, rest = text.partition("=")
+        targets, spot = ([name], rest) if sep and name in review else (review, text)
+        place, problem = evidence.parse_place(bp.root, spot)
+        if problem:
+            raise CommandError("evidence", problem, exit_code=1)
+        for rule_id in targets:
+            found.setdefault(rule_id, []).append(place)
+    return found
 
 
 @command("rules promote", help="run the tests and set passing planned rules to implemented", configure=_promote_args,
@@ -29,13 +48,18 @@ def rules_promote(ctx, args) -> Outcome:
     if not (args.rules or args.area or args.all_planned):
         raise CommandError("usage", "give rule IDs, --area <area> or --all-planned")
     selected = promote_mod.select_rules(bp, args.rules, args.area, args.all_planned)
-    result = promote_mod.promote(bp, selected, args.reviewed)
+    if args.evidence and not args.reviewed:
+        raise CommandError("usage", "--evidence belongs to --reviewed")
+    places = _evidence(bp, args.evidence, selected)
+    result = promote_mod.promote(bp, selected, args.reviewed, evidence=places)
     changed = list(result.changed)
     if result.promoted:
         from sdd_amber.blueprint import index as index_mod
         from sdd_amber.blueprint.model import Blueprint
         changed += [path for path in index_mod.regenerate(Blueprint(bp.root)) if path not in changed]
     lines = []
+    if result.renewed:
+        lines.append("evidence renewed: " + ", ".join(result.renewed))
     if result.promoted:
         lines.append("promoted to implemented: " + ", ".join(result.promoted))
     for item in result.not_promoted:
@@ -51,7 +75,8 @@ def rules_promote(ctx, args) -> Outcome:
     else:
         exit_code = 0
     data = result_document("rules promote", changed, "ok" if exit_code == 0 else (
-        "unverified" if exit_code == 3 else "fail"), promoted=result.promoted, notPromoted=result.not_promoted,
+        "unverified" if exit_code == 3 else "fail"), promoted=result.promoted,
+        evidenceRenewed=result.renewed, notPromoted=result.not_promoted,
         testMode=result.mode, unverified=result.unverified)
     return Outcome(exit_code, "\n".join(lines), data, changed)
 

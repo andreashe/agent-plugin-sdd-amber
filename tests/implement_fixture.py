@@ -126,7 +126,21 @@ class ImplementBase(RebuildBase):
             self.do_green(step["area"], [r["id"] for r in doc["inputs"]["rules"]])
         elif step["id"] == "review":
             findings = getattr(self, "findings_by_round", {}).get(doc["inputs"]["round"], [])
-            write(self.root / doc["inputs"]["findingsFile"], json.dumps({"findings": findings}))
+            write(self.root / doc["inputs"]["findingsFile"], json.dumps({"findings": findings, "verdicts": self.verdicts(doc, findings)}))
+        elif step["id"] == "strengthen":
+            self.do_strengthen(doc)
+
+    def verdicts(self, doc, findings):
+        """The reviewer's verdict for every rule the step asks for: met with a place, or not-met with a finding."""
+        blamed = {item.get("rule") for item in findings}
+        return [{"rule": r, "verdict": "not-met" if r in blamed else "met", "places": [] if r in blamed else self.places(r)}
+                for r in doc["inputs"]["verdictRules"]]
+
+    def places(self, rule_id):
+        return [{"file": "runner.py", "line": 1, "endLine": 3}]
+
+    def do_strengthen(self, doc):
+        pass
 
     def run_all(self, limit=60, seconds=30):
         """Loop next / play / advance until the run is no longer running; returns the last document."""

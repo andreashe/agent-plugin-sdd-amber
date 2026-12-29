@@ -28,13 +28,37 @@ All paths and globs are relative to the project root, use forward slashes and th
 | `hooks` | Switches: `sessionStart`, `stopCheck`, `testGuard`. A missing key means `true`. |
 | `extract` | `chunkTokens` (default 50000), `parallel` (default 4), `exclude` (globs). |
 | `rebuild` | `maxAttempts` (default 3, also used by `implement`), `protectedPaths` (test runner configuration files that nobody may change during a rebuild). |
-| `implement` | `reviewRounds` (0-5, default 2): rounds of the automatic review loop at the end of an `implement` run and of a rebuild; `0` switches it off. |
-| `resolve` | `confirmFeatures` (ask for a confirmation of every feature before its rules are written) and `requireReasons` (ask for the business reason when the source gives none). Both default to `false`. |
+| `implement` | `reviewRounds` (0-5, default 2): rounds of the automatic review loop at the end of an `implement` run and of a rebuild; `0` switches it off (then rules that only a review can confirm stay `planned`). `testStrength`: optional check of the tests, off by default, see [below](#checking-the-strength-of-tests). |
+| `resolve` | `confirmFeatures` (ask for a confirmation of every feature before its rules are written) and `requireReasons` (ask for the business reason when the source gives none). Both default to `false`. `wishCheck` (default `true`): before a wish leaves the inbox, every line must be covered and confirmed by a second agent. |
+| `release` | `requireCoverage` (default `true`): a release stops while a requirement of a feature in it is not proven. See [Is everything I asked for built?](traceability.md#question-3-is-everything-i-asked-for-built-and-proven). |
 | `inbox` | `requestJson` (default `false`): also keep the questions in `.amber/inbox/request.json`, where a front end can answer them. See [request.md](../integration/files/request.md). |
 | `notifications` | List of targets that get the generated files on every change: SQS, Kinesis, Amazon MQ or REST, each with its own switch, document list and environment condition. Default: none. See [notifications.md](../integration/agentcore/notifications.md). |
 | `counters` | Written by the CLI only. `question`: the highest question number ever used. |
 
 The example's file is [examples/club-manager/.amber/amber.json](../../examples/club-manager/.amber/amber.json).
+
+## Checking the strength of tests
+
+A test can pass although it checks nothing useful. If you want to find such tests, switch this on in `.amber/amber.json`:
+
+```json
+"implement": {
+  "testStrength": { "enabled": true, "mutations": 3, "maxMinutes": 5 }
+}
+```
+
+After the review of an `implement` run, the plugin copies the project into a temporary folder and changes single lines there, for example `>=` to `<`. It uses the lines the reviewer named for a rule. If no test of the rule fails for any of the changes, the test is weak: the test writer adds a better test once, and the rule is checked again.
+
+| Key | Meaning |
+|---|---|
+| `enabled` | `true` switches the check on. Default `false`. |
+| `mutations` | How many changes are tried per rule at most, 1 to 10. Default 3. |
+| `maxMinutes` | When the check stops, 1 to 9. Default 5. Rules it did not reach are named in the summary. |
+
+- **It costs time.** Every try runs your whole test command once, and two more runs come first. With a test command of 20 seconds, about 13 tries fit into 5 minutes.
+- **Your files are never changed.** Only the temporary copy is.
+- **It needs tests that run in a copy.** Tests that use a fixed path or an installed version of your program do not notice the changes. The check detects this and says so.
+- **It needs the review loop** (`reviewRounds` of 1 or more), because the reviewer names the lines.
 
 ## Who may change amber.json
 

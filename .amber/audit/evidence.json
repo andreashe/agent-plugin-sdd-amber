@@ -1,0 +1,19 @@
+{
+  "schema": "sdd-amber/evidence",
+  "schemaVersion": 1,
+  "rules": {
+    "tech-21": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "docs/developer/architecture.md",
+          "line": 70,
+          "endLine": 88,
+          "hash": "98c5da66062d3a4e"
+        }
+      ]
+    }
+  },
+  "wishes": {},
+  "accepted": {}
+}

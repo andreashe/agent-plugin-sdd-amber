@@ -9,7 +9,7 @@
 | E00001 | Build the init area | 2026-12-21 | partial | 22 of 26 done | 26 |
 | E00002 | Build the presets area | 2026-12-21 | partial | 23 of 27 done | 27 |
 | E00003 | Build the extract area | 2026-12-21 | partial | 17 of 28 done | 28 |
-| E00004 | Build the resolve area | 2026-12-21 | partial | 24 of 51 done | 51 |
+| E00004 | Build the resolve area | 2026-12-21 | partial | 25 of 51 done | 51 |
 | E00005 | Build the status area | 2026-12-21 | partial | 22 of 29 done | 29 |
 | E00006 | Build the review area | 2026-12-21 | partial | 1 of 12 done | 12 |
 | E00007 | Build the release area | 2026-12-21 | partial | 13 of 16 done | 16 |
@@ -25,6 +25,7 @@
 | E00042 | README names only the commands users enter | 2026-12-23 | done | 1 of 1 done | 1 |
 | E00045 | Charts and coverage guide in the documentation | 2026-12-23 | done | 4 of 4 done | 4 |
 | E00047 | Push changed documents and exchange questions as JSON | 2026-12-29 | done | 17 of 17 done | 53 |
+| E00050 | Proven coverage of wishes | 2026-12-29 | done | 6 of 6 done | 22 |
 
 ## Architecture decisions
 

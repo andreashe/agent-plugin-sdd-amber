@@ -338,6 +338,41 @@
           "details"
         ]
       }
+    },
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "proven": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "open": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "accepted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dropped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "openRequirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^E\\d{5}\\.R\\d+$"
+          }
+        }
+      },
+      "required": [
+        "proven",
+        "open",
+        "accepted",
+        "dropped",
+        "openRequirements"
+      ]
     }
   },
   "required": [

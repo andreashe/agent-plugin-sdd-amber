@@ -279,7 +279,7 @@ def _is_inside(path: Path, folder: Path) -> bool:
         return False
 
 
-def _resolve_inbox_file(bp: Blueprint, name: str, cwd: Path) -> Path:
+def resolve_inbox_file(bp: Blueprint, name: str, cwd: Path) -> Path:
     candidates = [Path(name)] if Path(name).is_absolute() else [cwd / name, bp.root / name, bp.inbox_dir / name]
     for candidate in candidates:
         if candidate.is_file() and _is_inside(candidate, bp.inbox_dir):
@@ -343,7 +343,7 @@ def archive(bp: Blueprint, files: Sequence[str], answered_questions: bool, cwd: 
     """Move files to ``inbox/archive/<date>/`` and (optionally) answered questions out of ``questions.md``."""
     day = today()
     folder = bp.inbox_dir / "archive" / day
-    sources = [_resolve_inbox_file(bp, name, cwd) for name in files]
+    sources = [resolve_inbox_file(bp, name, cwd) for name in files]
     questions_file = inbox_status.questions_path(bp)
     moved = []  # type: List[Dict[str, str]]
     changed = []  # type: List[str]

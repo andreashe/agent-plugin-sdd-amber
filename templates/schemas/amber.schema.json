@@ -357,6 +357,9 @@
         },
         "requireReasons": {
           "type": "boolean"
+        },
+        "wishCheck": {
+          "type": "boolean"
         }
       }
     },
@@ -379,6 +382,24 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 5
+        },
+        "testStrength": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "mutations": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            "maxMinutes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9
+            }
+          }
         }
       }
     },
@@ -535,6 +556,14 @@
           "send"
         ],
         "additionalProperties": false
+      }
+    },
+    "release": {
+      "type": "object",
+      "properties": {
+        "requireCoverage": {
+          "type": "boolean"
+        }
       }
     }
   },

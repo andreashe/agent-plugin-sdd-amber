@@ -14,7 +14,7 @@ from sdd_amber.cli import registry, build_parser
 from sdd_amber.machine import validator
 
 SPEC_COMMANDS = ["preflight", "init-blueprint", "area add", "layer add", "detect", "validate", "index", "get",
-                 "export", "status", "audit new", "audit show", "audit status", "decision new", "decision show",
+                 "export", "status", "audit new", "audit show", "audit status", "audit lines", "audit coverage", "decision new", "decision show",
                  "decision renumber", "rules promote", "inbox status", "inbox answer", "inbox add", "inbox number",
                  "inbox take-requests", "inbox archive", "inventory", "history-extract", "presets list",
                  "presets install", "changelog", "migrate", "progress", "fingerprint", "api-diff", "golden",
@@ -25,7 +25,7 @@ SPEC_COMMANDS = ["preflight", "init-blueprint", "area add", "layer add", "detect
                  "notify send", "notify status", "notify session", "hook session-start", "hook pre-tool", "hook post-edit", "hook stop", "last-run", "phase step"]
 BUILT_NOW = ["preflight", "init-blueprint", "area add", "layer add", "detect", "validate", "index", "status",
              "decision new", "decision show", "decision renumber", "rules promote", "get", "export", "audit new",
-             "audit show", "audit status", "inbox status", "inbox answer", "inbox add", "inbox number",
+             "audit show", "audit status", "audit lines", "audit coverage", "inbox status", "inbox answer", "inbox add", "inbox number",
              "inbox take-requests", "inbox archive", "last-run", "inventory", "history-extract", "presets list",
              "presets install", "changelog", "migrate", "progress", "fingerprint", "api-diff", "golden", "lock-tests",
              "notify send", "notify status", "notify session"]
@@ -309,20 +309,33 @@ class PromoteTests(ProjectTestCase):
         self.assertEqual(self.rules()["fees-F1"].status, "implemented")
 
     def test_review_rules_need_reviewed(self):
-        """[api-29] A rule verified by review is promoted only with --reviewed."""
+        """[api-81] A rule verified by review is promoted only with --reviewed and an existing place, which is recorded;
+        the same call renews the place of a built rule."""
         code, out, _ = self.promote("fees-4")
         self.assertEqual(code, 1)
         self.assertEqual(self.rules()["fees-4"].status, "planned")
         self.assertIn("--reviewed", json.loads(out)["notPromoted"][0]["reason"])
         code, out, _ = self.promote("fees-4", "--reviewed")
+        self.assertEqual(code, 1)
+        self.assertIn("--evidence", json.loads(out)["notPromoted"][0]["reason"])
+        write(self.root / "src" / "a.py", "one\ntwo\n")
+        self.assertEqual(self.promote("fees-4", "--reviewed", "--evidence", "src/a.py:9")[0], 1)
+        self.assertEqual(self.promote("fees-4", "--reviewed", "--evidence", "src/none.py:1")[0], 1)
+        self.assertEqual(self.rules()["fees-4"].status, "planned")
+        code, out, _ = self.promote("fees-4", "--reviewed", "--evidence", "src/a.py:1")
         self.assertEqual(code, 0)
         self.assertEqual(self.rules()["fees-4"].status, "implemented")
+        code, out, _ = self.promote("fees-4", "--reviewed", "--evidence", "src/a.py:1-2")
+        self.assertEqual((code, json.loads(out)["evidenceRenewed"]), (0, ["fees-4"]))
+        stored = json.loads(read(self.root / ".amber" / "audit" / "evidence.json"))
+        self.assertEqual(stored["rules"]["fees-4"]["places"][0]["endLine"], 2)
 
     def test_area_and_all_planned(self):
         """[api-30] promote accepts rule IDs, a whole area or all planned rules."""
         code, out, _ = self.promote("--area", "members")
         self.assertEqual(json.loads(out)["promoted"], ["members-1"])
-        code, out, _ = self.promote("--all-planned", "--reviewed")
+        write(self.root / "src" / "a.py", "one\n")
+        code, out, _ = self.promote("--all-planned", "--reviewed", "--evidence", "fees-4=src/a.py:1")
         doc = json.loads(out)
         self.assertEqual(sorted(doc["promoted"]), ["fees-1", "fees-4", "fees-F1"])
         self.assertEqual({item["rule"] for item in doc["notPromoted"]}, {"fees-2", "fees-3"})

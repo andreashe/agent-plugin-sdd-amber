@@ -41,14 +41,17 @@ Run `sdd-amber preflight --skill implement --json`:
 ## Finish
 - `done`: summary from `summary`: rules now `implemented`, blocked areas with reasons (their rules stay `planned`; inbox items explain), assumption decisions (`summary.assumptionDecisions`: the CLI turned the agents' notes into decision records and archived them; nothing to answer), features whose status changed, the review loop (`summary.review`: rounds, findings fixed, unresolved ones recorded as a `shortcut` decision). Next command: `/sdd-amber:status`, or `/sdd-amber:resolve` for blocked areas.
 - `paused` / `blocked` (stopped): state `reason` and the next command `/sdd-amber:implement` (resumes). Other commands the user may use: `sdd-amber implement status`, `sdd-amber implement abort` (ends the run, keeps all rules as they are).
-- **Release:** when the run is `done` and no area is blocked, start the `sdd-amber:release` skill now (Skill tool, no arguments). It asks nothing; add its one-line result (version, or why nothing was released) to the summary. A blocked release (validation errors) is reported, not retried.
+- **Release:** when the run is `done` and no area is blocked, start the `sdd-amber:release` skill now (Skill tool, no arguments). It asks nothing; add its one-line result (version, or why nothing was released) to the summary. A blocked release (validation errors, or requirements that are not proven) is reported with its reason, not retried.
 - Last: `sdd-amber last-run --skill implement --result <ok|partial|blocked|stopped> --summary "<summary>"` (`ok` done without blocked areas, `partial` done with blocked areas, `blocked`, `stopped` for paused or a failed precondition).
 
 ## Review loop
-After `5 docs` the CLI names `6 review <n>` (a fresh `amber-reviewer`) and, while new findings come back and rounds are left, `7 fix <n>`. Treat them like every other step: start the named agent with the step file, then `advance`. Never fix findings yourself and never send a finding twice: the CLI decides. The reviewer also checks the planned `Verify: review` rules (areas and layers, `inputs.checkRules`); at the end the CLI promotes those without an open finding (`summary.reviewed`).
+After `5 docs` the CLI names `6 review <n>` (a fresh `amber-reviewer`) and, while new findings come back and rounds are left, `7 fix <n>`. Treat them like every other step: start the named agent with the step file, then `advance`. Never fix findings yourself and never send a finding twice: the CLI decides. The reviewer also checks the planned `Verify: review` rules (areas and layers, `inputs.checkRules`); at the end the CLI promotes those it confirmed with a place and without an open finding (`summary.reviewed`). It checks only the rules of this run and those named in `inputs.verdictRules`; never ask it to check more.
+
+## Test strength (off by default)
+With `implement.testStrength.enabled` the CLI itself runs a `strength` step after the review, inside `implement next`: call `next` with a tool timeout of 10 minutes then. Weak tests lead to one `strengthen` step for the test writer. Name `summary.testStrength` (weak rules, rules not checked, `problem`) in the summary.
 
 ## Tools step
 When an installed preset still has setup commands that never ran (for example `linting` installed before the language was known), `start` chooses the tools for the language and the run gets a `tools` step before `5 docs`: the implementer runs the setup commands and makes the project lint check pass. Then the CLI switches `lintOnEdit` on. A failed tools step never blocks the run (`summary.toolsProblem`).
 
 ## Step files
-`red.md`, `green.md`, `tools.md`, `docs.md`, `review.md`, `fix.md` in `${CLAUDE_PLUGIN_ROOT}/skills/implement/steps/`.
+`red.md`, `green.md`, `tools.md`, `docs.md`, `review.md`, `fix.md`, `strengthen.md` in `${CLAUDE_PLUGIN_ROOT}/skills/implement/steps/`.

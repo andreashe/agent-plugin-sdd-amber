@@ -23,6 +23,7 @@ Every JSON document the plugin writes or prints has a JSON Schema (draft 2020-12
 | `notification` | — (`type` = `amber`) | 1 | `templates/schemas/notification.schema.json` | Message to a notification target |
 | `notify-state` | `sdd-amber/notify-state` | 1 | `templates/schemas/notify-state.schema.json` | What each notification target received (.amber/.state/notify.json) |
 | `audit-index` | `sdd-amber/audit-index` | 1 | `templates/schemas/audit-index.schema.json` | Audit index (.amber/audit/index.json, sdd-amber audit status --json) |
+| `evidence` | `sdd-amber/evidence` | 1 | `templates/schemas/evidence.schema.json` | What the reviewer confirmed and which gaps were accepted (.amber/audit/evidence.json) |
 | `progress` | `sdd-amber/progress` | 1 | `templates/schemas/progress.schema.json` | Run progress (.amber/progress.json) |
 | `last-run` | `sdd-amber/last-run` | 1 | `templates/schemas/last-run.schema.json` | Skill result (.amber/.state/last-run/<skill>.json) |
 | `log-entry` | — (no `schema` key) | — | `templates/schemas/log-entry.schema.json` | Change log line (.amber/.state/log.jsonl) |
@@ -36,6 +37,8 @@ Every JSON document the plugin writes or prints has a JSON Schema (draft 2020-12
 |---|---|---|---|---|
 | `export` | `sdd-amber/export` | 1 | `templates/schemas/export.schema.json` | Whole blueprint (sdd-amber export --json) |
 | `get` | `sdd-amber/get` | 1 | `templates/schemas/get.schema.json` | Resolved reference (sdd-amber get <ref> --json) |
+| `audit-coverage` | `sdd-amber/audit-coverage` | 1 | `templates/schemas/audit-coverage.schema.json` | Proven and open requirements (sdd-amber audit coverage --json) |
+| `audit-lines` | `sdd-amber/audit-lines` | 1 | `templates/schemas/audit-lines.schema.json` | Coverage of the lines of a wish (sdd-amber audit lines <file> --json) |
 | `validate` | `sdd-amber/validate` | 1 | `templates/schemas/validate.schema.json` | Validation result (sdd-amber validate --json) |
 | `preflight` | `sdd-amber/preflight` | 1 | `templates/schemas/preflight.schema.json` | Start check of a skill (sdd-amber preflight --skill <name> --json) |
 | `detect` | `sdd-amber/detect` | 1 | `templates/schemas/detect.schema.json` | Project detection (sdd-amber detect --json) |

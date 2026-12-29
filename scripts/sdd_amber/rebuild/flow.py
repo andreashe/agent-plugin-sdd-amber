@@ -124,7 +124,9 @@ def _step_inputs(bp: Blueprint, state: Dict[str, Any], step: Dict[str, Any]) -> 
                 "implemented": sorted(r for r, item in state["rules"].items() if item["state"] == "done"),
                 "alreadyFixed": [{"id": i["id"], "problem": i["problem"]} for i in review["sent"]],
                 "checkRules": [{"id": r, "text": entries[r].text, "spec": bp.rel(bp.specs[entries[r].spec_id].path)}
-                               for r in sorted(state.get("reviewRules") or {}) if r in entries],
+                               for r in review_mod.rules_to_check(
+                                   bp.root, review, round_no, [],
+                                   sorted(r for r in state.get("reviewRules") or {} if r in entries))],
                 "report": state.get("report")}
     if sid == "fix" and isinstance(review, dict):
         return {"round": step.get("round"), "testPaths": bp.config.get("testPaths") or [], "findings": [
@@ -238,6 +240,7 @@ def _finish_review(bp: Blueprint, state: Dict[str, Any]) -> List[str]:
     state["summary"] = {"review": dict(review_mod.counts(review) or {}, decision=review.get("decision"),
                                        low=len(review["low"])),
                         "reviewed": promoted["rules"], "reviewOpen": kept}
+    changed += review_mod.record_evidence(Blueprint(bp.root), state)
     run_state.save(bp.root, state)
     return changed + promoted["changed"]
 

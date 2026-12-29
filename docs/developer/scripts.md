@@ -121,15 +121,15 @@ A test belongs to a rule when `testRuleTagPattern` matches its `name` (or `class
 
 **Machine interface:** `get <ref>`, `export`.
 
-**Rules and decisions:** `decision new|show|renumber`, `rules promote <ids> | --area | --all-planned [--reviewed]`.
+**Rules and decisions:** `decision new|show|renumber`, `rules promote <ids> | --area | --all-planned [--reviewed --evidence [<rule>=]<file>:<line>[-<line>]]`. A review rule needs a place; for a built rule the call renews its evidence.
 
 **Inbox:** `inbox status|answer|add|number|take-requests|archive`.
 
-**Audit:** `audit new|show|status`.
+**Audit:** `audit new|show|status|lines|coverage`. `audit/lines.py` keeps the line ledger of a wish (`.amber/.state/coverage/`) and reads the reviewer's verdicts (`.amber/.state/review/wish-<note>.json`); `inbox archive` refuses a wish with gaps (`--accept-gaps`). `audit/coverage.py` computes whether requirements are proven, for `audit coverage`, `status` and `changelog`. `audit/evidence.py` owns `audit/evidence.json`.
 
 **Extract:** `inventory [--summary|--mark]`, `history-extract`.
 
-**Presets, release, migration:** `presets list|install`, `changelog [--apply <v>]`, `migrate [--dry-run]`.
+**Presets, release, migration:** `presets list|install`, `changelog [--apply <v> [--accept-open <req,…>]]`, `migrate [--dry-run]`.
 
 **Notifications:** `notify send|status|session`. The dispatcher calls `notify.publish.after_change` after every command, outside the write lock; it compares each document with `.amber/.state/notify.json`.
 
@@ -242,6 +242,9 @@ flowchart TD
 | `green` | all tagged tests of the rules in scope pass; no regression; locked files unchanged |
 | `promote` | carried out by `next`: `rules promote` for the area's rules; only green rules become `implemented` |
 | `docs` | tests still green |
+| `review` | valid findings file; a verdict for every rule in `inputs.verdictRules`; `met` names existing lines, `not-met` has a finding. Later rounds ask only for rules that were not met or that a finding names |
+| `strength` | only with `implement.testStrength.enabled`; carried out by `next` (`implement/strength.py`): changes lines in a temporary copy and runs the tests |
+| `strengthen` | tests still green, locked tests unchanged; then one more `strength` for the weak rules. A failure skips it |
 | `done` / `abort` | remove exactly the lock lines this run added |
 
 Assumptions are `inbox/implement-assumption-<date>.md` files that appeared during the run (D00086); at the end the CLI folds them into `Origin: ai` decision records and archives them (D00113, `fold_assumptions`). The skill loop: `implement start [args]`, then `next` → agent → `advance` until the state is not `running`; a paused or blocked run resumes with `start` and no arguments.

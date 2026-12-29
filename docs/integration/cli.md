@@ -43,6 +43,8 @@ With `--json` a failing command still prints a JSON document (on standard output
 | `sdd-amber status --json [--area <id>] [--run-tests]` | the `status` document, computed now (`--write` only refreshes `.amber/status.json`) | 0; 2 |
 | `sdd-amber inbox status --json [--write] [--exit-zero]` | the `inbox-status` document, computed now; refreshes the file | 0 empty/idle, **10**, **11**; 2 |
 | `sdd-amber audit status --json [--feature E00002] [--open]` | the `audit-index` document, computed now; `--open` only features not done | 0; 2 |
+| `sdd-amber audit coverage --json [--all] [--feature E00002] [--run-tests]` | the `audit-coverage` document: which requirements of the next release are proven, and why not ([requirement-coverage.md](requirement-coverage.md)) | 0 all proven; **1** gaps; 3 tests could not run |
+| `sdd-amber audit lines <inbox file> --json [--exit-zero]` | the `audit-lines` document: which lines of a wish are covered and confirmed | 0 all; **1** gaps |
 | `sdd-amber audit show E00002 --json` | one event as a `get` document | 0; 1 unknown event |
 | `sdd-amber get <ref> --json` | any reference resolved ([references.md](references.md)) | 0; 1 unknown ref |
 | `sdd-amber export --json` | the whole blueprint with links | 0; 2 |
@@ -90,7 +92,7 @@ After pointing `fees-7` at a decision that does not exist, the same command exit
 | `sdd-amber inbox add (--text "<t>" \| --file <path>) [--kind note\|feature] [--areas a,b] [--source <name>] --json` | new inbox note with a correct header; `source` = the calling system, default `external` | 0; 2 wrong arguments |
 | `sdd-amber inbox answer Q7 --select a,c [Q8 --none] [Q9 --text "<t>"] [Q10 --other "<t>"] [Q11 --skip] [Q12 --drop] [Q13 --clear] --json` | answers one or several questions in one call; atomic | 0; 1 invalid answer |
 | `sdd-amber inbox take-requests --json` | a pending `requests.md` becomes `request-<date>-<n>.md`; with `inbox.requestJson` also takes over answers and requests of [request.json](files/request.md) (`requestJson`: `answered`, `notes`, `problems`) | 0 |
-| `sdd-amber inbox archive [--answered-questions] [<files>] --json` | moves processed files into `inbox/archive/<date>/` | 0 |
+| `sdd-amber inbox archive [--answered-questions] [<files>] --json` | moves processed files into `inbox/archive/<date>/`; a wish with uncovered lines is refused, `--accept-gaps` overrides this as a person's decision | 0; 1 refused (`wish-not-covered`) |
 | `sdd-amber implement pause\|resume\|abort --json` | controls a run (`abort` keeps all rules as they are) | 0; 2 no run |
 | `sdd-amber rebuild pause\|resume --json` | controls a rebuild | 0; 2 no run |
 | `sdd-amber rebuild export --json` | in the old project: writes everything a rebuild needs into `.amber/rebuild/export/` ([recipes.md](recipes.md), recipe 6) | 0; 1 validation errors or an active run (`stop`, `errors`), nothing written |

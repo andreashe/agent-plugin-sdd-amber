@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import List, Optional
 
-from sdd_amber.audit import events, index as audit_index, status as audit_status, wording
+from sdd_amber.audit import events, index as audit_index, lines as wish_lines, status as audit_status, wording
 from sdd_amber.cli.registry import CommandError, Outcome, command, result_document
 from sdd_amber.machine import get as get_mod, refs
 from sdd_amber.platform.fsio import read_text_lf
@@ -83,6 +83,22 @@ def _load_sources(ctx, tokens: List[str], files: List[str]) -> List[wording.Sour
     return found
 
 
+def _record_lines(bp, sources: List[wording.Source], requirements) -> List[int]:
+    """Remember which lines of an inbox note the new requirements name (resolve-62). For a prompt: the content lines
+    no requirement names."""
+    left = []  # type: List[int]
+    for index, source in enumerate(sources):
+        named = {req_id: item.origin["lines"] for req_id, item in requirements
+                 if item.origin is not None and item.origin["source"] == index}
+        if source.label == "prompt":
+            covered = {number for numbers in named.values() for number in numbers}
+            left = [n for n in wish_lines.content_lines("\n".join(source.lines)) if n not in covered] if covered else []
+        elif source.path is not None and source.path.is_file() and \
+                source.path.resolve().parent == bp.inbox_dir.resolve() and named:
+            wish_lines.record_requirement(bp.root, source.path, named)
+    return left
+
+
 @command("audit new", help="create an audit event: allocates the ID, checks the requirements, writes the index",
          configure=_new_args, changes=True)
 def audit_new(ctx, args) -> Outcome:
@@ -121,8 +137,11 @@ def audit_new(ctx, args) -> Outcome:
         raise CommandError(exc.code, exc.message, exc.ref, exit_code=2 if exc.code == "usage" else 1)
     ids = ", ".join(result.requirement_ids)
     text = "created %s (%s)" % (result.id, result.rel) + ("\nrequirements: " + ids if ids else "")
+    left = _record_lines(bp, sources, list(zip(result.requirement_ids, requirements or [])))
+    if left:
+        text += "\nlines of the request without a requirement: %s" % ", ".join(map(str, left))
     data = result_document("audit new", result.changed, event=refs.ref_object("event:" + result.id, result.rel),
-                           requirements=result.requirement_ids)
+                           requirements=result.requirement_ids, uncoveredLines=left)
     return Outcome(0, text, data, result.changed)
 
 

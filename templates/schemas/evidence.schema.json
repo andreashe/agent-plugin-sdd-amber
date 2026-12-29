@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/evidence",
+  "title": ".amber/audit/evidence.json",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "sdd-amber/evidence"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "met",
+              "not-met",
+              "unsure"
+            ]
+          },
+          "places": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "endLine": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "hash": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "file",
+                "line",
+                "endLine",
+                "hash"
+              ]
+            }
+          },
+          "weakTest": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "verdict",
+          "places"
+        ]
+      }
+    },
+    "wishes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "requirements": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^E\\d{5}\\.R\\d+$"
+            }
+          },
+          "lines": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "acceptedLines": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "required": [
+          "requirements",
+          "lines",
+          "acceptedLines"
+        ]
+      }
+    },
+    "accepted": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "schemaVersion",
+    "rules",
+    "wishes",
+    "accepted"
+  ]
+}

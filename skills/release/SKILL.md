@@ -13,11 +13,13 @@ allowed-tools: Bash(sdd-amber *)
 - The changes come from the blueprint (`sdd-amber changelog --json`), never from `CHANGELOG.md` and never from git history, except as suggestions for a patch release.
 - Never create tags or commits, never run git write operations. Never change anything outside the project root.
 - **No questions.** Never ask the user; choose the proposal and list the choices in the summary. Do not bump version numbers in project files (`package.json`, …) unless the user typed `--bump-files`.
-- Rules still `planned` are not part of a release. If the changelog reports `blocked` (validation errors), stop and say so.
+- Rules still `planned` are not part of a release. If the changelog reports `blocked` (validation errors, or requirements of the released features that are not proven), stop and say so.
+- **Never accept a gap yourself:** `--accept-open` and `release.requireCoverage` are decisions of the user. Never use or change them on your own.
 
 ## Steps
 1. `sdd-amber preflight --skill release --json`: no blueprint → stop, point to `/sdd-amber:init`; `needs-migrate` → point to `/sdd-amber:migrate`; `too-new` → the plugin must be updated; rulebook import missing → read `.amber/README.md` first.
-2. `sdd-amber phase step changelog`, then `sdd-amber changelog --json`. Use `blocked`/`blockedReason`, `projectVersion`, `firstRelease`, `proposed` (`bump`, `version`, `reasons`), `added`, `removed`, `decisions`, `features` (grouped added rules), `ungrouped`, `breaking`, `contractFiles`. `blocked: true` → stop and tell the user to fix `sdd-amber validate` first.
+2. `sdd-amber phase step changelog`, then `sdd-amber changelog --json`. Use `blocked`/`blockedReason`, `projectVersion`, `firstRelease`, `proposed` (`bump`, `version`, `reasons`), `added`, `removed`, `decisions`, `features` (grouped added rules), `ungrouped`, `breaking`, `contractFiles`. `blocked: true` → stop. With `validationErrors` > 0 tell the user to fix `sdd-amber validate` first. Otherwise list `coverage.openRequirements` with their reasons and the ways on: `/sdd-amber:implement` for rules that are not built, a tagged test for a rule without one, `sdd-amber rules promote <rule> --reviewed --evidence <file:line>` after a look at a reviewed rule, or, as the user's own decision, `sdd-amber changelog --apply <version> --accept-open <requirement IDs>`.
+   When the user started this skill directly (not at the end of an implement or rebuild run), also run `sdd-amber audit coverage --run-tests`: exit 1 → stop and list the gaps, exit 3 → say that the tests could not run and go on.
 3. **Version.** If the skill argument is a version, take it. Otherwise take `proposed.version` and name its reasons in the summary. Rules:
    - **major**: a non-removed rule or fixed requirement in `api/` or `integrations/` was removed or replaced, or a contract file changed incompatibly (`breaking`, `contractFiles`);
    - **minor**: new rules became implemented;

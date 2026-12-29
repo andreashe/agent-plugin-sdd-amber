@@ -75,7 +75,7 @@ When you change this, keep `when_to_use` in the skill, this table and [skills-re
 | `init/` | `init-blueprint`, `area add`, `layer add`, `detect`, `CLAUDE.md` reference blocks | init |
 | `presets/` | `presets list`, `presets install`, preset sources | presets |
 | `extract/` | `inventory` (chunk plan), `history-extract` | extract |
-| `inbox/`, `audit/` | inbox status, answers, numbering, `request.json`; audit events and index, wording checks | resolve |
+| `inbox/`, `audit/` | inbox status, answers, numbering, `request.json`; audit events and index, wording checks, coverage of wishes and requirements, evidence | resolve |
 | `notify/` | delivery of changed documents to SQS, Kinesis, Amazon MQ and REST; the runtime session | notify |
 | `status/` | `status` text, `status.json`, `nextAction` | status |
 | `release/` | `changelog` and `--apply` | release |
@@ -83,7 +83,7 @@ When you change this, keep `when_to_use` in the skill, this table and [skills-re
 | `rebuild_config/` | `rebuild.md` parser, `rebuild config`, `rebuild export`, `rebuild import`, aspects | rebuild-config |
 | `runs/` | the shared run engine: step objects, state files, `progress.json`, history, live views | rebuild |
 | `rebuild/` | step list, gates, verification, restore of rule status | rebuild |
-| `implement/` | step list, gates, scope and preconditions, test lock of a run | implement |
+| `implement/` | step list, gates, scope and preconditions, test lock of a run, review loop, test strength check | implement |
 | `arch/` | architecture comparison: variants, metrics, scoring, record | architect |
 | `hooks/` | the four hooks; `hooks/guard/` holds policies A-D and the Bash reader | hooks |
 

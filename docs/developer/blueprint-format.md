@@ -40,6 +40,7 @@ Every area and layer has exactly `spec.md` and `decisions/index.md`. `data`, `ap
 | `status.json`, `inbox/status.json`, `progress.json` | CLI | never |
 | `inbox/request.json` (optional) | CLI; other systems fill in `answer` and `requests` | only these two |
 | `runtime-session-id` (optional) | `notify session` | never |
+| `audit/evidence.json` | implement, rebuild, `rules promote --evidence`, `inbox archive`, `changelog --accept-open` | never |
 | `audit/E*.md` | `audit new`, `arch record`, rebuild | never (immutable) |
 | `.state/**`, `rebuild-state.json`, `rebuild-progress.md`, `.lock-tests` | CLI | never (guard denies) |
 
@@ -360,7 +361,9 @@ Key order is fixed; unknown keys are preserved; two-space indent, trailing newli
 | `hooks` | `sessionStart`, `stopCheck`, `testGuard`; missing = true |
 | `extract` | `chunkTokens`, `parallel`, `exclude` |
 | `rebuild` | `maxAttempts`, `protectedPaths` |
-| `resolve` | `confirmFeatures`, `requireReasons` |
+| `resolve` | `confirmFeatures`, `requireReasons`, `wishCheck` (missing = true) |
+| `implement` | `reviewRounds`; `testStrength` with `enabled` (missing = false), `mutations`, `maxMinutes` |
+| `release` | `requireCoverage` (missing = true) |
 | `counters` | `question`, written by the CLI only |
 
 All commands are argument lists, never shell strings. Paths use forward slashes. Globs: `*`, `**`, `?`, `{a,b}`.
@@ -400,10 +403,10 @@ Every JSON file and every `--json` output has a schema in `templates/schemas/<na
 
 | Group | Schemas |
 |---|---|
-| Project files | `amber`, `status`, `inbox-status`, `audit-index`, `progress`, `last-run`, `log-entry`, `case`, `preset` |
+| Project files | `amber`, `status`, `inbox-status`, `audit-index`, `evidence`, `progress`, `last-run`, `log-entry`, `case`, `preset` |
 | Runs | `rebuild-config`, `rebuild-state`, `rebuild-verdicts`, `rebuild-export`, `rebuild-import-check`, `implement-state`, `run-step` |
 | Architecture | `variant`, `metrics`, `scores`, `arch-state`, `arch-status` |
-| Command output | `command-result`, `check-result`, `error`, `validate`, `preflight`, `detect`, `get`, `export`, `decision`, `inventory`, `history-extract`, `changelog`, `migrate`, `presets-list`, `presets-install` |
+| Command output | `command-result`, `check-result`, `error`, `validate`, `preflight`, `detect`, `get`, `export`, `decision`, `inventory`, `history-extract`, `audit-coverage`, `audit-lines`, `changelog`, `migrate`, `presets-list`, `presets-install` |
 | `--answers` files | `answers-init`, `answers-presets`, `answers-extract`, `answers-resolve`, `answers-rebuild-import`, `answers-release` |
 
 Add a schema together with the code that writes the document. The test suite validates real outputs against them (`tests/test_machine_interface.py`).

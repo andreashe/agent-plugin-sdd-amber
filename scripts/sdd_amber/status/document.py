@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from typing import Any, Dict
 
+from sdd_amber.audit import coverage
 from sdd_amber.machine import jsonio
 
 
@@ -27,6 +28,8 @@ def build_document(data: Dict[str, Any]) -> Dict[str, Any]:
         "rules": dict(totals, withoutTest=without_test, withoutRationale=without_rationale),
         "features": {"done": counts["done"], "partial": counts["partial"], "planned": counts["planned"],
                      "dropped": counts["dropped"], "details": "file:.amber/audit/index.json"},
+        "coverage": dict(data["coverage"]["summary"],
+                         openRequirements=[row["id"] for row in coverage.open_requirements(data["coverage"])]),
         "runs": data["runs"],
         "lastRuns": data["lastRuns"],
     })

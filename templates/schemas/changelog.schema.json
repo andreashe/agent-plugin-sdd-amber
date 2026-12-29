@@ -318,6 +318,76 @@
           "type": "null"
         }
       ]
+    },
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "proven": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "open": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "accepted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dropped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "openRequirements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^E\\d{5}\\.R\\d+$"
+              },
+              "event": {
+                "type": "string"
+              },
+              "gaps": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "rule": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "rule",
+                    "reason"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "event",
+              "gaps"
+            ]
+          }
+        }
+      },
+      "required": [
+        "proven",
+        "open",
+        "accepted",
+        "dropped",
+        "required",
+        "openRequirements"
+      ]
     }
   },
   "required": [

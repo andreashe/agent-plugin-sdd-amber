@@ -13,6 +13,7 @@ from sdd_amber.platform.testresults import PASS, run_tests
 class PromoteResult:
     def __init__(self) -> None:
         self.promoted = []        # type: List[str]
+        self.renewed = []         # type: List[str]   # built review rules with new evidence
         self.not_promoted = []    # type: List[Dict[str, str]]
         self.mode = None          # type: Optional[str]
         self.unverified = None    # type: Optional[str]
@@ -45,11 +46,16 @@ def select_rules(bp: Blueprint, rule_ids: List[str], area: Optional[str], all_pl
 
 
 def promote(bp: Blueprint, selected: List[spec.Entry], reviewed: bool,
-            runner: Callable[..., Any] = run_command) -> PromoteResult:
+            runner: Callable[..., Any] = run_command,
+            evidence: Optional[Dict[str, List[Dict[str, Any]]]] = None) -> PromoteResult:
+    """``evidence``: rule -> places (api-81). A review rule needs one; for a built rule it renews the evidence."""
     result = PromoteResult()
+    places = evidence or {}
     candidates = []  # type: List[spec.Entry]
     for entry in selected:
-        if entry.status != "planned":
+        if entry.status in ("implemented", "shortcut") and reviewed and places.get(entry.id):
+            result.renewed.append(entry.id)
+        elif entry.status != "planned":
             result.not_promoted.append({"rule": entry.id, "reason": "status is %s, not planned" % entry.status})
         else:
             candidates.append(entry)
@@ -62,8 +68,11 @@ def promote(bp: Blueprint, selected: List[spec.Entry], reviewed: bool,
     ok = []  # type: List[spec.Entry]
     for entry in candidates:
         if entry.verify == "review":
-            if reviewed:
+            if reviewed and places.get(entry.id):
                 ok.append(entry)
+            elif reviewed:
+                result.not_promoted.append({"rule": entry.id, "reason": "name the place that shows it: "
+                                            "--evidence <file>:<line>[-<line>]"})
             else:
                 result.not_promoted.append({"rule": entry.id, "reason": "verified by review: promote with --reviewed"})
             continue
@@ -80,6 +89,9 @@ def promote(bp: Blueprint, selected: List[spec.Entry], reviewed: bool,
     from sdd_amber.platform import locking
     with locking.hold(bp.root):  # the tests ran without the lock; the rows are rewritten with it (D00119)
         _write_promoted(bp, ok, result)
+        from sdd_amber.audit import evidence as evidence_mod
+        confirmed = {r: {"verdict": "met", "places": places[r]} for r in result.promoted + result.renewed if places.get(r)}
+        result.changed += evidence_mod.record_rules(bp.root, confirmed, bp.entry_map())
     return result
 
 

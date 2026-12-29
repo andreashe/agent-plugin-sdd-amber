@@ -402,6 +402,12 @@ def gate_review(ctx: Context) -> Gate:
     from sdd_amber.implement import review as review_mod
     review, round_no = ctx.state["review"], int(ctx.step.get("round") or 1)
     found, problem = review_mod.load(ctx.bp.root, review_mod.findings_file(review, round_no))
+    if not problem:
+        entries = ctx.bp.entry_map()
+        confirm = sorted(r for r in ctx.state.get("reviewRules") or {} if r in entries)
+        problem = review_mod.verdict_problem(
+            ctx.bp.root, review, review_mod.findings_file(review, round_no),
+            review_mod.rules_to_check(ctx.bp.root, review, round_no, [], confirm), found or [])
     if problem:
         return fail("The review gate failed:", "- " + problem)
     review_mod.after_review(review, round_no, found or [])

@@ -69,9 +69,10 @@ Each skill ends by writing a small result file to `.amber/.state/last-run/<skill
 - **Prerequisites:** a blueprint. No `implement` or `rebuild` run in progress.
 - **Reads:** the inbox, through resolver agents (one at a time). Specs and decisions of the affected areas.
 - **Writes:** specs, `Rationale`, decisions, audit events, `questions.md`, archives processed files to `inbox/archive/<date>/`.
-- **Questions:** usually none. Findings from `extract` are never asked about. Otherwise it asks only for facts or texts nobody but you can know, at most 25 per round, in `questions.md` and never in the conversation.
+- **Questions:** usually none. Findings from `extract` are never asked about. When a second agent finds that a line of your wish is not covered and one correction does not help, it asks. Otherwise it asks only for facts or texts nobody but you can know, at most 25 per round, in `questions.md` and never in the conversation.
 - **Example:** write a wish into `requests.md`, then `/sdd-amber:resolve`. If it wrote a question, answer it in `questions.md` and run it again.
 - **Common mistakes:** editing the `Answer:` line of a question with a key that does not exist (the question becomes `invalid`). Expecting `resolve` to build code: it never does. Starting a rebuild with a non-empty inbox.
+- **Check:** before a wish is archived, every line of it must be covered ([how](traceability.md#question-3-is-everything-i-asked-for-built-and-proven)). `resolve.wishCheck: false` switches this off.
 
 Answer values: option keys (`b`, or `a, c` for many), text, `skip` (ask again later), `drop` (discard the items without a change), or `other` text.
 
@@ -122,12 +123,12 @@ Answer values: option keys (`b`, or `a, c` for many), text, `skip` (ask again la
 
 - **Purpose:** propose a version, write the changelog section, stamp the version.
 - **When:** it runs at the end of a finished `implement` or `rebuild` run. Start it yourself when you ship work that was built in normal chat, or to choose the version.
-- **Prerequisites:** a blueprint without validation errors.
+- **Prerequisites:** a blueprint without validation errors. Every requirement of the features in this release is proven ([what that means](traceability.md#question-3-is-everything-i-asked-for-built-and-proven)).
 - **Reads:** unreleased rules and decisions (`sdd-amber changelog --json`).
 - **Writes:** `CHANGELOG.md` (Keep a Changelog, rule IDs in parentheses, grouped by feature), `Since` and `Version` values, `projectVersion` in `amber.json`. It never tags or commits and does not touch `package.json` unless you typed `--bump-files`.
 - **Questions:** none. It takes the version you typed, otherwise its proposal (major when an API or integration rule was removed or replaced, minor for new rules, patch otherwise; below 1.0.0 breaking changes raise the minor version).
 - **Example:** `/sdd-amber:release 1.3.0` or `/sdd-amber:release --bump-files`
-- **Common mistakes:** expecting planned rules in the changelog. They are not part of a release.
+- **Common mistakes:** expecting planned rules in the changelog. They are not part of a release. Building only half of a feature: the release then stops until the rest is built or you accept the gap.
 
 ## migrate
 

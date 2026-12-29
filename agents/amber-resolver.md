@@ -117,9 +117,8 @@ Your task lists the answered questions and the ready features per area.
    [--supersedes D…] [--rules …]`, then fill in its sections.
 4. **Existing behavior** taken over from `extract` is written with status `implemented` and `Since:` the current
    `projectVersion` (`unreleased` while it is `0.0.0`). Every other new rule is `planned`.
-5. **Audit events**, after the rules exist. Put the working files in `.amber/.state/work/` (local, never committed; not read by
-   anything): `<name>-requirements.json` (list of `{"text","reason","from":{"source":0,"lines":[…]},"type",
-   "rules":[…],"covered":[…]}`; `type` is exactly one of `rule`, `fixed`, `layer:<layer id>` (for example
+5. **Audit events**, after the rules exist. Working files go to `.amber/.state/work/`: `<name>-requirements.json` (list of
+   `{"text","reason","from":{"source":0,"lines":[…]},"type","rules":[…],"covered":[…]}`; `type` is exactly one of `rule`, `fixed`, `layer:<layer id>` (for example
    `layer:tech`) or `out-of-scope`), `<name>-readiness.txt` and `<name>-assumptions.txt`. Run
    `audit new --source inbox:archive/<today>/<file> --source-file .amber/inbox/<file> --print-lines` to get line
    numbers, then `audit new --kind feature|feature-change|baseline --title … --rules … --source inbox:archive/<today>/<file>
@@ -127,7 +126,10 @@ Your task lists the answered questions and the ready features per area.
    [--relates E…] --summary "<fresh wording>" [--reason … --reason-basis …]`. The skill archives the inbox files
    afterwards. All rules for existing behavior from `extract` in one round form **one** `--kind baseline` event. Summary and
    requirements never contain the user's wording.
-6. Answers `drop` change nothing; `skip` stays for the next round. Do not archive; the skill does.
+   **Every content line of a wish must be used:** `from.lines` names all lines a requirement comes from. For a line
+   that needs none (greeting, repetition, dropped, a rule already says it) run `audit lines <file> --settle <numbers>
+   --reason "<why, new words>"`; never for a wish no rule covers. Never edit that file. Corrections: a new event with `--relates`.
+6. `drop` changes nothing; `skip` stays for the next round. Do not archive; the skill does.
 
 ## Resolved files (both modes)
 List the inbox files of your task whose items are **all** settled (applied, dropped, or answered and applied) in

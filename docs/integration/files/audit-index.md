@@ -116,7 +116,7 @@ Rules taken over from existing code are under `baselines`. Rules that no event m
 ## Built is not the same as proven
 
 `done` says the rules are marked built. It does not say the tests pass now. For that proof, for example before a
-release, use [requirement-coverage.md](../requirement-coverage.md).
+release, use `sdd-amber audit coverage --run-tests`, see [requirement-coverage.md](../requirement-coverage.md).
 
 ## All fields
 

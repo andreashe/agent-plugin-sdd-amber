@@ -104,6 +104,8 @@ The exact structure and content of every file in a `.amber/` folder, the format 
 | data-94 | Processes that change blueprint files at the same time never lose an update and never give out the same ID twice; a crashed process leaves no lock behind. | implemented | 0.1.0 | test | D00119 |
 | data-95 | `amber.json` has the keys in the order formatVersion, projectVersion, layers, areaPaths, testPaths, testCommand, testReport, testRuleTagPattern, models, architecture, lintOnEdit, lintRules, lintCheckCommand, goldenCommand, apiExportCommand, presetSources, installedPresets, hooks, extract, rebuild, implement, resolve, inbox, notifications and counters. | implemented | unreleased | test | D00132 |
 | data-96 | The blueprint's `.gitignore` consists of exactly the six lines `.state/`, `status.json`, `progress.json`, `inbox/status.json`, `inbox/request.json` and `runtime-session-id`; an older blueprint gets a missing line when the file concerned is first written. | implemented | unreleased | test | D00135 |
+| data-97 | The file `.amber/audit/evidence.json`, written only by the command line, holds per rule the reviewer's verdict with file, lines and a hash of these lines, the archived wishes with accepted lines, and the accepted open requirements; it contains no timestamps and no user wording. | implemented | unreleased | test | D00139 |
+| data-98 | A named place counts as outdated when its lines no longer stand anywhere in that file; moving them inside the file does not outdate it. | implemented | unreleased | test | D00139 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -142,6 +144,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | data-F1, data-F2, data-F3, data-F4, data-F5, data-F6, data-F7, data-F8 | Names, the template text and exact formats are user mandates. | stated | D00002 |
 | data-94 | Parallel agents and hooks write the same files; the blueprint must stay consistent. | stated | D00119 |
 | data-95, data-96 | The settings and the local files grew by the exchange with other systems. | derived | D00132 |
+| data-97, data-98 | The user wants to rely on it that every wish is built and proven, with as little checking of their own as possible and without long runs. | stated | D00139 |
 
 ## Out of scope
 Source code structure, how tests are run (see `api`), and external systems (see `integrations`).

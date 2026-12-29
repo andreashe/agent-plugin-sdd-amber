@@ -218,7 +218,9 @@ class RebuildBase(ProjectTestCase):
         """Write the findings of ``self.findings_by_round`` for the round the step names."""
         inputs = doc["inputs"]
         write(self.target / inputs["findingsFile"],
-              json.dumps({"findings": self.findings_by_round.get(inputs["round"], [])}))
+              json.dumps({"findings": self.findings_by_round.get(inputs["round"], []), "verdicts": [
+                  {"rule": r["id"], "verdict": "met", "places": [{"file": "runner.py", "line": 1}]}
+                  for r in inputs["checkRules"]]}))
 
     def play(self, doc):
         """Do the work of the agent the step names (the happy path)."""

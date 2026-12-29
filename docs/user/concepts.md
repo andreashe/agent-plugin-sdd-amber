@@ -72,7 +72,7 @@ A rule is one row in the table of a `spec.md`. This is the start of the fees are
 - **Verify**: `test` (a behavior test proves it) or `review` (a person or a review agent judges it, for example a performance wish or a tone of voice).
 - **Decision**: the decision records that explain the rule.
 
-Rule statuses are never edited by hand. `sdd-amber rules promote <id>` runs the tests and sets `implemented` only for rules whose tagged tests pass. `Verify: review` rules are promoted with `--reviewed` after someone has checked them. Tests carry the rule ID in square brackets in their name, for example `[fees-3] half fee from July`.
+Rule statuses are never edited by hand. `sdd-amber rules promote <id>` runs the tests and sets `implemented` only for rules whose tagged tests pass. A `Verify: review` rule needs a look and the place that shows it: `sdd-amber rules promote <id> --reviewed --evidence src/fees/invoice.py:12-30`. In an `implement` run the reviewer does this by itself. Tests carry the rule ID in square brackets in their name, for example `[fees-3] half fee from July`.
 
 A **shortcut** is a rule that describes a deliberate compromise, for example members-6: the billing address is one line of text (decision D00004). A rebuild may improve a shortcut.
 

@@ -10,12 +10,12 @@ from __future__ import annotations
 import hashlib
 from typing import Any, Dict, List, Optional
 
-from sdd_amber.audit import status as audit_status
+from sdd_amber.audit import evidence, status as audit_status
 from sdd_amber.blueprint import index as index_mod
 from sdd_amber.blueprint.model import Blueprint
 from sdd_amber.cli import promote as promote_mod
 from sdd_amber.checks import locktests
-from sdd_amber.implement import gates, locks, review as review_mod, scope as scope_mod, steps as steps_mod
+from sdd_amber.implement import gates, locks, review as review_mod, scope as scope_mod, steps as steps_mod, strength as strength_mod
 from sdd_amber.init import testsetup
 from sdd_amber.presets import install as presets_install
 from sdd_amber.inbox import ops as inbox_ops
@@ -132,11 +132,13 @@ def _create(bp: Blueprint, scope: scope_mod.Scope, area: Optional[str], feature:
     rounds = steps_mod.review_rounds(bp.config)
     run_id = run_state.new_run_id(KIND)
     tools = bool(presets_install.pending_setup(bp.config))
-    state = engine.new_state(KIND, "implement-state", steps_mod.build(scope.areas, rounds, tools), rule_map,
+    state = engine.new_state(KIND, "implement-state", steps_mod.build(scope.areas, rounds, tools,
+                             strength_mod.settings(bp.config)["enabled"]), rule_map,
                              scope.refs, engine.max_attempts(bp.config), run_id)
     state["review"] = review_mod.new_state(run_id, rounds)
     # planned `Verify: review` rules: checked by the review loop, promoted at the end when no finding stays open
     state["reviewRules"] = {r: "planned" for r in scope.review_rules}
+    state["reviewRules"].update({r: "recheck" for r in _outdated_reviews(bp)})
     state.update({"options": {"area": area, "feature": feature, "rules": rules}, "models": _models(bp),
                   "buildOrder": list(scope.areas), "events": list(scope.events), "skipped": scope.skipped,
                   "passing": _baseline(bp), "locked": {}, "lock": {"existed": None, "lockAll": False, "added": []},
@@ -144,6 +146,15 @@ def _create(bp: Blueprint, scope: scope_mod.Scope, area: Optional[str], feature:
                   "featuresBefore": _feature_statuses(bp, list(rule_map) + list(scope.review_rules)),
                   "summary": None})
     return state
+
+
+def _outdated_reviews(bp: Blueprint) -> List[str]:
+    """Built rules of the next release that would stop it for want of a verdict: reviewed rules without a current
+    place, and rules the reviewer rejected. The reviewer looks at them again."""
+    known = evidence.load(bp.root)["rules"]
+    return [e.id for e in bp.all_entries() if e.status == "implemented" and e.since == "unreleased" and
+            ((e.verify == "review" and evidence.outdated(bp.root, known.get(e.id) or {})) or
+             (known.get(e.id) or {}).get("verdict") == "not-met")]
 
 
 # --- output --------------------------------------------------------------------------------------------------------
@@ -172,6 +183,12 @@ def _inputs(bp: Blueprint, state: Dict[str, Any], step: Dict[str, Any]) -> Dict[
                 "implemented": sorted(r for r, item in state["rules"].items() if item["state"] == "done"),
                 "alreadyFixed": [{"id": i["id"], "problem": i["problem"]} for i in _sent_findings(state)],
                 "checkRules": _check_rules(bp, state),
+                "verdictRules": gates.review_rules(bp, state, round_no),
+                "testPaths": bp.config.get("testPaths") or []}
+    if step["id"] == "strengthen":
+        texts = {e.id: e.text for e in bp.entry_map().values()}
+        return {"weak": [{"id": r, "text": texts.get(r, ""), "changedLines": spots}
+                         for r, spots in sorted(((state.get("strength") or {}).get("weak") or {}).items())],
                 "testPaths": bp.config.get("testPaths") or []}
     if step["id"] == "fix" and review:
         return {"round": int(step.get("round") or 1), "findings": [
@@ -184,7 +201,7 @@ def _check_rules(bp: Blueprint, state: Dict[str, Any]) -> List[Dict[str, str]]:
     """The planned ``Verify: review`` rules the reviewer checks (implement-26)."""
     entries = bp.entry_map()
     return [{"id": r, "text": entries[r].text, "spec": bp.rel(bp.specs[entries[r].spec_id].path)}
-            for r in sorted(state.get("reviewRules") or {}) if r in entries and entries[r].status == "planned"]
+            for r in sorted(state.get("reviewRules") or {}) if r in entries and entries[r].status != "removed"]
 
 
 def _sent_findings(state: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -305,6 +322,11 @@ def _fail_step(bp: Blueprint, state: Dict[str, Any], step: Dict[str, Any], failu
     if step["id"] == "review":
         review_mod.skip_failed(state, step)
         return []
+    if step["id"] == "strengthen":   # never blocks: the rules stay weak and are recorded (implement-35)
+        state["blocked"] = [b for b in state.get("blocked") or [] if b.get("ref") != "step:%s" % step["label"]]
+        step["state"] = "skipped"
+        engine.continue_after_block(state)
+        return []
     if step["id"] == "tools":
         # the tools could not be set up: the run goes on, the settings stay deferred, the summary says why
         lines = [line.strip("- ").strip() for line in (failure or "").split("\n") if line.strip()]
@@ -352,6 +374,43 @@ def _run_promote(bp: Blueprint, state: Dict[str, Any]) -> Dict[str, Any]:
     return {"gate": gates.fail(failure), "step": step, "changed": changed}
 
 
+def _run_strength(bp: Blueprint, state: Dict[str, Any]) -> None:
+    """``strength`` (implement-33 .. implement-35): carried out by the CLI; weak rules go once to the test writer."""
+    step = engine.start_current(state)
+    earlier = state.get("strength")
+    verdicts = (state.get("review") or {}).get("verdicts") or {}
+    entries = bp.entry_map()
+    if earlier:
+        rules = sorted(earlier["weak"])
+    else:
+        rules = sorted(r for r, item in state["rules"].items() if item["state"] == "done" and
+                       (verdicts.get(r) or {}).get("verdict") == "met" and r in entries)
+    outcome = strength_mod.check(bp.root, bp.config, verdicts, rules)
+    if earlier:
+        # what the second check could not reach stays weak: only a noticed change clears a rule
+        for rule_id in outcome["strong"]:
+            earlier["weak"].pop(rule_id, None)
+        earlier["strong"] = sorted(earlier["strong"] + outcome["strong"])
+        earlier["problem"] = outcome["problem"] or earlier["problem"]
+    else:
+        state["strength"] = outcome
+    engine.pass_current(state, bp.root)
+    if not earlier and outcome["weak"]:
+        engine.insert_before_current(state, steps_mod.step("strength", round_no=2))
+        engine.insert_before_current(state, steps_mod.step("strengthen"))
+
+
+def _weak_findings(state: Dict[str, Any]) -> None:
+    """Rules that stay weak join the open findings of the run (implement-34)."""
+    weak = (state.get("strength") or {}).get("weak") or {}
+    for number, (rule_id, spots) in enumerate(sorted(weak.items()), 1):
+        finding = {"id": "T%d" % number, "severity": "medium", "rule": rule_id, "file": spots[0]["file"],
+                   "line": spots[0]["line"], "problem": "The tests of the rule do not notice when its code changes.",
+                   "fix": "add a test that fails when this line is wrong", "reason": "still weak after a new test"}
+        finding["fingerprint"] = review_mod.fingerprint(finding)
+        state["review"]["unresolved"].append(finding)
+
+
 def _finish_done(bp: Blueprint, state: Dict[str, Any]) -> List[str]:
     """The ``done`` step (implement-11, -17): remove this run's lock entries, summarise, set the run to done."""
     changed = []  # type: List[str]
@@ -364,6 +423,7 @@ def _finish_done(bp: Blueprint, state: Dict[str, Any]) -> List[str]:
     state["summary"]["assumptionDecisions"] = list(state.get("assumptionDecisions") or [])
     review = state.get("review")
     if review:
+        _weak_findings(state)
         changed += review_mod.record_unresolved(Blueprint(bp.root), review, state.get("runId") or "",
                                                 list(state["rules"]) + list(state.get("reviewRules") or {}))
         state["summary"]["review"] = dict(review_mod.counts(review) or {}, decision=review.get("decision"),
@@ -372,6 +432,9 @@ def _finish_done(bp: Blueprint, state: Dict[str, Any]) -> List[str]:
         changed += promoted["changed"]
         state["summary"]["reviewed"] = promoted["rules"]
         state["summary"]["reviewOpen"] = kept
+        changed += [p for p in review_mod.record_evidence(Blueprint(bp.root), state) if p not in changed]
+        if state.get("strength"):
+            state["summary"]["testStrength"] = state["strength"]
         if promoted["rules"]:
             state["summary"]["features"] = summarise(Blueprint(bp.root), state)["features"]
     if state.get("toolsProblem"):
@@ -417,6 +480,10 @@ def next_step(bp: Blueprint) -> Dict[str, Any]:
                 step["id"] == "review" and state.get("reviewRules")):
             engine.skip_step(step)
             engine.skip_to_active(state)
+            continue
+        if step["id"] == "strength":
+            _run_strength(bp, state)
+            bp = Blueprint(bp.root)
             continue
         if step["id"] == "done":
             changed += _finish_done(bp, state)

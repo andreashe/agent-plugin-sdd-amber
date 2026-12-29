@@ -268,7 +268,7 @@ class RunTests(ImplementBase):
         self.assertEqual(red["step"]["area"], "fees")
         self.assertEqual([r["id"] for r in red["inputs"]["rules"]], ["fees-1", "fees-2", "fees-F1"])
         self.assertEqual(red["then"], "sdd-amber implement advance")
-        self.assertEqual(steps_mod.INSTRUCTION_FILES, ["docs.md", "fix.md", "green.md", "red.md", "review.md",
+        self.assertEqual(steps_mod.INSTRUCTION_FILES, ["docs.md", "fix.md", "green.md", "red.md", "review.md", "strengthen.md",
                                                        "tools.md"])
         self.assertEqual(self.progress()["current"]["agent"], "amber-test-writer")
 
@@ -933,7 +933,7 @@ class ReviewRulesTests(ImplementBase):
         return Blueprint(self.root).entry_map()[rule_id].status
 
     def test_checked_review_rules_are_promoted(self):
-        """[implement-26] Planned review rules of areas and layers go to the reviewer and are promoted at the end
+        """[implement-32] Planned review rules of areas and layers go to the reviewer and are promoted at the end
         when no finding names them."""
         self.start()
         doc = self.inext()
@@ -947,7 +947,7 @@ class ReviewRulesTests(ImplementBase):
         self.assertEqual((self.status_of("members-2"), self.status_of("tech-1")), ("implemented", "implemented"))
 
     def test_a_review_rule_with_an_open_finding_stays_planned(self):
-        """[implement-26] A review rule named by a finding that stays open is not promoted."""
+        """[implement-32] A review rule named by a finding that stays open is not promoted."""
         finding = {"id": "F1", "severity": "high", "rule": "tech-1", "file": None, "line": None,
                    "problem": "Two languages are used.", "fix": "use one"}
         self.findings_by_round = {1: [finding], 2: [finding]}

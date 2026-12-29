@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/audit-lines",
+  "title": "sdd-amber audit lines --json",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "sdd-amber/audit-lines"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "file": {
+      "type": "string"
+    },
+    "required": {
+      "type": "boolean"
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^E\\d{5}\\.R\\d+$"
+      }
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "open",
+              "unchecked",
+              "rejected"
+            ]
+          },
+          "requirements": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^E\\d{5}\\.R\\d+$"
+            }
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "met",
+                  "missing",
+                  "different",
+                  "unsure"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "line",
+          "state",
+          "requirements",
+          "reason",
+          "verdict",
+          "problem"
+        ]
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "checkFile": {
+      "type": "string"
+    },
+    "checkProblem": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "complete": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema",
+    "schemaVersion",
+    "file",
+    "required",
+    "requirements",
+    "lines",
+    "gaps",
+    "checkFile",
+    "checkProblem",
+    "complete"
+  ]
+}

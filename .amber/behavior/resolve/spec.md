@@ -14,7 +14,7 @@ The skill `/sdd-amber:resolve` is the only place where inbox content is processe
 | resolve-4 | A blank `requests.md` does not make the inbox non-empty. | implemented | 0.1.0 | test | — |
 | resolve-5 | One note that contains several features is split into one feature per group of related wishes, each with its own audit event. | planned | — | test | — |
 | resolve-6 | Only `resolve` processes and archives inbox content; other skills only add to it. | planned | — | test | D00010 |
-| resolve-7 | Reading and writing of inbox content is done by a resolver agent, so the main conversation receives only short results. | planned | — | test | — |
+| resolve-7 | ~~Reading and writing of inbox content is done by a resolver agent, so the main conversation receives only short results.~~ | removed | — | test | D00139 |
 | resolve-8 | Findings and notes are grouped by area and de-duplicated before they are settled. | planned | — | test | — |
 | resolve-9 | New questions are written with a placeholder number and receive their final number from the command `inbox number` right after. | implemented | 0.1.0 | test | — |
 | resolve-10 | Question numbers are unique for the whole lifetime of the blueprint and are never reused, also not after archiving. | implemented | 0.1.0 | test | — |
@@ -69,6 +69,12 @@ The skill `/sdd-amber:resolve` is the only place where inbox content is processe
 | resolve-59 | Another system answers by filling the answer of a question in that file and adds wishes to its request list; the take-over at the start of `resolve` transfers valid answers to `questions.md` and wishes into notes, in addition to `requests.md`. | implemented | unreleased | test | D00135 |
 | resolve-60 | An invalid answer or wish in that file is not transferred, stays in the file with an error text and does not stop the others. | implemented | unreleased | test | D00135 |
 | resolve-61 | Answers and wishes that were not taken over yet survive a rewrite of the file, and an answer that already stands in `questions.md` is not replaced by the file. | implemented | unreleased | test | D00135 |
+| resolve-62 | Every content line of a wish is matched by at least one requirement of an audit event or by a stated reason why it needs none; front matter, comments, separators and headings with text below them are no content. | implemented | unreleased | test | D00139 |
+| resolve-63 | Before a wish leaves the inbox, a fresh reviewer that did not write the requirements compares every content line with the requirements and rules made from it; its verdict per line is met, missing, different or unsure, and only met settles the line. | implemented | unreleased | test | D00139 |
+| resolve-64 | The archive command refuses a wish with unsettled lines and names them; only the user can accept the gaps with an option, and accepted lines are recorded. | implemented | unreleased | test | D00139 |
+| resolve-65 | Lines the reviewer rejects are corrected once and checked again; what is still rejected becomes a question to the user and the wish stays in the inbox. | implemented | unreleased | test | D00139 |
+| resolve-66 | Lines are checked only in notes from people and other systems, and the project setting `resolve.wishCheck` (on by default) switches the check off. | implemented | unreleased | test | D00139 |
+| resolve-67 | Inbox content is read and written by a resolver agent and read by the reviewer that compares a wish with its requirements, so the main conversation receives only short results. | implemented | unreleased | test | D00139 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -97,6 +103,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | resolve-50 | The inbox is the dialog; the user does not want to be interrupted during a run. | stated | D00111 |
 | resolve-51, resolve-52, resolve-53, resolve-54, resolve-55, resolve-56 | The user trusts the model's choices, accepts an imperfect spec and corrects single points later through a new note; a long list of questions after an extraction has no value for them. | stated | D00129 |
 | resolve-57, resolve-58, resolve-59, resolve-60, resolve-61, resolve-F4 | A web front end must be able to show the open points, as a selection or as a text field, and send the answers back. | stated | D00135 |
+| resolve-62, resolve-63, resolve-64, resolve-65, resolve-66, resolve-67 | The user wants to rely on it that every wish is built and proven, with as little checking of their own as possible and without long runs. | stated | D00139 |
 
 ## Out of scope
 Building anything (that is `implement`), extracting from code (that is `extract`), and writing the audit event format itself (see `data`).

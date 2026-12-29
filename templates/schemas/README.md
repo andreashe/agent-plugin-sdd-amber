@@ -14,6 +14,9 @@ Documents that carry `schema` and `schemaVersion` require them with `const` valu
 | `notification` | the message to every notification target |
 | `notify-state` | `.amber/.state/notify.json` |
 | `audit-index` | `.amber/audit/index.json`, `sdd-amber audit status --json` |
+| `evidence` | `.amber/audit/evidence.json` |
+| `audit-coverage` | `sdd-amber audit coverage --json` |
+| `audit-lines` | `sdd-amber audit lines <file> --json` |
 | `export` | `sdd-amber export --json` |
 | `get` | `sdd-amber get <ref> --json` |
 | `rebuild-config` | `.amber/rebuild.md` as JSON, `sdd-amber rebuild config` |

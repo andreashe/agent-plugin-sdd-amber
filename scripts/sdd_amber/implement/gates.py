@@ -170,8 +170,31 @@ def gate_review(ctx: Context) -> Gate:
         return fail("The review gate failed:", "- " + problem,
                     '- write {"findings": [{"id", "severity": "high|medium|low", "rule", "file", "line", "problem", '
                     '"fix"}]} to that file (an empty list when nothing is wrong)')
+    wanted = review_rules(ctx.bp, ctx.state, round_no)
+    problem = review_mod.verdict_problem(ctx.bp.root, review, review_mod.findings_file(review, round_no), wanted, found or [])
+    if problem:
+        return fail("The review gate failed:", "- " + problem,
+                    '- write "verdicts": [{"rule", "verdict": "met|not-met|unsure", "places": [{"file", "line", '
+                    '"endLine"}]}] next to "findings" in that file')
     review_mod.after_review(review, round_no, found or [])
     return ok(data={"findings": len(found or []), "toFix": len(review["open"])})
+
+
+def review_rules(bp: Blueprint, state: Dict[str, Any], round_no: int) -> List[str]:
+    """The rules of this run that need a verdict in review round ``round_no``."""
+    from sdd_amber.implement import review as review_mod
+    entries = bp.entry_map()
+    built = sorted(r for r, item in (state.get("rules") or {}).items() if item.get("state") == "done" and r in entries)
+    confirm = sorted(r for r in state.get("reviewRules") or {} if r in entries and entries[r].status != "removed")
+    return review_mod.rules_to_check(bp.root, state["review"], round_no, built, confirm)
+
+
+def gate_strengthen(ctx: Context) -> Gate:
+    """``strengthen``: the new tests pass, nothing regressed, locked tests are unchanged (implement-34)."""
+    gate = gate_docs(ctx)
+    if not gate.passed:
+        return fail((gate.failure or "").replace("The documentation gate failed:", "The strengthen gate failed:", 1))
+    return gate
 
 
 def gate_fix(ctx: Context) -> Gate:
@@ -205,4 +228,4 @@ def gate_tools(ctx: Context) -> Gate:
 
 
 GATES = {"red": gate_red, "green": gate_green, "docs": gate_docs, "review": gate_review,
-         "fix": gate_fix, "tools": gate_tools}  # type: Dict[str, Callable[[Context], Gate]]
+         "fix": gate_fix, "strengthen": gate_strengthen, "tools": gate_tools}  # type: Dict[str, Callable[[Context], Gate]]

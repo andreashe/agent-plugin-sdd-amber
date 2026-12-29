@@ -414,8 +414,9 @@ class TakeRequestsTests(InboxBase):
 class ArchiveTests(InboxBase):
     def test_archive_files(self):
         """[resolve-45][resolve-22] Files move to inbox/archive/<date>/; unknown, archived and protected files are refused."""
-        write(self.inbox / "note.md", "x\n")
-        write(self.inbox / "other.md", "y\n")
+        note = "---\nsource: review\ndate: 2026-01-01\nkind: finding\nareas: \n---\n\nx\n"
+        write(self.inbox / "note.md", note)
+        write(self.inbox / "other.md", note)
         code, out, _ = self.cli("inbox", "archive", "note.md", ".amber/inbox/other.md", "--json")
         self.assertEqual(code, 0)
         doc = json.loads(out)
@@ -426,7 +427,7 @@ class ArchiveTests(InboxBase):
         self.assertEqual(self.cli("inbox", "archive", "note.md")[0], 1)
         self.assertEqual(self.cli("inbox", "archive", "requests.md")[0], 1)
         self.assertEqual(self.cli("inbox", "archive")[0], 2)
-        write(self.inbox / "note.md", "again\n")
+        write(self.inbox / "note.md", note)
         self.cli("inbox", "archive", "note.md")
         self.assertTrue((self.inbox / "archive" / TODAY / "note-2.md").is_file())
 

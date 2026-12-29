@@ -6,7 +6,8 @@ This page shows how another system finds out which requirements are covered. A *
 |---|---|
 | Is there a rule for it? | `requirements[].rules` in the audit index |
 | Is it built? | `requirements[].status` in the audit index |
-| Do tests prove it? | the audit index combined with `status --run-tests` |
+| Is it proven? | `sdd-amber audit coverage` |
+| Which test result belongs to which requirement? | the audit index combined with `status --run-tests` |
 
 ```mermaid
 flowchart LR
@@ -29,6 +30,28 @@ features: 1 (0 done, 1 partial, 0 planned, 0 dropped)
 ```
 
 One of three requirements is built. `--open` lists only features that are not done, `--feature E00002` only one feature.
+
+## Is everything in the next release proven?
+
+```bash
+sdd-amber audit coverage --run-tests --json
+```
+
+Exit code `0`: every requirement is proven. `1`: there are gaps. `3`: the tests could not run. The command looks at the features that bring something new into the next release; `--all` looks at all of them. A gap looks like this:
+
+```json
+{ "id": "E00002.R1", "state": "open", "rules": ["fees-7"],
+  "gaps": [{ "rule": "fees-7", "reason": "not built, or built without proof (status planned)" }] }
+```
+
+| `state` | Meaning |
+|---|---|
+| `proven` | every rule is built and has a tagged test, or a confirmed place in the project for rules that a review checks |
+| `open` | something is missing; `gaps` says what |
+| `accepted` | a person released it with this gap |
+| `dropped` | all its rules were removed |
+
+`.amber/status.json` has the same numbers under `coverage`, without running tests. `/sdd-amber:release` stops while a requirement is `open` ([what to do then](../user/traceability.md#question-3-is-everything-i-asked-for-built-and-proven)).
 
 ## Which requirements are built
 
@@ -97,7 +120,7 @@ E00002.R3	planned	fees-8	planned	not built
 | `not built` | the rule is `planned`: not yet verified, so it counts as not built | `/sdd-amber:implement`; if the code already exists, write a tagged test and run `sdd-amber rules promote <id>` |
 | `removed` | the rule no longer applies | nothing |
 
-A requirement is fully proven when all its rules, except the removed ones, are `proven`. Never count `review` or `unverified` as proven.
+A requirement is fully proven when all its rules, except the removed ones, are `proven`. Never count `unverified` as proven. For `review` rules this table has no test result; `audit coverage` tells whether a reviewer confirmed them.
 
 ## Look at one requirement
 

@@ -15,7 +15,7 @@ from sdd_amber.platform.fsio import atomic_write_text, read_text_lf
 KEY_ORDER = ["formatVersion", "projectVersion", "layers", "areaPaths", "testPaths", "testCommand", "testReport",
              "testRuleTagPattern", "models", "architecture", "lintOnEdit", "lintRules", "lintCheckCommand",
              "goldenCommand", "apiExportCommand", "presetSources", "installedPresets", "hooks", "extract",
-             "rebuild", "implement", "resolve", "inbox", "notifications", "counters"]
+             "rebuild", "implement", "resolve", "release", "inbox", "notifications", "counters"]
 ALLOWED_MODELS = ("haiku", "sonnet", "opus", "fable", "inherit")
 ID_PATTERN = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 MAX_ID_LENGTH = 30

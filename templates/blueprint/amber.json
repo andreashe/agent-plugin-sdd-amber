@@ -60,7 +60,19 @@
   },
   "resolve": {
     "confirmFeatures": false,
-    "requireReasons": false
+    "requireReasons": false,
+    "wishCheck": true
+  },
+  "implement": {
+    "reviewRounds": 2,
+    "testStrength": {
+      "enabled": false,
+      "mutations": 3,
+      "maxMinutes": 5
+    }
+  },
+  "release": {
+    "requireCoverage": true
   },
   "inbox": {
     "requestJson": false

@@ -63,12 +63,16 @@ rules are not counted). It is the test debt.
 ## Can we release?
 
 ```sh
-jq -r '.features | "open features: \(.partial + .planned)"' .amber/status.json
+jq -r '.coverage | "not proven: \(.open) \(.openRequirements)"' .amber/status.json
 ```
 
 ```text
-open features: 1
+not proven: 2 ["E00002.R1","E00002.R3"]
 ```
+
+`coverage` counts the requirements of the features that bring something new into the next release. Here the
+release would stop, because two are missing; with `0` open ones it goes on. The tests are not run for this; `sdd-amber audit coverage --run-tests` does that.
+Features that are not finished at all are counted under `features`.
 
 To see which ones, use [audit-index.md](audit-index.md).
 
@@ -96,6 +100,7 @@ Details are in [progress.md](progress.md).
 | `inbox.state`, `questionsUnanswered` | `needs-user`, `2` | see [inbox-status.md](inbox-status.md) |
 | `rules.withoutRationale` | `0` | rules with no business reason written |
 | `features` | `done`, `partial`, `planned`, `dropped` | number of wishes by status |
+| `coverage` | `proven`, `open`, `accepted`, `dropped`, `openRequirements` | requirements of the next release: proven, missing something, accepted by a person, no longer wanted; the IDs of the open ones |
 | `runs[]` | `kind`, `state`, `step`, `area`, `progress`, `reason`, `review` | one entry per run |
 | `lastRuns.<skill>` | `at`, `result`, `details` | see [last-run.md](last-run.md) |
 
@@ -140,6 +145,13 @@ Details are in [progress.md](progress.md).
     "planned": 0,
     "dropped": 0,
     "details": "file:.amber/audit/index.json"
+  },
+  "coverage": {
+    "proven": 1,
+    "open": 2,
+    "accepted": 0,
+    "dropped": 0,
+    "openRequirements": ["E00002.R1", "E00002.R3"]
   },
   "runs": [],
   "lastRuns": {}

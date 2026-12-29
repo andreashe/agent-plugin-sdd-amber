@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
+from sdd_amber.audit import coverage
+
 
 def _row(cells: List[str], widths: List[int]) -> str:
     return "  ".join(cell.ljust(width) for cell, width in zip(cells, widths)).rstrip()
@@ -40,6 +42,13 @@ def render(data: Dict[str, Any], area: Optional[str] = None) -> str:
         counts["done"], counts["partial"], counts["planned"], counts["dropped"]))
     for feature in data["features"]["open"]:
         out.append("  %s %s [%s]" % (feature["event"], feature["title"], feature["status"]))
+    proof = data["coverage"]
+    out.append("Next release: %d requirement(s) proven, %d open, %d accepted" % (
+        proof["summary"]["proven"], proof["summary"]["open"], proof["summary"]["accepted"]))
+    gaps = coverage.open_requirements(proof)
+    out += ["  " + coverage.gap_line(gap) for gap in gaps[:10]]
+    if len(gaps) > 10:
+        out.append("  ... %d more, see sdd-amber audit coverage" % (len(gaps) - 10))
     out.append("Architecture decisions: %d; rules without origin: %d" % (
         data["architectureDecisions"], len(data["rulesWithoutOrigin"])))
     inbox = data["inbox"]

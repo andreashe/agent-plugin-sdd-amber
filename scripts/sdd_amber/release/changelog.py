@@ -7,9 +7,9 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from sdd_amber.audit import index as audit_index
+from sdd_amber.audit import coverage, evidence, index as audit_index
 from sdd_amber.blueprint import config as cfg, golden, index as index_mod, spec as spec_mod, validate as validate_mod
 from sdd_amber.blueprint.model import Blueprint
 from sdd_amber.platform.fsio import atomic_write_text, read_text
@@ -123,17 +123,47 @@ def collect(bp: Blueprint) -> Dict[str, Any]:
             group = groups.setdefault(view["feature"], {"event": view["feature"], "title": view["featureTitle"],
                                                         "added": [], "removed": []})
             group["added" if view in added else "removed"].append(view["id"])
+    proof = coverage.build(bp)
+    gaps = coverage.open_requirements(proof)
+    stopped = bool(gaps) and coverage.required_for_release(bp.config)
+    reason = None  # type: Optional[str]
+    if issues:
+        reason = "the blueprint has %d validation error(s); release stops" % len(issues)
+    elif stopped:
+        reason = "%d requirement(s) of features in this release are not proven: %s" % (
+            len(gaps), "; ".join(coverage.gap_line(gap) for gap in gaps[:5]))
     return {"projectVersion": current, "firstRelease": first,
             "proposed": {"bump": kind, "version": proposed, "reasons": reasons},
             "added": added, "removed": removed, "decisions": changes, "features": list(groups.values()),
             "ungrouped": [v["id"] for v in added + removed if not v["feature"]],
             "breaking": breaking, "contractFiles": contract_files + cases, "plannedRules": planned,
             "removedBeforeRelease": never_shipped, "validationErrors": len(issues),
-            "blocked": bool(issues), "blockedReason": ("the blueprint has %d validation error(s); release stops" %
-                                                        len(issues)) if issues else None}
+            "coverage": dict(proof["summary"], required=coverage.required_for_release(bp.config),
+                             openRequirements=[{"id": gap["id"], "event": gap["event"], "gaps": gap["gaps"]} for gap in gaps]),
+            "blocked": bool(issues) or stopped, "blockedReason": reason}
 
 
-def apply_version(bp: Blueprint, version: str) -> List[str]:
+def _accept_gaps(bp: Blueprint, version: str, accepted: List[str]) -> List[str]:
+    """Refuse open requirements that the user did not accept (release-18, release-19); record the accepted ones."""
+    if not coverage.required_for_release(bp.config) and not accepted:
+        return []
+    gaps = {gap["id"]: gap for gap in coverage.open_requirements(coverage.build(bp))}
+    unknown = [name for name in accepted if name not in gaps]
+    if unknown:
+        raise ChangelogError("not-open", "not an open requirement of this release: %s" % ", ".join(unknown))
+    left = [name for name in gaps if name not in accepted]
+    if left and coverage.required_for_release(bp.config):
+        raise ChangelogError("not-covered", "%d requirement(s) are not proven; finish them or accept them with "
+                             "--accept-open:\n%s" % (len(left), "\n".join("- " + coverage.gap_line(gaps[n]) for n in left)),
+                             "req:" + left[0])
+    if not accepted:
+        return []
+    data = evidence.load(bp.root)
+    data["accepted"].update({name: version for name in accepted})
+    return [evidence.save(bp.root, data)]
+
+
+def apply_version(bp: Blueprint, version: str, accepted: Sequence[str] = ()) -> List[str]:
     """Stamp ``version`` into the ``Since`` column of every unreleased rule row and the ``Version`` line of every
     unreleased decision; regenerate the indexes; set ``projectVersion``. Returns the changed paths."""
     if not SEMVER.match(version):
@@ -145,7 +175,7 @@ def apply_version(bp: Blueprint, version: str) -> List[str]:
     if (parse_version(version) or (0, 0, 0)) <= (parse_version(current) or (0, 0, 0)):
         raise ChangelogError("version-not-greater", "version %s is not greater than the current version %s" % (
             version, current))
-    changed = []  # type: List[str]
+    changed = _accept_gaps(bp, version, list(accepted))
     for item in bp.specs.values():
         edits = {entry.line: {3: version} for entry in item.entries if entry.since == "unreleased"}
         if edits:

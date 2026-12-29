@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/audit-coverage",
+  "title": "sdd-amber audit coverage --json",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "sdd-amber/audit-coverage"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "scope": {
+      "type": "string",
+      "enum": [
+        "release",
+        "feature",
+        "all"
+      ]
+    },
+    "testsRun": {
+      "type": "boolean"
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "requirements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^E\\d{5}\\.R\\d+$"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "proven",
+                    "open",
+                    "accepted",
+                    "dropped"
+                  ]
+                },
+                "rules": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "gaps": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "rule": {
+                        "type": "string"
+                      },
+                      "reason": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "rule",
+                      "reason"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "state",
+                "rules",
+                "gaps"
+              ]
+            }
+          }
+        },
+        "required": [
+          "event",
+          "title",
+          "requirements"
+        ]
+      }
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "proven": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "open": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "accepted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dropped": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "proven",
+        "open",
+        "accepted",
+        "dropped"
+      ]
+    },
+    "complete": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema",
+    "schemaVersion",
+    "scope",
+    "testsRun",
+    "features",
+    "summary",
+    "complete"
+  ]
+}

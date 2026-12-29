@@ -2047,7 +2047,7 @@
           "rules": [
             "resolve-7"
           ],
-          "status": "planned",
+          "status": "done",
           "anchor": "E00004.R7"
         },
         {
@@ -2610,7 +2610,7 @@
         },
         {
           "id": "resolve-7",
-          "status": "planned",
+          "status": "removed",
           "since": "—",
           "verify": "test",
           "spec": ".amber/behavior/resolve/spec.md",
@@ -3152,8 +3152,8 @@
       "counts": {
         "implemented": 19,
         "shortcut": 0,
-        "planned": 27,
-        "removed": 5,
+        "planned": 26,
+        "removed": 6,
         "reviewOnly": 0
       },
       "decisions": [],
@@ -14693,7 +14693,7 @@
         },
         {
           "id": "api-29",
-          "status": "implemented",
+          "status": "removed",
           "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
@@ -15269,7 +15269,7 @@
         },
         {
           "id": "api-F12",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
@@ -15437,10 +15437,10 @@
         }
       ],
       "counts": {
-        "implemented": 66,
+        "implemented": 64,
         "shortcut": 0,
         "planned": 16,
-        "removed": 8,
+        "removed": 10,
         "reviewOnly": 0
       },
       "decisions": [
@@ -16823,7 +16823,7 @@
         },
         {
           "id": "implement-26",
-          "status": "implemented",
+          "status": "removed",
           "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
@@ -16979,10 +16979,10 @@
         }
       ],
       "counts": {
-        "implemented": 45,
+        "implemented": 44,
         "shortcut": 0,
         "planned": 18,
-        "removed": 5,
+        "removed": 6,
         "reviewOnly": 4
       },
       "decisions": [
@@ -17895,7 +17895,7 @@
         },
         {
           "id": "api-F12",
-          "status": "implemented",
+          "status": "removed",
           "since": "unreleased",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
@@ -18063,10 +18063,10 @@
         }
       ],
       "counts": {
-        "implemented": 50,
+        "implemented": 49,
         "shortcut": 0,
         "planned": 0,
-        "removed": 3,
+        "removed": 4,
         "reviewOnly": 1
       },
       "decisions": [
@@ -18078,6 +18078,388 @@
         "D00138"
       ],
       "releasedIn": null
+    },
+    {
+      "event": "E00050",
+      "title": "Proven coverage of wishes",
+      "date": "2026-12-29",
+      "source": "prompt",
+      "path": ".amber/audit/E00050-feature-proven-coverage-of-wishes.md",
+      "summary": "The plugin itself ensures that wishes are completely recorded, built and shown to be fulfilled before a version is published.",
+      "businessReason": {
+        "text": "The user wants to rely on complete results without checking every step.",
+        "basis": "stated"
+      },
+      "sources": [],
+      "status": "done",
+      "changes": [],
+      "requirements": [
+        {
+          "id": "E00050.R1",
+          "text": "No sentence of a wish gets lost between the inbox and the rules.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "resolve-62",
+            "resolve-64",
+            "resolve-65",
+            "resolve-66",
+            "api-80"
+          ],
+          "status": "done",
+          "anchor": "E00050.R1"
+        },
+        {
+          "id": "E00050.R2",
+          "text": "An agent other than the author compares wishes and finished rules and shows where each rule is fulfilled.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "resolve-63",
+            "resolve-67",
+            "implement-30",
+            "implement-32",
+            "data-97",
+            "data-98",
+            "api-81"
+          ],
+          "status": "done",
+          "anchor": "E00050.R2"
+        },
+        {
+          "id": "E00050.R3",
+          "text": "A version is published only when each expectation behind its features is demonstrably fulfilled, unless a person decides otherwise.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "release-18",
+            "release-19",
+            "api-78",
+            "api-79",
+            "api-F13",
+            "status-36"
+          ],
+          "status": "done",
+          "anchor": "E00050.R3"
+        },
+        {
+          "id": "E00050.R4",
+          "text": "A review looks only at what the current run added or touched.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "implement-30",
+            "implement-31"
+          ],
+          "status": "done",
+          "anchor": "E00050.R4"
+        },
+        {
+          "id": "E00050.R5",
+          "text": "Existing tests count as proof without further examination.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "api-79",
+            "implement-33"
+          ],
+          "status": "done",
+          "anchor": "E00050.R5"
+        },
+        {
+          "id": "E00050.R6",
+          "text": "A project can switch on an additional examination of its tests in the settings.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "implement-33",
+            "implement-34",
+            "implement-35"
+          ],
+          "status": "done",
+          "anchor": "E00050.R6"
+        }
+      ],
+      "rules": [
+        {
+          "id": "resolve-62",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/resolve/spec.md",
+          "anchor": "resolve-62",
+          "requirements": [
+            "E00050.R1"
+          ],
+          "rationale": "The user wants to rely on it that every wish is built and proven, with as little checking of their own as possible and without long runs."
+        },
+        {
+          "id": "resolve-63",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/resolve/spec.md",
+          "anchor": "resolve-63",
+          "requirements": [
+            "E00050.R2"
+          ],
+          "rationale": "The user wants to rely on it that every wish is built and proven, with as little checking of their own as possible and without long runs."
+        },
+        {
+          "id": "resolve-64",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/resolve/spec.md",
+          "anchor": "resolve-64",
+          "requirements": [
+            "E00050.R1"
+          ],
+          "rationale": "The user wants to rely on it that every wish is built and proven, with as little checking of their own as possible and without long runs."
+        },
+        {
+          "id": "resolve-65",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/resolve/spec.md",
+          "anchor": "resolve-65",
+          "requirements": [
+            "E00050.R1"
+          ],
+          "rationale": "The user wants to rely on it that every wish is built and proven, with as little checking of their own as possible and without long runs."
+        },
+        {
+          "id": "resolve-66",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/resolve/spec.md",
+          "anchor": "resolve-66",
+          "requirements": [
+            "E00050.R1"
+          ],
+          "rationale": "The user wants to rely on it that every wish is built and proven, with as little checking of their own as possible and without long runs."
+        },
+        {
+          "id": "resolve-67",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/resolve/spec.md",
+          "anchor": "resolve-67",
+          "requirements": [
+            "E00050.R2"
+          ],
+          "rationale": "The user wants to rely on it that every wish is built and proven, with as little checking of their own as possible and without long runs."
+        },
+        {
+          "id": "implement-30",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/implement/spec.md",
+          "anchor": "implement-30",
+          "requirements": [
+            "E00050.R2",
+            "E00050.R4"
+          ],
+          "rationale": "The user wants to rely on it that every wish is built and proven, with as little checking of their own as possible and without long runs."
+        },
+        {
+          "id": "implement-31",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/implement/spec.md",
+          "anchor": "implement-31",
+          "requirements": [
+            "E00050.R4"
+          ],
+          "rationale": "The user wants to rely on it that every wish is built and proven, with as little checking of their own as possible and without long runs."
+        },
+        {
+          "id": "implement-32",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/implement/spec.md",
+          "anchor": "implement-32",
+          "requirements": [
+            "E00050.R2"
+          ],
+          "rationale": "The user wants to rely on it that every wish is built and proven, with as little checking of their own as possible and without long runs."
+        },
+        {
+          "id": "implement-33",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/implement/spec.md",
+          "anchor": "implement-33",
+          "requirements": [
+            "E00050.R5",
+            "E00050.R6"
+          ],
+          "rationale": "The user wants to rely on it that every wish is built and proven, with as little checking of their own as possible and without long runs."
+        },
+        {
+          "id": "implement-34",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/implement/spec.md",
+          "anchor": "implement-34",
+          "requirements": [
+            "E00050.R6"
+          ],
+          "rationale": "The user wants to rely on it that every wish is built and proven, with as little checking of their own as possible and without long runs."
+        },
+        {
+          "id": "implement-35",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/implement/spec.md",
+          "anchor": "implement-35",
+          "requirements": [
+            "E00050.R6"
+          ],
+          "rationale": "The user wants to rely on it that every wish is built and proven, with as little checking of their own as possible and without long runs."
+        },
+        {
+          "id": "release-18",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/release/spec.md",
+          "anchor": "release-18",
+          "requirements": [
+            "E00050.R3"
+          ],
+          "rationale": "The user wants to rely on it that every wish is built and proven, with as little checking of their own as possible and without long runs."
+        },
+        {
+          "id": "release-19",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/release/spec.md",
+          "anchor": "release-19",
+          "requirements": [
+            "E00050.R3"
+          ],
+          "rationale": "The user wants to rely on it that every wish is built and proven, with as little checking of their own as possible and without long runs."
+        },
+        {
+          "id": "data-97",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/data/spec.md",
+          "anchor": "data-97",
+          "requirements": [
+            "E00050.R2"
+          ],
+          "rationale": "The user wants to rely on it that every wish is built and proven, with as little checking of their own as possible and without long runs."
+        },
+        {
+          "id": "data-98",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/data/spec.md",
+          "anchor": "data-98",
+          "requirements": [
+            "E00050.R2"
+          ],
+          "rationale": "The user wants to rely on it that every wish is built and proven, with as little checking of their own as possible and without long runs."
+        },
+        {
+          "id": "api-78",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-78",
+          "requirements": [
+            "E00050.R3"
+          ],
+          "rationale": "The user wants to rely on it that every wish is built and proven, with as little checking of their own as possible and without long runs."
+        },
+        {
+          "id": "api-79",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-79",
+          "requirements": [
+            "E00050.R3",
+            "E00050.R5"
+          ],
+          "rationale": "The user wants to rely on it that every wish is built and proven, with as little checking of their own as possible and without long runs."
+        },
+        {
+          "id": "api-80",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-80",
+          "requirements": [
+            "E00050.R1"
+          ],
+          "rationale": "The user wants to rely on it that every wish is built and proven, with as little checking of their own as possible and without long runs."
+        },
+        {
+          "id": "api-81",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-81",
+          "requirements": [
+            "E00050.R2"
+          ],
+          "rationale": "The user wants to rely on it that every wish is built and proven, with as little checking of their own as possible and without long runs."
+        },
+        {
+          "id": "status-36",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/status/spec.md",
+          "anchor": "status-36",
+          "requirements": [
+            "E00050.R3"
+          ],
+          "rationale": "The user wants to rely on it that every wish is built and proven, with as little checking of their own as possible and without long runs."
+        },
+        {
+          "id": "api-F13",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-F13",
+          "requirements": [
+            "E00050.R3"
+          ],
+          "rationale": "The user wants to rely on it that every wish is built and proven, with as little checking of their own as possible and without long runs."
+        }
+      ],
+      "counts": {
+        "implemented": 22,
+        "shortcut": 0,
+        "planned": 0,
+        "removed": 0,
+        "reviewOnly": 0
+      },
+      "decisions": [
+        "D00139"
+      ],
+      "releasedIn": null
     }
   ],
   "architecture": [],
@@ -18085,8 +18467,8 @@
   "rebuilds": [],
   "rulesWithoutOrigin": [],
   "summary": {
-    "features": 19,
-    "done": 3,
+    "features": 20,
+    "done": 4,
     "partial": 16,
     "planned": 0,
     "dropped": 0,

@@ -44,6 +44,7 @@ Convention:
 | `test_inbox.py`, `test_audit.py` | answer grammar, numbering, status, requests; events, wording checks, status computation |
 | `test_status.py`, `test_init.py`, `test_presets.py`, `test_builtin_presets.py` | status and nextAction, init/detect, preset install, shipped presets |
 | `test_extract.py`, `test_release_migrate.py`, `test_checks.py` | inventory, history-extract, changelog, migrate, fingerprint, progress, api-diff, golden |
+| `test_coverage.py` | line coverage of wishes, reviewer verdicts, evidence, `audit coverage`, release stop, test strength check |
 | `test_arch.py` | variants, knock-out, metrics, scoring, tie-breaks, record |
 | `test_runs.py`, `test_rebuild.py`, `test_rebuild_config.py`, `test_implement.py` | engine, rebuild state machine and gates, rebuild.md, implement |
 | `test_hooks.py`, `test_guard.py` | launcher, four hooks, guard policies, Bash cases |
