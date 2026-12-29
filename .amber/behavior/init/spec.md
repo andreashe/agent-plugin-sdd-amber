@@ -30,7 +30,7 @@ The skill `/sdd-amber:init` creates the `.amber/` blueprint of a project from te
 | init-20 | When `.amber/` already exists, the skill overwrites nothing, validates the blueprint, reports what is missing (standard folders, files, reference blocks, `.gitignore`) and adds exactly those without asking. | implemented | 0.1.0 | test | — |
 | init-21 | The repair mode adds missing standard files only, including a missing `requests.md`, and never changes an existing file. | implemented | 0.1.0 | test | — |
 | init-22 | Running the skill twice in a row leaves every file unchanged. | implemented | 0.1.0 | test | — |
-| init-23 | At the end the skill tells the user about `/sdd-amber:presets`, about `/sdd-amber:extract` (for existing codebases) and that new wishes go into `.amber/inbox/requests.md` followed by `/sdd-amber:resolve`. | implemented | unreleased | review | — |
+| init-23 | At the end the skill tells the user about `/sdd-amber:presets`, about `/sdd-amber:extract` (for existing codebases) and that new wishes go into `.amber/inbox/requests.md` followed by `/sdd-amber:resolve`. | implemented | 0.2.0 | review | — |
 | init-24 | The skill needs no argument and asks the user nothing: it creates the standard files and reference blocks and ends with a summary. | implemented | 0.1.0 | test | D00108 |
 | init-25 | ~~When project files show a test command, the skill stores it with the test paths in `amber.json` and records command trust for it without asking, and names both in the summary.~~ | removed | 0.1.0 | test | D00138 |
 | init-26 | `init` also creates the folder `.amber/rebuild/import/` with a short page that says which files belong there and what to do next; when an export already lies there, the summary names `/sdd-amber:rebuild-import` as the next step. | implemented | 0.1.0 | test | D00121 |
@@ -42,9 +42,9 @@ Explicitly demanded by the user. A rebuild must keep these EXACTLY.
 
 | ID | Requirement | Status | Since | Verify | Source |
 |---|---|---|---|---|---|
-| init-F1 | The skill is named `init`, is started as `/sdd-amber:init`, can be started only by the user (not by the model), and accepts the optional argument `[project description]`. | implemented | unreleased | test | build-instructions-v2.md section 5.0 and 5.1 |
-| init-F2 | The block in `CLAUDE.md` is exactly: `<!-- sdd-amber -->`, then the line `This project uses sdd-amber. Before changing behavior, follow the rules in @.amber/README.md`, then `<!-- /sdd-amber -->`. | implemented | unreleased | test | build-instructions-v2.md section 3.10 |
-| init-F3 | The block in `AGENTS.md` is exactly: `<!-- sdd-amber -->`, then the line `This project uses sdd-amber. Before changing behavior, read `.amber/README.md` and follow it.`, then `<!-- /sdd-amber -->`. | implemented | unreleased | test | build-instructions-v2.md section 3.10 |
+| init-F1 | The skill is named `init`, is started as `/sdd-amber:init`, can be started only by the user (not by the model), and accepts the optional argument `[project description]`. | implemented | 0.2.0 | test | build-instructions-v2.md section 5.0 and 5.1 |
+| init-F2 | The block in `CLAUDE.md` is exactly: `<!-- sdd-amber -->`, then the line `This project uses sdd-amber. Before changing behavior, follow the rules in @.amber/README.md`, then `<!-- /sdd-amber -->`. | implemented | 0.2.0 | test | build-instructions-v2.md section 3.10 |
+| init-F3 | The block in `AGENTS.md` is exactly: `<!-- sdd-amber -->`, then the line `This project uses sdd-amber. Before changing behavior, read `.amber/README.md` and follow it.`, then `<!-- /sdd-amber -->`. | implemented | 0.2.0 | test | build-instructions-v2.md section 3.10 |
 
 ## Rationale
 Why the rules exist: the business reason behind them. One entry per reason; an entry may cover several rules.

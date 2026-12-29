@@ -27,7 +27,7 @@ Explicitly demanded by the user. A rebuild must keep these EXACTLY.
 
 | ID | Requirement | Status | Since | Verify | Source |
 |---|---|---|---|---|---|
-| migrate-F1 | The skill is named `migrate`, is started as `/sdd-amber:migrate`, can be started only by the user, and takes no argument. | implemented | unreleased | test | build-instructions-v2.md section 5.0 and 5.8 |
+| migrate-F1 | The skill is named `migrate`, is started as `/sdd-amber:migrate`, can be started only by the user, and takes no argument. | implemented | 0.2.0 | test | build-instructions-v2.md section 5.0 and 5.8 |
 
 ## Rationale
 Why the rules exist: the business reason behind them. One entry per reason; an entry may cover several rules.

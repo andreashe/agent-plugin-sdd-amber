@@ -16,4 +16,4 @@
 | D00115 | Failed commands are logged and the inbox status can exit zero | accepted | 0.1.0 |
 | D00131 | The AgentCore reference integration's code lives in examples/, its pages in docs/integration/ | accepted | 0.2.0 |
 | D00138 | Settings in amber.json are trusted, there is no confirmation command | accepted | 0.2.0 |
-| D00140 | The fixed command list names last-run and phase step | accepted | unreleased |
+| D00140 | The fixed command list names last-run and phase step | accepted | 0.2.0 |

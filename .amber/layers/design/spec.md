@@ -8,8 +8,8 @@ Not applicable in the visual sense: the plugin has no graphical interface. This 
 ## Rules
 | ID | Rule | Status | Since | Verify | Decision |
 |---|---|---|---|---|---|
-| design-1 | Human-readable output is plain text that stays readable without colors, without cursor control and at any terminal width. | implemented | unreleased | review | — |
-| design-2 | Tables in Markdown files and in command output use the same column order as defined in the blueprint formats. | implemented | unreleased | review | — |
+| design-1 | Human-readable output is plain text that stays readable without colors, without cursor control and at any terminal width. | implemented | 0.2.0 | review | — |
+| design-2 | Tables in Markdown files and in command output use the same column order as defined in the blueprint formats. | implemented | 0.2.0 | review | — |
 | design-3 | ~~Diagrams in documentation are ASCII diagrams that render in any viewer.~~ | removed | — | review | D00147 |
 
 ## Current tools (replaceable)

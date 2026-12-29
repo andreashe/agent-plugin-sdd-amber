@@ -22,7 +22,7 @@ The skill `/sdd-amber:implement` is the explicit 'now build it' command. It buil
 | implement-12 | During a run the skill asks no question; when an agent meets a point the rules do not settle, it chooses the reading closest to the rule text, records it in `inbox/implement-assumption-<date>.md` and continues. | implemented | 0.1.0 | test | D00036 |
 | implement-13 | After the configured number of failed attempts in an area, the area is marked blocked, its rules stay planned, an inbox item explains why, and the run continues with the next area. | implemented | 0.1.0 | test | — |
 | implement-14 | The run can be paused, resumed and aborted from the command line; abort ends the run, removes this run's lock entries and leaves all rules as they are. | implemented | 0.1.0 | test | — |
-| implement-15 | While a run is running, only the agent named by the next-step command may write files. | implemented | unreleased | test | — |
+| implement-15 | While a run is running, only the agent named by the next-step command may write files. | implemented | 0.2.0 | test | — |
 | implement-16 | The run's progress is written to `.amber/progress.json` as described for runs in general. | implemented | 0.1.0 | test | — |
 | implement-17 | The final summary lists the rules now implemented, blocked areas, the assumptions written and the features whose status changed. | implemented | 0.1.0 | test | — |
 | implement-18 | If the session ends before the run is done, starting the skill without arguments resumes the run from its state file. | implemented | 0.1.0 | test | — |
@@ -49,8 +49,8 @@ Explicitly demanded by the user. A rebuild must keep these EXACTLY.
 
 | ID | Requirement | Status | Since | Verify | Source |
 |---|---|---|---|---|---|
-| implement-F1 | The skill is named `implement`, is started as `/sdd-amber:implement`, can be started only by the user, and accepts the optional arguments `[--area <id>] [--feature <E-id>] [<rule-id> …]`. | implemented | unreleased | test | build-instructions-v2.md section 5.0 and 5.12 |
-| implement-F2 | An implement run builds without asking the user anything. | implemented | unreleased | review | build-instructions-v2.md section 5.12 |
+| implement-F1 | The skill is named `implement`, is started as `/sdd-amber:implement`, can be started only by the user, and accepts the optional arguments `[--area <id>] [--feature <E-id>] [<rule-id> …]`. | implemented | 0.2.0 | test | build-instructions-v2.md section 5.0 and 5.12 |
+| implement-F2 | An implement run builds without asking the user anything. | implemented | 0.2.0 | review | build-instructions-v2.md section 5.12 |
 
 ## Rationale
 Why the rules exist: the business reason behind them. One entry per reason; an entry may cover several rules.

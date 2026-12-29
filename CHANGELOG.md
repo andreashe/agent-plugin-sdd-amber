@@ -70,7 +70,7 @@ Requirements are proven before a release, changed documents are pushed to other 
 - A requirement is proven when each of its rules is built and, for a rule verified by test, has a tagged test, or, for a rule verified by review, has a current place named as evidence, and when no reviewer verdict or strength check speaks against it (api-79).
 - `audit lines <inbox file>` lists every content line of a wish with its requirements, reason and verdict, by number and without the text; `--settle` records the reason for lines that need no requirement (api-80).
 - A rule verified by review is promoted only with the option `--reviewed` and at least one existing place given with `--evidence`; for a rule that is built already the same call renews its evidence (api-81).
-- The subcommands are exactly: `preflight`, `init-blueprint`, `area add`, `layer add`, `detect`, `validate`, `index`, `get`, `export`, `status`, `audit new|show|status|lines|coverage`, `decision new|show|renumber`, `rules promote`, `inbox status|answer|add|number|take-requests|archive`, `inventory`, `history-extract`, `presets list|install`, `changelog`, `migrate`, `progress`, `fingerprint`, `api-diff`, `golden`, `lock-tests`, `notify send|status|session`, `arch new|metrics|score|record|status`, `implement start|next|advance|status|pause|resume|abort`, `rebuild config|export|import|next|advance|status|pause|resume|clean` and `hook session-start|pre-tool|post-edit|stop` (api-F13).
+- The subcommands are exactly: `preflight`, `init-blueprint`, `area add`, `layer add`, `detect`, `validate`, `index`, `get`, `export`, `status`, `audit new|show|status|lines|coverage`, `decision new|show|renumber`, `rules promote`, `inbox status|answer|add|number|take-requests|archive`, `inventory`, `history-extract`, `presets list|install`, `changelog`, `migrate`, `progress`, `last-run`, `phase step`, `fingerprint`, `api-diff`, `golden`, `lock-tests`, `notify send|status|session`, `arch new|metrics|score|record|status`, `implement start|next|advance|status|pause|resume|abort`, `rebuild config|export|import|next|advance|status|pause|resume|clean` and `hook session-start|pre-tool|post-edit|stop` (api-F14).
 - The file `.amber/audit/evidence.json`, written only by the command line, holds per rule the reviewer's verdict with file, lines and a hash of these lines, the archived wishes with accepted lines, and the accepted open requirements; it contains no timestamps and no user wording (data-97).
 - A named place counts as outdated when its lines no longer stand anywhere in that file; moving them inside the file does not outdate it (data-98).
 - The reviewer of the review loop gives a verdict (met, not-met or unsure) for every rule the run built or has to confirm by review, and for no other rule; met names at least one place (file and lines). The gate refuses a missing verdict, a place that does not exist and a not-met without a finding (implement-30).
@@ -97,6 +97,7 @@ Requirements are proven before a release, changed documents are pushed to other 
 - Questions and answers share one JSON file for other systems (D00135).
 - Hooks and the plugin may deliver notifications over the network (D00136).
 - Coverage of wishes is checked line by line and required for a release (D00139).
+- Existing rules are now proven by tests or by a named place in the instructions or documents; 16 outdated rules were removed or replaced by the current behavior (D00140-D00152).
 
 ### Removed
 
@@ -127,6 +128,11 @@ Requirements are proven before a release, changed documents are pushed to other 
 - No longer valid: The configuration page explains the permanent permission rule `Bash(sdd-amber *)`, command trust, test reports, model overrides and the retention setting for session history (docs-11).
 - No longer valid: The plugin has no third-party dependency, no installation step and no network access (tech-2).
 - No longer valid: The module folder names are `init`, `presets`, `extract`, `inbox`, `audit`, `status`, `review`, `release`, `migrate`, `rebuild_config`, `rebuild`, `runs`, `implement`, `arch`, `hooks`, `blueprint`, `cli`, `machine` and `platform` under `scripts/sdd_amber/` (tech-6).
+
+### Fixed
+
+- The launchers keep their line endings when git converts them on checkout (operations-8; D00148).
+- The review also looks at the assumptions a finished build run recorded as a decision (review-8).
 
 ### Security
 

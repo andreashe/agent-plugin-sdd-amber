@@ -14,4 +14,4 @@
 | D00080 | A restarted rebuild resumes through rebuild resume | accepted | 0.1.0 |
 | D00081 | Regressions are tracked per rule, and estimates fall back to the median of all steps | accepted | 0.1.0 |
 | D00126 | A rebuild ends with the review loop and a release like implement | accepted | 0.1.0 |
-| D00151 | The build order of a rebuild stays approximate | accepted | unreleased |
+| D00151 | The build order of a rebuild stays approximate | accepted | 0.2.0 |

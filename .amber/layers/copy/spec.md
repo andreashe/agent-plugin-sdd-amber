@@ -8,13 +8,13 @@ Language, tone and wording of everything people read: skill texts, messages, doc
 ## Rules
 | ID | Rule | Status | Since | Verify | Decision |
 |---|---|---|---|---|---|
-| copy-1 | All files, code, comments, documentation and messages of the plugin are in English. | implemented | unreleased | review | — |
-| copy-2 | An error message states what is wrong and which command or step comes next. | implemented | unreleased | review | — |
-| copy-3 | Every skill ends with a short summary of what changed and a concrete next command the user can type. | implemented | unreleased | review | — |
-| copy-4 | The managed rulebook text uses imperative sentences with the most important rules first and explains no history. | implemented | unreleased | review | — |
-| copy-5 | Documentation uses short sentences, concrete examples and no marketing language. | implemented | unreleased | review | — |
-| copy-6 | The terms blueprint, area, layer, rule, fixed requirement, decision, inbox, event and requirement are used consistently, and the word 'integration' is used only for control by other systems. | implemented | unreleased | review | — |
-| copy-7 | A skill's description says what it does and when to use it in at most 300 characters. | implemented | unreleased | test | — |
+| copy-1 | All files, code, comments, documentation and messages of the plugin are in English. | implemented | 0.2.0 | review | — |
+| copy-2 | An error message states what is wrong and which command or step comes next. | implemented | 0.2.0 | review | — |
+| copy-3 | Every skill ends with a short summary of what changed and a concrete next command the user can type. | implemented | 0.2.0 | review | — |
+| copy-4 | The managed rulebook text uses imperative sentences with the most important rules first and explains no history. | implemented | 0.2.0 | review | — |
+| copy-5 | Documentation uses short sentences, concrete examples and no marketing language. | implemented | 0.2.0 | review | — |
+| copy-6 | The terms blueprint, area, layer, rule, fixed requirement, decision, inbox, event and requirement are used consistently, and the word 'integration' is used only for control by other systems. | implemented | 0.2.0 | review | — |
+| copy-7 | A skill's description says what it does and when to use it in at most 300 characters. | implemented | 0.2.0 | test | — |
 
 ## Current tools (replaceable)
 None; wording is checked by review.

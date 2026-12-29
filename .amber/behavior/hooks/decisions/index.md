@@ -28,4 +28,4 @@
 | D00120 | The stop check waits for an agent working on a handed-out step | accepted | 0.1.0 |
 | D00127 | The implementer writes protected files until the skeleton is done | accepted | 0.1.0 |
 | D00136 | Hooks and the plugin may deliver notifications over the network | accepted | 0.2.0 |
-| D00144 | The time limits of the hooks follow measured values | accepted | unreleased |
+| D00144 | The time limits of the hooks follow measured values | accepted | 0.2.0 |

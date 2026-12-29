@@ -10,4 +10,4 @@
 | D00021 | Models are configured centrally and passed per agent invocation | accepted | 0.1.0 |
 | D00022 | Subagents never ask the user; only skills do | accepted | 0.1.0 |
 | D00057 | Area-to-path mapping of the plugin's own blueprint | accepted | 0.1.0 |
-| D00148 | Platform differences are covered by tests, and the launcher keeps its line endings | accepted | unreleased |
+| D00148 | Platform differences are covered by tests, and the launcher keeps its line endings | accepted | 0.2.0 |

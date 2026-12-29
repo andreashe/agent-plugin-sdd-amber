@@ -12,11 +12,11 @@ Language-independent quality rules for the plugin's code and the tools currently
 | linting-2 | ~~Consistent formatting is enforced by the formatter, not by review.~~ | removed | — | review | D00058, D00146 |
 | linting-3 | ~~Tools are project development dependencies of the language's package manager and are never installed globally.~~ | removed | — | review | D00058, D00146 |
 | linting-4 | ~~Tool configuration lives in the repository.~~ | removed | — | review | D00058, D00146 |
-| linting-5 | Heavy analysis tools are not run on every edit; they belong to `review` or to continuous integration, and their findings may be put into the inbox. | implemented | unreleased | review | D00058 |
-| linting-6 | No linting or formatting tool becomes a runtime dependency of the plugin. | implemented | unreleased | test | D00013 |
-| linting-7 | The shell launcher passes a POSIX syntax check, and every JSON file in the repository parses. | implemented | unreleased | test | D00014 |
-| linting-8 | The test suite checks every Python file for valid syntax, unused imports, tabs, trailing blanks and a final line break; a finding fails the suite. | implemented | unreleased | test | D00146 |
-| linting-9 | A third-party linter or formatter is allowed only as a development tool with its settings in the repository; running, testing and changing the plugin never needs one. | implemented | unreleased | review | D00146 |
+| linting-5 | Heavy analysis tools are not run on every edit; they belong to `review` or to continuous integration, and their findings may be put into the inbox. | implemented | 0.2.0 | review | D00058 |
+| linting-6 | No linting or formatting tool becomes a runtime dependency of the plugin. | implemented | 0.2.0 | test | D00013 |
+| linting-7 | The shell launcher passes a POSIX syntax check, and every JSON file in the repository parses. | implemented | 0.2.0 | test | D00014 |
+| linting-8 | The test suite checks every Python file for valid syntax, unused imports, tabs, trailing blanks and a final line break; a finding fails the suite. | implemented | 0.2.0 | test | D00146 |
+| linting-9 | A third-party linter or formatter is allowed only as a development tool with its settings in the repository; running, testing and changing the plugin never needs one. | implemented | 0.2.0 | review | D00146 |
 
 ## Current tools (replaceable)
 - Python: the style check in `tests/test_repository.py`, standard library only.

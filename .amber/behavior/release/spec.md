@@ -18,7 +18,7 @@ The skill `/sdd-amber:release` determines what changed since the last release fr
 | release-8 | ~~The proposed bump is patch when nothing in the blueprint is unreleased; the skill then asks what was fixed and may offer read-only git subjects as suggestions for the user to confirm or edit.~~ | removed | 0.1.0 | test | D00111 |
 | release-9 | While the version is below 1.0.0, breaking changes raise the minor version, and the first release is proposed as 0.1.0. | implemented | 0.1.0 | test | — |
 | release-10 | ~~The user can confirm or change the proposed version, or give it as the skill argument.~~ | removed | — | test | D00111 |
-| release-11 | The new changelog section follows Keep a Changelog (Added, Changed, Deprecated, Removed, Fixed, Security), newest first, and the file is created with the standard header when it does not exist. | implemented | unreleased | test | — |
+| release-11 | The new changelog section follows Keep a Changelog (Added, Changed, Deprecated, Removed, Fixed, Security), newest first, and the file is created with the standard header when it does not exist. | implemented | 0.2.0 | test | — |
 | release-12 | Entries are written in user language from the rule texts, with the rule IDs in parentheses, and rules belonging to a feature event are grouped under the feature's title. | implemented | 0.1.0 | test | — |
 | release-13 | Applying a version replaces `unreleased` in the `Since` column of the affected rules and the `Version` line of the affected decisions, regenerates the indexes and updates the project version in `amber.json`. | implemented | 0.1.0 | test | — |
 | release-14 | ~~The release never bumps version numbers in project files unless the user confirms, and never creates a tag or a commit.~~ | removed | 0.1.0 | test | D00111 |
@@ -34,8 +34,8 @@ Explicitly demanded by the user. A rebuild must keep these EXACTLY.
 | ID | Requirement | Status | Since | Verify | Source |
 |---|---|---|---|---|---|
 | release-F1 | ~~The skill is named `release`, is started as `/sdd-amber:release`, can be started only by the user, and accepts the optional argument `[version]`.~~ | removed | — | test | build-instructions-v2.md section 5.0 and 5.7; D00142 |
-| release-F2 | The file `CHANGELOG.md` lives outside `.amber/` and is never used as a source of the blueprint. | implemented | unreleased | test | build-instructions-v2.md section 5.7 |
-| release-F3 | The skill is named `release`, is started as `/sdd-amber:release`, can be started by the user and by the model, and accepts the optional arguments `[version] [--bump-files]`. | implemented | unreleased | test | build-instructions-v2.md section 5.0 and 5.7; D00114; D00142 |
+| release-F2 | The file `CHANGELOG.md` lives outside `.amber/` and is never used as a source of the blueprint. | implemented | 0.2.0 | test | build-instructions-v2.md section 5.7 |
+| release-F3 | The skill is named `release`, is started as `/sdd-amber:release`, can be started by the user and by the model, and accepts the optional arguments `[version] [--bump-files]`. | implemented | 0.2.0 | test | build-instructions-v2.md section 5.0 and 5.7; D00114; D00142 |
 
 ## Rationale
 Why the rules exist: the business reason behind them. One entry per reason; an entry may cover several rules.

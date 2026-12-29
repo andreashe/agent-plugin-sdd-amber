@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-29
-- Version: unreleased
+- Version: 0.2.0
 - Origin: ai
 - Supersedes: —
 - Rules: linting-1, linting-2, linting-3, linting-4, linting-8, linting-9

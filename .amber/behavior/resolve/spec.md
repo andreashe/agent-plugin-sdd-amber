@@ -12,52 +12,52 @@ The skill `/sdd-amber:resolve` is the only place where inbox content is processe
 | resolve-2 | `requests.md` is pending when its content differs from the template after normalizing whitespace, and blank otherwise. | implemented | 0.1.0 | test | — |
 | resolve-3 | Taking over a blank `requests.md` changes nothing, and a missing `requests.md` is recreated from the template. | implemented | 0.1.0 | test | — |
 | resolve-4 | A blank `requests.md` does not make the inbox non-empty. | implemented | 0.1.0 | test | — |
-| resolve-5 | One note that contains several features is split into one feature per group of related wishes, each with its own audit event. | implemented | unreleased | review | — |
+| resolve-5 | One note that contains several features is split into one feature per group of related wishes, each with its own audit event. | implemented | 0.2.0 | review | — |
 | resolve-6 | ~~Only `resolve` processes and archives inbox content; other skills only add to it.~~ | removed | — | test | D00010, D00143 |
 | resolve-7 | ~~Reading and writing of inbox content is done by a resolver agent, so the main conversation receives only short results.~~ | removed | — | test | D00139 |
-| resolve-8 | Findings and notes are grouped by area and de-duplicated before they are settled. | implemented | unreleased | review | — |
+| resolve-8 | Findings and notes are grouped by area and de-duplicated before they are settled. | implemented | 0.2.0 | review | — |
 | resolve-9 | New questions are written with a placeholder number and receive their final number from the command `inbox number` right after. | implemented | 0.1.0 | test | — |
 | resolve-10 | Question numbers are unique for the whole lifetime of the blueprint and are never reused, also not after archiving. | implemented | 0.1.0 | test | — |
 | resolve-11 | Question numbers are allocated only from the blueprint's question counter. | implemented | 0.1.0 | test | — |
 | resolve-12 | ~~Items classified intended with evidence are bundled into one many-choice question per area, with one option per rule, all suggested; bundles of more than 26 rules are split.~~ | removed | — | test | D00129 |
 | resolve-13 | ~~Rules that are not ticked in a bundle become individual questions in the next round.~~ | removed | — | test | D00129 |
 | resolve-14 | ~~Individual questions are written only for unclear and suspicious items, contradictions between items, preset conflicts and human notes that leave something open.~~ | removed | — | test | D00129 |
-| resolve-15 | One round writes at most 25 questions and the summary says how many remain in the inbox. | implemented | unreleased | review | — |
-| resolve-16 | Clear human notes are applied in the same round without a question, with a decision record where a rule is removed or replaced. | implemented | unreleased | review | — |
+| resolve-15 | One round writes at most 25 questions and the summary says how many remain in the inbox. | implemented | 0.2.0 | review | — |
+| resolve-16 | Clear human notes are applied in the same round without a question, with a decision record where a rule is removed or replaced. | implemented | 0.2.0 | review | — |
 | resolve-17 | ~~Where the interactive question tool is suitable the skill uses it for quick multiple-choice questions and writes the answers into `questions.md` itself; in a non-interactive run it reads the answers file.~~ | removed | — | test | D00111 |
-| resolve-18 | Answered questions are applied per area: rules and their rationale entries are written, decisions are created through the command line, fixed requirements are marked and the overview is updated. | implemented | unreleased | review | — |
-| resolve-19 | Rules for behavior that already exists (taken over from extraction) are written as implemented with the current project version as `Since` (`unreleased` while it is `0.0.0`), and all new rules otherwise as planned. | implemented | unreleased | review | — |
+| resolve-18 | Answered questions are applied per area: rules and their rationale entries are written, decisions are created through the command line, fixed requirements are marked and the overview is updated. | implemented | 0.2.0 | review | — |
+| resolve-19 | Rules for behavior that already exists (taken over from extraction) are written as implemented with the current project version as `Since` (`unreleased` while it is `0.0.0`), and all new rules otherwise as planned. | implemented | 0.2.0 | review | — |
 | resolve-20 | All rules for existing behavior taken over from extraction in one round are listed in one baseline event. | implemented | 0.1.0 | test | — |
-| resolve-21 | After applying, the skill refreshes the indexes, validates the blueprint and archives the processed material. | implemented | unreleased | review | — |
+| resolve-21 | After applying, the skill refreshes the indexes, validates the blueprint and archives the processed material. | implemented | 0.2.0 | review | — |
 | resolve-22 | Answered questions are removed from `questions.md` and moved to the archive; inbox files whose items are all resolved are moved to `inbox/archive/<date>/`; `questions.md` itself is archived when no question is left. | implemented | 0.1.0 | test | — |
 | resolve-23 | Unanswered questions and questions answered with `skip` stay in `questions.md`. | implemented | 0.1.0 | test | — |
 | resolve-24 | A question answered with `drop` discards its underlying items without changing the blueprint. | implemented | 0.1.0 | test | — |
 | resolve-25 | Nothing in `inbox/archive/` is read by any skill, agent or script. | implemented | 0.1.0 | test | — |
-| resolve-26 | Every request is turned into atomic requirements automatically and without asking the user: split, de-duplicated, rewritten in new words, classified and mapped to rules. | implemented | unreleased | review | D00035 |
-| resolve-27 | Notes that describe the same feature become one feature before its requirements are derived. | implemented | unreleased | review | — |
-| resolve-28 | A feature is applied only when every point of the readiness check is settled by the request, a default or an answer. | implemented | unreleased | review | D00036 |
-| resolve-29 | The readiness check requires concrete expected results; named inputs and triggers; defined error and edge behavior; clear permissions and roles; clear interaction with existing rules; known effects on persisted data and contracts; a behavior test that can be written from the rule text alone; checked architecture triggers; and a recorded business reason. | implemented | unreleased | review | — |
-| resolve-30 | Where a defensible default exists that does not change what the user asked for, it is written into the rules and listed under Readiness in the audit event, without a question. | implemented | unreleased | review | — |
+| resolve-26 | Every request is turned into atomic requirements automatically and without asking the user: split, de-duplicated, rewritten in new words, classified and mapped to rules. | implemented | 0.2.0 | review | D00035 |
+| resolve-27 | Notes that describe the same feature become one feature before its requirements are derived. | implemented | 0.2.0 | review | — |
+| resolve-28 | A feature is applied only when every point of the readiness check is settled by the request, a default or an answer. | implemented | 0.2.0 | review | D00036 |
+| resolve-29 | The readiness check requires concrete expected results; named inputs and triggers; defined error and edge behavior; clear permissions and roles; clear interaction with existing rules; known effects on persisted data and contracts; a behavior test that can be written from the rule text alone; checked architecture triggers; and a recorded business reason. | implemented | 0.2.0 | review | — |
+| resolve-30 | Where a defensible default exists that does not change what the user asked for, it is written into the rules and listed under Readiness in the audit event, without a question. | implemented | 0.2.0 | review | — |
 | resolve-31 | ~~A question is always written when a wish allows several readings with different behavior, contradicts an existing rule, fixed requirement or user decision, changes persisted data or a contract incompatibly, or needs a literal wording that is missing.~~ | removed | — | test | D00110 |
-| resolve-32 | All questions of one feature are written in the same round. | implemented | unreleased | review | — |
-| resolve-33 | A feature without open questions is applied in the same round without any confirmation. | implemented | unreleased | review | D00035 |
-| resolve-34 | When the project setting `confirmFeatures` is on, one many-choice question per feature with one option per drafted rule is written before the feature is applied. | implemented | unreleased | review | — |
-| resolve-35 | A missing business reason is recorded as not stated and does not cause a question, unless the project setting `requireReasons` is on; then one question per feature asks for it. | implemented | unreleased | review | — |
+| resolve-32 | All questions of one feature are written in the same round. | implemented | 0.2.0 | review | — |
+| resolve-33 | A feature without open questions is applied in the same round without any confirmation. | implemented | 0.2.0 | review | D00035 |
+| resolve-34 | When the project setting `confirmFeatures` is on, one many-choice question per feature with one option per drafted rule is written before the feature is applied. | implemented | 0.2.0 | review | — |
+| resolve-35 | A missing business reason is recorded as not stated and does not cause a question, unless the project setting `requireReasons` is on; then one question per feature asks for it. | implemented | 0.2.0 | review | — |
 | resolve-49 | ~~The resolver decides every open point that has a conventional or simplest reading and records the decision; it writes a question only for readings that differ clearly and cannot be ranked, contradictions with existing rules or user decisions, incompatible data changes, and literal wording only the user can give.~~ | removed | 0.1.0 | test | D00129 |
 | resolve-50 | The skill never asks the user in the conversation and never calls the question tool; new questions are written to `questions.md`, and answers are read from there or from an optional answers file. | implemented | 0.1.0 | test | D00111 |
-| resolve-36 | Every reason given in the source is written into the rationale of the affected specs in new words with its full substance. | implemented | unreleased | review | — |
+| resolve-36 | Every reason given in the source is written into the rationale of the affected specs in new words with its full substance. | implemented | 0.2.0 | review | — |
 | resolve-37 | Applying a feature writes its rules as planned, creates decision records where a choice was made and creates a feature event with a fresh summary; the user's wording is not copied. | implemented | 0.1.0 | test | — |
 | resolve-38 | A note that changes an earlier feature produces a feature-change event that names the earlier event. | implemented | 0.1.0 | test | — |
-| resolve-39 | When an architecture trigger applies, the architecture comparison runs during resolve, before anything is built. | implemented | unreleased | review | — |
-| resolve-40 | Resolve builds nothing. | implemented | unreleased | review | — |
+| resolve-39 | When an architecture trigger applies, the architecture comparison runs during resolve, before anything is built. | implemented | 0.2.0 | review | — |
+| resolve-40 | Resolve builds nothing. | implemented | 0.2.0 | review | — |
 | resolve-41 | The answer command validates an answer against the question's kind and options, writes the answer line atomically and refreshes the inbox status; an unknown ID or invalid answer changes nothing and exits with code 1. | implemented | 0.1.0 | test | — |
 | resolve-42 | One call of the answer command can answer several questions, including many-choice questions with several keys. | implemented | 0.1.0 | test | — |
 | resolve-43 | The command to add a note from outside creates an inbox note with a correct header, uses `external` as source unless another is given, and returns the note's reference. | implemented | 0.1.0 | test | — |
 | resolve-44 | The inbox status command exits with 0 when the inbox is empty or idle, 10 when the user has to answer questions, 11 when `resolve` should run, and 2 when it could not run. | implemented | 0.1.0 | test | — |
 | resolve-45 | The archive command moves given files to `inbox/archive/<date>/` and moves answered questions out of `questions.md`. | implemented | 0.1.0 | test | — |
-| resolve-46 | Skills ask at most 4 questions per call with 2 to 4 options, headers of at most 12 characters and labels of one to five words, and show longer lists as numbered text. | implemented | unreleased | review | D00043 |
-| resolve-47 | A skill never calls the question tool when an answers file is given or the run is headless. | implemented | unreleased | review | D00043 |
-| resolve-48 | A refusal of the permission to run `sdd-amber` is reported as an operator error with a clear message. | implemented | unreleased | review | D00050 |
+| resolve-46 | Skills ask at most 4 questions per call with 2 to 4 options, headers of at most 12 characters and labels of one to five words, and show longer lists as numbered text. | implemented | 0.2.0 | review | D00043 |
+| resolve-47 | A skill never calls the question tool when an answers file is given or the run is headless. | implemented | 0.2.0 | review | D00043 |
+| resolve-48 | A refusal of the permission to run `sdd-amber` is reported as an operator error with a clear message. | implemented | 0.2.0 | review | D00050 |
 | resolve-51 | Findings from an extraction never lead to a question, also not when they are unclear, suspicious, contradictory or incomplete; the resolver settles every finding itself. | implemented | 0.1.0 | test | D00129 |
 | resolve-52 | A finding is settled in this order: the user's own instruction from the session history decides, the later one when two differ; otherwise what the software does today is kept; only an evident defect is replaced by the conventional correct behavior, and a detail without meaning for the user is left out of the rules. | implemented | 0.1.0 | test | D00129 |
 | resolve-53 | A rule settled from a finding that differs from what the software does today is written as planned and belongs to a feature event, so that `implement` corrects the software. | implemented | 0.1.0 | test | D00129 |
@@ -75,16 +75,16 @@ The skill `/sdd-amber:resolve` is the only place where inbox content is processe
 | resolve-65 | Lines the reviewer rejects are corrected once and checked again; what is still rejected becomes a question to the user and the wish stays in the inbox. | implemented | 0.2.0 | test | D00139 |
 | resolve-66 | Lines are checked only in notes from people and other systems, and the project setting `resolve.wishCheck` (on by default) switches the check off. | implemented | 0.2.0 | test | D00139 |
 | resolve-67 | Inbox content is read and written by a resolver agent and read by the reviewer that compares a wish with its requirements, so the main conversation receives only short results. | implemented | 0.2.0 | test | D00139 |
-| resolve-68 | Only `resolve` settles wishes, findings and questions of the inbox; other skills only add to it. A build run turns the notes its own agents wrote into decisions or one summary and archives only those. | implemented | unreleased | test | D00143 |
+| resolve-68 | Only `resolve` settles wishes, findings and questions of the inbox; other skills only add to it. A build run turns the notes its own agents wrote into decisions or one summary and archives only those. | implemented | 0.2.0 | test | D00143 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
 
 | ID | Requirement | Status | Since | Verify | Source |
 |---|---|---|---|---|---|
-| resolve-F1 | The skill is named `resolve`, is started as `/sdd-amber:resolve`, may also be started by the model, and takes no argument hint. | implemented | unreleased | test | build-instructions-v2.md section 5.0 and 5.4 |
-| resolve-F2 | Clarifying a feature happens only in `resolve`; `implement` never asks a question. | implemented | unreleased | review | build-instructions-v2.md section 5.4 and 5.12 |
-| resolve-F3 | Features that need no question are applied without confirmation (least human interaction), unless the project turned confirmation on. | implemented | unreleased | review | build-instructions-v2.md section 5.4 |
+| resolve-F1 | The skill is named `resolve`, is started as `/sdd-amber:resolve`, may also be started by the model, and takes no argument hint. | implemented | 0.2.0 | test | build-instructions-v2.md section 5.0 and 5.4 |
+| resolve-F2 | Clarifying a feature happens only in `resolve`; `implement` never asks a question. | implemented | 0.2.0 | review | build-instructions-v2.md section 5.4 and 5.12 |
+| resolve-F3 | Features that need no question are applied without confirmation (least human interaction), unless the project turned confirmation on. | implemented | 0.2.0 | review | build-instructions-v2.md section 5.4 |
 | resolve-F4 | The file for other systems is named `request.json` and is switched on in `amber.json`. | implemented | 0.2.0 | test | user request 2026-12-29 |
 
 ## Rationale

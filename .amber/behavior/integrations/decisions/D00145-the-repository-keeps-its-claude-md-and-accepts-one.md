@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-29
-- Version: unreleased
+- Version: 0.2.0
 - Origin: ai
 - Supersedes: —
 - Rules: integrations-8, integrations-30, operations-2, operations-7

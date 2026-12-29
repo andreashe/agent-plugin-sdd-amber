@@ -881,6 +881,17 @@
         }
       ]
     },
+    "operations-4": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "docs/developer/hooks.md",
+          "line": 222,
+          "endLine": 228,
+          "hash": "47cb050ad588f474"
+        }
+      ]
+    },
     "operations-6": {
       "verdict": "met",
       "places": [
