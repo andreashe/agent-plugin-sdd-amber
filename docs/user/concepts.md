@@ -67,12 +67,12 @@ A rule is one row in the table of a `spec.md`. This is the start of the fees are
 ```
 
 - **ID**: `<area>-<n>`. Permanent. It is never reused or renumbered. A changed rule gets a new ID, and the old one is struck through and marked `removed`.
-- **Status**: `planned` (written, not built), `implemented` (built and proven by a passing test), `shortcut` (built, but a known shortcut, see below), `removed`.
+- **Status**: `planned` (written, not yet verified), `implemented` (built and verified: by a passing test, or by a review for `Verify: review` rules), `shortcut` (built, but a known shortcut, see below), `removed`. A `planned` rule is usually not built yet, but the status does not say so for certain: code can exist that has no tagged test or has not been reviewed, for example after the blueprint was added to existing code. To find out, write a tagged test and run `sdd-amber rules promote <id>`, or review the code for a `review` rule.
 - **Since**: the version in which the rule became real. `—` while planned, `unreleased` until the next release.
 - **Verify**: `test` (a behavior test proves it) or `review` (a person or a review agent judges it, for example a performance wish or a tone of voice).
 - **Decision**: the decision records that explain the rule.
 
-Rule statuses are never edited by hand. `sdd-amber rules promote <id>` runs the tests and sets `implemented` only for rules whose tagged tests pass. Tests carry the rule ID in square brackets in their name, for example `[fees-3] half fee from July`.
+Rule statuses are never edited by hand. `sdd-amber rules promote <id>` runs the tests and sets `implemented` only for rules whose tagged tests pass. `Verify: review` rules are promoted with `--reviewed` after someone has checked them. Tests carry the rule ID in square brackets in their name, for example `[fees-3] half fee from July`.
 
 A **shortcut** is a rule that describes a deliberate compromise, for example members-6: the billing address is one line of text (decision D00004). A rebuild may improve a shortcut.
 

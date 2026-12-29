@@ -94,7 +94,7 @@ E00002.R3	planned	fees-8	planned	not built
 | `no test` | the rule is built, but no test carries its ID | write a tagged test |
 | `review` | the rule is marked `Verify: review`; a script cannot check it | a person or `/sdd-amber:review` checks it |
 | `unverified` | the tests did not run (commands not trusted), or there is no JUnit report (`tests.mode` is `coarse`) | run `sdd-amber trust`, or configure `testReport` |
-| `not built` | the rule is `planned` | `/sdd-amber:implement` |
+| `not built` | the rule is `planned`: not yet verified, so it counts as not built | `/sdd-amber:implement`; if the code already exists, write a tagged test and run `sdd-amber rules promote <id>` |
 | `removed` | the rule no longer applies | nothing |
 
 A requirement is fully proven when all its rules, except the removed ones, are `proven`. Never count `review` or `unverified` as proven.
