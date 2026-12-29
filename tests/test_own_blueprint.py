@@ -1,8 +1,5 @@
 """The plugin's own blueprint (``.amber/``) is valid and its generated files are current."""
-import json
-import sys
 import unittest
-from pathlib import Path
 
 from helpers import ROOT, run_cli
 

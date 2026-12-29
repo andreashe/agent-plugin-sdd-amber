@@ -59,7 +59,7 @@ Explicitly demanded by the user. A rebuild must keep these EXACTLY.
 | ID | Requirement | Status | Since | Verify | Source |
 |---|---|---|---|---|---|
 | rebuild-config-F1 | ~~The skill is named `rebuild-config`, is started as `/sdd-amber:rebuild-config`, can be started only by the user, and takes no argument.~~ | removed | — | test | build-instructions-v2.md section 5.0 and 5.9 |
-| rebuild-config-F2 | A rebuild runs in its own session inside a new target directory, never in the source project. | planned | — | test | build-instructions-v2.md section 5.9 |
+| rebuild-config-F2 | A rebuild runs in its own session inside a new target directory, never in the source project. | implemented | unreleased | test | build-instructions-v2.md section 5.9 |
 | rebuild-config-F3 | The two steps are the skills `rebuild-export`, started in the old project as `/sdd-amber:rebuild-export`, and `rebuild-import`, started in the new project after `init` as `/sdd-amber:rebuild-import`; both can be started only by the user. | implemented | 0.1.0 | test | user request 2026-12-22 |
 | rebuild-config-F4 | The user never has to copy anything by hand other than the content of the export folder into the import folder. | implemented | 0.1.0 | test | user request 2026-12-22 |
 

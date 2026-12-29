@@ -8,15 +8,15 @@ The skill `/sdd-amber:architect` designs up to three variants for a hard-to-undo
 ## Rules
 | ID | Rule | Status | Since | Verify | Decision |
 |---|---|---|---|---|---|
-| architect-1 | A comparison starts when the change would supersede or contradict a non-superseded technology decision (T1). | planned | — | test | D00032 |
-| architect-2 | A comparison starts when the change adds an external dependency of architectural weight: a framework, database or other storage, message broker, external service, new runtime or programming language (T2). | planned | — | test | — |
-| architect-3 | A comparison starts when the change touches the code of at least the configured number of areas at once (default 3) (T3). | planned | — | test | — |
-| architect-4 | A comparison starts when persisted data or a contract would change incompatibly with existing data or consumers (T4). | planned | — | test | — |
-| architect-5 | A comparison starts when the change introduces a new top-level module or layer or changes the communication between existing ones (T5). | planned | — | test | — |
-| architect-6 | No comparison runs when the user prescribed the solution literally; instead a decision with origin user and an architecture event stating 'prescribed by the user' are recorded. | planned | — | test | — |
+| architect-1 | A comparison starts when the change would supersede or contradict a non-superseded technology decision (T1). | implemented | unreleased | review | D00032 |
+| architect-2 | A comparison starts when the change adds an external dependency of architectural weight: a framework, database or other storage, message broker, external service, new runtime or programming language (T2). | implemented | unreleased | review | — |
+| architect-3 | A comparison starts when the change touches the code of at least the configured number of areas at once (default 3) (T3). | implemented | unreleased | review | — |
+| architect-4 | A comparison starts when persisted data or a contract would change incompatibly with existing data or consumers (T4). | implemented | unreleased | review | — |
+| architect-5 | A comparison starts when the change introduces a new top-level module or layer or changes the communication between existing ones (T5). | implemented | unreleased | review | — |
+| architect-6 | No comparison runs when the user prescribed the solution literally; instead a decision with origin user and an architecture event stating 'prescribed by the user' are recorded. | implemented | unreleased | review | — |
 | architect-7 | No comparison runs when an existing decision with origin user already settles the question, or when the same topic has a comparison from less than 30 days ago whose winner still applies. | implemented | 0.1.0 | test | — |
-| architect-8 | Claude starts the comparison on its own when a trigger applies and continues the feature with the winner's decision afterwards, without asking the user. | planned | — | test | — |
-| architect-9 | The skill asks the user nothing and ends with the winner, the scores of all variants and the path of the decision record. | planned | — | test | — |
+| architect-8 | Claude starts the comparison on its own when a trigger applies and continues the feature with the winner's decision afterwards, without asking the user. | implemented | unreleased | review | — |
+| architect-9 | The skill asks the user nothing and ends with the winner, the scores of all variants and the path of the decision record. | implemented | unreleased | review | — |
 | architect-10 | A comparison gets the next comparison ID (five digits) with a folder containing the brief and the state, and the models to use are printed. | implemented | 0.1.0 | test | — |
 | architect-11 | The brief states the problem, the rules and fixed requirements in scope, the constraints and three to five change scenarios. | implemented | 0.1.0 | test | — |
 | architect-12 | The designer writes at most the configured number of variants (1 to 3), fewer when there are fewer genuinely different options, and no near-duplicates. | implemented | 0.1.0 | test | — |
@@ -25,8 +25,8 @@ The skill `/sdd-amber:architect` designs up to three variants for a hard-to-undo
 | architect-15 | When all variants are excluded, the designer gets one repair attempt with the list of uncovered rules; if they fail again the comparison ends as blocked and an inbox item is written. | implemented | 0.1.0 | test | — |
 | architect-16 | The metrics are computed by the command line: counts of components, interfaces and dependencies, fan-in and fan-out, new components and interfaces, dependency cycles, layer violations, touched components per scenario and the ratio of components to rules in scope. | implemented | 0.1.0 | test | — |
 | architect-17 | A variant file is limited to about 150 lines of content and the brief to about 100. | implemented | 0.1.0 | test | — |
-| architect-18 | The judges read only the rubric, the brief, the surviving variants and the metrics, never code or the whole blueprint. | planned | — | test | — |
-| architect-19 | The rubric has the criteria coupling, cohesion, complexity, dependency structure, change effort, testability and build effort on a scale of 1 to 5, with requirement coverage as a knock-out and not scored. | planned | — | test | D00033 |
+| architect-18 | The judges read only the rubric, the brief, the surviving variants and the metrics, never code or the whole blueprint. | implemented | unreleased | review | — |
+| architect-19 | The rubric has the criteria coupling, cohesion, complexity, dependency structure, change effort, testability and build effort on a scale of 1 to 5, with requirement coverage as a knock-out and not scored. | implemented | unreleased | review | D00033 |
 | architect-20 | The default weights are 15, 15, 15, 10, 20, 15 and 10 for the criteria above, configurable as non-negative integers. | implemented | 0.1.0 | test | — |
 | architect-21 | Each score carries one or two sentences of evidence naming components, interfaces or dependencies of the variant. | implemented | 0.1.0 | test | — |
 | architect-22 | A score file in which a cited name does not exist in the variant is rejected and the judge is run again once. | implemented | 0.1.0 | test | — |
@@ -47,7 +47,7 @@ Explicitly demanded by the user. A rebuild must keep these EXACTLY.
 
 | ID | Requirement | Status | Since | Verify | Source |
 |---|---|---|---|---|---|
-| architect-F1 | The skill is named `architect`, is started as `/sdd-amber:architect`, may also be started by the model, and accepts the optional argument `[topic]`. | planned | — | test | build-instructions-v2.md section 5.0 and 5.11 |
+| architect-F1 | The skill is named `architect`, is started as `/sdd-amber:architect`, may also be started by the model, and accepts the optional argument `[topic]`. | implemented | unreleased | test | build-instructions-v2.md section 5.0 and 5.11 |
 | architect-F2 | Coverage of requirements is a knock-out criterion, and a variant that fails it is excluded before judging. | implemented | 0.1.0 | test | build-instructions-v2.md section 6.2.2 |
 | architect-F3 | The judge scores in two passes with swapped order, and the strong model judges only when the passes disagree. | implemented | 0.1.0 | test | build-instructions-v2.md section 6.2.2 |
 

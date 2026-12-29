@@ -4,8 +4,6 @@ import unittest
 
 from helpers import DASH, ProjectTestCase, decision_text, read, rule, run_cli, spec_text, write
 
-from sdd_amber.blueprint import config as cfg
-from sdd_amber.blueprint.model import Blueprint
 from sdd_amber.machine import validator
 
 
@@ -165,7 +163,7 @@ class StructureTests(ValidateBase):
         self.assertIn("id-not-unique", self.codes()[1])
 
     def test_spec_marker_and_sections(self):
-        """[data-13] The marker must match the folder; missing sections are reported."""
+        """[data-F6][data-13] The marker must match the folder; missing sections are reported."""
         self.base()
         path = self.spec_path("fees")
         self.edit(path, "amber:area id=fees", "amber:area id=other")
@@ -271,7 +269,7 @@ class RationaleTests(ValidateBase):
         self.assertNotIn("rule-without-rationale", self.codes()[2])
 
     def test_basis_values(self):
-        """[data-29] The basis must be stated, derived or not stated."""
+        """[data-F6][data-30][data-29] The basis must be stated, derived or not stated."""
         self.base()
         self.set_spec("fees", rules=[rule("fees-1")], rationale=[("fees-1", "x", "guessed", "E00001")])
         self.assertIn("rationale-basis", self.codes()[1])

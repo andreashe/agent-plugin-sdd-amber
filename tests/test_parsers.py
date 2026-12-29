@@ -3,7 +3,7 @@ import json
 import unittest
 from pathlib import Path
 
-from helpers import DASH, ProjectTestCase, decision_text, read, rule, spec_text, write
+from helpers import ProjectTestCase, decision_text, read, rule, spec_text, write
 
 from sdd_amber.blueprint import audit, config as cfg, decisions, discovery, inbox, mdtable, overview, spec
 from sdd_amber.blueprint.model import Blueprint

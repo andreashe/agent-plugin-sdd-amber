@@ -6,11 +6,11 @@ import types
 import unittest
 from unittest import mock
 
-from helpers import DASH, ProjectTestCase, read, rule, run_cli, write
+from helpers import ProjectTestCase, read, rule, run_cli, write
 
 from sdd_amber.blueprint import golden as golden_parse
 from sdd_amber.blueprint.model import Blueprint
-from sdd_amber.checks import apidiff, fingerprint, golden, locktests, progress
+from sdd_amber.checks import fingerprint, golden, locktests, progress
 from sdd_amber.machine import validator
 
 PY = sys.executable
@@ -331,7 +331,7 @@ class ApiDiffTests(CheckBase):
         self.assertEqual(sorted(self.states(doc)), ["api:GET /members", "api:GET /members/{id}", "api:POST /members"])
 
     def test_additions_are_warnings(self):
-        """[api-37] Additional paths, methods and optional properties are warnings, not failures."""
+        """[api-34][api-37] Additional paths, methods and optional properties are warnings, not failures."""
         def add(document):
             document["paths"]["/extra"] = {"get": {"responses": {"200": {"description": "x"}}}}
             document["paths"]["/members"]["delete"] = {"responses": {"204": {"description": "x"}}}
@@ -345,7 +345,7 @@ class ApiDiffTests(CheckBase):
             self.assertIn(text, joined)
 
     def test_missing_and_changed_elements_fail(self):
-        """[api-37] Missing paths, methods, parameters, responses, properties and changed types or required lists fail."""
+        """[api-33][api-34][api-37] Missing paths, methods, parameters, responses, properties and changed types or required lists fail."""
         mutations = {
             "path": (lambda d: d["paths"].pop("/members/{id}"), "api:GET /members/{id}", "path"),
             "method": (lambda d: d["paths"]["/members"].pop("post"), "api:POST /members", "method"),
@@ -368,7 +368,7 @@ class ApiDiffTests(CheckBase):
             self.assertIn(text, [i for i in doc["items"] if i["id"] == item][0]["detail"], label)
 
     def test_local_refs_are_resolved_on_both_sides(self):
-        """[api-37] Local $ref references are resolved: an inlined schema equals the referenced one."""
+        """[api-33][api-37] Local $ref references are resolved: an inlined schema equals the referenced one."""
         def inline(document):
             member = document["components"]["schemas"].pop("Member")
             text = json.dumps(document).replace(json.dumps({"$ref": "#/components/schemas/Member"}), json.dumps(member))
@@ -378,7 +378,7 @@ class ApiDiffTests(CheckBase):
         self.assertEqual(self.run_diff(0)["result"], "pass")
 
     def test_unverified_cases(self):
-        """[api-37][api-38] No adapter, no contract with REST rules, or YAML that cannot be read are unverified."""
+        """[api-35][integrations-26][api-37][api-38] No adapter, no contract with REST rules, or YAML that cannot be read are unverified."""
         self.configure(apiExportCommand=None)
         doc = self.run_diff(3)
         self.assertEqual((doc["result"], doc["reason"]), ("unverified", "no apiExportCommand configured"))
@@ -392,7 +392,7 @@ class ApiDiffTests(CheckBase):
             self.assertIn("yaml", self.run_diff(3)["reason"].lower())
 
     def test_yaml_contract_with_the_optional_module(self):
-        """[api-37] A YAML contract is compared when the optional yaml module is importable."""
+        """[integrations-26][api-37] A YAML contract is compared when the optional yaml module is importable."""
         self.contract_path.unlink()
         write(self.root / ".amber" / "behavior" / "api" / "openapi.yaml", json.dumps(CONTRACT))
         fake = types.ModuleType("yaml")

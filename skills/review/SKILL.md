@@ -41,7 +41,7 @@ Task text per agent:
 > Scope: <whole project | area `<id>` and its mapped files: <patterns>>. Checklist: `${CLAUDE_PLUGIN_ROOT}/skills/review/checklist.md` (read it first). Report file: `.amber/inbox/<report name>`. Results of the hard checks (state, then failing items):
 > - validate: <pass|fail|unverified> <items>
 > - tests (status --run-tests): … - api-diff: … - golden: … - lint: <pass|fail|unverified|not configured> …
-> Report every failed check as a finding, every unverified check as one "could not be verified" finding. Also list the assumptions recorded by implement runs (`.amber/inbox/implement-assumption-*.md`).
+> Report every failed check as a finding, every unverified check as one "could not be verified" finding. Also list the assumptions recorded by implement runs (`.amber/inbox/implement-assumption-*.md` and the unreleased decisions titled "Best-practice assumptions made while building …").
 
 Wait for the result block(s). `partial` or `blocked` → say what is missing; do not retry more than once.
 

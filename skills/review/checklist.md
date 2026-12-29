@@ -44,7 +44,8 @@ Used by `amber-reviewer`. Check only what is in your scope. Report each problem 
 ## 6. Static analysis and assumptions
 - [ ] Results of linting and static analysis (including heavy tools such as SonarQube when `layers/linting`
       documents how to run them): summarize per tool; do not paste raw output.
-- [ ] Assumptions recorded by `implement` runs (`.amber/inbox/implement-assumption-*.md`): one finding per assumption
+- [ ] Assumptions recorded by `implement` runs (`.amber/inbox/implement-assumption-*.md`, and after a finished run the
+      unreleased decisions titled "Best-practice assumptions made while building …"): one finding per assumption
       that changes behavior the user may not expect (severity medium), so the user can confirm or correct it.
 
 ## Severity

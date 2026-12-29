@@ -6,22 +6,22 @@
 
 | Event | Feature | Date | Status | Requirements | Rules |
 |---|---|---|---|---|---|
-| E00001 | Build the init area | 2026-12-21 | partial | 22 of 26 done | 26 |
-| E00002 | Build the presets area | 2026-12-21 | partial | 23 of 27 done | 27 |
-| E00003 | Build the extract area | 2026-12-21 | partial | 17 of 28 done | 28 |
-| E00004 | Build the resolve area | 2026-12-21 | partial | 25 of 51 done | 51 |
-| E00005 | Build the status area | 2026-12-21 | partial | 22 of 29 done | 29 |
-| E00006 | Build the review area | 2026-12-21 | partial | 1 of 12 done | 12 |
-| E00007 | Build the release area | 2026-12-21 | partial | 13 of 16 done | 16 |
-| E00008 | Build the migrate area | 2026-12-21 | partial | 11 of 12 done | 16 |
-| E00009 | Build the rebuild-config area | 2026-12-21 | partial | 35 of 37 done | 68 |
-| E00010 | Build the rebuild area | 2026-12-21 | partial | 63 of 67 done | 98 |
-| E00011 | Build the architect area | 2026-12-21 | partial | 25 of 36 done | 36 |
-| E00012 | Build the implement area | 2026-12-21 | partial | 18 of 21 done | 21 |
-| E00013 | Build the hooks area | 2026-12-21 | partial | 65 of 68 done | 68 |
-| E00014 | Build the data area | 2026-12-21 | partial | 78 of 100 done | 100 |
-| E00015 | Build the api area | 2026-12-21 | partial | 57 of 75 done | 90 |
-| E00016 | Build the integrations area | 2026-12-21 | partial | 44 of 62 done | 68 |
+| E00001 | Build the init area | 2026-12-21 | done | 26 of 26 done | 26 |
+| E00002 | Build the presets area | 2026-12-21 | done | 27 of 27 done | 27 |
+| E00003 | Build the extract area | 2026-12-21 | done | 35 of 36 done | 41 |
+| E00004 | Build the resolve area | 2026-12-21 | done | 59 of 59 done | 64 |
+| E00005 | Build the status area | 2026-12-21 | done | 29 of 29 done | 29 |
+| E00006 | Build the review area | 2026-12-21 | done | 12 of 12 done | 12 |
+| E00007 | Build the release area | 2026-12-21 | done | 23 of 24 done | 29 |
+| E00008 | Build the migrate area | 2026-12-21 | done | 12 of 12 done | 16 |
+| E00009 | Build the rebuild-config area | 2026-12-21 | done | 36 of 37 done | 68 |
+| E00010 | Build the rebuild area | 2026-12-21 | done | 67 of 67 done | 98 |
+| E00011 | Build the architect area | 2026-12-21 | done | 36 of 36 done | 36 |
+| E00012 | Build the implement area | 2026-12-21 | done | 21 of 21 done | 21 |
+| E00013 | Build the hooks area | 2026-12-21 | done | 76 of 76 done | 81 |
+| E00014 | Build the data area | 2026-12-21 | done | 108 of 108 done | 113 |
+| E00015 | Build the api area | 2026-12-21 | done | 81 of 83 done | 103 |
+| E00016 | Build the integrations area | 2026-12-21 | done | 70 of 70 done | 81 |
 | E00042 | README names only the commands users enter | 2026-12-23 | done | 1 of 1 done | 1 |
 | E00045 | Charts and coverage guide in the documentation | 2026-12-23 | done | 4 of 4 done | 4 |
 | E00047 | Push changed documents and exchange questions as JSON | 2026-12-29 | done | 17 of 17 done | 53 |

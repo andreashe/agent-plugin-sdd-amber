@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-29
-- Version: unreleased
+- Version: 0.2.0
 - Origin: user
 - Supersedes: —
 - Rules: api-3, api-70, api-72, api-F9, api-F10, tech-2, tech-6, tech-20, tech-21, data-58, data-95, notify-1, notify-2, notify-3, notify-5, notify-6, notify-7, notify-9, notify-11

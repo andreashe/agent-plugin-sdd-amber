@@ -7,7 +7,7 @@ FROM --platform=linux/arm64 python:3.12-slim
 # Toolchain the project's own tests need (apt package names), e.g. "nodejs npm" or "default-jdk-headless".
 ARG TOOLCHAIN_PACKAGES=""
 # The plugin version this image is built for; the build fails if the plugin's manifest says otherwise.
-ARG SDD_AMBER_VERSION=0.1.0
+ARG SDD_AMBER_VERSION=0.2.0
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git ca-certificates ${TOOLCHAIN_PACKAGES} \

@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "projectVersion": "0.1.0",
+  "projectVersion": "0.2.0",
   "layers": [
     "design",
     "tech",
@@ -36,8 +36,7 @@
     ],
     "review": [
       "skills/review/**",
-      "agents/amber-reviewer.md",
-      "scripts/sdd_amber/review/**"
+      "agents/amber-reviewer.md"
     ],
     "release": [
       "skills/release/**",
@@ -94,7 +93,8 @@
     ]
   },
   "testPaths": [
-    "tests/**"
+    "tests/**",
+    "examples/agentcore/tests/**"
   ],
   "testCommand": [
     "python",

@@ -90,7 +90,7 @@ class Base(unittest.TestCase):
 
 class DeterministicActions(Base):
     def test_status(self):
-        """[api-53] status returns the CLI document and a response that matches the schema, nextAction included"""
+        """[api-54][api-53] status returns the CLI document and a response that matches the schema, nextAction included"""
         response = self.call("status")
         self.assertTrue(response["ok"], response["error"])
         self.assertEqual(response["result"]["schema"], "sdd-amber/status")
@@ -154,7 +154,7 @@ class DeterministicActions(Base):
         self.assertIn("runtime-session-id", (self.root / ".amber" / ".gitignore").read_text(encoding="utf-8").split())
 
     def test_submit_uses_source_agentcore(self):
-        """[api-53] submit creates an inbox note named after agentcore; the header source becomes external (D00063)"""
+        """[api-59][api-53] submit creates an inbox note named after agentcore; the header source becomes external (D00063)"""
         response = self.call("submit", {"text": "--evil $(rm -rf /) \"quoted\"\nMembers may pause."})
         self.assertTrue(response["ok"], response["error"])
         path = self.root / response["result"]["note"]["path"]
@@ -164,7 +164,7 @@ class DeterministicActions(Base):
         self.assertIn("$(rm -rf /)", text)                       # the text is content, never interpreted
 
     def test_audit_get_export_validate(self):
-        """[api-53] audit, get, export and validate return the CLI documents"""
+        """[api-55][api-53] audit, get, export and validate return the CLI documents"""
         self.assertEqual(self.call("audit")["result"]["schema"], "sdd-amber/audit-index")
         self.assertEqual(self.call("audit", {"open": True})["result"]["schema"], "sdd-amber/audit-index")
         self.assertEqual(self.call("get", {"ref": "decision:D00003"})["result"]["kind"], "decision")
@@ -181,6 +181,12 @@ class DeterministicActions(Base):
 
 
 class Contract(Base):
+    def test_setup_skills_are_not_offered(self):
+        """[api-56] init and presets are no actions"""
+        for action in ("init", "presets"):
+            self.assertFalse(self.call(action)["ok"], action)
+            self.assertNotIn(action, actions.SKILLS)
+
     def test_request_schema(self):
         """[api-53] the request schema needs schema, schemaVersion and action and rejects unknown fields"""
         self.assertEqual(contract.validate_request(request("status", model=None, project=None, answers=None)), [])
@@ -236,7 +242,7 @@ class Contract(Base):
 
 class SkillActions(Base):
     def test_resolve_options_and_last_run(self):
-        """[integrations-19] a skill action runs /sdd-amber:resolve with the plugin, project settings only, a deny list"""
+        """[api-55][integrations-17][integrations-19] a skill action runs /sdd-amber:resolve with the plugin, project settings only, a deny list"""
         sdk = FakeSdk()
         response = self.call("resolve", {"arguments": ["--area", "fees"]}, sdk=sdk, model="opus")
         self.assertTrue(response["ok"], response["error"])
@@ -264,7 +270,7 @@ class SkillActions(Base):
         self.assertIsNone(self.busy.current)
 
     def test_answers_travel_as_a_file(self):
-        """[api-53] request answers are written to a temp file and passed as --answers <file>, then removed"""
+        """[api-59][api-55][api-53] request answers are written to a temp file and passed as --answers <file>, then removed"""
         answers = {"schema": "sdd-amber/answers-resolve", "schemaVersion": 1,
                    "answers": [{"question": "Q1", "keys": ["b"]}]}
         sdk = FakeSdk()
@@ -278,13 +284,13 @@ class SkillActions(Base):
         self.assertEqual(self.call("review", sdk=sdk, answers=answers)["error"]["error"]["code"], "bad-request")
 
     def test_arguments_are_single_words(self):
-        """[api-53] skill arguments with spaces, quotes or newlines are refused, never put into the prompt"""
+        """[api-59][api-53] skill arguments with spaces, quotes or newlines are refused, never put into the prompt"""
         for bad in ("fees; rm -rf /", "a\nb", "$(x)", "'q'"):
             response = self.call("resolve", {"arguments": [bad]})
             self.assertEqual(response["error"]["error"]["code"], "bad-request", bad)
 
     def test_long_run_is_background_and_busy(self):
-        """[integrations-21] implement returns at once as busy; a second skill action is refused, not queued"""
+        """[api-57][integrations-21] implement returns at once as busy; a second skill action is refused, not queued"""
         gate, events = threading.Event(), []
         self.busy = actions.Busy(lambda name: events.append(("busy", name)) or "t1", lambda t: events.append(("done", t)))
         sdk = FakeSdk(gate=gate)
@@ -403,14 +409,14 @@ class GitWorkspace(unittest.TestCase):
         self.assertNotEqual(workspace.prepare("session-two", None, self.env).path, ws.path)
 
     def test_no_push_without_the_switch(self):
-        """[integrations-24] nothing is committed or pushed unless SDD_AMBER_PUSH=1"""
+        """[api-58][integrations-24] nothing is committed or pushed unless SDD_AMBER_PUSH=1"""
         ws = workspace.prepare("s1", None, self.env)
         (ws.path / "new.txt").write_text("x", encoding="utf-8")
         self.assertIsNone(ws.publish("resolve", self.env))
         self.assertEqual(self.git(self.bare, "branch", "--list"), "* main")
 
     def test_push_goes_to_a_run_branch(self):
-        """[integrations-24] with SDD_AMBER_PUSH=1 the result goes to a run branch and never to the default branch"""
+        """[api-58][integrations-24] with SDD_AMBER_PUSH=1 the result goes to a run branch and never to the default branch"""
         env = dict(self.env, SDD_AMBER_PUSH="1")
         main_before = self.git(self.bare, "rev-parse", "main")
         ws = workspace.prepare("s2", None, env)

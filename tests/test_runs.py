@@ -2,7 +2,7 @@
 import json
 import unittest
 
-from helpers import ProjectTestCase, read
+from helpers import ROOT, ProjectTestCase, read
 from rebuild_fixture import RebuildBase
 
 from sdd_amber.machine import validator
@@ -59,6 +59,27 @@ class EngineTests(ProjectTestCase):
             self.assertEqual(doc["counts"]["steps"]["total"], len(state["steps"]))
             self.assertIsNone(doc["estimate"])
 
+    def test_progress_sections_and_states(self):
+        """[api-49] The progress document has exactly the documented sections and states."""
+        doc = progress.build(synthetic())
+        self.assertEqual(set(doc) - {"schema", "schemaVersion", "updatedAt"},
+                         {"run", "current", "percent", "counts", "phases", "steps", "rules", "estimate"})
+        schema = json.loads(read(ROOT / "templates" / "schemas" / "progress.schema.json"))
+        enums = []
+
+        def walk(node):
+            if isinstance(node, dict):
+                if isinstance(node.get("enum"), list):
+                    enums.append({v for v in node["enum"] if v is not None})
+                for value in node.values():
+                    walk(value)
+            elif isinstance(node, list):
+                for value in node:
+                    walk(value)
+        walk(schema)
+        self.assertIn({"pending", "running", "done", "failed", "blocked", "skipped"}, enums)
+        self.assertIn({"planned", "red", "done", "blocked"}, enums)
+
     def test_percentages_and_counts(self):
         """[rebuild-44] Percentages are whole numbers from finished steps and completed rules; blocked counts as
         finished for steps, not for rules."""
@@ -93,7 +114,7 @@ class EngineTests(ProjectTestCase):
                                                                                                  "implement"))
 
     def test_estimate_from_this_run(self):
-        """[rebuild-46] Remaining steps times the median duration of finished steps of the same phase."""
+        """[api-61][rebuild-46] Remaining steps times the median duration of finished steps of the same phase."""
         state = synthetic()
         self.finish_step(state, 4)       # setup
         self.finish_step(state, 300)     # red fees
@@ -197,7 +218,7 @@ class RebuildProgressTests(RebuildBase):
         return text, doc
 
     def test_progress_written_at_every_state_change(self):
-        """[rebuild-41] [api-60] next, advance (fail and pass), pause, resume and the Stop hook's pause write the
+        """[api-F8][rebuild-41] [api-60] next, advance (fail and pass), pause, resume and the Stop hook's pause write the
         file; it always validates."""
         self.make_target()
         seen = []

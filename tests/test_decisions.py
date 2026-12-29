@@ -1,12 +1,10 @@
 """``index`` and ``decision new|show|renumber``."""
 import json
-import re
 import unittest
 
-from helpers import DASH, ProjectTestCase, decision_text, read, rule, run_cli, spec_text, write
+from helpers import ProjectTestCase, read, rule, run_cli, write
 
-from sdd_amber.blueprint import decision_ops, index as index_mod
-from sdd_amber.blueprint.model import Blueprint
+from sdd_amber.blueprint import index as index_mod
 from sdd_amber.machine import validator
 
 

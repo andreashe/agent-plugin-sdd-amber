@@ -4,7 +4,7 @@ from __future__ import annotations
 import datetime
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Tuple
 
 from sdd_amber.blueprint import inbox as inbox_parse
 from sdd_amber.blueprint.model import Blueprint

@@ -7,7 +7,6 @@ from datetime import date
 from helpers import ProjectTestCase, read, run_cli, write
 
 from sdd_amber.blueprint import inbox as inbox_parse
-from sdd_amber.inbox import ops
 from sdd_amber.machine import validator
 
 TODAY = date.today().isoformat()

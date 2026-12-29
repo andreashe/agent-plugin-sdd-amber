@@ -177,7 +177,7 @@ class GetTests(InterfaceBase):
         self.get("comparison:A00002", 1)
 
     def test_finding(self):
-        """[api-45] A finding is read from its inbox file."""
+        """[data-49][api-45] A finding is read from its inbox file."""
         data = self.check("finding:extract-fees-02.md#F-fees-02-014", "finding", ".amber/inbox/extract-fees-02.md",
                           line=8, anchor="F-fees-02-014")
         self.assertEqual((data["area"], data["class"], data["type"]), ("fees", "intended", "rule"))

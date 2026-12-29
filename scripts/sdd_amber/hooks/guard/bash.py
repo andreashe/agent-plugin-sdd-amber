@@ -17,7 +17,7 @@ import re
 from typing import Iterator, List, Optional, Tuple
 
 from sdd_amber.hooks.guard import policies, shell
-from sdd_amber.hooks.guard.context import GLOB_CHARS, Context, Target
+from sdd_amber.hooks.guard.context import GLOB_CHARS, Context
 
 ASSIGNMENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
 KEYWORDS = {"if", "then", "else", "elif", "fi", "do", "done", "while", "until", "!", "{", "}", "time", "case",

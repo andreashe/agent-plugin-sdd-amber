@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, List, Optional
+from typing import Optional
 
 from sdd_amber.blueprint.model import Blueprint
 from sdd_amber.cli.registry import CommandError

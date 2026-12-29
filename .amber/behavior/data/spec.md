@@ -12,14 +12,14 @@ The exact structure and content of every file in a `.amber/` folder, the format 
 | data-2 | A repository may contain several blueprints; one session works with exactly the nearest one. | implemented | 0.1.0 | test | — |
 | data-3 | The project root is the directory that contains `.amber/`, and all relative paths in `amber.json` are relative to it. | implemented | 0.1.0 | test | — |
 | data-4 | Area and layer IDs are the folder names, match `[a-z][a-z0-9]*(-[a-z0-9]+)*`, are at most 30 characters long and are unique across areas and layers. | implemented | 0.1.0 | test | — |
-| data-5 | Areas and layers cannot be renamed; restructuring means creating a new area, removing rules in the old one and adding them in the new one, with a decision record. | planned | — | test | — |
+| data-5 | Areas and layers cannot be renamed; restructuring means creating a new area, removing rules in the old one and adding them in the new one, with a decision record. | implemented | unreleased | review | — |
 | data-6 | Every area and layer folder contains exactly the standard files `spec.md` and a `decisions/` folder with an `index.md`. | implemented | 0.1.0 | test | — |
 | data-7 | The cross-cutting areas `data`, `api` and `integrations` exist in every blueprint; when one does not apply, its Purpose says 'Not applicable.' and its rule table is empty. | implemented | 0.1.0 | test | — |
 | data-8 | `behavior/overview.md` has the sections What and why, Areas (a table with the columns Area, Description and Keywords) and optionally Cross-cutting behavior. | implemented | 0.1.0 | test | — |
 | data-9 | Validation reports an error when an area folder is missing from the overview table or the table lists an area without a folder. | implemented | 0.1.0 | test | — |
-| data-10 | The `spec.md` is the current truth, the `decisions/` are history and reasons, and everything else is subordinate; `CHANGELOG.md`, `docs/` and the source code are outputs and never sources of the blueprint. | planned | — | review | D00004 |
-| data-11 | A sentence belongs in a spec only if it would still be true after rewriting the code from scratch in another programming language. | planned | — | review | D00005 |
-| data-12 | Behavior is described in areas and appearance in the design layer; 'there is a delete button' is behavior and 'the delete button is red' is design. | planned | — | review | D00006 |
+| data-10 | The `spec.md` is the current truth, the `decisions/` are history and reasons, and everything else is subordinate; `CHANGELOG.md`, `docs/` and the source code are outputs and never sources of the blueprint. | implemented | unreleased | review | D00004 |
+| data-11 | A sentence belongs in a spec only if it would still be true after rewriting the code from scratch in another programming language. | implemented | unreleased | review | D00005 |
+| data-12 | Behavior is described in areas and appearance in the design layer; 'there is a delete button' is behavior and 'the delete button is red' is design. | implemented | unreleased | review | D00006 |
 | data-13 | A spec file has the area or layer marker comment, then the sections Purpose, Rules, Fixed requirements, Rationale, Out of scope and Open points in this order, and layer specs add a section Current tools (replaceable) after Rules. | implemented | 0.1.0 | test | D00007 |
 | data-14 | The rule table has the columns ID, Rule, Status, Since, Verify and Decision, and the fixed requirement table has ID, Requirement, Status, Since, Verify and Source. | implemented | 0.1.0 | test | — |
 | data-15 | Rule IDs are `<area>-<n>` and fixed requirement IDs are `<area>-F<n>` (for layers `<layer>-<n>` and `<layer>-F<n>`), with `<n>` a positive integer without leading zeros. | implemented | 0.1.0 | test | D00007 |
@@ -29,19 +29,19 @@ The exact structure and content of every file in a `.amber/` folder, the format 
 | data-19 | The `Verify` value is `test` (checked by behavior tests tagged with the rule ID) or `review` (checked by a reviewer), and the status report counts the review rules per area. | implemented | 0.1.0 | test | — |
 | data-20 | A rule with status shortcut references a decision with status shortcut. | implemented | 0.1.0 | test | — |
 | data-21 | A removed rule stays in the table, its text struck through, and the removing decision is appended to its Decision column; validation reports a removed rule without a decision. | implemented | 0.1.0 | test | — |
-| data-22 | A change that does not alter behavior edits the rule text in place; a change that does alter behavior marks the old rule removed, adds a new rule with a new ID and links both through a decision record. | planned | — | test | D00007 |
+| data-22 | A change that does not alter behavior edits the rule text in place; a change that does alter behavior marks the old rule removed, adds a new rule with a new ID and links both through a decision record. | implemented | unreleased | review | D00007 |
 | data-23 | A literal pipe character inside a table cell is written with a preceding backslash. | implemented | 0.1.0 | test | — |
-| data-24 | Literal material belonging to a fixed requirement is stored under `attachments/` in the same area and referenced from the row. | planned | — | test | — |
+| data-24 | Literal material belonging to a fixed requirement is stored under `attachments/` in the same area and referenced from the row. | implemented | unreleased | review | — |
 | data-25 | The status report warns when a spec file has more than 300 lines. | implemented | 0.1.0 | test | — |
 | data-26 | A rule that references a superseded decision is reported as a warning. | implemented | 0.1.0 | test | — |
-| data-27 | A literal user instruction (a format, a command line, a number) is recorded as a fixed requirement with its source, not as an ordinary rule. | planned | — | test | D00011 |
-| data-28 | A rebuild must keep fixed requirements exactly. | planned | — | test | — |
+| data-27 | A literal user instruction (a format, a command line, a number) is recorded as a fixed requirement with its source, not as an ordinary rule. | implemented | unreleased | review | D00011 |
+| data-28 | A rebuild must keep fixed requirements exactly. | implemented | unreleased | test | — |
 | data-29 | The Rationale table has the columns Rules, Reason, Basis and Origin, where Basis is `stated`, `derived` or `not stated` and Origin is an audit event or decision ID. | implemented | 0.1.0 | test | D00038 |
-| data-30 | A reason with basis `not stated` is allowed and is never filled in by guessing. | planned | — | test | — |
-| data-31 | A reason is written in new words with the full substance, and figures, deadlines and names of contracts or laws stay exact. | planned | — | test | — |
-| data-32 | A reason that changes is edited in place and the change is recorded in the audit or a decision record; the reason of a removed rule stays, struck through, with the rule. | planned | — | test | — |
+| data-30 | A reason with basis `not stated` is allowed and is never filled in by guessing. | implemented | unreleased | test | — |
+| data-31 | A reason is written in new words with the full substance, and figures, deadlines and names of contracts or laws stay exact. | implemented | unreleased | review | — |
+| data-32 | ~~A reason that changes is edited in place and the change is recorded in the audit or a decision record; the reason of a removed rule stays, struck through, with the rule.~~ | removed | — | test | D00149 |
 | data-33 | Validation warns when a non-removed rule has no rationale entry and when an entry names an unknown rule. | implemented | 0.1.0 | test | — |
-| data-34 | A business reason that explains a choice between alternatives also goes into the decision record's context. | planned | — | test | — |
+| data-34 | A business reason that explains a choice between alternatives also goes into the decision record's context. | implemented | unreleased | review | — |
 | data-35 | A decision record is the file `D<nnnnn>-<kebab-title>.md` whose header has exactly the keys Status, Date, Version, Origin, Supersedes and Rules in this order, followed by the sections Context, Decision, Consequences and Alternatives considered. | implemented | 0.1.0 | test | D00008 |
 | data-36 | The status of a decision is `accepted`, `superseded by D<nnnnn>`, `rejected` or `shortcut`, its origin is `user` or `ai`, and its version is `unreleased` until a release replaces it. | implemented | 0.1.0 | test | — |
 | data-37 | After creation only two things in a record may change: its Status line, to superseded, and its Version line, once, from unreleased to a version number. | implemented | 0.1.0 | test | D00008 |
@@ -53,10 +53,10 @@ The exact structure and content of every file in a `.amber/` folder, the format 
 | data-43 | The command to renumber gives an unreleased record the next free ID and updates all references; it refuses released records. | implemented | 0.1.0 | test | — |
 | data-44 | Validation reports duplicate decision IDs, a file name that does not match the ID, missing header keys and a decision referenced by a rule that does not exist. | implemented | 0.1.0 | test | — |
 | data-45 | Every `decisions/index.md` is a generated table with the columns ID, Title, Status and Version, and validation reports a stale index. | implemented | 0.1.0 | test | D00009 |
-| data-46 | A decision is required whenever alternatives existed and one was chosen, a rule is removed or replaced, a known workaround is accepted, a preset is adopted, or a rebuild chooses technology. | planned | — | test | — |
+| data-46 | A decision is required whenever alternatives existed and one was chosen, a rule is removed or replaced, a known workaround is accepted, a preset is adopted, or a rebuild chooses technology. | implemented | unreleased | review | — |
 | data-47 | An inbox file written by a skill, agent or script starts with a header with the keys `source`, `date`, `kind` and `areas`; a file without a header is treated as a human note dated by its modification date. | implemented | 0.1.0 | test | — |
 | data-48 | ~~The header `source` is one of human, extract, review, rebuild, presets, migrate, resolve or hook, and `kind` is one of note, feature, finding, question or report.~~ | removed | — | test | D00097 |
-| data-49 | A finding block has the heading `### F-<chunk-or-source>-<n>: <title>` and the fields Area, Type, Class, Evidence, Proposed text, Reason and Notes. | planned | — | test | — |
+| data-49 | A finding block has the heading `### F-<chunk-or-source>-<n>: <title>` and the fields Area, Type, Class, Evidence, Proposed text, Reason and Notes. | implemented | unreleased | test | — |
 | data-50 | Every question has the heading `## Q<n> [<area>] <title>` and a mandatory `Select` of `one`, `many` or `text`, a context, evidence, options (one per line, keys `a` to `z`, at most 26), a suggested answer and an answer line. | implemented | 0.1.0 | test | — |
 | data-51 | A question of kind `text` has no options list. | implemented | 0.1.0 | test | — |
 | data-52 | The answer grammar accepts one key for `one`, comma-separated keys or `none` for `many`, single-line text for `text`, `other: <text>` for `one` and `many`, and for every kind an empty answer (unanswered), `skip` and `drop`; anything else is invalid and treated as unanswered. | implemented | 0.1.0 | test | — |
@@ -74,15 +74,15 @@ The exact structure and content of every file in a `.amber/` folder, the format 
 | data-64 | The test tag pattern is a regular expression with a named group `rule`, with the default `\[(?P<rule>[a-z][a-z0-9-]*-F?[0-9]+)\]`, and a pattern that uses `_` makes scripts translate `_` to `-` in the captured ID. | implemented | 0.1.0 | test | — |
 | data-65 | An area without an entry in the area paths owns a file when one of its path segments equals the area ID. | implemented | 0.1.0 | test | — |
 | data-66 | The question counter is written only by the command line and holds the highest question number ever allocated. | implemented | 0.1.0 | test | — |
-| data-67 | The project version is `0.0.0` before the first release. | planned | — | test | — |
+| data-67 | The project version is `0.0.0` before the first release. | implemented | unreleased | test | — |
 | data-68 | ~~The blueprint's `.gitignore` consists of exactly the four lines `.state/`, `status.json`, `progress.json` and `inbox/status.json`.~~ | removed | 0.1.0 | test | D00135 |
-| data-69 | The local state folder `.amber/.state/` holds only data that can be thrown away at any time. | planned | — | test | — |
-| data-70 | This specification defines format version 1. | planned | — | test | — |
+| data-69 | The local state folder `.amber/.state/` holds only data that can be thrown away at any time. | implemented | unreleased | review | — |
+| data-70 | This specification defines format version 1. | implemented | unreleased | test | — |
 | data-71 | A blueprint with a lower format version needs migration, and a blueprint with a higher format version makes every skill stop with 'update the plugin' and every hook do nothing. | implemented | 0.1.0 | test | — |
 | data-72 | `.amber/README.md` has at most 150 lines, and validation warns above that. | implemented | 0.1.0 | test | — |
 | data-73 | The rulebook has a managed block between `<!-- amber:managed:start version=1 -->` and `<!-- amber:managed:end -->`, a generated block between `<!-- amber:generated:start -->` and `<!-- amber:generated:end -->` listing the areas and layers, and a project-specific section that the plugin never touches. | implemented | 0.1.0 | test | — |
 | data-74 | The managed block is replaced as a whole by migration, and the generated block is rewritten by the index command. | implemented | 0.1.0 | test | — |
-| data-75 | The managed block is written as imperative sentences with the most important rules first and without explanations of history. | planned | — | test | — |
+| data-75 | The managed block is written as imperative sentences with the most important rules first and without explanations of history. | implemented | unreleased | review | — |
 | data-76 | The managed block contains: what the blueprint is, the precedence rule, the litmus test, the routing procedure, the feature workflow, how to record decisions, fixed requirements, the inbox rule, the ban on committing and pushing, the test tagging convention, the unchanged-blueprint phrase, the workflow threshold, the architecture triggers, the audit event rule and the rationale rule. | implemented | 0.1.0 | test | — |
 | data-77 | An audit event is the file `E<nnnnn>-<kind>-<short-title>.md` with the kind feature, feature-change, baseline, architecture or rebuild; event files are immutable and their IDs are allocated only by the command line. | implemented | 0.1.0 | test | D00034 |
 | data-78 | An event header has exactly the keys Kind, Date, Source, Areas, Rules, Decisions, Comparison and Relates to in this order, and unused keys hold `—`. | implemented | 0.1.0 | test | — |
@@ -102,24 +102,25 @@ The exact structure and content of every file in a `.amber/` folder, the format 
 | data-92 | Validation reports a golden case with an invalid `case.json` or one that names missing files. | implemented | 0.1.0 | test | — |
 | data-93 | The header `source` is one of human, extract, review, rebuild, presets, migrate, resolve, hook, implement, architect or external, and `kind` is one of note, feature, finding, question or report. | implemented | 0.1.0 | test | D00097 |
 | data-94 | Processes that change blueprint files at the same time never lose an update and never give out the same ID twice; a crashed process leaves no lock behind. | implemented | 0.1.0 | test | D00119 |
-| data-95 | `amber.json` has the keys in the order formatVersion, projectVersion, layers, areaPaths, testPaths, testCommand, testReport, testRuleTagPattern, models, architecture, lintOnEdit, lintRules, lintCheckCommand, goldenCommand, apiExportCommand, presetSources, installedPresets, hooks, extract, rebuild, implement, resolve, inbox, notifications and counters. | implemented | unreleased | test | D00132 |
-| data-96 | The blueprint's `.gitignore` consists of exactly the six lines `.state/`, `status.json`, `progress.json`, `inbox/status.json`, `inbox/request.json` and `runtime-session-id`; an older blueprint gets a missing line when the file concerned is first written. | implemented | unreleased | test | D00135 |
-| data-97 | The file `.amber/audit/evidence.json`, written only by the command line, holds per rule the reviewer's verdict with file, lines and a hash of these lines, the archived wishes with accepted lines, and the accepted open requirements; it contains no timestamps and no user wording. | implemented | unreleased | test | D00139 |
-| data-98 | A named place counts as outdated when its lines no longer stand anywhere in that file; moving them inside the file does not outdate it. | implemented | unreleased | test | D00139 |
+| data-95 | `amber.json` has the keys in the order formatVersion, projectVersion, layers, areaPaths, testPaths, testCommand, testReport, testRuleTagPattern, models, architecture, lintOnEdit, lintRules, lintCheckCommand, goldenCommand, apiExportCommand, presetSources, installedPresets, hooks, extract, rebuild, implement, resolve, inbox, notifications and counters. | implemented | 0.2.0 | test | D00132 |
+| data-96 | The blueprint's `.gitignore` consists of exactly the six lines `.state/`, `status.json`, `progress.json`, `inbox/status.json`, `inbox/request.json` and `runtime-session-id`; an older blueprint gets a missing line when the file concerned is first written. | implemented | 0.2.0 | test | D00135 |
+| data-97 | The file `.amber/audit/evidence.json`, written only by the command line, holds per rule the reviewer's verdict with file, lines and a hash of these lines, the archived wishes with accepted lines, and the accepted open requirements; it contains no timestamps and no user wording. | implemented | 0.2.0 | test | D00139 |
+| data-98 | A named place counts as outdated when its lines no longer stand anywhere in that file; moving them inside the file does not outdate it. | implemented | 0.2.0 | test | D00139 |
+| data-99 | A reason that changes is edited in place and the change is recorded in the audit or a decision record; the reason of a removed rule stays in the table unchanged. | implemented | unreleased | review | D00149 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
 
 | ID | Requirement | Status | Since | Verify | Source |
 |---|---|---|---|---|---|
-| data-F1 | The blueprint folder is named `.amber` and the program and plugin are named `sdd-amber`. | planned | — | test | build-instructions-v2.md section 1.2 |
+| data-F1 | The blueprint folder is named `.amber` and the program and plugin are named `sdd-amber`. | implemented | unreleased | test | build-instructions-v2.md section 1.2 |
 | data-F2 | `requests.md` has exactly the content: the heading `# Requests`, a blank line and the comment `<!-- Write new features, changes or corrections below this line, in your own words.`, `     Several wishes are fine. Then run /sdd-amber:resolve.`, `     This file is emptied again once its content has been taken over. -->`. | implemented | 0.1.0 | test | build-instructions-v2.md section 3.8 |
 | data-F3 | Question IDs are `Q<n>`, unique for the whole lifetime of the blueprint. | implemented | 0.1.0 | test | build-instructions-v2.md section 3.8 |
 | data-F4 | Decision IDs have five digits (`D00001`), audit events `E00001` with requirements `E00001.R1`, and comparisons `A00001`; beyond 99999 the number simply gets longer. | implemented | 0.1.0 | test | build-instructions-v2.md section 3.4 and 13.1 |
 | data-F5 | The audit trail records feature requests as summary and requirements, never verbatim. | implemented | 0.1.0 | test | build-instructions-v2.md section 3.14 |
-| data-F6 | Every spec has a Rationale section whose entries have the basis `stated`, `derived` or `not stated`. | planned | — | test | build-instructions-v2.md section 3.3 |
-| data-F7 | Behavior is always carried over in a rebuild and layers are chosen per rebuild, keep or free; a layer set to free is not deleted. | planned | — | test | build-instructions-v2.md section 3.7 |
-| data-F8 | Decision records are never deleted or rewritten, only superseded. | planned | — | test | build-instructions-v2.md section 3.4 |
+| data-F6 | Every spec has a Rationale section whose entries have the basis `stated`, `derived` or `not stated`. | implemented | unreleased | test | build-instructions-v2.md section 3.3 |
+| data-F7 | Behavior is always carried over in a rebuild and layers are chosen per rebuild, keep or free; a layer set to free is not deleted. | implemented | unreleased | test | build-instructions-v2.md section 3.7 |
+| data-F8 | Decision records are never deleted or rewritten, only superseded. | implemented | unreleased | review | build-instructions-v2.md section 3.4 |
 
 ## Rationale
 Why the rules exist: the business reason behind them. One entry per reason; an entry may cover several rules.
@@ -145,6 +146,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | data-94 | Parallel agents and hooks write the same files; the blueprint must stay consistent. | stated | D00119 |
 | data-95, data-96 | The settings and the local files grew by the exchange with other systems. | derived | D00132 |
 | data-97, data-98 | The user wants to rely on it that every wish is built and proven, with as little checking of their own as possible and without long runs. | stated | D00139 |
+| data-99 | The history of a reason must be findable without making the table hard to read. | derived | D00149 |
 
 ## Out of scope
 Source code structure, how tests are run (see `api`), and external systems (see `integrations`).

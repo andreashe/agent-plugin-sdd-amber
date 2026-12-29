@@ -448,7 +448,7 @@ class DocumentationTests(unittest.TestCase):
         return [json.loads(block) for block in re.findall(r"```json\n(.*?)\n *```", text, re.S)]
 
     def test_examples_of_targets_are_valid(self):
-        """[docs-6] Every target in the notifications page passes the check of amber.json, the message its schema."""
+        """[docs-23] Every target in the notifications page passes the check of amber.json, the message its schema."""
         base = {"formatVersion": 1, "projectVersion": "0.0.0", "layers": [], "counters": {"question": 0}}
         count = 0
         for block in self.blocks("agentcore/notifications.md"):
@@ -462,7 +462,7 @@ class DocumentationTests(unittest.TestCase):
         self.assertEqual(count, 9)
 
     def test_examples_of_the_request_file_are_valid(self):
-        """[docs-6] The document and the question in the pages about request.json match its schema."""
+        """[docs-23] The document and the question in the pages about request.json match its schema."""
         whole = [b for b in self.blocks("files/request.md") if "questions" in b]
         single = [b for b in self.blocks("agentcore/questions-and-answers.md") if "accepts" in b]
         self.assertEqual((len(whole), len(single)), (1, 1))

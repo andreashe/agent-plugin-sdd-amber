@@ -3,6 +3,135 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-29
+
+Requirements are proven before a release, changed documents are pushed to other systems, and settings no longer need a confirmation.
+
+### Added
+
+#### Push changed documents and exchange questions as JSON
+
+- No subcommand performs a git write operation, and only the delivery of notifications uses the network (api-70).
+- The reference integration records the runtime session it is called with before it does anything else in the project, and its client can end that session (api-72).
+- The reference integration offers the questions of `request.json` and accepts answers and wishes for them: it writes them into the file first and then runs the take-over (api-73).
+- `amber.json` has the keys in the order formatVersion, projectVersion, layers, areaPaths, testPaths, testCommand, testReport, testRuleTagPattern, models, architecture, lintOnEdit, lintRules, lintCheckCommand, goldenCommand, apiExportCommand, presetSources, installedPresets, hooks, extract, rebuild, implement, resolve, inbox, notifications and counters (data-95).
+- The blueprint's `.gitignore` consists of exactly the six lines `.state/`, `status.json`, `progress.json`, `inbox/status.json`, `inbox/request.json` and `runtime-session-id`; an older blueprint gets a missing line when the file concerned is first written (data-96).
+- A hook never calls a model, uses the network only to deliver notifications after its own work, never performs a git write operation and never writes outside `.amber/.state/`, except that the lint step runs the project's formatter on the edited file (hooks-71).
+- The plugin never installs anything and makes no network request except the delivery of notifications (integrations-29).
+- A project lists any number of notification targets in its settings; each target has a unique name, a kind, a switch that is off when it is missing, and a list of the document kinds it receives (notify-1).
+- After every command and every hook that can change a generated document, each active target receives the documents of its list whose content differs from the last delivery to that target; a new generation time alone is no difference, and states that existed only within one command are not delivered (notify-2).
+- A target can name environment conditions: it is active only when every listed variable has the given value, one of the given values or, for `*`, any value; exclusion conditions switch it off in the same way (notify-3).
+- A failed delivery never changes the output or the exit code of the command, is recorded locally without secrets, and is repeated by later commands after a waiting time that grows up to five minutes (notify-5).
+- The document kinds are `status`, `progress`, `audit`, `request`, `inbox`, `last-run`, `run-state` and `log`; of the change log only the lines not yet delivered are sent (notify-6).
+- Every delivery names the runtime session, or `null` when none is recorded, and a new session or a changed connection makes a target receive every document again (notify-7).
+- Connection values can refer to environment variables as `${NAME}`; a password written directly into the settings is a validation error, and a missing variable is a failed delivery (notify-8).
+- Queues, streams and brokers receive all changed documents of one moment in one message, a web service receives one request per document (notify-9).
+- A message above the size limit of its target is split into one message per document, and a document that is too large on its own is announced without its content, with its size and its file (notify-10).
+- One command delivers all documents again at once or only shows what would be delivered, one shows for every target whether it is active and how the last delivery went, and one records the runtime session (notify-11).
+- Access to AWS comes from the environment, the container's or machine's role or a locally configured AWS profile, and is never written to a file (notify-12).
+- A delivery has a time limit per target, and hooks spend at most three seconds on deliveries (notify-13).
+- The kinds of target are an AWS SQS queue, an AWS Kinesis stream, an Amazon MQ broker and a REST endpoint over HTTP or HTTPS (notify-F1).
+- The message wrapper is `{"type": "amber", "version": 1, "runtimeSessionId", "time", "messages": [{"type", "time", "content"}]}`, and more message types can be added to `messages` later (notify-F2).
+- The runtime session is stored in `.amber/runtime-session-id`, which git ignores (notify-F3).
+- The address of a REST request contains the runtime session and the kind of document (notify-F4).
+- When the project switches it on, the open questions are also kept in `.amber/inbox/request.json`, which is rewritten whenever the inbox status is rewritten; it is off by default (resolve-57).
+- Each question in that file has one fixed form: ID, area, type (`single-choice`, `multiple-choice` or `text`), title, context, options with key, label and suggestion, the accepted kinds of answer, the answer, its state and an error (resolve-58).
+- Another system answers by filling the answer of a question in that file and adds wishes to its request list; the take-over at the start of `resolve` transfers valid answers to `questions.md` and wishes into notes, in addition to `requests.md` (resolve-59).
+- An invalid answer or wish in that file is not transferred, stays in the file with an error text and does not stop the others (resolve-60).
+- Answers and wishes that were not taken over yet survive a rewrite of the file, and an answer that already stands in `questions.md` is not replaced by the file (resolve-61).
+- The file for other systems is named `request.json` and is switched on in `amber.json` (resolve-F4).
+- The plugin has no third-party dependency and no installation step, and only the `notify` module opens network connections (tech-20).
+- The module folder names are `init`, `presets`, `extract`, `inbox`, `audit`, `status`, `release`, `migrate`, `rebuild_config`, `rebuild`, `runs`, `implement`, `arch`, `checks`, `notify`, `hooks`, `blueprint`, `cli`, `machine` and `platform` under `scripts/sdd_amber/` (tech-21).
+
+#### Changes in the api area
+
+- The `preflight` command reports whether a Python interpreter and a blueprint were found, the blueprint root, the format check (ok, needs-migrate, too-new), whether the reference block with the rulebook import is present, the number of open inbox items and answered and unanswered questions, whether a rebuild is in progress and its step, and the models configured (api-75).
+- The next action of the project status is one of none, answer-questions, run-resolve, run-implement, resume-run, run-rebuild, fix-blocked, run-migrate, update-plugin or fix-validation (api-76).
+- The five project commands (`testCommand`, `lintRules`, `lintCheckCommand`, `goldenCommand`, `apiExportCommand`) are used as soon as they are set in `amber.json`; there is no confirmation step and no command for one (api-74).
+- JSON fields that reported the former confirmation stay in their documents within the schema version and always report the confirmed state; a former answer about it is accepted and ignored (api-77).
+- Project commands are argument lists and run without a confirmation (api-F11).
+- Linting runs only when lint on edit is on and the file lies inside the project root, outside `.amber/`, and matches a lint rule; the first matching rule is used (hooks-72).
+- The session line contains only the parts that apply: an automatic migration that was just done with its backup path, open inbox items with unanswered questions, planned rules, a blueprint format that could not be migrated, and a rebuild or implement run in progress or paused with its progress (hooks-73).
+- A run starts only when validation passes, no rebuild is in progress, no unanswered question concerns a rule in scope, and a test command is configured or can be chosen by the run (rule implement-21) (implement-28).
+- When no test command is configured, the run chooses one itself from the project files, otherwise from the language named in the technology layer, stores it with test paths without asking; the choice is named in the start summary (implement-29).
+- When project files show a test command, the skill stores it with the test paths in `amber.json` without asking, and names both in the summary (init-28).
+- Switched-on targets receive deliveries without any further confirmation; switching a target on in the settings is the consent (notify-14).
+- Installing `linting` stores lint rules and a project-wide lint command in `amber.json`; lint on edit is switched on at once only when the setup ran, otherwise it waits with the setup until the setup ran (presets-29).
+- The architecture gate requires at least one non-removed technology rule, the settings above, and passing validation (rebuild-63).
+- The status lists rules marked implemented or shortcut whose tests fail, but only when asked to run the tests; in precise mode per rule, in coarse mode as one overall result (status-33).
+- The status shows validation errors, the format version, a rebuild or implement run in progress, and the number of implement assumptions (status-34).
+- The project overview states one next action out of: none, answer-questions, run-resolve, run-implement, resume-run, run-rebuild, fix-blocked, run-migrate, update-plugin, fix-validation (status-35).
+- The troubleshooting page explains the Git Bash requirement on Windows, missing Python, a blocked rebuild and the hook switches (docs-21).
+- The configuration page explains the permanent permission rule `Bash(sdd-amber *)`, who may change the project commands, test reports, model overrides and the retention setting for session history (docs-22).
+
+#### Proven coverage of wishes
+
+- `audit coverage` lists for every requirement of the features in the next release whether it is proven and otherwise why not; with `--all` for all features, with `--run-tests` including failing tests. It exits with 0 when everything is proven and with 1 otherwise (api-78).
+- A requirement is proven when each of its rules is built and, for a rule verified by test, has a tagged test, or, for a rule verified by review, has a current place named as evidence, and when no reviewer verdict or strength check speaks against it (api-79).
+- `audit lines <inbox file>` lists every content line of a wish with its requirements, reason and verdict, by number and without the text; `--settle` records the reason for lines that need no requirement (api-80).
+- A rule verified by review is promoted only with the option `--reviewed` and at least one existing place given with `--evidence`; for a rule that is built already the same call renews its evidence (api-81).
+- The subcommands are exactly: `preflight`, `init-blueprint`, `area add`, `layer add`, `detect`, `validate`, `index`, `get`, `export`, `status`, `audit new|show|status|lines|coverage`, `decision new|show|renumber`, `rules promote`, `inbox status|answer|add|number|take-requests|archive`, `inventory`, `history-extract`, `presets list|install`, `changelog`, `migrate`, `progress`, `fingerprint`, `api-diff`, `golden`, `lock-tests`, `notify send|status|session`, `arch new|metrics|score|record|status`, `implement start|next|advance|status|pause|resume|abort`, `rebuild config|export|import|next|advance|status|pause|resume|clean` and `hook session-start|pre-tool|post-edit|stop` (api-F13).
+- The file `.amber/audit/evidence.json`, written only by the command line, holds per rule the reviewer's verdict with file, lines and a hash of these lines, the archived wishes with accepted lines, and the accepted open requirements; it contains no timestamps and no user wording (data-97).
+- A named place counts as outdated when its lines no longer stand anywhere in that file; moving them inside the file does not outdate it (data-98).
+- The reviewer of the review loop gives a verdict (met, not-met or unsure) for every rule the run built or has to confirm by review, and for no other rule; met names at least one place (file and lines). The gate refuses a missing verdict, a place that does not exist and a not-met without a finding (implement-30).
+- A later review round asks again only for rules that were not met, that a fixed finding names, or whose named place changed (implement-31).
+- While the review loop is on, the planned rules verified by review (of areas of ready features and of all layers) are given to the reviewer; when the run ends, those with the verdict met and without an open finding are set to implemented, the others stay planned (implement-32).
+- The test strength check is off by default and is switched on with `implement.testStrength.enabled`; it changes the lines the reviewer named for a rule in a temporary copy of the project and expects a tagged test of that rule to fail; the project itself is never changed (implement-33).
+- A rule whose tests notice none of the tried changes goes once to the test writer, who adds a test, and is checked again; a rule that stays weak is recorded with the open findings of the run (implement-34).
+- The strength check ends after a configured time (5 minutes by default) and names the rules it did not reach; when the tests do not run in the copy or do not use its code, it reports that it could not be performed. It never blocks a run (implement-35).
+- A release stops and names the open requirements when a feature with rules in this release has a requirement that is not proven; features without rules in this release do not matter (release-18).
+- The user can accept named open requirements for a release with an option, which is recorded; the project setting `release.requireCoverage` (on by default) switches the stop off. No skill accepts a gap by itself (release-19).
+- Every content line of a wish is matched by at least one requirement of an audit event or by a stated reason why it needs none; front matter, comments, separators and headings with text below them are no content (resolve-62).
+- Before a wish leaves the inbox, a fresh reviewer that did not write the requirements compares every content line with the requirements and rules made from it; its verdict per line is met, missing, different or unsure, and only met settles the line (resolve-63).
+- The archive command refuses a wish with unsettled lines and names them; only the user can accept the gaps with an option, and accepted lines are recorded (resolve-64).
+- Lines the reviewer rejects are corrected once and checked again; what is still rejected becomes a question to the user and the wish stays in the inbox (resolve-65).
+- Lines are checked only in notes from people and other systems, and the project setting `resolve.wishCheck` (on by default) switches the check off (resolve-66).
+- Inbox content is read and written by a resolver agent and read by the reviewer that compares a wish with its requirements, so the main conversation receives only short results (resolve-67).
+- The status shows how many requirements of the features in the next release are proven and names the open ones (status-36).
+
+### Changed
+
+- The AgentCore reference integration's code lives in examples/, its pages in docs/integration/ (D00131).
+- Changed documents are pushed to configured targets, the only network use of the program (D00132).
+- Targets are reached with the standard library and secrets come from the environment (D00133).
+- Questions and answers share one JSON file for other systems (D00135).
+- Hooks and the plugin may deliver notifications over the network (D00136).
+- Coverage of wishes is checked line by line and required for a release (D00139).
+
+### Removed
+
+- No longer valid: No subcommand uses the network or performs a git write operation (api-3).
+- No longer valid: The `preflight` command reports whether a Python interpreter and a blueprint were found, the blueprint root, the format check (ok, needs-migrate, too-new), whether the reference block with the rulebook import is present, the command trust state, the number of open inbox items and answered and unanswered questions, whether a rebuild is in progress and its step, and the models configured (api-13).
+- No longer valid: The five project commands (`testCommand`, `lintRules`, `lintCheckCommand`, `goldenCommand`, `apiExportCommand`) are executed only when the SHA-256 hash of their canonical JSON equals the hash stored in `.amber/.state/trust.json` (api-18).
+- No longer valid: The trust command prints the project commands and stores their hash; with `--check` it only reports (api-19).
+- No longer valid: When the hashes differ, hooks skip the commands silently, skills stop and explain, and the session line says so (api-20).
+- No longer valid: A rule verified by review is promoted only when the option `--reviewed` is given (api-29).
+- No longer valid: The next action of the project status is one of none, answer-questions, run-resolve, run-implement, resume-run, run-rebuild, fix-blocked, run-migrate, update-plugin, trust-commands or fix-validation (api-69).
+- No longer valid: `amber.json` has the keys in the order formatVersion, projectVersion, layers, areaPaths, testPaths, testCommand, testReport, testRuleTagPattern, models, architecture, lintOnEdit, lintRules, lintCheckCommand, goldenCommand, apiExportCommand, presetSources, installedPresets, hooks, extract, rebuild, resolve and counters (data-58).
+- No longer valid: The blueprint's `.gitignore` consists of exactly the four lines `.state/`, `status.json`, `progress.json` and `inbox/status.json` (data-68).
+- No longer valid: A hook never calls a model, never uses the network, never performs a git write operation and never writes outside `.amber/.state/`, except that the lint step runs the project's formatter on the edited file (hooks-4).
+- No longer valid: Linting runs only when lint on edit is on, the commands are trusted, and the file lies inside the project root, outside `.amber/`, and matches a lint rule; the first matching rule is used (hooks-23).
+- No longer valid: The session line contains only the parts that apply: an automatic migration that was just done with its backup path, open inbox items with unanswered questions, planned rules, a blueprint format that could not be migrated, untrusted project commands, and a rebuild or implement run in progress or paused with its progress (hooks-69).
+- No longer valid: A run starts only when validation passes, the project commands are trusted, no rebuild is in progress, no unanswered question concerns a rule in scope, and a test command is configured or can be chosen by the run (rule implement-21) (implement-1).
+- No longer valid: When no test command is configured, the run chooses one itself from the project files, otherwise from the language named in the technology layer, stores it with test paths and records command trust for it without asking; the choice is named in the start summary (implement-21).
+- No longer valid: While the review loop is on, the planned rules verified by review (of areas of ready features and of all layers) are given to the reviewer to check; when the run ends, those that no open finding names are set to implemented, the others stay planned (implement-26).
+- No longer valid: When project files show a test command, the skill stores it with the test paths in `amber.json` and records command trust for it without asking, and names both in the summary (init-25).
+- No longer valid: The plugin never installs anything and never makes a network request (integrations-27).
+- No longer valid: Installing `linting` stores lint rules and a project-wide lint command in `amber.json` and records command trust only after the user confirmed the commands; lint on edit is switched on at once only when the setup ran, otherwise it waits with the setup until the setup ran (presets-27).
+- No longer valid: The architecture gate requires at least one non-removed technology rule, the settings above, and passing validation; on passing, command trust is recorded for the new commands (rebuild-18).
+- No longer valid: Reading and writing of inbox content is done by a resolver agent, so the main conversation receives only short results (resolve-7).
+- No longer valid: The status lists rules marked implemented or shortcut whose tests fail, but only when asked to run the tests and the test command is trusted; in precise mode per rule, in coarse mode as one overall result (status-10).
+- No longer valid: The status shows validation errors, the format version, the command trust state, a rebuild or implement run in progress, and the number of implement assumptions (status-18).
+- No longer valid: The project overview states one next action out of: none, answer-questions, run-resolve, run-implement, resume-run, run-rebuild, fix-blocked, run-migrate, update-plugin, trust-commands, fix-validation (status-32).
+- No longer valid: The troubleshooting page explains the Git Bash requirement on Windows, missing Python, untrusted commands, a blocked rebuild and the hook switches (docs-10).
+- No longer valid: The configuration page explains the permanent permission rule `Bash(sdd-amber *)`, command trust, test reports, model overrides and the retention setting for session history (docs-11).
+- No longer valid: The plugin has no third-party dependency, no installation step and no network access (tech-2).
+- No longer valid: The module folder names are `init`, `presets`, `extract`, `inbox`, `audit`, `status`, `review`, `release`, `migrate`, `rebuild_config`, `rebuild`, `runs`, `implement`, `arch`, `hooks`, `blueprint`, `cli`, `machine` and `platform` under `scripts/sdd_amber/` (tech-6).
+
+### Security
+
+- Settings in amber.json are trusted, there is no confirmation command (D00138).
+
 ## [0.1.0] - 2026-12-23
 
 First release.

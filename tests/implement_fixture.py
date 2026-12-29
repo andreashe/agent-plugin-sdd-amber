@@ -6,14 +6,11 @@ a ``runner.py`` test command that reads ``fake/results.json`` (see the B08 fixtu
 play the agents: the "test writer" writes tagged test files and the "implementer" turns the cases green.
 """
 import json
-import os
-import subprocess
 import sys
 
-from helpers import ROOT, read, rule, run_cli, write
-from rebuild_fixture import AREA_TESTS, RUNNER, RebuildBase
+from helpers import read, rule, run_cli, write
+from rebuild_fixture import RUNNER, RebuildBase
 
-from sdd_amber.blueprint import config as cfg
 from sdd_amber.runs import clock
 
 REQUIREMENTS = [

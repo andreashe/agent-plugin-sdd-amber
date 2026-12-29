@@ -27,7 +27,9 @@ my-project/
     +-- layers/<layer>/             spec.md, decisions/ (tech also comparisons/)
 ```
 
-Every area and layer has exactly `spec.md` and `decisions/index.md`. `data`, `api` and `integrations` exist in every blueprint. Area and layer IDs match `[a-z][a-z0-9]*(-[a-z0-9]+)*`, are at most 30 characters and are unique across areas and layers.
+Every area and layer has exactly `spec.md` and `decisions/index.md`. `data`, `api` and `integrations` exist in every blueprint. Area and layer IDs match `[a-z][a-z0-9]*(-[a-z0-9]+)*`, are at most 30 characters and are unique across areas and layers. They are never renamed: create a new area, mark the rules in the old one as removed, add them to the new one and record a decision.
+
+`.state/` holds no part of the blueprint and can be deleted at any time. A running `implement` run then has to be started again, and backups of a migration are gone.
 
 **Generated, owned and managed files**
 

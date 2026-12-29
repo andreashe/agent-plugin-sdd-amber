@@ -8,3 +8,4 @@
 | D00058 | Documentation and linting layers follow the built-in presets | accepted | 0.1.0 |
 | D00125 | The README lists only the skills a user types | accepted | 0.1.0 |
 | D00128 | Flows are shown as Mermaid diagrams | accepted | 0.1.0 |
+| D00147 | The documentation rules follow the pages as they are | accepted | unreleased |

@@ -213,7 +213,7 @@ Where the implementation does something other than the instructions, a decision 
 
 - **Time budgets** of hooks (50 ms / 300 ms) are not reachable on the test machine, where starting a process costs about 120 ms. See [hooks.md](hooks.md).
 - **Build order** of a rebuild is approximate: `data` first, then overview order, `api` and `integrations` last. The overview has no dependency data.
-- **Fixed requirement** `api-F4` lists the subcommands of the instructions and lacks `last-run`.
+- **Fixed requirement** `api-F14` lists all subcommands; the original instructions lacked `last-run` and `phase step`.
 
 ## Verified platform facts
 

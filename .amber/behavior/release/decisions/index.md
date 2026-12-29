@@ -4,3 +4,4 @@
 
 | ID | Title | Status | Version |
 |---|---|---|---|
+| D00142 | The call of the release skill is recorded as it works today | accepted | unreleased |

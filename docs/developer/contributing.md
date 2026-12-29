@@ -6,7 +6,7 @@ The plugin is built with itself. Its own blueprint is `.amber/` in the repositor
 
 1. **No git writes by Claude or any agent.** Never `add`, `commit`, `push`, `tag`, `stash`, `checkout`, `reset`, `clone`, `fetch`, `pull`. Read-only git (`status`, `diff`, `log`, `ls-files`) is fine. The maintainer commits.
 2. **English everywhere:** code, comments, messages, docs.
-3. **Python 3.9+, standard library only.** No installs. No network outside `scripts/sdd_amber/notify/`.
+3. **Python 3.9+, standard library only.** No installs. A third-party linter may only be a development tool with its settings in the repository; nothing may need it. No network outside `scripts/sdd_amber/notify/`.
 4. **Never write into the plugin folder at runtime.** State goes into the project's `.amber/.state/`.
 5. **Windows is a first-class platform.** Paths with spaces and non-ASCII characters, backslashes in hook input, Git Bash.
 
@@ -70,7 +70,7 @@ Docs are an output. They follow the plugin's own `docs` layer (`docs-split`): `d
 python tests/run.py -q > tests/reports/out.txt 2>&1   # all green
 sdd-amber validate                                      # 0 errors
 sdd-amber index                                         # nothing changes
-claude plugin validate . --strict                       # passes
+claude plugin validate .                                # passes; one accepted warning: the root CLAUDE.md
 ```
 
-Releasing is the maintainer's job: bump `version` in `.claude-plugin/plugin.json` (users receive updates only when it changes), run `/sdd-amber:release`, commit, set the exec bit once (`git update-index --chmod=+x bin/sdd-amber`).
+Releasing is the maintainer's job: run `/sdd-amber:release`, set the same version in `.claude-plugin/plugin.json` (users receive updates only when it changes) and in `examples/agentcore/Dockerfile` (a test compares them), commit, set the exec bit once (`git update-index --chmod=+x bin/sdd-amber`).

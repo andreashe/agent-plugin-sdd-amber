@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-from typing import List
 
 from sdd_amber.cli.registry import CommandError, Outcome, command, result_document
 from sdd_amber.machine import jsonio

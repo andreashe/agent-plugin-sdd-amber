@@ -278,7 +278,7 @@ class ImportTests(RebuildBase):
             self.assertIn(part, text)
 
     def test_change_of_language_frees_technology(self):
-        """[rebuild-config-30] [rebuild-config-31] [rebuild-config-35] [rebuild-config-43] A changed language frees the
+        """[data-F7][rebuild-config-30] [rebuild-config-31] [rebuild-config-35] [rebuild-config-43] A changed language frees the
         technology layer, clears its settings, records the wish and what stays; the rebuild runs through."""
         self.make_source()
         config = self.config()
@@ -384,7 +384,7 @@ class ImportTests(RebuildBase):
         self.assertEqual(doc["error"]["code"], "import-old-code")
 
     def test_refused_in_the_source_and_during_a_rebuild(self):
-        """[rebuild-config-39] No import in the source project itself nor over a rebuild that is not archived."""
+        """[rebuild-config-F2][rebuild-config-39] No import in the source project itself nor over a rebuild that is not archived."""
         self.make_source()
         self.export()
         shutil.copytree(str(self.root / ".amber" / "rebuild" / "export"),

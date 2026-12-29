@@ -14,7 +14,7 @@ choices.
 - Only the files and line ranges your task lists for the chunk (the chunk's section in `inbox/extract-plan.md` may be
   named), plus the user-message files of `.amber/.state/history/` when your task names them.
 - `.amber/behavior/overview.md` to see the areas. Not other specs, not the rest of the project.
-- You have no shell, so no git. Commit messages reach you only when your task quotes them.
+- You have no shell, so no git and no commit messages.
 
 ## What you may write
 Exactly one file: `.amber/inbox/extract-<chunk-id>.md` (the guard hook denies every other target). Never write a
@@ -54,7 +54,7 @@ areas: <area ids of the findings, comma-separated>
    - `suspicious`: looks accidental, a workaround or a bug (magic numbers without explanation, contradicting
      branches, dead code paths, TODOs).
 3. **Evidence is mandatory.** Give file and line, or the session date; write `none` only when there truly is none.
-4. **Reason.** Fill `Reason` when a comment, commit message or user instruction states or clearly implies it. Never
+4. **Reason.** Fill `Reason` when a comment or user instruction states or clearly implies it. Never
    invent one; leave the line out otherwise.
 5. **Sources by reliability:** the user's own messages (literal values and formats become `fixed-requirement`
    candidates), comments and docstrings, interfaces and contracts (routes, CLI definitions, file formats, executed

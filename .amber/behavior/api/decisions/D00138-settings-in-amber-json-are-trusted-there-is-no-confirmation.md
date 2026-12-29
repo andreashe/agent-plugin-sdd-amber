@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-29
-- Version: unreleased
+- Version: 0.2.0
 - Origin: user
 - Supersedes: D00016, D00134
 - Rules: api-74, api-75, api-76, api-77, api-F11, api-F12, notify-14, hooks-72, hooks-73, implement-28, implement-29, init-28, presets-29, rebuild-63, status-33, status-34, status-35, docs-21, docs-22

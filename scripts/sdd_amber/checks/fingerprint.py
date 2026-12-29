@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
 
 from sdd_amber.blueprint.model import Blueprint
-from sdd_amber.checks.result import FAIL, PASS, UNVERIFIED, CheckResult
+from sdd_amber.checks.result import FAIL, PASS, CheckResult
 from sdd_amber.machine import jsonio
 from sdd_amber.platform import globbing
 from sdd_amber.platform.fsio import atomic_write_text

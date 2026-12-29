@@ -14,5 +14,6 @@
 | D00110 | Resolve decides instead of asking | superseded by D00129 | 0.1.0 |
 | D00111 | No skill asks in the conversation: the inbox is the dialog | accepted | 0.1.0 |
 | D00129 | The resolver decides everything itself, extraction never leads to a question | accepted | 0.1.0 |
-| D00135 | Questions and answers share one JSON file for other systems | accepted | unreleased |
-| D00139 | Coverage of wishes is checked line by line and required for a release | accepted | unreleased |
+| D00135 | Questions and answers share one JSON file for other systems | accepted | 0.2.0 |
+| D00139 | Coverage of wishes is checked line by line and required for a release | accepted | 0.2.0 |
+| D00143 | Build runs archive their own notes, everything else in the inbox belongs to resolve | accepted | unreleased |

@@ -6,7 +6,6 @@ import argparse
 from sdd_amber.checks import apidiff, fingerprint, golden, locktests, progress
 from sdd_amber.checks.result import CheckResult
 from sdd_amber.cli.registry import CommandError, Outcome, command, result_document
-from sdd_amber.machine import jsonio
 
 
 def _check_outcome(result: CheckResult, changed=None) -> Outcome:

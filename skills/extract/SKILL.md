@@ -21,7 +21,7 @@ allowed-tools: Bash(sdd-amber *)
 ## Step 0 — preflight
 `sdd-amber preflight --skill extract --json`: no blueprint → stop, point to `/sdd-amber:init`; `needs-migrate` → `/sdd-amber:migrate`; `too-new` → update the plugin; `referenceBlock.rulebookImport` false → read `.amber/README.md`. Remember `models.extract`. Arguments: an area name (process only its chunks), `--history` (read the session history), `--answers <path>`.
 
-## Step 1 — session history (unless `--no-history`)
+## Step 1 — session history (only with `--history`)
 `sdd-amber phase step history` (progress for other applications; never fails the skill).
 1. Explain in two sentences: the history folder is outside the project, only **your own typed messages** are extracted (no tool output), credentials are masked, results stay in `.amber/.state/history/` (never committed), only derived findings reach the inbox.
 2. Warn: Claude Code deletes old sessions after `cleanupPeriodDays` (default 30); suggest raising it in `~/.claude/settings.json` (for example `365`). You do not edit that file.

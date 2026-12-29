@@ -3,14 +3,12 @@ from __future__ import annotations
 
 import json
 import os
-import re
-from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
-from sdd_amber import SUPPORTED_FORMAT_VERSION, plugin_version
+from sdd_amber import plugin_version
 from sdd_amber.audit import status as audit_status
 from sdd_amber.audit import coverage
-from sdd_amber.blueprint import config as cfg, index as index_mod, validate as validate_mod
+from sdd_amber.blueprint import config as cfg, validate as validate_mod
 from sdd_amber.blueprint.model import Blueprint
 from sdd_amber.platform import globbing, procs
 from sdd_amber.platform.testresults import PASS, TestRun, run_tests, scan_tags
@@ -101,13 +99,16 @@ def changed_files_without_area(bp: Blueprint) -> Optional[List[str]]:
     area_paths = bp.config.get("areaPaths")
     if not isinstance(area_paths, dict) or not area_paths:
         return None
-    prefix = procs.run_command(["git", "rev-parse", "--show-prefix"], cwd=str(bp.root), timeout=30)
-    if not prefix.ok:
-        return None
+    root = os.path.abspath(str(bp.root))
+    top = root
+    while not os.path.exists(os.path.join(top, ".git")):    # git prints paths relative to the repository
+        if os.path.dirname(top) == top:
+            return None
+        top = os.path.dirname(top)
     listing = procs.run_command(["git", "status", "--porcelain", "-uall"], cwd=str(bp.root), timeout=60)
     if not listing.ok:
         return None
-    base = prefix.stdout.strip()
+    base = "" if top == root else os.path.relpath(root, top).replace("\\", "/") + "/"
     test_paths = [str(p) for p in bp.config.get("testPaths", []) if isinstance(p, str)]
     result = []
     for line in listing.stdout.split("\n"):

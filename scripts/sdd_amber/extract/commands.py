@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import argparse
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 from sdd_amber.cli.registry import CommandError, Outcome, command, result_document
 from sdd_amber.extract import history, inventory

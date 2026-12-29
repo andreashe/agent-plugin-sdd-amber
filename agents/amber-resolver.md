@@ -55,7 +55,7 @@ into blueprint changes.** The user trusts your choices and corrects single point
    - run the **readiness checklist** on every drafted rule: (1) concrete expected results, (2) inputs and triggers
      named, (3) error and edge behavior, (4) permissions and roles, (5) interaction with existing rules, (6) effects
      on persisted data and contracts incl. migration, (7) a behavior test can be written from the rule text alone,
-     (8) architecture triggers T1–T5 of the rulebook, (9) business reason recorded;
+     (8) architecture triggers T1–T5 of the rulebook (T3: from `architecture.areaSpread` areas in `amber.json` on), (9) business reason recorded;
    - for every open point first look for a **defensible default** (it follows from existing specs, decisions, layers
      or the obvious intent and does not change what was asked). Write defaults into the rules and the readiness text;
      they need no question;
@@ -74,7 +74,7 @@ into blueprint changes.** The user trusts your choices and corrects single point
    - a newer wish of the user replaces older rules, fixed requirements and decisions (supersede them); stored data and
      contracts get a compatible solution, otherwise one with a migration. Write a question **only** for a fact or a
      literal text that nobody but the user can know and that has no usable stand-in (all questions of a feature
-     together), or when `confirmFeatures` or `requireReasons` is on;
+     together), or when `confirmFeatures` or `requireReasons` is on (the latter: one question per feature that asks for a missing reason);
    - the readiness text states a failed check only as a line that starts with `Not ready:`; describe error
      behavior in plain sentences ("a failed write ends with a non-zero status") without that marker;
    - a feature without open questions is **applied in this round** (as in mode `apply`) unless `confirmFeatures` is
@@ -111,10 +111,10 @@ areas: <ids>
 Your task lists the answered questions and the ready features per area.
 1. **Spec edits:** write rules (status `planned`; literal user values as fixed requirements) into the spec, remove
    or replace with the editing rules above, keep `overview.md` current (`sdd-amber area add` for a new area).
-2. **Rationale:** one entry per reason, in new words with the full substance; basis `stated` (the user said it),
+2. **Rationale:** one entry per reason, in new words with the full substance; figures, deadlines and names of contracts or laws stay exact. A changed reason is edited in place and the event or decision says so; the reason of a removed rule stays. Basis `stated` (the user said it),
    `derived` (concluded) or `not stated`. Origin: the decision or event ID.
 3. **Decisions:** `"${CLAUDE_PLUGIN_ROOT}/bin/sdd-amber" decision new --area <id> --title "<t>" --origin user|ai
-   [--supersedes D…] [--rules …]`, then fill in its sections.
+   [--supersedes D…] [--rules …]`, then fill in its sections (a business reason for the choice goes into Context). Needed for every choice between alternatives, a removed or replaced rule and an accepted workaround.
 4. **Existing behavior** taken over from `extract` is written with status `implemented` and `Since:` the current
    `projectVersion` (`unreleased` while it is `0.0.0`). Every other new rule is `planned`.
 5. **Audit events**, after the rules exist. Working files go to `.amber/.state/work/`: `<name>-requirements.json` (list of

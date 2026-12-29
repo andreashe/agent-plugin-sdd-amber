@@ -224,5 +224,6 @@ The plugin never edits that file for you.
 - Claude Code 2.1.353 or newer. The plugin manifest declares `engines` for it. The design was tested with that version. Older versions are not supported.
 - Claude Code CLI, IDE extensions and the Agent SDK. Not claude.ai and not Cowork, because plugins with a `bin/` folder cannot be installed there.
 - Python 3.9 or newer, standard library only.
+- macOS, Linux, WSL, and Windows with Git Bash. The automated tests were run on Windows so far; see [testing.md](../developer/testing.md).
 - Windows: Git Bash is required. Claude Code uses it for the Bash tool and for hooks when it is installed.
 - Headless use (`claude -p "/sdd-amber:status"`) works. Never use `--bare`: it skips plugin hooks.

@@ -1,7 +1,6 @@
 """``migrate``: apply the migration steps in order, replace the managed block of the rulebook, with a backup."""
 from __future__ import annotations
 
-import os
 import shutil
 from datetime import date, datetime
 from pathlib import Path

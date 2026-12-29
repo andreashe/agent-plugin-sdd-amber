@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional, Tuple
 
 from sdd_amber.blueprint.model import Blueprint
-from sdd_amber.extract.inventory import DEFAULT_CHUNK_TOKENS, Settings
+from sdd_amber.extract.inventory import Settings
 from sdd_amber.platform.fsio import atomic_write_text
 
 MAX_MESSAGE_CHARS = 4000

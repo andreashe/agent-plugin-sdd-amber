@@ -236,7 +236,7 @@ class FlowTests(RebuildBase):
         self.assertEqual((pause_step["state"], pause_step["durationSeconds"]), ("done", 0))
 
     def test_skeleton_gate(self):
-        """[rebuild-20] The skeleton gate needs a parseable JUnit report (exit code ignored) and then stores the
+        """[api-F6][rebuild-20] The skeleton gate needs a parseable JUnit report (exit code ignored) and then stores the
         protected hashes."""
         self.make_target()
         self.run_until("1 skeleton")
@@ -255,7 +255,7 @@ class FlowTests(RebuildBase):
 
     # -- red -------------------------------------------------------------------------------------------------------
     def test_red_needs_tags(self):
-        """[rebuild-21] Every test rule and fixed requirement of the area needs a tagged test."""
+        """[data-28][rebuild-21] Every test rule and fixed requirement of the area needs a tagged test."""
         self.make_target()
         self.run_until("2 red")
         self.next()
@@ -629,7 +629,7 @@ class FlowTests(RebuildBase):
                 self.assertEqual(read(target), own or "# Old history\n")
 
     def test_notes_of_the_run_are_collected(self):
-        """[rebuild-54] At the end the agents' notes are one file; the user's notes and imported items stay."""
+        """[resolve-68][rebuild-54] At the end the agents' notes are one file; the user's notes and imported items stay."""
         self.make_source()
         header = "---\nsource: architect\ndate: 2026-01-01\nkind: note\nareas: fees\n---\n\n"
         write(self.root / ".amber" / "inbox" / "architect-2026-01-01-1.md", header + "From the old project.\n")

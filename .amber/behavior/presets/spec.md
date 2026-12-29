@@ -13,7 +13,7 @@ The skill `/sdd-amber:presets` lets a user adopt ready-made practices (a documen
 | presets-3 | The plugin never clones, fetches or downloads a preset. | implemented | 0.1.0 | test | — |
 | presets-4 | The list shows for each preset its name, target layer, description, version, source and whether it is already installed, and can be printed as JSON. | implemented | 0.1.0 | test | D00023 |
 | presets-5 | Variants of a preset are listed under their base preset. | implemented | 0.1.0 | test | — |
-| presets-6 | Preset names given as skill arguments skip the selection question. | planned | — | test | — |
+| presets-6 | Preset names given as skill arguments skip the selection question. | implemented | unreleased | review | — |
 | presets-7 | When the target layer is empty, installation writes the preset's rules into the layer, creates a decision record 'Adopted from preset <name> v<version>' with origin user, and records the preset as installed in `amber.json`. | implemented | 0.1.0 | test | D00024 |
 | presets-8 | When the target layer already has content, installation never overwrites or merges it and writes `inbox/preset-<name>-conflict.md` of kind question describing the differences. | implemented | 0.1.0 | test | D00024 |
 | presets-9 | When the same preset in the same version is already installed, installation does nothing. | implemented | 0.1.0 | test | — |
@@ -32,19 +32,19 @@ The skill `/sdd-amber:presets` lets a user adopt ready-made practices (a documen
 | presets-22 | ~~Installing `linting` enables lint on edit, stores lint rules and a project-wide lint command in `amber.json`, and records command trust only after the user confirmed the commands.~~ | removed | 0.1.0 | test | D00118 |
 | presets-23 | ~~When no supported language is detected, installing `linting` still installs the rules, states 'none chosen yet' for the tools and writes an inbox question.~~ | removed | 0.1.0 | test | D00109 |
 | presets-24 | Linting tools are installed as project dev dependencies of the language's package manager, never globally. | implemented | 0.1.0 | test | — |
-| presets-25 | Heavy analysis tools are not run on every edit; their findings may be put into the inbox. | planned | — | test | — |
+| presets-25 | Heavy analysis tools are not run on every edit; their findings may be put into the inbox. | implemented | unreleased | review | — |
 | presets-26 | When no supported language is known, installing `linting` installs the rules, states "none chosen yet" for the tools and writes no question; installing it again once a language is known (project files or the technology layer) fills in the tools. | implemented | 0.1.0 | test | D00109 |
 | presets-27 | ~~Installing `linting` stores lint rules and a project-wide lint command in `amber.json` and records command trust only after the user confirmed the commands; lint on edit is switched on at once only when the setup ran, otherwise it waits with the setup until the setup ran.~~ | removed | 0.1.0 | test | D00138 |
 | presets-28 | When an implement run starts, every installed language preset whose tools were never chosen gets the tools of the known language, also when its tools section holds other text, without a question. | implemented | 0.1.0 | test | D00118 |
-| presets-29 | Installing `linting` stores lint rules and a project-wide lint command in `amber.json`; lint on edit is switched on at once only when the setup ran, otherwise it waits with the setup until the setup ran. | implemented | unreleased | test | D00138 |
+| presets-29 | Installing `linting` stores lint rules and a project-wide lint command in `amber.json`; lint on edit is switched on at once only when the setup ran, otherwise it waits with the setup until the setup ran. | implemented | 0.2.0 | test | D00138 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
 
 | ID | Requirement | Status | Since | Verify | Source |
 |---|---|---|---|---|---|
-| presets-F1 | The skill is named `presets`, is started as `/sdd-amber:presets`, can be started only by the user, and accepts the optional argument `[preset-name …]`. | planned | — | test | build-instructions-v2.md section 5.0 and 5.2 |
-| presets-F2 | The built-in presets are named `docs-split` (layer `docs`) and `linting` (layer `linting`). | planned | — | test | build-instructions-v2.md section 5.2 |
+| presets-F1 | The skill is named `presets`, is started as `/sdd-amber:presets`, can be started only by the user, and accepts the optional argument `[preset-name …]`. | implemented | unreleased | test | build-instructions-v2.md section 5.0 and 5.2 |
+| presets-F2 | The built-in presets are named `docs-split` (layer `docs`) and `linting` (layer `linting`). | implemented | unreleased | test | build-instructions-v2.md section 5.2 |
 
 ## Rationale
 Why the rules exist: the business reason behind them. One entry per reason; an entry may cover several rules.

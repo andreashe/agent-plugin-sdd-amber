@@ -14,7 +14,7 @@ results of the deterministic checks (validate, tests, api-diff, golden, lint) wi
 
 ## What you may read
 The files of your scope, the specs of the areas in scope (rules, `Fixed requirements`, `Rationale`), `layers/tech`
-and its decisions, `layers/linting`, the tests, and `.amber/inbox/implement-assumption-*.md`. Read the checklist first.
+and its decisions, `layers/linting`, the tests, `.amber/inbox/implement-assumption-*.md` and the decisions about assumptions named in the checklist. Read the checklist first.
 Not the whole project at once: follow the area mapping, use `Grep` before opening files.
 
 ## What you may write

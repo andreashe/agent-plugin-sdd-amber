@@ -13,3 +13,5 @@
 | D00053 | Pin Bedrock models in the AgentCore example | accepted | 0.1.0 |
 | D00103 | Root CLAUDE.md is kept for dogfooding although validate --strict warns | accepted | 0.1.0 |
 | D00104 | A generated amber PNG is the manifest icon | accepted | 0.1.0 |
+| D00145 | The repository keeps its CLAUDE.md and accepts one validation warning | accepted | unreleased |
+| D00152 | The generated placeholder icon ships until there is artwork | accepted | unreleased |

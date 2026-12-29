@@ -979,7 +979,7 @@ class AssumptionTests(ImplementBase):
         self.assertEqual(last["summary"]["assumptions"], [self.file_name()])
 
     def test_assumptions_become_a_decision_and_leave_the_inbox(self):
-        """[implement-22] At the end of a run the assumption note becomes an Origin: ai decision and is archived."""
+        """[resolve-68][implement-22] At the end of a run the assumption note becomes an Origin: ai decision and is archived."""
         self.start("--area", "fees")
         doc = self.inext()
         self.play(doc)

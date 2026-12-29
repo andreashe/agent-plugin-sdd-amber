@@ -3,6 +3,7 @@ import json
 import os
 import subprocess
 import unittest
+from unittest import mock
 
 from helpers import read, run_cli, write
 from test_hooks import LAUNCHER, SH, HookBase, posix
@@ -80,6 +81,22 @@ class ProtocolTests(GuardBase):
         """[hooks-43] [hooks-F4] A denial is exactly the PreToolUse deny object; no objection prints nothing."""
         self.assertIsNotNone(self.write_to(".amber/status.json"))
         self.assertIsNone(self.write_to("src/fees/a.py"))
+
+    def test_policy_order(self):
+        """[hooks-45] Script-owned files, test protection, plugin agents, run in progress: the first denial wins."""
+        from sdd_amber.hooks.guard import policies
+        names = ("policy_a", "policy_b", "policy_c", "policy_d")
+        for first in range(len(names)):
+            asked = []
+
+            def fake(index):
+                def policy(ctx, target):
+                    asked.append(index)
+                    return "denied by %d" % index if index >= first else None
+                return policy
+            with mock.patch.multiple(policies, **{name: fake(i) for i, name in enumerate(names)}):
+                self.assertIn("denied by %d" % first, self.write_to("src/fees/a.py"))
+            self.assertEqual(asked, list(range(first + 1)))
 
     def test_never_allow(self):
         """[hooks-44] The guard never prints `allow`, whatever the call."""
@@ -243,14 +260,14 @@ class PathTests(GuardBase):
 
     @unittest.skipUnless(os.name == "nt", "Windows paths")
     def test_case_insensitive_on_windows(self):
-        """[hooks-7] Letter case does not matter on Windows, also for Git Bash drive forms."""
+        """[tech-22][hooks-7] Letter case does not matter on Windows, also for Git Bash drive forms."""
         self.assertIsNotNone(self.call("Write", file_path=str(self.root / ".AMBER" / "Status.JSON").upper()))
         drive = posix(self.root)
         gitbash = "/" + drive[0].lower() + drive[2:] + "/.amber/audit/E1.md"
         self.assertIsNotNone(self.call("Write", file_path=gitbash))
 
     def test_spaces_and_non_ascii(self):
-        """[hooks-7] Paths with spaces and non-ASCII characters (the fixture root has both) work."""
+        """[tech-9][hooks-7] Paths with spaces and non-ASCII characters (the fixture root has both) work."""
         self.lock("tests/\u00e4 b.py\n")
         self.assertIsNotNone(self.write_to("tests/\u00e4 b.py"))
         self.assertIsNone(self.write_to("tests/\u00e4 c.py"))
@@ -338,7 +355,7 @@ class LockTests(GuardBase):
 
 class AgentTests(GuardBase):
     def test_both_agent_type_forms(self):
-        """[hooks-49] Namespaced and bare agent types are recognised."""
+        """[api-50][hooks-49] Namespaced and bare agent types are recognised."""
         for agent in ("sdd-amber:amber-extractor", "amber-extractor", "other:plugin:amber-extractor"):
             self.assertIsNotNone(self.call("Write", agent=agent, raw_agent=True, file_path=self.p("src/a.py")), agent)
             self.assertIsNone(self.call("Write", agent=agent, raw_agent=True, file_path=self.p(".amber/inbox/a.md")))
@@ -357,7 +374,7 @@ class AgentTests(GuardBase):
         self.assertIsNone(self.call("Write", agent="my-plugin:helper", raw_agent=True, file_path=self.p("src/a.py")))
 
     def test_extractor_and_reviewer(self):
-        """[hooks-50] Extractor and reviewer write only into the inbox."""
+        """[extract-1][review-3][hooks-50] Extractor and reviewer write only into the inbox."""
         for agent in ("amber-extractor", "amber-reviewer"):
             self.assertIsNone(self.write_to(".amber/inbox/extract-x.md", agent=agent))
             self.assertIsNone(self.write_to(".amber/inbox/sub/review.md", agent=agent))
@@ -443,7 +460,7 @@ class AgentTests(GuardBase):
 
 class RunTests(GuardBase):
     def test_main_conversation_denied_during_run(self):
-        """[hooks-57] During a running run the main conversation writes only into the inbox."""
+        """[implement-15][hooks-57] During a running run the main conversation writes only into the inbox."""
         for start in (self.rebuild, self.implement):
             start()
             kind = "rebuild" if start == self.rebuild else "implement"
@@ -503,7 +520,7 @@ class RunTests(GuardBase):
         self.assertIsNotNone(self.write_to("pytest.ini", agent=agent))
 
     def test_old_code_reference_only(self):
-        """[hooks-59] With reference-only only the architect reads the source path, with Read, Grep and Glob."""
+        """[rebuild-37][hooks-59] With reference-only only the architect reads the source path, with Read, Grep and Glob."""
         self.rebuild(old_code="reference-only")
         target = str(self.old / "src" / "fees.py")
         for agent in (None, "amber-implementer", "amber-test-writer"):
@@ -521,14 +538,14 @@ class RunTests(GuardBase):
         self.assertIsNone(self.call("Glob", pattern="**/*.py"))
 
     def test_old_code_none(self):
-        """[hooks-59] With old-code none nobody reads the source path, not even the architect."""
+        """[rebuild-37][hooks-59] With old-code none nobody reads the source path, not even the architect."""
         self.rebuild(old_code="none")
         target = str(self.old / "src" / "fees.py")
         self.assertIn("old-code: none", self.call("Read", agent="amber-architect", file_path=target))
         self.assertIsNotNone(self.bash("cat '%s'" % target, agent="amber-architect"))
 
     def test_source_never_written(self):
-        """[hooks-59] Nobody writes under the source path, the architect included."""
+        """[rebuild-37][hooks-59] Nobody writes under the source path, the architect included."""
         self.rebuild(old_code="reference-only")
         self.assertIsNotNone(self.call("Write", agent="amber-architect", file_path=str(self.old / "src" / "n.py")))
         self.assertIsNotNone(self.bash("rm -rf '%s'" % posix(self.old), agent="amber-architect"))
@@ -724,7 +741,7 @@ class LauncherGuardTests(GuardBase):
 
 class EvaluateApiTests(unittest.TestCase):
     def test_posix_style_evaluation(self):
-        """[hooks-7] On a POSIX file system the comparison is case-sensitive."""
+        """[tech-22][hooks-7] On a POSIX file system the comparison is case-sensitive."""
         config = {"testPaths": ["tests/**"]}
         data = {"tool_name": "Write", "cwd": "/p", "tool_input": {"file_path": "/p/.AMBER/status.json"}}
         self.assertIsNone(evaluate("/p", config, data, windows=False))

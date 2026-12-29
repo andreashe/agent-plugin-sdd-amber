@@ -2,7 +2,7 @@
 
 - Status: superseded by D00138
 - Date: 2026-12-29
-- Version: unreleased
+- Version: 0.2.0
 - Origin: ai
 - Supersedes: —
 - Rules: api-18, api-71, notify-4

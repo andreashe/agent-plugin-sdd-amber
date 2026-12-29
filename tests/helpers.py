@@ -1,7 +1,6 @@
 """Shared test helpers: temporary projects with unusual paths, spec writers, CLI runner."""
 import contextlib
 import io
-import os
 import shutil
 import sys
 import tempfile

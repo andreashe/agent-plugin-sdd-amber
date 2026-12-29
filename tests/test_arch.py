@@ -1,5 +1,4 @@
 """Architecture comparison: ``arch new|metrics|score|record|status`` (sections 5.11, 6.2.2)."""
-import copy
 import json
 import unittest
 

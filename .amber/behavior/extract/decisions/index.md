@@ -9,3 +9,4 @@
 | D00067 | Chunk IDs are area-based and the plan keeps the file list in sections | accepted | 0.1.0 |
 | D00098 | The chunk plan is archived by resolve, not by extract | accepted | 0.1.0 |
 | D00130 | Extracted findings go to the inbox and are decided there without the user | accepted | 0.1.0 |
+| D00141 | Extraction reads files and session history, not the git history | accepted | unreleased |

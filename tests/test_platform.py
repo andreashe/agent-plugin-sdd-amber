@@ -3,7 +3,6 @@ import os
 import sys
 import time
 import unittest
-from pathlib import Path
 
 from helpers import ProjectTestCase, write
 
@@ -113,7 +112,7 @@ class ProcessTests(ProjectTestCase):
 
     @unittest.skipUnless(os.name == "nt", "needs Windows .cmd handling")
     def test_cmd_file_resolution(self):
-        """[integrations-28] On Windows the executable search finds .cmd and .bat files."""
+        """[tech-22][integrations-28] On Windows the executable search finds .cmd and .bat files."""
         bin_dir = self.tmp / "bin dir"
         write(bin_dir / "mytool.cmd", "@echo off\r\necho cmd-ok %1\r\n")
         write(bin_dir / "other.bat", "@echo off\r\necho bat-ok\r\n")
@@ -191,7 +190,7 @@ class TestEvaluationTests(ProjectTestCase):
         return config
 
     def test_precise_mode_runs_and_reads_report(self):
-        """[api-22] In precise mode the command runs and the JUnit report decides per rule."""
+        """[api-F6][api-22] In precise mode the command runs and the JUnit report decides per rule."""
         self.make_blueprint(areas=())
         report = ('<testcase name=\\"ok [fees-1]\\"/><testcase name=\\"no [fees-2]\\"><failure/></testcase>')
         script = ("import os; os.makedirs('reports', exist_ok=True); open('reports/junit.xml','w').write("
@@ -219,7 +218,7 @@ class TestEvaluationTests(ProjectTestCase):
         self.assertIn("older", run.outcome("fees-1").reason)
 
     def test_coarse_mode(self):
-        """[api-25] In coarse mode every tagged rule passes when the command exits with 0, otherwise none."""
+        """[api-F6][api-25] In coarse mode every tagged rule passes when the command exits with 0, otherwise none."""
         self.make_blueprint(areas=())
         config = self._config([sys.executable, "-c", "pass"], report=False)
         run = testresults.run_tests(self.root, config)

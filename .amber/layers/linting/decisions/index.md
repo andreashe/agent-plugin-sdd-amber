@@ -4,3 +4,4 @@
 
 | ID | Title | Status | Version |
 |---|---|---|---|
+| D00146 | The test suite checks code style without a third-party linter | accepted | unreleased |

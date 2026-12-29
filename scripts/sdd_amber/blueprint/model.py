@@ -7,7 +7,6 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from sdd_amber.blueprint import audit, comparisons, config as cfg, decisions, inbox, overview, spec
-from sdd_amber.platform.fsio import read_text_lf
 
 
 class Blueprint:

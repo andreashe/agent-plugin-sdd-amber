@@ -4,8 +4,7 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
-from pathlib import Path
-from typing import Dict, List, Optional, Sequence
+from typing import Dict, Optional, Sequence
 
 DEFAULT_TIMEOUT = 30 * 60
 

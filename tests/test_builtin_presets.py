@@ -18,7 +18,7 @@ MARKERS = {"javascript": ("package.json", "{}"), "typescript": ("package.json", 
 
 class BuiltinFormat(unittest.TestCase):
     def test_presets_validate_and_parse(self):
-        """[presets-21] Both built-in presets are valid, named as required, and their specs are layer specs."""
+        """[presets-F2][presets-21] Both built-in presets are valid, named as required, and their specs are layer specs."""
         for name, layer in (("docs-split", "docs"), ("linting", "linting")):
             preset = sources.Preset(BUILTIN / name, "built-in")
             sources.check_preset(preset)

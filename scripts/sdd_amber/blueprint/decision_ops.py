@@ -7,7 +7,7 @@ import os
 import re
 from datetime import date
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import List, Optional, Tuple
 
 from sdd_amber import PLUGIN_ROOT
 from sdd_amber.blueprint import decisions as dec, index as index_mod

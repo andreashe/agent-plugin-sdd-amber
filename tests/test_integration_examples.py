@@ -236,7 +236,7 @@ class Scenarios(Fixture):
         self.assertIn("  error ", out)
 
     def test_rebuild_from_json_prepares_the_new_project(self):
-        """[api-17] [api-F12] Export, copy and import; the old project only gets the export folder."""
+        """[api-17] [api-F14] Export, copy and import; the old project only gets the export folder."""
         target = self.tmp / "club-v2"
         code, out = self.script("rebuild-from-json", str(self.project), str(target),
                                 str(EXAMPLES / "answers-rebuild-import.example.json"))
@@ -386,7 +386,7 @@ class FilePageTests(Fixture, unittest.TestCase):
             self.assertEqual(done.stdout.replace("\r", "").splitlines(), expected.splitlines(), "%s: %s" % (name, code))
 
     def test_pages_of_the_project_files(self):
-        """[docs-6] The pages about status, inbox, audit index, last run and change log show real output."""
+        """[docs-23] The pages about status, inbox, audit index, last run and change log show real output."""
         self.cli("status", "--write")
         self.cli("inbox", "status", "--write")
         self.cli("index")
@@ -399,11 +399,11 @@ class FilePageTests(Fixture, unittest.TestCase):
         self.run_page("change-log", self.project)
 
     def test_progress_page(self):
-        """[docs-6] The commands of the progress page read a progress file of a running implement run."""
+        """[docs-23] The commands of the progress page read a progress file of a running implement run."""
         self.run_page("progress", self.project)
 
     def test_run_state_page(self):
-        """[docs-6] The command of the run state page reads the state of a paused rebuild."""
+        """[docs-23] The command of the run state page reads the state of a paused rebuild."""
         target = self.tmp / "club-v2"
         script = [sys.executable, str(EXAMPLES / "rebuild-from-json.py"), str(self.project), str(target),
                   str(EXAMPLES / "answers-rebuild-import.example.json")]

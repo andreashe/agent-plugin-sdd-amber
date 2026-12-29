@@ -16,7 +16,6 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
-from sdd_amber import PLUGIN_ROOT
 from sdd_amber.blueprint import config as cfg, spec as spec_mod
 from sdd_amber.blueprint.decision_ops import DecisionError, new_decision
 from sdd_amber.blueprint.model import Blueprint

@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-29
-- Version: unreleased
+- Version: 0.2.0
 - Origin: ai
 - Supersedes: —
 - Rules: data-68, data-96, api-73, resolve-57, resolve-58, resolve-59, resolve-60, resolve-61

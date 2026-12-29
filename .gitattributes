@@ -1,0 +1,4 @@
+# The launchers must keep their line endings, also when git converts them on checkout.
+bin/sdd-amber      text eol=lf
+bin/sdd-amber.cmd  text eol=crlf
+*.sh               text eol=lf

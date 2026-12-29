@@ -54,7 +54,7 @@ class InitBlueprintTests(ProjectTestCase):
         self.assertIn("/sdd-amber:rebuild-import", skill)
 
     def test_amber_json_defaults(self):
-        """[init-2] A new amber.json holds format version 1, project version 0.0.0 and the six layers."""
+        """[data-67][data-70][init-2] A new amber.json holds format version 1, project version 0.0.0 and the six layers."""
         self.init()
         data = self.config()
         self.assertEqual((data["formatVersion"], data["projectVersion"], data["layers"]), (1, "0.0.0", DEFAULT_LAYERS))
@@ -69,7 +69,7 @@ class InitBlueprintTests(ProjectTestCase):
                                "     This file is emptied again once its content has been taken over. -->\n")
 
     def test_gitignore_has_six_entries(self):
-        """[data-96] The blueprint's .gitignore consists of the six lines."""
+        """[integrations-4][data-F1][data-96] The blueprint's .gitignore consists of the six lines."""
         self.init()
         self.assertEqual(read(self.root / ".amber" / ".gitignore").split(), [".state/", "status.json", "progress.json", "inbox/status.json",
                                                                               "inbox/request.json", "runtime-session-id"])
@@ -110,7 +110,7 @@ class InitBlueprintTests(ProjectTestCase):
         self.assertNotIn("reference-block", warnings)
 
     def test_reference_blocks_written(self):
-        """[init-16] init adds the import block to CLAUDE.md and the plain block to AGENTS.md, creating the files."""
+        """[init-F2][init-F3][init-16] init adds the import block to CLAUDE.md and the plain block to AGENTS.md, creating the files."""
         self.init()
         self.assertEqual(read(self.root / "CLAUDE.md"), "<!-- sdd-amber -->\nThis project uses sdd-amber. Before changing behavior, follow the rules in @.amber/README.md\n<!-- /sdd-amber -->\n")
         self.assertEqual(read(self.root / "AGENTS.md"), "<!-- sdd-amber -->\nThis project uses sdd-amber. Before changing behavior, read `.amber/README.md` and follow it.\n<!-- /sdd-amber -->\n")

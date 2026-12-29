@@ -10,7 +10,7 @@ The skill `/sdd-amber:rebuild` runs in the target directory and rebuilds the sof
 |---|---|---|---|---|---|
 | rebuild-1 | The rebuild's current step, attempts and status are held in `.amber/rebuild-state.json`; only the command line moves the state. | implemented | 0.1.0 | test | D00027 |
 | rebuild-2 | The skill loop only asks for the next step, starts the named agent with the named model, and asks the command line to advance. | implemented | 0.1.0 | test | — |
-| rebuild-3 | The main conversation does no rebuild work. | planned | — | test | — |
+| rebuild-3 | The main conversation does no rebuild work. | implemented | unreleased | review | — |
 | rebuild-4 | The first request for the next step creates the state from `rebuild.md`. | implemented | 0.1.0 | test | — |
 | rebuild-5 | A rebuild that is interrupted is resumed by starting the skill again in the target directory and continues at the recorded step. | implemented | 0.1.0 | test | — |
 | rebuild-6 | ~~The step order is: setup, architecture variants, judging passes, architecture, optional pause, skeleton, per area tests red then code green, refactor, verification, optional review, documentation, done.~~ | removed | 0.1.0 | test | D00126 |
@@ -44,10 +44,10 @@ The skill `/sdd-amber:rebuild` runs in the target directory and rebuilds the sof
 | rebuild-34 | The documentation and review steps start only after a verification result of passed or passed-with-unverified. | implemented | 0.1.0 | test | — |
 | rebuild-35 | ~~The review step passes when a review report from this run exists in the inbox.~~ | removed | 0.1.0 | test | D00126 |
 | rebuild-36 | The documentation step generates the documentation and the root `README.md` according to the documentation layer and always writes `inbox/rebuild-assumptions-<date>.md`; its gate requires that file, the `README.md`, passing tests and unchanged hashes. | implemented | 0.1.0 | test | — |
-| rebuild-37 | With old code set to reference-only, only the architect agent may read files under the source path; with none nobody may; nobody may ever write there. | planned | — | test | D00030 |
+| rebuild-37 | With old code set to reference-only, only the architect agent may read files under the source path; with none nobody may; nobody may ever write there. | implemented | unreleased | test | D00030 |
 | rebuild-38 | When the rebuild finishes the command line creates a rebuild audit event with source path and version, layer choices, models, verification result and a link to the report, sets the status to done and removes `.lock-tests`. | implemented | 0.1.0 | test | — |
 | rebuild-39 | The state, progress and verdict files of a finished rebuild stay as a record, and the clean command moves them to the archive. | implemented | 0.1.0 | test | — |
-| rebuild-40 | The orchestrator's final summary states the verification result, points to the report and tells the user to run `/sdd-amber:resolve`. | planned | — | test | — |
+| rebuild-40 | The orchestrator's final summary states the verification result, points to the report and tells the user to run `/sdd-amber:resolve`. | implemented | unreleased | review | — |
 | rebuild-41 | `.amber/progress.json` is written atomically by the command line at every state change of a run: start, next, advance, pause, resume and abort, and when the stop hook pauses a run. | implemented | 0.1.0 | test | D00040 |
 | rebuild-42 | The phase list has the same fixed phase IDs and order in every project, and phases a run does not use are listed as skipped. | implemented | 0.1.0 | test | — |
 | rebuild-43 | ~~The list of steps is complete from the start of a run, so the step total does not change, except that a repair attempt adds a step.~~ | removed | 0.1.0 | test | D00126 |
@@ -70,14 +70,14 @@ The skill `/sdd-amber:rebuild` runs in the target directory and rebuilds the sof
 | rebuild-60 | Planned rules verified by review that the rebuild's checklist does not contain, such as the technology rules of a new design, are checked by the reviewer and become implemented when the rebuild ends and no open finding names them. | implemented | 0.1.0 | test | D00126 |
 | rebuild-61 | When a rebuild is done, the skill starts the release without asking, as after implement; a rebuild without any changed rule is released as a patch version. | implemented | 0.1.0 | test | D00126 |
 | rebuild-62 | The list of steps is complete from the start of a run, so the step total does not change, except that a repair attempt and each further round of the review loop add steps. | implemented | 0.1.0 | test | D00126 |
-| rebuild-63 | The architecture gate requires at least one non-removed technology rule, the settings above, and passing validation. | implemented | unreleased | test | D00138 |
+| rebuild-63 | The architecture gate requires at least one non-removed technology rule, the settings above, and passing validation. | implemented | 0.2.0 | test | D00138 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
 
 | ID | Requirement | Status | Since | Verify | Source |
 |---|---|---|---|---|---|
-| rebuild-F1 | The skill is named `rebuild`, is started as `/sdd-amber:rebuild`, can be started only by the user, and takes no argument. | planned | — | test | build-instructions-v2.md section 5.0 and 5.10 |
+| rebuild-F1 | The skill is named `rebuild`, is started as `/sdd-amber:rebuild`, can be started only by the user, and takes no argument. | implemented | unreleased | test | build-instructions-v2.md section 5.0 and 5.10 |
 | rebuild-F2 | A rebuild is not finished while any check fails, regardless of what the model claims. | implemented | 0.1.0 | test | build-instructions-v2.md section 5.10.2 |
 | rebuild-F3 | The phase IDs of `progress.json` are exactly: setup, arch-variants, arch-judge, architecture, pause, skeleton, red, green, promote, refactor, verify, review, docs, done. | implemented | 0.1.0 | test | build-instructions-v2.md section 8.6.1 |
 

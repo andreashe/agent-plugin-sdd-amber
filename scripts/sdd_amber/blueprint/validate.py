@@ -7,7 +7,6 @@ can be added with :func:`register_check` without touching this module.
 from __future__ import annotations
 
 import re
-from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
 from sdd_amber import SUPPORTED_FORMAT_VERSION

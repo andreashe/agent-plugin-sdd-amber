@@ -1,6 +1,6 @@
 {
   "name": "sdd-amber",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Spec-driven development: keeps the what and why of a project in .amber/ and can rebuild the software from it.",
   "author": { "name": "Andreas Hernitscheck" },
   "license": "MIT",

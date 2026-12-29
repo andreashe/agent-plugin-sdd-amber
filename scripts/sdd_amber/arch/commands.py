@@ -9,7 +9,7 @@ from __future__ import annotations
 import argparse
 from typing import Any, Dict, List
 
-from sdd_amber.arch import flow, state as st
+from sdd_amber.arch import flow
 from sdd_amber.arch.state import ArchError
 from sdd_amber.cli.registry import CommandError, Outcome, command
 from sdd_amber.machine import jsonio

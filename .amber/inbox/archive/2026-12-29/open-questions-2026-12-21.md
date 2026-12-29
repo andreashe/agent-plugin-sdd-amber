@@ -15,7 +15,7 @@ areas: api, hooks, integrations, rebuild
   - a: add `last-run` to api-F4 (the instructions list gets one more name)
   - b: keep api-F4 as written; `last-run` stays an addition under api-63
 - Suggested: a
-- Answer:
+- Answer: a (D00140)
 
 ## Q2 [integrations] Keep the root CLAUDE.md although `claude plugin validate . --strict` fails on it?
 - Select: one
@@ -26,7 +26,7 @@ areas: api, hooks, integrations, rebuild
   - b: remove CLAUDE.md and keep only AGENTS.md; `--strict` passes, the plugin cannot dogfood in Claude Code
   - c: publish from a clean copy (release branch or subfolder without CLAUDE.md)
 - Suggested: c
-- Answer:
+- Answer: a (D00145)
 
 ## Q3 [hooks] Who sets the exec bit on `bin/sdd-amber`?
 - Select: one
@@ -36,7 +36,7 @@ areas: api, hooks, integrations, rebuild
   - a: you run `git update-index --chmod=+x bin/sdd-amber` before the first commit
   - b: leave it; document `chmod +x` in the install notes
 - Suggested: a
-- Answer:
+- Answer: a (the user runs the command; operations-4 stays planned until then)
 
 ## Q4 [integrations] Is the minimum Claude Code version `>=2.1.353` right?
 - Select: one
@@ -47,7 +47,7 @@ areas: api, hooks, integrations, rebuild
   - b: lower it after you test an older version
   - c: remove the `engines` entry
 - Suggested: a
-- Answer:
+- Answer: a (D00145)
 
 ## Q5 [hooks] How should the hook timing targets of hooks-9 be handled?
 - Select: one
@@ -58,7 +58,7 @@ areas: api, hooks, integrations, rebuild
   - b: keep the numbers as goals; accept that slow spawn platforms miss them
   - c: add a persistent hook process (large change)
 - Suggested: a
-- Answer:
+- Answer: a (D00144)
 
 ## Q6 [rebuild] Is the approximate build order of a rebuild acceptable?
 - Select: one
@@ -68,7 +68,7 @@ areas: api, hooks, integrations, rebuild
   - a: accept; the user may reorder areas in `rebuild.md`
   - b: add a dependency column to the overview and sort topologically
 - Suggested: a
-- Answer:
+- Answer: a (D00151)
 
 ## Q7 [integrations] How much of the AgentCore reference integration must be verified against real packages?
 - Select: one
@@ -78,7 +78,7 @@ areas: api, hooks, integrations, rebuild
   - a: ship as a reference with the "unverified" notes
   - b: verify it yourself on an AWS account before release
 - Suggested: a
-- Answer:
+- Answer: a (D00145)
 
 ## Q8 [integrations] Replace the generated placeholder icon?
 - Select: one
@@ -88,7 +88,7 @@ areas: api, hooks, integrations, rebuild
   - a: replace it with real artwork before the first submission
   - b: keep the placeholder
 - Suggested: a
-- Answer:
+- Answer: b (D00152)
 
 ## Q9 [api] How should the rules that have no tagged test be verified?
 - Select: one
@@ -99,4 +99,4 @@ areas: api, hooks, integrations, rebuild
   - b: write prompt-level evaluation tests for the skills
   - c: leave them planned until a release needs them
 - Suggested: a
-- Answer:
+- Answer: a, plus tests and named places (D00150)

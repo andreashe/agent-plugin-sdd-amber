@@ -6,10 +6,8 @@ from pathlib import Path
 from typing import List, Optional
 
 from sdd_amber.blueprint import decision_ops, index as index_mod, validate as validate_mod
-from sdd_amber.blueprint.model import Blueprint
 from sdd_amber.cli.registry import CommandError, Outcome, command, result_document
 from sdd_amber.machine import jsonio, refs
-from sdd_amber.platform.fsio import read_text_lf
 
 
 # --- validate -------------------------------------------------------------------------------------------

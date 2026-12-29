@@ -1,6 +1,6 @@
 # Testing
 
-The plugin's tests use Python's `unittest` and the standard library only. They run on Linux, macOS and Windows (Git Bash). Test paths contain spaces and non-ASCII characters on purpose.
+The plugin's tests use Python's `unittest` and the standard library only. They need no network and no model: network targets are local stand-ins, and agents are played by the tests. Test paths contain spaces and non-ASCII characters on purpose.
 
 ## Run the tests
 
@@ -12,6 +12,8 @@ python tests/run.py --report out.xml -q  # other report path, quiet
 ```
 
 `tests/run.py` discovers `test_*.py`, runs them, prints failures with their traces, writes a JUnit XML report and exits 0 only when everything passed. A pattern without `*` or `.py` is wrapped as `*pattern*.py`.
+
+**Where it was run:** Windows 10 with Git Bash and Python 3.12 (version 0.2.0). It was never run on Linux or macOS; these systems are supported by design. Whoever runs it there adds the system here.
 
 The full suite takes several minutes (about 8-9 minutes on the development machine). Run subsets while you work; run everything before you finish.
 
@@ -32,6 +34,10 @@ Convention:
 - a rule is `implemented` only when its tagged tests pass (`sdd-amber rules promote`);
 - a test may carry several tags; several tests may carry the same tag;
 - helper and infrastructure tests need no tag.
+
+`tests/test_repository.py` checks the repository itself: manifest and version, folder layout, code style (unused imports, tabs, trailing blanks), JSON and shell syntax, line endings of the launchers, changelog format and documentation indexes.
+
+Rules that only tell a model what to do have `Verify: review` instead of a test. Their proof is a named place: `sdd-amber rules promote <rule> --reviewed --evidence <file>:<line>`.
 
 `tests/test_own_blueprint.py` checks the plugin's own blueprint (validates without errors, generated files are current).
 
@@ -109,5 +115,5 @@ Every script under `examples/integration/` must run against a copy of `examples/
 ```
 python tests/run.py -q > tests/reports/out.txt 2>&1
 sdd-amber validate            # own blueprint: 0 errors
-claude plugin validate . --strict
+claude plugin validate .      # one warning is accepted: the root CLAUDE.md
 ```

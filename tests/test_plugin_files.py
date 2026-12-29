@@ -1,6 +1,5 @@
 """The skill and agent files of the plugin: frontmatter, size limits, tools, no model names, existing CLI commands."""
 import re
-import sys
 import unittest
 
 from helpers import ROOT
@@ -68,7 +67,7 @@ class FileBase(unittest.TestCase):
 
 class SkillFileTests(FileBase):
     def test_every_skill_exists_with_its_frontmatter(self):
-        """[integrations-12] Every skill of section 5.0 exists with exactly the documented frontmatter."""
+        """[architect-F1][extract-F2][implement-F1][init-F1][migrate-F1][presets-F1][rebuild-F1][release-F3][resolve-F1][review-F1][status-F1][copy-7][tech-15][tech-16][integrations-12] Every skill of section 5.0 exists with exactly the documented frontmatter."""
         found = {p.name for p in SKILLS_DIR.iterdir() if p.is_dir()}
         self.assertEqual(found, set(SKILLS))
         for name, (invocation, hint) in SKILLS.items():
@@ -167,7 +166,7 @@ class SkillFileTests(FileBase):
         self.assertIn("the software was rebuilt", self.skill_text("release"))
 
     def test_skill_size_limit(self):
-        """[integrations-13] Every SKILL.md has fewer than 200 lines."""
+        """[tech-17][integrations-13] Every SKILL.md has fewer than 200 lines."""
         for name in SKILLS:
             _, _, count = split_file(SKILLS_DIR / name / "SKILL.md")
             self.assertLess(count, 200, name)
@@ -183,7 +182,7 @@ class SkillFileTests(FileBase):
                 self.assertTrue((ROOT / "templates" / "schemas" / ("answers-%s.schema.json" % name)).is_file(), name)
 
     def test_skills_use_no_model_names(self):
-        """[integrations-13] No model name appears in a skill file; models come from the configuration."""
+        """[tech-14][integrations-13] No model name appears in a skill file; models come from the configuration."""
         for name in SKILLS:
             for path in (SKILLS_DIR / name).rglob("*.md"):
                 _, body, _ = split_file(path) if path.name == "SKILL.md" else ({}, path.read_text(encoding="utf-8"), 0)
@@ -221,7 +220,7 @@ class SkillFileTests(FileBase):
 
 class AgentFileTests(FileBase):
     def test_agent_frontmatter(self):
-        """[integrations-13] Every agent has exactly name, description, tools, model inherit and maxTurns."""
+        """[tech-14][tech-18][integrations-13] Every agent has exactly name, description, tools, model inherit and maxTurns."""
         found = {p.stem for p in AGENTS_DIR.glob("*.md")}
         self.assertEqual(found, set(AGENTS))
         for name, (tools, turns) in AGENTS.items():
@@ -234,7 +233,7 @@ class AgentFileTests(FileBase):
             self.assertTrue(0 < len(front["description"]) <= 400, name)
 
     def test_agent_size_and_result_block(self):
-        """[integrations-13] Every agent prompt has fewer than 150 lines, forbids git writes and ends with the result block."""
+        """[tech-14][tech-15][tech-17][tech-19][integrations-13] Every agent prompt has fewer than 150 lines, forbids git writes and ends with the result block."""
         for name in AGENTS:
             _, body, count = split_file(AGENTS_DIR / (name + ".md"))
             self.assertLess(count, 150, name)
@@ -244,7 +243,7 @@ class AgentFileTests(FileBase):
             self.assertIsNone(MODEL_NAMES.search(body), "%s names a model" % name)
 
     def test_agents_call_the_launcher_by_absolute_path(self):
-        """[hooks-F2] Agents call the CLI through the plugin-root path and never use hooks in frontmatter."""
+        """[tech-4][integrations-10][hooks-F2] Agents call the CLI through the plugin-root path and never use hooks in frontmatter."""
         for name in AGENTS:
             front, body, _ = split_file(AGENTS_DIR / (name + ".md"))
             self.assertNotIn("hooks", front, name)

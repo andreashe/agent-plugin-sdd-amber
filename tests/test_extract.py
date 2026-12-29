@@ -36,7 +36,7 @@ class InventoryBase(ProjectTestCase):
 
 class ExclusionTests(InventoryBase):
     def test_walk_exclusions(self):
-        """[extract-17][extract-16] Binary, large, lock, dependency, build, .amber and configured files are not inventoried."""
+        """[integrations-3][extract-17][extract-16] Binary, large, lock, dependency, build, .amber and configured files are not inventoried."""
         write(self.root / "src" / "fees" / "calc.py", "print('x')\n")
         write(self.root / "README.md", "# x\n")
         write(self.root / "node_modules" / "dep" / "index.js", "x\n")

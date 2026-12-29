@@ -404,7 +404,7 @@ class StatusTests(AuditBase):
                       rationale=[("members-1", "x", "derived", "E00001")])
 
     def test_computed_status_from_current_rules(self):
-        """[status-22][status-23][data-85] done, partial and planned follow the rule statuses in the specs."""
+        """[status-26][status-22][status-23][data-85] done, partial and planned follow the rule statuses in the specs."""
         self.create()
         self.assertEqual(self.features()[0]["E00001"]["status"], "partial")   # fees-4 was built before
         self.fees(fees_2="implemented")
@@ -434,7 +434,7 @@ class StatusTests(AuditBase):
         self.assertEqual(doc["summary"]["done"], 1)
 
     def test_replaced_rules_count_through_the_replacement(self):
-        """[status-22] A removed rule counts through the rules of the decision that removed it."""
+        """[status-25][status-22] A removed rule counts through the rules of the decision that removed it."""
         self.create()
         self.write_decision("fees", "D00001", rules="fees-3, fees-5")
 
@@ -452,7 +452,7 @@ class StatusTests(AuditBase):
         self.assertEqual(self.features()[0]["E00001"]["status"], "done")
 
     def test_drop_and_feature_change_chains(self):
-        """[status-22][status-23] A feature whose rules are all removed is dropped; changes extend the rule set, also through a chain."""
+        """[status-26][status-22][status-23] A feature whose rules are all removed is dropped; changes extend the rule set, also through a chain."""
         self.create()
         self.set_spec("fees", rules=[rule("fees-%d" % n, status="implemented" if n < 5 else "planned") for n in range(1, 7)],
                       rationale=[("fees-1, fees-2, fees-3, fees-4, fees-5, fees-6", "x", "stated", "E00001")])
@@ -486,7 +486,7 @@ class StatusTests(AuditBase):
         self.assertEqual(doc["summary"]["dropped"], 1)
 
     def test_covered_requirement_status(self):
-        """[status-22] A requirement whose rules all existed before and are built is covered."""
+        """[status-26][status-27][status-22] A requirement whose rules all existed before and are built is covered."""
         reqs = [{"text": "Children pay a yearly amount that is fixed.", "from": {"source": 0, "lines": [8]},
                  "rules": ["fees-1"], "covered": ["fees-1"]},
                 {"text": "Families pay less in total each year.", "from": {"source": 0, "lines": [9]},
@@ -501,7 +501,7 @@ class StatusTests(AuditBase):
         self.assertEqual({r["id"] for r in feature["rules"]}, {"fees-1", "fees-2"})
 
     def test_status_and_show_commands(self):
-        """[status-22][data-85] audit status filters (--open, --feature); audit show prints the event and its status."""
+        """[status-21][status-22][data-85] audit status filters (--open, --feature); audit show prints the event and its status."""
         self.create()
         code, out, _ = run_cli(["audit", "status"], self.root)
         self.assertIn("E00001 Family discount [partial] 0/3 requirements done", out)
@@ -521,6 +521,23 @@ class StatusTests(AuditBase):
         self.assertEqual(validator.validate_named(doc, "get"), [])
         self.assertEqual(doc["data"]["status"], "partial")
         self.assertEqual(run_cli(["audit", "show", "E00042"], self.root)[0], 1)
+
+
+class ReviewOnlyTests(AuditBase):
+    def test_feature_with_a_reviewed_rule_is_done(self):
+        """[status-28] A rule verified by review only does not keep a feature open; the index names how it is verified."""
+        self.create()
+        self.set_spec("fees", rules=[rule("fees-%d" % n, status="implemented", verify="review" if n == 2 else "test")
+                                     for n in range(1, 5)],
+                      rationale=[("fees-1, fees-2, fees-3, fees-4", "x", "stated", "E00001")])
+        self.set_spec("members", rules=[rule("members-1", status="implemented")],
+                      rationale=[("members-1", "x", "derived", "E00001")])
+        self.assertEqual(run_cli(["index"], self.root)[0], 0)
+        feature = json.loads(read(self.audit_dir / "index.json"))["features"][0]
+        self.assertEqual(feature["status"], "done")
+        verify = {r["id"]: r["verify"] for r in feature["rules"]}
+        self.assertEqual(verify["fees-2"], "review")
+        self.assertEqual({v for r, v in verify.items() if r != "fees-2"}, {"test"})
 
 
 class IndexTests(AuditBase):

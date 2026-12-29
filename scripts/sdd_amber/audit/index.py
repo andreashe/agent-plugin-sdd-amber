@@ -4,9 +4,7 @@ The index is deterministic: no timestamps, everything sorted by ID, so it can be
 """
 from __future__ import annotations
 
-import os
 import re
-from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from sdd_amber.audit import status as audit_status

@@ -33,11 +33,11 @@ BUILT_NOW = ["preflight", "init-blueprint", "area add", "layer add", "detect", "
 
 class DispatcherTests(ProjectTestCase):
     def test_one_program_with_the_specified_subcommands(self):
-        """[api-1][api-F12] All functions are subcommands of one program and only specified names are registered."""
+        """[api-F14][tech-3][tech-F2][api-1] All functions are subcommands of one program and only specified names are registered."""
         build_parser()
         names = set(registry.REGISTRY)
         self.assertTrue(set(BUILT_NOW) <= names, set(BUILT_NOW) - names)
-        self.assertTrue(names <= set(SPEC_COMMANDS), names - set(SPEC_COMMANDS))
+        self.assertEqual(names, set(SPEC_COMMANDS))
 
     def test_usage_errors_exit_two(self):
         """[api-10] Wrong arguments mean the command could not run: exit code 2, an error document with --json."""
@@ -112,10 +112,11 @@ class DispatcherTests(ProjectTestCase):
             self.assertEqual(validator.validate_named(json.loads(out), schema), [], args)
 
     def test_no_network_and_no_git_writes(self):
-        """[api-70][tech-20][integrations-29] Only the notify module imports a network module and runs no git command except read-only ones."""
+        """[integrations-1][integrations-2][integrations-F2][api-70][tech-20][integrations-29] Only the notify module imports a network module and runs no git command except read-only ones."""
         forbidden = {"socket", "urllib", "http", "ftplib", "smtplib", "ssl", "requests", "xmlrpc", "telnetlib"}
-        git_verbs = re.compile(r'"git"\s*,\s*"([a-z-]+)"')
-        allowed = {"status", "diff", "log", "ls-files", "rev-parse"}
+        git_verbs = re.compile(r'"git"\s*,\s*(?:"-C"\s*,[^,]+,\s*)?"([a-z-]+)"')
+        allowed = {"status", "diff", "log", "ls-files"}
+        verbs = set()
         for path in (ROOT / "scripts" / "sdd_amber").rglob("*.py"):
             source = path.read_text(encoding="utf-8")
             for node in ast.walk(ast.parse(source)):
@@ -129,9 +130,11 @@ class DispatcherTests(ProjectTestCase):
                     self.assertFalse(forbidden & set(names), (path, names))
             for verb in git_verbs.findall(source):
                 self.assertIn(verb, allowed, path)
+                verbs.add(verb)
+        self.assertEqual(verbs, {"status", "ls-files"})     # the pattern above really sees the calls
 
     def test_python_39_and_standard_library_only(self):
-        """[tech-10][tech-1][integrations-25] Code parses as Python 3.9 and imports only the standard library."""
+        """[tech-F1][integrations-F3][linting-6][tech-10][tech-1][integrations-25] Code parses as Python 3.9 and imports only the standard library."""
         stdlib = getattr(sys, "stdlib_module_names", None)
         for path in list((ROOT / "scripts").rglob("*.py")):
             source = path.read_text(encoding="utf-8")
@@ -194,7 +197,7 @@ class PreflightTests(ProjectTestCase):
         self.assertFalse(self.preflight()["proceed"]["readRulebook"])
 
     def test_format_states(self):
-        """[api-75] The format check is ok, needs-migrate or too-new and decides which skills may proceed."""
+        """[status-2][api-75] The format check is ok, needs-migrate or too-new and decides which skills may proceed."""
         self.make_blueprint()
         data = self.config()
         data["formatVersion"] = 0
@@ -232,7 +235,7 @@ class PreflightTests(ProjectTestCase):
 
 class NoConfirmationTests(ProjectTestCase):
     def test_there_is_no_trust_command(self):
-        """[api-74][api-F12] The former confirmation command is gone: it is a usage error and stores nothing."""
+        """[api-74][api-F14] The former confirmation command is gone: it is a usage error and stores nothing."""
         self.make_blueprint()
         code, _, _ = run_cli(["trust"], self.root)
         self.assertEqual(code, 2)

@@ -18,7 +18,7 @@ Definitions (D-record of B09):
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 from sdd_amber.audit import status as audit_status
 from sdd_amber.blueprint import inbox as inbox_parse, spec as spec_mod, validate as validate_mod

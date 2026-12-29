@@ -11,7 +11,6 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from sdd_amber.blueprint import config as cfg, inbox as inbox_parse
 from sdd_amber.blueprint.model import Blueprint
-from sdd_amber.blueprint.spec import DASH
 from sdd_amber.inbox import status as inbox_status
 from sdd_amber.platform.fsio import atomic_write_text, read_text, read_text_lf
 
@@ -350,7 +349,7 @@ def archive(bp: Blueprint, files: Sequence[str], answered_questions: bool, cwd: 
     for source in sources:
         if source == questions_file or source.name == "questions.md":
             if inbox_status.numbered_questions(bp):
-                raise InboxError("inbox-file", "questions.md still has questions; use --answered-questions", 
+                raise InboxError("inbox-file", "questions.md still has questions; use --answered-questions",
                                  "file:" + bp.rel(source))
     for source in sources:
         target = _free_target(folder / source.name)

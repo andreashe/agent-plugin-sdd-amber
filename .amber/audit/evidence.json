@@ -2,6 +2,1409 @@
   "schema": "sdd-amber/evidence",
   "schemaVersion": 1,
   "rules": {
+    "architect-1": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "templates/blueprint/README.md",
+          "line": 45,
+          "endLine": 45,
+          "hash": "240792aceafe7298"
+        }
+      ]
+    },
+    "architect-18": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "agents/amber-judge.md",
+          "line": 13,
+          "endLine": 20,
+          "hash": "136d4801ba846c6a"
+        }
+      ]
+    },
+    "architect-19": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/architect/rubric.md",
+          "line": 3,
+          "endLine": 5,
+          "hash": "9a4d3e99ac374c6a"
+        },
+        {
+          "file": "skills/architect/rubric.md",
+          "line": 15,
+          "endLine": 31,
+          "hash": "633030ec3320132f"
+        }
+      ]
+    },
+    "architect-2": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "templates/blueprint/README.md",
+          "line": 46,
+          "endLine": 46,
+          "hash": "7d273a54bee6ca89"
+        }
+      ]
+    },
+    "architect-3": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "docs/user/architecture-comparison.md",
+          "line": 13,
+          "endLine": 13,
+          "hash": "194643026aa265f2"
+        },
+        {
+          "file": "agents/amber-resolver.md",
+          "line": 58,
+          "endLine": 58,
+          "hash": "d11312f668a79b60"
+        }
+      ]
+    },
+    "architect-4": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "templates/blueprint/README.md",
+          "line": 48,
+          "endLine": 48,
+          "hash": "aba80cb4c4622368"
+        }
+      ]
+    },
+    "architect-5": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "templates/blueprint/README.md",
+          "line": 49,
+          "endLine": 49,
+          "hash": "89c2c713161185e0"
+        }
+      ]
+    },
+    "architect-6": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/architect/SKILL.md",
+          "line": 33,
+          "endLine": 33,
+          "hash": "edc0fbfff4ec87b8"
+        },
+        {
+          "file": "templates/blueprint/README.md",
+          "line": 50,
+          "endLine": 50,
+          "hash": "43df327dacac719e"
+        }
+      ]
+    },
+    "architect-8": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/architect/SKILL.md",
+          "line": 4,
+          "endLine": 4,
+          "hash": "9facb7ede73a25be"
+        },
+        {
+          "file": "skills/architect/SKILL.md",
+          "line": 60,
+          "endLine": 60,
+          "hash": "05950d8005a87ab2"
+        }
+      ]
+    },
+    "architect-9": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/architect/SKILL.md",
+          "line": 13,
+          "endLine": 13,
+          "hash": "af05e0aace2351a5"
+        },
+        {
+          "file": "skills/architect/SKILL.md",
+          "line": 59,
+          "endLine": 59,
+          "hash": "20a3f0ec7ebbeb60"
+        }
+      ]
+    },
+    "copy-1": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "docs/developer/contributing.md",
+          "line": 8,
+          "endLine": 8,
+          "hash": "d7435a2c8e650f05"
+        }
+      ]
+    },
+    "copy-2": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "scripts/sdd_amber/cli/commands/rules_cmds.py",
+          "line": 102,
+          "endLine": 102,
+          "hash": "f78e8c9e319955e2"
+        },
+        {
+          "file": "scripts/sdd_amber/hooks/guard/policies.py",
+          "line": 35,
+          "endLine": 35,
+          "hash": "bff9278284ddf1d1"
+        }
+      ]
+    },
+    "copy-3": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/review/SKILL.md",
+          "line": 50,
+          "endLine": 53,
+          "hash": "ce798390a5f6328a"
+        },
+        {
+          "file": "skills/extract/SKILL.md",
+          "line": 48,
+          "endLine": 51,
+          "hash": "b0120ca32c31714b"
+        },
+        {
+          "file": "skills/init/SKILL.md",
+          "line": 31,
+          "endLine": 37,
+          "hash": "f7ef7c90e8867f60"
+        },
+        {
+          "file": "skills/presets/SKILL.md",
+          "line": 40,
+          "endLine": 41,
+          "hash": "f464e742a510bf7b"
+        },
+        {
+          "file": "skills/resolve/SKILL.md",
+          "line": 53,
+          "endLine": 54,
+          "hash": "1cb5053d574a3eb8"
+        },
+        {
+          "file": "skills/rebuild/SKILL.md",
+          "line": 42,
+          "endLine": 45,
+          "hash": "dd37ee7658f05fde"
+        },
+        {
+          "file": "skills/release/SKILL.md",
+          "line": 41,
+          "endLine": 41,
+          "hash": "c143f50ba78d5dbf"
+        },
+        {
+          "file": "skills/architect/SKILL.md",
+          "line": 59,
+          "endLine": 63,
+          "hash": "73278b088c6e5346"
+        }
+      ]
+    },
+    "copy-4": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "templates/blueprint/README.md",
+          "line": 3,
+          "endLine": 11,
+          "hash": "1a9e0f3b76bd9d0c"
+        }
+      ]
+    },
+    "copy-5": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "docs/user/index.md",
+          "line": 3,
+          "endLine": 3,
+          "hash": "03f171274e636154"
+        },
+        {
+          "file": "docs/user/workflow-new-project.md",
+          "line": 1,
+          "endLine": 20,
+          "hash": "0f4d4c2919aee0c8"
+        }
+      ]
+    },
+    "copy-6": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "docs/user/concepts.md",
+          "line": 1,
+          "endLine": 60,
+          "hash": "889884e5bee9a5e5"
+        }
+      ]
+    },
+    "data-10": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "templates/blueprint/README.md",
+          "line": 10,
+          "endLine": 11,
+          "hash": "b9735a63e448b5cb"
+        }
+      ]
+    },
+    "data-11": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "templates/blueprint/README.md",
+          "line": 54,
+          "endLine": 54,
+          "hash": "558445d4fff09109"
+        }
+      ]
+    },
+    "data-12": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "agents/amber-resolver.md",
+          "line": 20,
+          "endLine": 21,
+          "hash": "a7e0184b25ff8dce"
+        },
+        {
+          "file": "skills/review/checklist.md",
+          "line": 32,
+          "endLine": 33,
+          "hash": "1d6a0e90ae3c9c59"
+        }
+      ]
+    },
+    "data-22": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "templates/blueprint/README.md",
+          "line": 34,
+          "endLine": 34,
+          "hash": "0cb97ed18437b9f9"
+        }
+      ]
+    },
+    "data-24": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "templates/blueprint/README.md",
+          "line": 37,
+          "endLine": 37,
+          "hash": "f7684cd20e09173a"
+        }
+      ]
+    },
+    "data-27": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "templates/blueprint/README.md",
+          "line": 37,
+          "endLine": 37,
+          "hash": "f7684cd20e09173a"
+        }
+      ]
+    },
+    "data-31": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "agents/amber-resolver.md",
+          "line": 114,
+          "endLine": 115,
+          "hash": "e53f85a41b046c3f"
+        }
+      ]
+    },
+    "data-34": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "agents/amber-resolver.md",
+          "line": 116,
+          "endLine": 117,
+          "hash": "b7cdcc316a2eae00"
+        }
+      ]
+    },
+    "data-46": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "templates/blueprint/README.md",
+          "line": 36,
+          "endLine": 36,
+          "hash": "6604f3ffd4879a85"
+        },
+        {
+          "file": "docs/developer/contributing.md",
+          "line": 31,
+          "endLine": 31,
+          "hash": "22a6e13459b6c96c"
+        }
+      ]
+    },
+    "data-5": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "docs/developer/blueprint-format.md",
+          "line": 30,
+          "endLine": 30,
+          "hash": "4e0dbdda1ecc502f"
+        }
+      ]
+    },
+    "data-69": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "docs/developer/blueprint-format.md",
+          "line": 32,
+          "endLine": 32,
+          "hash": "70b3ce687ddf514e"
+        }
+      ]
+    },
+    "data-75": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "templates/blueprint/README.md",
+          "line": 3,
+          "endLine": 11,
+          "hash": "1a9e0f3b76bd9d0c"
+        }
+      ]
+    },
+    "data-99": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "agents/amber-resolver.md",
+          "line": 114,
+          "endLine": 115,
+          "hash": "e53f85a41b046c3f"
+        }
+      ]
+    },
+    "data-F8": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "templates/blueprint/README.md",
+          "line": 6,
+          "endLine": 6,
+          "hash": "de49f747c53f0de9"
+        }
+      ]
+    },
+    "design-1": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "scripts/sdd_amber/status/render.py",
+          "line": 1,
+          "endLine": 10,
+          "hash": "59070e1cec3ee956"
+        }
+      ]
+    },
+    "design-2": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "docs/developer/blueprint-format.md",
+          "line": 77,
+          "endLine": 88,
+          "hash": "09865f05bf082b14"
+        }
+      ]
+    },
+    "docs-1": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "docs/user/index.md",
+          "line": 1,
+          "endLine": 3,
+          "hash": "4b104be0bc8ccaa7"
+        },
+        {
+          "file": "docs/developer/index.md",
+          "line": 1,
+          "endLine": 5,
+          "hash": "a98849eea8a1cf22"
+        },
+        {
+          "file": "docs/integration/index.md",
+          "line": 1,
+          "endLine": 5,
+          "hash": "13c8416c5e83f77b"
+        }
+      ]
+    },
+    "docs-12": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "docs/user/phases.md",
+          "line": 7,
+          "endLine": 38,
+          "hash": "300f3f6b9e6c528e"
+        },
+        {
+          "file": "docs/user/phases.md",
+          "line": 81,
+          "endLine": 97,
+          "hash": "452f984395c33022"
+        }
+      ]
+    },
+    "docs-13": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "docs/integration/agentcore/README.md",
+          "line": 143,
+          "endLine": 148,
+          "hash": "5adf1ced317fb076"
+        }
+      ]
+    },
+    "docs-15": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "templates/blueprint/README.md",
+          "line": 11,
+          "endLine": 11,
+          "hash": "e7f60897c55a8672"
+        }
+      ]
+    },
+    "docs-16": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "README.md",
+          "line": 14,
+          "endLine": 38,
+          "hash": "c22a4652982049f1"
+        }
+      ]
+    },
+    "docs-17": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "docs/user/phases.md",
+          "line": 5,
+          "endLine": 38,
+          "hash": "5fe9b9a4c9795be1"
+        }
+      ]
+    },
+    "docs-4": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "docs/developer/contributing.md",
+          "line": 23,
+          "endLine": 23,
+          "hash": "8d2e7a6828f671f0"
+        },
+        {
+          "file": "templates/blueprint/README.md",
+          "line": 30,
+          "endLine": 30,
+          "hash": "6ac3342997187e20"
+        }
+      ]
+    },
+    "docs-5": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "docs/user/index.md",
+          "line": 3,
+          "endLine": 3,
+          "hash": "03f171274e636154"
+        },
+        {
+          "file": "docs/user/index.md",
+          "line": 26,
+          "endLine": 26,
+          "hash": "9d91255f325e5948"
+        }
+      ]
+    },
+    "docs-7": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "docs/developer/architecture.md",
+          "line": 218,
+          "endLine": 222,
+          "hash": "7d05bd968176e147"
+        },
+        {
+          "file": "docs/developer/blueprint-format.md",
+          "line": 3,
+          "endLine": 3,
+          "hash": "239f3f46efbf07f9"
+        },
+        {
+          "file": "docs/developer/hooks.md",
+          "line": 133,
+          "endLine": 205,
+          "hash": "58e44a9553fca464"
+        },
+        {
+          "file": "docs/developer/architecture.md",
+          "line": 140,
+          "endLine": 156,
+          "hash": "6710190e33d4c91b"
+        }
+      ]
+    },
+    "docs-8": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "README.md",
+          "line": 20,
+          "endLine": 20,
+          "hash": "1713f3657bda2c73"
+        },
+        {
+          "file": "docs/user/configuration.md",
+          "line": 225,
+          "endLine": 225,
+          "hash": "c7ccec5256242193"
+        }
+      ]
+    },
+    "docs-9": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "README.md",
+          "line": 20,
+          "endLine": 21,
+          "hash": "92205077a75aa25d"
+        },
+        {
+          "file": "docs/user/configuration.md",
+          "line": 224,
+          "endLine": 226,
+          "hash": "0952644f20847267"
+        }
+      ]
+    },
+    "extract-15": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/extract/SKILL.md",
+          "line": 27,
+          "endLine": 27,
+          "hash": "2ed93d2b845c4558"
+        }
+      ]
+    },
+    "extract-2": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "agents/amber-extractor.md",
+          "line": 51,
+          "endLine": 56,
+          "hash": "95c258300e4b95eb"
+        }
+      ]
+    },
+    "extract-21": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/extract/SKILL.md",
+          "line": 17,
+          "endLine": 17,
+          "hash": "3526b1dca2048f9c"
+        },
+        {
+          "file": "skills/extract/SKILL.md",
+          "line": 40,
+          "endLine": 41,
+          "hash": "c7e9df7dbe5c911d"
+        }
+      ]
+    },
+    "extract-22": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/extract/SKILL.md",
+          "line": 14,
+          "endLine": 14,
+          "hash": "28607ba9eef62681"
+        }
+      ]
+    },
+    "extract-27": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/extract/SKILL.md",
+          "line": 42,
+          "endLine": 42,
+          "hash": "69f3047951f5d087"
+        },
+        {
+          "file": "skills/extract/SKILL.md",
+          "line": 48,
+          "endLine": 48,
+          "hash": "665f0152940e3a97"
+        }
+      ]
+    },
+    "extract-3": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "agents/amber-extractor.md",
+          "line": 41,
+          "endLine": 41,
+          "hash": "4b231507a9c12cdb"
+        },
+        {
+          "file": "agents/amber-extractor.md",
+          "line": 57,
+          "endLine": 58,
+          "hash": "4460987508851529"
+        }
+      ]
+    },
+    "extract-4": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "agents/amber-extractor.md",
+          "line": 63,
+          "endLine": 64,
+          "hash": "590874f032e2a713"
+        }
+      ]
+    },
+    "extract-5": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "agents/amber-extractor.md",
+          "line": 24,
+          "endLine": 45,
+          "hash": "c7f97b8adabbbdf0"
+        }
+      ]
+    },
+    "hooks-42": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "docs/developer/hooks.md",
+          "line": 131,
+          "endLine": 131,
+          "hash": "759bc9ad15030397"
+        }
+      ]
+    },
+    "hooks-61": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "docs/developer/hooks.md",
+          "line": 195,
+          "endLine": 205,
+          "hash": "8e792fed6d5d2514"
+        }
+      ]
+    },
+    "hooks-74": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "docs/developer/hooks.md",
+          "line": 65,
+          "endLine": 74,
+          "hash": "9af22f568b4e4c55"
+        }
+      ]
+    },
+    "implement-F2": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/implement/SKILL.md",
+          "line": 12,
+          "endLine": 12,
+          "hash": "96b5b501f4ae77f9"
+        },
+        {
+          "file": "skills/implement/SKILL.md",
+          "line": 29,
+          "endLine": 29,
+          "hash": "42cdf120487d690b"
+        }
+      ]
+    },
+    "init-23": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/init/SKILL.md",
+          "line": 32,
+          "endLine": 34,
+          "hash": "7fb9e3a5db57c845"
+        }
+      ]
+    },
+    "integrations-15": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "docs/integration/headless-skills.md",
+          "line": 5,
+          "endLine": 17,
+          "hash": "3506295722173a9b"
+        }
+      ]
+    },
+    "integrations-16": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "docs/integration/headless-skills.md",
+          "line": 18,
+          "endLine": 18,
+          "hash": "0d59a1252ae99eee"
+        }
+      ]
+    },
+    "integrations-18": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "examples/integration/poll-next-action.py",
+          "line": 63,
+          "endLine": 63,
+          "hash": "399a8cf855925f66"
+        }
+      ]
+    },
+    "integrations-20": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "examples/agentcore/Dockerfile",
+          "line": 5,
+          "endLine": 38,
+          "hash": "0eb46be38400a6e3"
+        }
+      ]
+    },
+    "integrations-30": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": ".claude-plugin/marketplace.json",
+          "line": 6,
+          "endLine": 8,
+          "hash": "2e5e5594c6ec82ab"
+        },
+        {
+          "file": "docs/developer/contributing.md",
+          "line": 73,
+          "endLine": 73,
+          "hash": "3e22f1098e09bccf"
+        }
+      ]
+    },
+    "linting-5": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/review/checklist.md",
+          "line": 45,
+          "endLine": 46,
+          "hash": "f303909a45fa8fd6"
+        }
+      ]
+    },
+    "linting-9": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "docs/developer/contributing.md",
+          "line": 9,
+          "endLine": 9,
+          "hash": "37132faf485e0046"
+        }
+      ]
+    },
+    "operations-6": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "examples/agentcore/Dockerfile",
+          "line": 5,
+          "endLine": 5,
+          "hash": "b47b4f2fdb93a94d"
+        }
+      ]
+    },
+    "operations-7": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "docs/developer/testing.md",
+          "line": 16,
+          "endLine": 16,
+          "hash": "98c820542acc9000"
+        }
+      ]
+    },
+    "presets-25": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/presets/SKILL.md",
+          "line": 47,
+          "endLine": 47,
+          "hash": "73b31574eb09bdc0"
+        }
+      ]
+    },
+    "presets-6": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/presets/SKILL.md",
+          "line": 16,
+          "endLine": 16,
+          "hash": "26995a6c9fea2663"
+        },
+        {
+          "file": "skills/presets/SKILL.md",
+          "line": 27,
+          "endLine": 27,
+          "hash": "b18b41345c8913dd"
+        }
+      ]
+    },
+    "rebuild-3": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/rebuild/SKILL.md",
+          "line": 28,
+          "endLine": 28,
+          "hash": "aabd8677fb00d88f"
+        }
+      ]
+    },
+    "rebuild-40": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/rebuild/SKILL.md",
+          "line": 42,
+          "endLine": 42,
+          "hash": "aa45bd6aa4ee7672"
+        }
+      ]
+    },
+    "resolve-15": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "agents/amber-resolver.md",
+          "line": 85,
+          "endLine": 87,
+          "hash": "6968387a496b0842"
+        },
+        {
+          "file": "skills/resolve/SKILL.md",
+          "line": 36,
+          "endLine": 36,
+          "hash": "2967a90c0de4d3dd"
+        },
+        {
+          "file": "skills/resolve/SKILL.md",
+          "line": 53,
+          "endLine": 53,
+          "hash": "ed240147c5af4bf2"
+        }
+      ]
+    },
+    "resolve-16": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "agents/amber-resolver.md",
+          "line": 32,
+          "endLine": 33,
+          "hash": "9adcb55858749dd0"
+        }
+      ]
+    },
+    "resolve-18": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "agents/amber-resolver.md",
+          "line": 110,
+          "endLine": 117,
+          "hash": "a9251b24d01313e7"
+        }
+      ]
+    },
+    "resolve-19": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "agents/amber-resolver.md",
+          "line": 118,
+          "endLine": 119,
+          "hash": "493c47ae8ae13b22"
+        }
+      ]
+    },
+    "resolve-21": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/resolve/SKILL.md",
+          "line": 32,
+          "endLine": 32,
+          "hash": "174b3bd36e47991a"
+        },
+        {
+          "file": "skills/resolve/SKILL.md",
+          "line": 38,
+          "endLine": 38,
+          "hash": "7a4aaafdeeda3012"
+        }
+      ]
+    },
+    "resolve-26": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "agents/amber-resolver.md",
+          "line": 51,
+          "endLine": 53,
+          "hash": "a9ba68b3046540dd"
+        }
+      ]
+    },
+    "resolve-27": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "agents/amber-resolver.md",
+          "line": 29,
+          "endLine": 29,
+          "hash": "98c72a8d9bb8ac0f"
+        }
+      ]
+    },
+    "resolve-28": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "agents/amber-resolver.md",
+          "line": 55,
+          "endLine": 61,
+          "hash": "6053995d6eab2336"
+        },
+        {
+          "file": "agents/amber-resolver.md",
+          "line": 80,
+          "endLine": 80,
+          "hash": "4dfaa16a1debaeaf"
+        }
+      ]
+    },
+    "resolve-29": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "agents/amber-resolver.md",
+          "line": 55,
+          "endLine": 58,
+          "hash": "6f2883625538132d"
+        }
+      ]
+    },
+    "resolve-30": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "agents/amber-resolver.md",
+          "line": 59,
+          "endLine": 61,
+          "hash": "399cd6cb4f22bc3c"
+        }
+      ]
+    },
+    "resolve-32": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "agents/amber-resolver.md",
+          "line": 75,
+          "endLine": 77,
+          "hash": "b4d97ef0041c1897"
+        }
+      ]
+    },
+    "resolve-33": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "agents/amber-resolver.md",
+          "line": 80,
+          "endLine": 80,
+          "hash": "4dfaa16a1debaeaf"
+        },
+        {
+          "file": "skills/resolve/SKILL.md",
+          "line": 15,
+          "endLine": 15,
+          "hash": "3772f6528f75efb8"
+        }
+      ]
+    },
+    "resolve-34": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "agents/amber-resolver.md",
+          "line": 80,
+          "endLine": 81,
+          "hash": "cf109981273a4284"
+        }
+      ]
+    },
+    "resolve-35": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "agents/amber-resolver.md",
+          "line": 38,
+          "endLine": 38,
+          "hash": "64330b11219f2270"
+        },
+        {
+          "file": "agents/amber-resolver.md",
+          "line": 75,
+          "endLine": 77,
+          "hash": "b4d97ef0041c1897"
+        }
+      ]
+    },
+    "resolve-36": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "agents/amber-resolver.md",
+          "line": 114,
+          "endLine": 115,
+          "hash": "e53f85a41b046c3f"
+        }
+      ]
+    },
+    "resolve-39": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/resolve/SKILL.md",
+          "line": 39,
+          "endLine": 39,
+          "hash": "7d1aaf47108e0c75"
+        }
+      ]
+    },
+    "resolve-40": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/resolve/SKILL.md",
+          "line": 15,
+          "endLine": 15,
+          "hash": "3772f6528f75efb8"
+        },
+        {
+          "file": "agents/amber-resolver.md",
+          "line": 15,
+          "endLine": 15,
+          "hash": "424697f3e1450003"
+        }
+      ]
+    },
+    "resolve-46": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/presets/SKILL.md",
+          "line": 16,
+          "endLine": 16,
+          "hash": "26995a6c9fea2663"
+        }
+      ]
+    },
+    "resolve-47": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/presets/SKILL.md",
+          "line": 17,
+          "endLine": 17,
+          "hash": "ea228af354c4c029"
+        }
+      ]
+    },
+    "resolve-48": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/resolve/SKILL.md",
+          "line": 19,
+          "endLine": 19,
+          "hash": "8518e10c0511e231"
+        }
+      ]
+    },
+    "resolve-5": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "agents/amber-resolver.md",
+          "line": 29,
+          "endLine": 30,
+          "hash": "84668f366e5cb626"
+        }
+      ]
+    },
+    "resolve-8": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "agents/amber-resolver.md",
+          "line": 29,
+          "endLine": 29,
+          "hash": "98c72a8d9bb8ac0f"
+        }
+      ]
+    },
+    "resolve-F2": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/resolve/SKILL.md",
+          "line": 60,
+          "endLine": 60,
+          "hash": "7b610a6ed9238310"
+        },
+        {
+          "file": "skills/implement/SKILL.md",
+          "line": 12,
+          "endLine": 12,
+          "hash": "96b5b501f4ae77f9"
+        }
+      ]
+    },
+    "resolve-F3": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/resolve/SKILL.md",
+          "line": 15,
+          "endLine": 15,
+          "hash": "3772f6528f75efb8"
+        }
+      ]
+    },
+    "review-1": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/review/SKILL.md",
+          "line": 14,
+          "endLine": 14,
+          "hash": "fd369658a25840b1"
+        },
+        {
+          "file": "skills/review/SKILL.md",
+          "line": 25,
+          "endLine": 31,
+          "hash": "2be653150faa9116"
+        }
+      ]
+    },
+    "review-10": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/review/SKILL.md",
+          "line": 13,
+          "endLine": 13,
+          "hash": "91b72caac2408b3d"
+        },
+        {
+          "file": "agents/amber-reviewer.md",
+          "line": 21,
+          "endLine": 23,
+          "hash": "b8d4d0c9e4d076cb"
+        }
+      ]
+    },
+    "review-11": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/review/SKILL.md",
+          "line": 34,
+          "endLine": 35,
+          "hash": "15ada0cdf885f60b"
+        }
+      ]
+    },
+    "review-2": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/review/SKILL.md",
+          "line": 14,
+          "endLine": 14,
+          "hash": "fd369658a25840b1"
+        },
+        {
+          "file": "skills/review/checklist.md",
+          "line": 3,
+          "endLine": 4,
+          "hash": "acd685e9077e686c"
+        }
+      ]
+    },
+    "review-4": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/review/SKILL.md",
+          "line": 15,
+          "endLine": 15,
+          "hash": "f328cda9b193d8af"
+        }
+      ]
+    },
+    "review-6": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/review/checklist.md",
+          "line": 30,
+          "endLine": 36,
+          "hash": "21655556a47ad71d"
+        }
+      ]
+    },
+    "review-7": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/review/checklist.md",
+          "line": 41,
+          "endLine": 46,
+          "hash": "9ce146848dd1b825"
+        }
+      ]
+    },
+    "review-8": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/review/checklist.md",
+          "line": 47,
+          "endLine": 49,
+          "hash": "f687ea6f3926757b"
+        },
+        {
+          "file": "skills/review/SKILL.md",
+          "line": 44,
+          "endLine": 44,
+          "hash": "c84f9f5dbeb2273f"
+        }
+      ]
+    },
+    "review-9": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "agents/amber-reviewer.md",
+          "line": 45,
+          "endLine": 63,
+          "hash": "7a1297022780b1a7"
+        },
+        {
+          "file": "skills/review/SKILL.md",
+          "line": 36,
+          "endLine": 36,
+          "hash": "3a9994fa6ab2d447"
+        }
+      ]
+    },
+    "tech-13": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "docs/developer/testing.md",
+          "line": 3,
+          "endLine": 3,
+          "hash": "3029252ca04d4e3f"
+        }
+      ]
+    },
     "tech-21": {
       "verdict": "met",
       "places": [
@@ -10,6 +1413,17 @@
           "line": 70,
           "endLine": 88,
           "hash": "98c5da66062d3a4e"
+        }
+      ]
+    },
+    "tech-F3": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "docs/user/configuration.md",
+          "line": 227,
+          "endLine": 227,
+          "hash": "b82a991f4929d2e1"
         }
       ]
     }

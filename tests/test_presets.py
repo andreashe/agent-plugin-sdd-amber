@@ -5,9 +5,8 @@ import sys
 import unittest
 from unittest import mock
 
-from helpers import DASH, ProjectTestCase, read, rule, run_cli, spec_text, write
+from helpers import ProjectTestCase, read, rule, run_cli, spec_text, write
 
-from sdd_amber.blueprint import config as cfg
 from sdd_amber.machine import validator
 from sdd_amber.presets import sources
 

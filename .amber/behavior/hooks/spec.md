@@ -16,7 +16,7 @@ The plugin registers exactly four hooks (SessionStart, PreToolUse, PostToolUse, 
 | hooks-6 | The blueprint is found starting from the `cwd` field of the hook input, falling back to the project directory variable. | implemented | 0.1.0 | test | — |
 | hooks-7 | Hooks normalize all paths from backslashes to forward slashes before comparing, and compare case-insensitively on Windows. | implemented | 0.1.0 | test | — |
 | hooks-8 | Any text a hook adds to the context or as feedback is cut to 9,000 characters with a suffix that tells the reader to run `sdd-amber status`. | implemented | 0.1.0 | test | D00047 |
-| hooks-9 | Typical durations on a normal laptop are: under 50 ms without a blueprint, under 300 ms for the guard and the edit log without linting, and under 1 s for the stop check and the session line. | planned | — | review | D00018 |
+| hooks-9 | ~~Typical durations on a normal laptop are: under 50 ms without a blueprint, under 300 ms for the guard and the edit log without linting, and under 1 s for the stop check and the session line.~~ | removed | — | review | D00018, D00144 |
 | hooks-10 | The launcher finds a Python interpreter by trying `python3`, `python` and, on Windows, `py -3`, in this order, and accepts the first that reports version 3.9 or newer. | implemented | 0.1.0 | test | — |
 | hooks-11 | The launcher starts the program with the plugin's script folder on the module path, without writing bytecode into the plugin directory, and with UTF-8 input and output. | implemented | 0.1.0 | test | — |
 | hooks-12 | Without a suitable interpreter, a normal subcommand prints one line to stderr ('sdd-amber needs Python 3.9 or newer on PATH') and exits with code 2. | implemented | 0.1.0 | test | — |
@@ -56,7 +56,7 @@ The plugin registers exactly four hooks (SessionStart, PreToolUse, PostToolUse, 
 | hooks-42 | Edits made through shell commands are not in the edit log; the documentation states this limitation. | implemented | 0.1.0 | review | D00019 |
 | hooks-43 | The guard is registered for `Write`, `Edit`, `MultiEdit`, `NotebookEdit`, `Read`, `Grep`, `Glob` and `Bash`, denies with a reason that says what is protected and what to do instead, and prints nothing when it has no objection. | implemented | 0.1.0 | test | D00020 |
 | hooks-44 | The guard never allows anything; it never bypasses the user's permission settings. | implemented | 0.1.0 | test | — |
-| hooks-45 | Policies are checked in the order script-owned files, test protection, plugin agents, run in progress, and the first that denies wins. | planned | — | test | — |
+| hooks-45 | Policies are checked in the order script-owned files, test protection, plugin agents, run in progress, and the first that denies wins. | implemented | unreleased | test | — |
 | hooks-46 | ~~Writes are always denied to `.amber/.guard-canary`, `.amber/.state/**`, `.amber/rebuild-state.json`, `.amber/rebuild-progress.md`, `.amber/.lock-tests`, `.amber/inbox/status.json`, `.amber/status.json`, `.amber/progress.json`, `.amber/audit/**` and every `decisions/index.md`, with a reason naming the command to use instead.~~ | removed | — | test | D00100 |
 | hooks-47 | When `.amber/.lock-tests` exists and the test guard is on, writes to locked files are denied; each line of the file is a path or glob, and an empty file locks everything under the test paths. | implemented | 0.1.0 | test | — |
 | hooks-48 | The user can lock all tests manually and unlock them again, and unlocking is refused while a rebuild is in progress. | implemented | 0.1.0 | test | — |
@@ -78,9 +78,10 @@ The plugin registers exactly four hooks (SessionStart, PreToolUse, PostToolUse, 
 | hooks-64 | The resolver's work files under `.amber/.state/work/` may be written by the main conversation and by the resolver, and by no other agent. | implemented | 0.1.0 | test | D00100 |
 | hooks-65 | A path counts as outside the project only when it is outside both by its written form and after symbolic links and junctions are resolved. | implemented | 0.1.0 | test | D00105 |
 | hooks-70 | The implementer may write the project and `.amber/inbox/`, but not the test paths, locked files or the rest of `.amber/`; it may write the protected paths only while a rebuild is running whose skeleton step is not finished. | implemented | 0.1.0 | test | D00127 |
-| hooks-71 | A hook never calls a model, uses the network only to deliver notifications after its own work, never performs a git write operation and never writes outside `.amber/.state/`, except that the lint step runs the project's formatter on the edited file. | implemented | unreleased | test | D00136 |
-| hooks-72 | Linting runs only when lint on edit is on and the file lies inside the project root, outside `.amber/`, and matches a lint rule; the first matching rule is used. | implemented | unreleased | test | D00138 |
-| hooks-73 | The session line contains only the parts that apply: an automatic migration that was just done with its backup path, open inbox items with unanswered questions, planned rules, a blueprint format that could not be migrated, and a rebuild or implement run in progress or paused with its progress. | implemented | unreleased | test | D00138 |
+| hooks-71 | A hook never calls a model, uses the network only to deliver notifications after its own work, never performs a git write operation and never writes outside `.amber/.state/`, except that the lint step runs the project's formatter on the edited file. | implemented | 0.2.0 | test | D00136 |
+| hooks-72 | Linting runs only when lint on edit is on and the file lies inside the project root, outside `.amber/`, and matches a lint rule; the first matching rule is used. | implemented | 0.2.0 | test | D00138 |
+| hooks-73 | The session line contains only the parts that apply: an automatic migration that was just done with its backup path, open inbox items with unanswered questions, planned rules, a blueprint format that could not be migrated, and a rebuild or implement run in progress or paused with its progress. | implemented | 0.2.0 | test | D00138 |
+| hooks-74 | Typical durations on a normal laptop are: under 200 ms without a blueprint, under 700 ms for the guard and the edit log without linting, and under 1.5 s for the stop check and the session line. | implemented | unreleased | review | D00144 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -88,7 +89,7 @@ Explicitly demanded by the user. A rebuild must keep these EXACTLY.
 | ID | Requirement | Status | Since | Verify | Source |
 |---|---|---|---|---|---|
 | hooks-F1 | The plugin registers exactly four hooks: `SessionStart` (timeout 10), `PreToolUse` with the matcher `Write\|Edit\|MultiEdit\|NotebookEdit\|Read\|Grep\|Glob\|Bash` (timeout 10), `PostToolUse` with the matcher `Write\|Edit\|MultiEdit\|NotebookEdit` (timeout 150) and `Stop` (timeout 10); each runs `"${CLAUDE_PLUGIN_ROOT}/bin/sdd-amber" hook <name>` with `session-start`, `pre-tool`, `post-edit` and `stop`, and the file starts with the description `sdd-amber: keeps the blueprint in step with the code and protects tests during a rebuild.` | implemented | 0.1.0 | test | build-instructions-v2.md section 6.7 |
-| hooks-F2 | No hook is added to agent or skill frontmatter. | planned | — | review | build-instructions-v2.md section 6.7 |
+| hooks-F2 | No hook is added to agent or skill frontmatter. | implemented | unreleased | test | build-instructions-v2.md section 6.7 |
 | hooks-F3 | A change without blueprint impact is announced by the exact phrase `Blueprint unchanged: <reason>` at the end of Claude's answer. | implemented | 0.1.0 | test | build-instructions-v2.md section 6.2 |
 | hooks-F4 | The guard denies in the format `{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "…"}}` and the other hooks block in the format `{"decision": "block", "reason": "…"}`. | implemented | 0.1.0 | test | build-instructions-v2.md section 0.1 and 6.5 |
 
@@ -112,6 +113,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | hooks-70 | The skeleton step has to create the test runner that is protected afterwards; without this a rebuild can never get past it. | stated | D00127 |
 | hooks-71 | Changes must reach other systems also when a hook wrote them; everything else keeps working offline. | derived | D00136 |
 | hooks-72, hooks-73 | Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection. | stated | D00138 |
+| hooks-74 | A hook runs on every edit and must not be felt as a delay. | derived | D00144 |
 
 ## Out of scope
 Running tests, calling a model, reading git, editing code, and analysing shell commands completely.

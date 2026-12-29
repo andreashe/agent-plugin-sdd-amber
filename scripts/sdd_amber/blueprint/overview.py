@@ -1,9 +1,8 @@
 """``behavior/overview.md`` (section 3.2)."""
 from __future__ import annotations
 
-import re
 from pathlib import Path
-from typing import List, Optional, Tuple
+from typing import List, Tuple
 
 from sdd_amber.blueprint import mdtable
 from sdd_amber.platform.fsio import read_text_lf

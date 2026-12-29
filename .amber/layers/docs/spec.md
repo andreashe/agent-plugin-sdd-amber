@@ -8,28 +8,29 @@ Rules for how the plugin's documentation is structured. The documentation itself
 ## Rules
 | ID | Rule | Status | Since | Verify | Decision |
 |---|---|---|---|---|---|
-| docs-1 | Documentation lives in `docs/`, split into `docs/user/` (how to use it), `docs/developer/` (how to extend it) and `docs/integration/` (how other systems control it). | planned | — | review | D00058 |
-| docs-2 | Each of the three folders has an `index.md` that lists all its documents with one-line descriptions. | planned | — | test | D00058 |
+| docs-1 | Documentation lives in `docs/`, split into `docs/user/` (how to use it), `docs/developer/` (how to extend it) and `docs/integration/` (how other systems control it). | implemented | unreleased | review | D00058 |
+| docs-2 | Each of the three folders has an `index.md` that lists all its documents with one-line descriptions. | implemented | unreleased | test | D00058 |
 | docs-3 | ~~The root `README.md` is short: what the plugin is and which problem it solves, requirements, installation, a short quick start for a new and for an existing project, the skills with one line each, and links into the three indexes.~~ | removed | — | review | D00125 |
-| docs-4 | Documentation is an output: user documentation derives from `behavior/`, developer documentation from `layers/tech` and the code, integration documentation from `behavior/api`, and all are updated whenever behavior or architecture changes. | planned | — | test | — |
-| docs-5 | The user documentation is written for someone who has never heard of spec-driven development and uses the example project throughout. | planned | — | test | — |
-| docs-6 | Every integration page has at least one small, complete example with real input and output from the example project, and the example scripts are run by the tests against a copy of that project. | planned | — | test | — |
-| docs-7 | The developer documentation includes the verified platform facts with the date and the Claude Code version checked, the exact file formats and format versioning, the guard policies and their limits, and the rebuild state machine. | planned | — | test | — |
-| docs-8 | `README.md` and the user documentation state that the plugin targets Claude Code (command line, IDE extensions and Agent SDK) and is not installable on Claude.ai or Cowork. | planned | — | review | D00056 |
-| docs-9 | `README.md` and `docs/user/configuration.md` state the minimum Claude Code version 2.1.353 and the Python 3.9 requirement. | planned | — | review | D00045 |
+| docs-4 | Documentation is an output: user documentation derives from `behavior/`, developer documentation from `layers/tech` and the code, integration documentation from `behavior/api`, and all are updated whenever behavior or architecture changes. | implemented | unreleased | review | — |
+| docs-5 | The user documentation is written for someone who has never heard of spec-driven development and uses the example project throughout. | implemented | unreleased | review | — |
+| docs-6 | ~~Every integration page has at least one small, complete example with real input and output from the example project, and the example scripts are run by the tests against a copy of that project.~~ | removed | — | test | D00147 |
+| docs-7 | The developer documentation includes the verified platform facts with the date and the Claude Code version checked, the exact file formats and format versioning, the guard policies and their limits, and the rebuild state machine. | implemented | unreleased | review | — |
+| docs-8 | `README.md` and the user documentation state that the plugin targets Claude Code (command line, IDE extensions and Agent SDK) and is not installable on Claude.ai or Cowork. | implemented | unreleased | review | D00056 |
+| docs-9 | `README.md` and `docs/user/configuration.md` state the minimum Claude Code version 2.1.353 and the Python 3.9 requirement. | implemented | unreleased | review | D00045 |
 | docs-10 | ~~The troubleshooting page explains the Git Bash requirement on Windows, missing Python, untrusted commands, a blocked rebuild and the hook switches.~~ | removed | — | test | D00138 |
 | docs-11 | ~~The configuration page explains the permanent permission rule `Bash(sdd-amber *)`, command trust, test reports, model overrides and the retention setting for session history.~~ | removed | — | test | D00138 |
-| docs-12 | The user documentation contains the lifecycle diagram and the decision table 'which skill when'. | planned | — | test | — |
-| docs-13 | The reference integration's README lists what was verified and when, under 'Verified on <date>'. | planned | — | test | — |
+| docs-12 | The user documentation contains the lifecycle diagram and the decision table 'which skill when'. | implemented | unreleased | review | — |
+| docs-13 | The reference integration's README lists what was verified and when, under 'Verified on <date>'. | implemented | unreleased | review | — |
 | docs-14 | ~~Documentation uses ASCII diagrams and concrete examples and keeps sentences short.~~ | removed | — | review | D00128 |
-| docs-15 | The changelog is produced by the release skill and is never a source. | planned | — | review | D00004 |
+| docs-15 | The changelog is produced by the release skill and is never a source. | implemented | unreleased | review | D00004 |
 | docs-16 | The root `README.md` is short: what the plugin is and which problem it solves, requirements, installation, a short quick start for a new project, an existing project and a rebuild, the skills a user has to type with one line each, one sentence on the skills that run by themselves, and links into the three indexes. | implemented | 0.1.0 | review | D00125 |
 | docs-17 | Documentation keeps sentences short and uses concrete examples; flows with phases, loops or skills that start each other are shown as Mermaid flowcharts, while folder trees and data layouts stay plain text. | implemented | 0.1.0 | review | D00128 |
 | docs-18 | In the root `README.md` the quick starts for a new and for an existing project each have a left-to-right Mermaid diagram of their steps. | implemented | 0.1.0 | test | D00128 |
 | docs-19 | The integration documentation has a page that shows how another system finds out which requirements are covered by rules, built and proven by tests. | implemented | 0.1.0 | test | — |
 | docs-20 | The quick start for a rebuild in the root `README.md` has a left-to-right Mermaid diagram too, and all diagrams name skills by their short name, for example `init`, without the prefix `/sdd-amber:`. | implemented | 0.1.0 | test | D00128 |
-| docs-21 | The troubleshooting page explains the Git Bash requirement on Windows, missing Python, a blocked rebuild and the hook switches. | implemented | unreleased | test | D00138 |
-| docs-22 | The configuration page explains the permanent permission rule `Bash(sdd-amber *)`, who may change the project commands, test reports, model overrides and the retention setting for session history. | implemented | unreleased | test | D00138 |
+| docs-21 | The troubleshooting page explains the Git Bash requirement on Windows, missing Python, a blocked rebuild and the hook switches. | implemented | 0.2.0 | test | D00138 |
+| docs-22 | The configuration page explains the permanent permission rule `Bash(sdd-amber *)`, who may change the project commands, test reports, model overrides and the retention setting for session history. | implemented | 0.2.0 | test | D00138 |
+| docs-23 | Integration pages that describe a command, a file or a scenario show a complete example with real input and output from the example project; the tests run the examples of the file pages, the coverage page and the example scripts against a copy of that project. | implemented | unreleased | test | D00147 |
 
 ## Current tools (replaceable)
 - Markdown files in `docs/user/`, `docs/developer/` and `docs/integration/`.
@@ -52,6 +53,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | docs-16 | Internally started skills in the README distract users from the commands they need. | stated | D00125 |
 | docs-17, docs-18, docs-19, docs-20 | not stated | not stated | — |
 | docs-21, docs-22 | Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection. | stated | D00138 |
+| docs-23 | A copied example must work, otherwise readers lose trust in the page. | derived | D00147 |
 
 ## Out of scope
 Marketing pages and translations.

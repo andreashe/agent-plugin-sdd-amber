@@ -4,7 +4,6 @@ import os
 import shutil
 import subprocess
 import sys
-import tempfile
 import time
 import unittest
 from pathlib import Path
@@ -84,7 +83,7 @@ class HookBase(ProjectTestCase):
 
 class RegistrationTests(unittest.TestCase):
     def test_hooks_json_is_section_6_7(self):
-        """[hooks-F1][hooks-F2] Exactly four hooks with matchers, shell form, quoted launcher path and timeouts."""
+        """[integrations-14][integrations-10][tech-4][hooks-F1][hooks-F2] Exactly four hooks with matchers, shell form, quoted launcher path and timeouts."""
         data = json.loads((ROOT / "hooks" / "hooks.json").read_text(encoding="utf-8"))
         self.assertEqual(list(data), ["description", "hooks"])
         self.assertEqual(data["description"], "sdd-amber: keeps the blueprint in step with the code and protects "
@@ -186,7 +185,7 @@ class ProtocolTests(HookBase):
             self.assertEqual((done.returncode, done.stdout), (0, b""), name)
 
     def test_blueprint_found_from_input_cwd_then_project_dir(self):
-        """[hooks-6] The blueprint is searched from the cwd of the hook input, then from the project directory."""
+        """[api-50][hooks-6] The blueprint is searched from the cwd of the hook input, then from the project directory."""
         sub = self.root / "src" / "deep folder"
         sub.mkdir(parents=True)
         found = common.find_root(common.HookInput(json.dumps({"cwd": str(sub)})), {}, str(self.tmp))
@@ -547,7 +546,7 @@ class StopTests(HookBase):
         self.blocked(self.stop())
 
     def test_loop_prevention(self):
-        """[hooks-33] stop_hook_active allows the stop, and the edits stay in the log."""
+        """[api-50][hooks-33] stop_hook_active allows the stop, and the edits stay in the log."""
         self.code_edit()
         self.assertEqual(self.stop(stop_hook_active=True).stdout, "")
         self.assertEqual(self.log(), ["src/fees/calc.py"])
@@ -987,14 +986,14 @@ class LauncherTests(ProjectTestCase):
         return self.launch(args, stdin, cwd=cwd, project=project, path_extra=False)
 
     def test_real_hook_through_launcher(self):
-        """[hooks-11][hooks-18] The launcher starts the real program: session-start prints the line."""
+        """[api-51][hooks-11][hooks-18] The launcher starts the real program: session-start prints the line."""
         self.set_spec("fees", rules=[rule("fees-1"), rule("fees-2")])
         code, out, err = self.real(["hook", "session-start"], '{"session_id": "s"}')
         self.assertEqual((code, err), (0, ""))
         self.assertEqual(out, "sdd-amber: 2 planned rules\n")
 
     def test_real_stop_hook_through_launcher(self):
-        """[hooks-F4] The stop hook blocks with the JSON format through the launcher, with spaces and umlauts in paths."""
+        """[api-51][api-50][hooks-F4] The stop hook blocks with the JSON format through the launcher, with spaces and umlauts in paths."""
         payload = json.dumps({"session_id": "s", "cwd": str(self.root), "tool_name": "Write",
                               "tool_input": {"file_path": str(self.root / "src" / "fees" / "\u00e4 x.py")}})
         self.assertEqual(self.real(["hook", "post-edit"], payload)[0:2], (0, ""))
@@ -1015,7 +1014,7 @@ class LauncherTests(ProjectTestCase):
         self.assertEqual(json.loads(out)["schema"], "sdd-amber/status")
 
     def test_garbage_input_never_exit_2(self):
-        """[hooks-3] Broken input through the launcher ends with exit code 0."""
+        """[api-51][hooks-3] Broken input through the launcher ends with exit code 0."""
         for name in ("session-start", "pre-tool", "post-edit", "stop"):
             code, _, _ = self.real(["hook", name], "this is not json")
             self.assertEqual(code, 0, name)

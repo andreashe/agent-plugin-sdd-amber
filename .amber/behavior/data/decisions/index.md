@@ -20,3 +20,5 @@
 | D00097 | Inbox sources implement and architect | accepted | 0.1.0 |
 | D00102 | Decision ID allocation counts every mention in the blueprint | accepted | 0.1.0 |
 | D00119 | One write lock per blueprint for all sdd-amber processes | accepted | 0.1.0 |
+| D00149 | The reason of a removed rule stays in the table unchanged | accepted | unreleased |
+| D00150 | Rules that instruct a model are proven by a named place, not by a test | accepted | unreleased |

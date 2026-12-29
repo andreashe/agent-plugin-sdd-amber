@@ -17,8 +17,7 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 from sdd_amber.blueprint import golden as golden_parse
 from sdd_amber.blueprint.model import Blueprint
 from sdd_amber.checks import apidiff
-from sdd_amber.checks.result import FAIL, PASS, UNVERIFIED, CheckResult
-from sdd_amber.machine import jsonio
+from sdd_amber.checks.result import FAIL, PASS, CheckResult
 from sdd_amber.platform.fsio import atomic_write_text, read_text_lf
 from sdd_amber.platform.testresults import TestRun, run_tests
 

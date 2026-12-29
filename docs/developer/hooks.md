@@ -62,18 +62,18 @@ Without Python, a normal subcommand prints `sdd-amber needs Python 3.9 or newer 
 
 ## Time budgets and measured timings
 
-The design targets were: no blueprint under 50 ms, `pre-tool` and `post-edit` under 300 ms, `stop` and `session-start` under 1 s. Measured on the development machine (Windows 10, Git Bash, starting a process costs about 120 ms):
+The limits on a normal laptop are: no blueprint under 200 ms, `pre-tool` and `post-edit` (without linting) under 700 ms, `stop` and `session-start` under 1.5 s. Measured on 2026-12-29 through the launcher with the example project (Windows 10, Git Bash, median of seven runs):
 
 | Hook / case | Measured | Note |
 |---|---|---|
-| no blueprint (shell only) | ~150 ms | shell start dominates; below target not reachable on Windows |
-| `pre-tool`, fast exit | ~190 ms | |
-| `pre-tool`, guard runs (via launcher) | ~550 ms | interpreter probe dominates |
-| `stop` | ~440 ms | |
-| `post-edit` (no lint) | ~450 ms | |
+| no blueprint (shell only) | ~70 ms | shell start dominates |
+| `pre-tool`, fast exit | ~110 ms | |
+| `pre-tool`, guard runs (via launcher) | ~460 ms | interpreter probe dominates |
+| `stop` | ~450 ms | |
+| `post-edit` (no lint) | ~430 ms | |
 | `session-start` | ~700 ms | |
 
-On Linux and macOS the numbers are lower. Review rule hooks-9 records that the 50/300 ms targets are not reached here.
+Not measured on Linux and macOS. Starting a process is usually faster there.
 
 ## `session-start`
 

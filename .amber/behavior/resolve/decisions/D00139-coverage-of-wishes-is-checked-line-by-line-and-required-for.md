@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-29
-- Version: unreleased
+- Version: 0.2.0
 - Origin: user
 - Supersedes: —
 - Rules: resolve-62, resolve-63, resolve-64, resolve-65, resolve-66, resolve-67, implement-30, implement-31, implement-32, implement-33, implement-34, implement-35, release-18, release-19, data-97, data-98, api-78, api-79, api-80, api-81, status-36, api-F13

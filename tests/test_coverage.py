@@ -472,7 +472,7 @@ class ReleaseGateTests(ProjectTestCase):
         self.assertIn("Next release: 1 requirement(s) proven, 2 open", run_cli(["status"], self.root)[1])
 
     def test_audit_command_list(self):
-        """[api-F13] The audit group offers lines and coverage."""
+        """[api-F14] The audit group offers lines and coverage."""
         for name in ("lines", "coverage"):
             self.assertEqual(run_cli(["audit", name, "--help"], self.root)[0], 0)
 

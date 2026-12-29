@@ -8,9 +8,9 @@ Not applicable in the visual sense: the plugin has no graphical interface. This 
 ## Rules
 | ID | Rule | Status | Since | Verify | Decision |
 |---|---|---|---|---|---|
-| design-1 | Human-readable output is plain text that stays readable without colors, without cursor control and at any terminal width. | planned | — | review | — |
-| design-2 | Tables in Markdown files and in command output use the same column order as defined in the blueprint formats. | planned | — | review | — |
-| design-3 | Diagrams in documentation are ASCII diagrams that render in any viewer. | planned | — | review | — |
+| design-1 | Human-readable output is plain text that stays readable without colors, without cursor control and at any terminal width. | implemented | unreleased | review | — |
+| design-2 | Tables in Markdown files and in command output use the same column order as defined in the blueprint formats. | implemented | unreleased | review | — |
+| design-3 | ~~Diagrams in documentation are ASCII diagrams that render in any viewer.~~ | removed | — | review | D00147 |
 
 ## Current tools (replaceable)
 None; no design tools are used.
