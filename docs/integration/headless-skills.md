@@ -23,7 +23,7 @@ This invocation was verified with Claude Code 2.1.353 (see the plugin's `docs/de
 
 ## Reading the result
 
-The text in `result` is not the interface. When a skill ends it writes `.amber/.state/last-run/<skill>.json` ([files.md](files.md#amberstatelast-runskilljson)):
+The text in `result` is not the interface. When a skill ends it writes `.amber/.state/last-run/<skill>.json` ([last-run.md](files/last-run.md)):
 
 ```json
 {

@@ -124,5 +124,5 @@ The gate in [recipes.md](recipes.md) (recipe 5) checks the blueprint and the tes
 
 ## See also
 
-- [files.md](files.md#amberauditindexjson): every field of the audit index.
+- [audit-index.md](files/audit-index.md): every field of the audit index.
 - [../user/traceability.md](../user/traceability.md): how requirements, rules and events are linked, for users.

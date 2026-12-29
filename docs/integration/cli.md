@@ -82,7 +82,7 @@ With `--json` a failing command still prints a JSON document (on standard output
 
 After pointing `fees-7` at a decision that does not exist, the same command exits `1` with `"result": "fail"` and entries like `{ "severity": "error", "code": "rule-decision-missing", "message": "fees-7 references decision D99999, which does not exist", "path": ".amber/behavior/fees/spec.md", "line": 17, "refs": ["fees-7"] }`.
 
-`status --json` prints the document shown in [files.md](files.md#amberstatusjson); `inbox status --json` the one in [files.md](files.md#amberinboxstatusjson), with exit code `10` in the example.
+`status --json` prints the document shown in [status.md](files/status.md); `inbox status --json` the one in [inbox-status.md](files/inbox-status.md), with exit code `10` in the example.
 
 ## Acting commands (no model)
 

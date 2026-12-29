@@ -360,6 +360,58 @@ class RequirementCoverageTests(Fixture, unittest.TestCase):
         self.assertEqual(proof, {"fees-7": "unverified", "fees-8": "no test", "members-4": "unverified"})
 
 
+class FilePageTests(Fixture, unittest.TestCase):
+    """The commands of the pages in files/ print what the pages show."""
+
+    def run_page(self, name, cwd):
+        """Run every sh or python block that is followed by a text block and compare the two."""
+        text = (DOCS / "files" / (name + ".md")).read_text(encoding="utf-8")
+        pairs = re.findall(r"(?:<!-- fixture: ([a-z-]+) -->\n)?```(sh|python)\n((?:(?!```).)*?)\n```\n\n"
+                           r"```text\n(.*?)\n?```", text, re.S)
+        self.assertTrue(pairs, name)
+        for fixture, language, code, expected in pairs:
+            if name == "progress":  # a comment above a block names another progress file
+                shutil.copy(str(EXAMPLES / "fixtures" / ((fixture or "progress-running") + ".json")),
+                            str(cwd / ".amber" / "progress.json"))
+            if language == "sh":
+                if not BASH:
+                    continue
+                cmd = [BASH, "-c", code]
+            else:
+                cmd = [sys.executable, "-c", code]
+            done = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True, encoding="utf-8", env=_env())
+            self.assertEqual(done.returncode, 0, "%s: %s" % (name, done.stderr))
+            self.assertEqual(done.stdout.replace("\r", "").splitlines(), expected.splitlines(), "%s: %s" % (name, code))
+
+    def test_pages_of_the_project_files(self):
+        """[docs-6] The pages about status, inbox, audit index, last run and change log show real output."""
+        self.cli("status", "--write")
+        self.cli("inbox", "status", "--write")
+        self.cli("index")
+        self.cli("last-run", "--skill", "resolve", "--result", "ok", "--summary", "Created E00003",
+                 "--changed", "event:E00003")
+        for name in ("status", "inbox-status", "audit-index", "last-run"):
+            self.run_page(name, self.project)
+        self.cli("inbox", "add", "--source", "ticketsystem", "--text", "A new wish.")
+        self.cli("inbox", "answer", "Q1", "--select", "b")
+        self.run_page("change-log", self.project)
+
+    def test_progress_page(self):
+        """[docs-6] The commands of the progress page read a progress file of a running implement run."""
+        self.run_page("progress", self.project)
+
+    def test_run_state_page(self):
+        """[docs-6] The command of the run state page reads the state of a paused rebuild."""
+        target = self.tmp / "club-v2"
+        script = [sys.executable, str(EXAMPLES / "rebuild-from-json.py"), str(self.project), str(target),
+                  str(EXAMPLES / "answers-rebuild-import.example.json")]
+        done = subprocess.run(script, capture_output=True, text=True, encoding="utf-8", env=_env())
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        for args in (["rebuild", "next"], ["rebuild", "pause"]):
+            subprocess.run(AMBER.split() + ["-C", str(target)] + args, check=True, capture_output=True, env=_env())
+        self.run_page("run-state", target)
+
+
 class ReadmeTests(unittest.TestCase):
     def check_quick_start(self, title):
         """The section has a left-to-right diagram that names the skills of its commands by their short names."""
@@ -416,7 +468,7 @@ class PagesTests(unittest.TestCase):
     def test_json_blocks_validate_against_their_schema(self):
         """[api-39] Every complete JSON block with a sdd-amber schema name in the pages validates."""
         checked = 0
-        for path in DOCS.glob("*.md"):
+        for path in list(DOCS.glob("*.md")) + list((DOCS / "files").glob("*.md")):
             for block in re.findall(r"```json\n(.*?)```", path.read_text(encoding="utf-8"), re.S):
                 try:
                     doc = json.loads(block)

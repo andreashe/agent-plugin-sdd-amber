@@ -74,4 +74,4 @@ Seen from an external system the project is always in one state that `nextAction
 | 9 | Planned rules of a feature that is not done exist | `run-implement` |
 | 10 | None of the above | `none` |
 
-`resume-run` also appears while a run is `running`; check `runs[].state` in `status.json` and wait instead of starting a second skill (a running run that stopped updating is *stalled*, see [files.md](files.md#amberprogressjson)). When a skill needs a person, it stops, writes its last-run file and the next `nextAction` says so.
+`resume-run` also appears while a run is `running`; check `runs[].state` in `status.json` and wait instead of starting a second skill (a running run that stopped updating is *stalled*, see [progress.md](files/progress.md)). When a skill needs a person, it stops, writes its last-run file and the next `nextAction` says so.
