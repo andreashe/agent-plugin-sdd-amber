@@ -252,7 +252,7 @@ class GoldenTests(CheckBase):
         self.assertEqual(self.states(doc), {"golden:fees/good": "unverified"})
 
     def test_unverified_when_not_trusted(self):
-        """[api-18] An adapter that is not trusted is not run: the cases are unverified."""
+        """[api-71] An adapter that is not trusted is not run: the cases are unverified."""
         self.case("good", "ABC\nXYZ\n")
         self.adapter(trusted=False)
         doc = self.check("golden", expect=3)
@@ -512,7 +512,7 @@ class ProgressTests(CheckBase):
         self.assertEqual(self.check("progress", "--verify", expect=3)["result"], "unverified")
 
     def test_untrusted_tests_are_unverified(self):
-        """[api-32][api-18] When the tests cannot be run nothing is ticked and the result is unverified."""
+        """[api-32][api-71] When the tests cannot be run nothing is ticked and the result is unverified."""
         self.configure(trusted=False, testCommand=[PY, "runner.py", "changed"])
         doc = self.check("progress", expect=3)
         self.assertEqual(doc["result"], "unverified")

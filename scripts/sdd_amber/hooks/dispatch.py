@@ -21,6 +21,7 @@ class Result:
         self.exit_code = exit_code
         self.stdout = stdout
         self.stderr = stderr
+        self.root = None   # the blueprint the hook worked on
 
 
 def execute(name: str, stdin_text: str, env: Optional[Dict[str, str]] = None, cwd: Optional[str] = None) -> Result:
@@ -38,7 +39,9 @@ def execute(name: str, stdin_text: str, env: Optional[Dict[str, str]] = None, cw
             return Result()
         module = importlib.import_module("sdd_amber.hooks." + HOOKS[name])
         output = module.run(root, config, hook_input)  # type: ignore[attr-defined]
-        return Result(0, common.clip(output) if output else "")
+        result = Result(0, common.clip(output) if output else "")
+        result.root = root
+        return result
     except Exception as exc:  # a hook must never break a session
         return Result(1, "", "sdd-amber hook %s: internal error: %s: %s\n" % (name, type(exc).__name__, exc))
 
@@ -86,4 +89,9 @@ def _write(stream, text: str) -> None:
 def main(args: List[str]) -> int:
     """``sdd-amber hook <name>``; the fast route of ``__main__`` (no command registry, no argument parser)."""
     name = args[0] if args else ""
-    return emit(execute(name, read_stdin()))
+    result = execute(name, read_stdin())
+    code = emit(result)
+    if result.root is not None and name != "pre-tool":   # the guard runs before every tool call and changes nothing
+        from sdd_amber.notify import publish
+        publish.after_change(result.root, publish.HOOK_SECONDS)
+    return code

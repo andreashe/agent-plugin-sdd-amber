@@ -9,12 +9,13 @@ from typing import Any, Dict, List, Optional, Tuple
 from sdd_amber import SUPPORTED_FORMAT_VERSION
 from sdd_amber.machine import jsonio
 from sdd_amber.machine.validator import validate_named
+from sdd_amber.notify import config as notify_config
 from sdd_amber.platform.fsio import atomic_write_text, read_text_lf
 
 KEY_ORDER = ["formatVersion", "projectVersion", "layers", "areaPaths", "testPaths", "testCommand", "testReport",
              "testRuleTagPattern", "models", "architecture", "lintOnEdit", "lintRules", "lintCheckCommand",
              "goldenCommand", "apiExportCommand", "presetSources", "installedPresets", "hooks", "extract",
-             "rebuild", "implement", "resolve", "counters"]
+             "rebuild", "implement", "resolve", "inbox", "notifications", "counters"]
 ALLOWED_MODELS = ("haiku", "sonnet", "opus", "fable", "inherit")
 ID_PATTERN = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 MAX_ID_LENGTH = 30
@@ -68,7 +69,12 @@ def config_issues(data: Dict[str, Any]) -> List[Tuple[str, str]]:
     layers = data.get("layers")
     if isinstance(layers, list) and len(set(map(str, layers))) != len(layers):
         issues.append(("config-type", "amber.json: layers contains duplicates"))
-    return issues
+    return issues + notify_config.issues(data)
+
+
+def notification_issues(data: Dict[str, Any]) -> List[str]:
+    """The problems that forbid every delivery: those of the list ``notifications``."""
+    return [message for _, message in config_issues(data) if "notification" in message]
 
 
 def format_version(data: Dict[str, Any]) -> Optional[int]:

@@ -22,6 +22,7 @@ The plugin `sdd-amber` keeps the what and the why of a software project in a fol
 | data | The blueprint's file formats, the format version and the rules for keeping them consistent. | format, spec.md, rule table, decision record, audit event, amber.json, inbox, validate, index, IDs |
 | api | The command-line contract, machine interface, JSON documents and the hook input and output contract. | CLI, sdd-amber, exit code, --json, schema, preflight, trust, get, export, status.json, reference, hook input |
 | integrations | External things the plugin uses: Claude Code mechanics, read-only git, Python, project commands. | Claude Code, manifest, marketplace, git, Python, headless, env var, AgentCore, SDK |
+| notify | Sends the generated documents to other systems when they change. | notification, SQS, Kinesis, MQ, REST, webhook, session id, envelope, push |
 
 ## Cross-cutting behavior
 - Every skill ends with a short summary and a concrete next command; deterministic work is done by the `sdd-amber` command-line program, never by model reasoning.

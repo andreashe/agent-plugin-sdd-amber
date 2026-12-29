@@ -8,7 +8,9 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from sdd_amber.blueprint import inbox as inbox_parse
 from sdd_amber.blueprint.model import Blueprint
+from sdd_amber.inbox import exchange
 from sdd_amber.machine import jsonio
+from sdd_amber.platform import locking
 from sdd_amber.platform.fsio import atomic_write_text, read_text_lf
 
 ITEM_SOURCES = inbox_parse.SOURCES
@@ -102,7 +104,7 @@ def _evidence(bp: Blueprint, text: str) -> List[Dict[str, Any]]:
     return result
 
 
-def _suggested(question: inbox_parse.Question) -> List[str]:
+def suggested_keys(question: inbox_parse.Question) -> List[str]:
     keys = {key for key, _ in question.options}
     found = [part.strip().lower() for part in re.split(r"[,\s]+", question.suggested) if part.strip()]
     return [key for key in found if key in keys]
@@ -124,7 +126,7 @@ def question_object(bp: Blueprint, question: inbox_parse.Question) -> Dict[str, 
     return {
         "id": question.id, "area": question.area, "title": question.title, "select": select,
         "options": [{"key": key, "label": label} for key, label in question.options],
-        "suggested": _suggested(question), "answer": answer, "answerState": state,
+        "suggested": suggested_keys(question), "answer": answer, "answerState": state,
         "context": question.context or None, "evidence": _evidence(bp, question.evidence),
         "source": {"path": bp.rel(questions_path(bp)), "line": question.line, "anchor": question.id},
         "answerCommand": ["sdd-amber", "inbox", "answer", question.id, placeholder, value]}
@@ -164,17 +166,21 @@ def build_document(bp: Blueprint) -> Dict[str, Any]:
 
 
 def write_document(bp: Blueprint) -> Tuple[Path, Dict[str, Any]]:
-    """Compute the document live and write ``inbox/status.json`` atomically (a fresh read of the files)."""
+    """Compute the document live and write ``inbox/status.json`` atomically (a fresh read of the files);
+    ``inbox/request.json`` follows when it is switched on (resolve-57)."""
     fresh = Blueprint(bp.root)
     document = build_document(fresh)
     path = status_path(fresh)
     atomic_write_text(path, jsonio.dumps(document))
+    try:
+        exchange.write(fresh)
+    except (OSError, locking.LockTimeout):  # a view; the next change writes it again
+        pass
     return path, document
 
 
 def refresh(root: Path) -> None:
     """Rewrite ``inbox/status.json`` after a change; never fails the calling command."""
-    from sdd_amber.platform import locking
     try:
         with locking.hold(root, timeout=10):
             write_document(Blueprint(root))

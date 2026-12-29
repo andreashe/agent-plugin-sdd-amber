@@ -381,6 +381,161 @@
           "maximum": 5
         }
       }
+    },
+    "inbox": {
+      "type": "object",
+      "properties": {
+        "requestJson": {
+          "type": "boolean"
+        }
+      }
+    },
+    "notifications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "sqs",
+              "kinesis",
+              "mq",
+              "rest"
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "send": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "status",
+                "progress",
+                "audit",
+                "request",
+                "inbox",
+                "last-run",
+                "run-state",
+                "log"
+              ]
+            }
+          },
+          "whenEnv": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            }
+          },
+          "unlessEnv": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            }
+          },
+          "timeoutSeconds": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 60
+          },
+          "maxBytes": {
+            "type": "integer",
+            "minimum": 1000
+          },
+          "queueUrl": {
+            "type": "string"
+          },
+          "streamName": {
+            "type": "string"
+          },
+          "streamArn": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "endpoint": {
+            "type": "string"
+          },
+          "engine": {
+            "type": "string",
+            "enum": [
+              "activemq",
+              "rabbitmq"
+            ]
+          },
+          "url": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "vhost": {
+            "type": "string"
+          },
+          "exchange": {
+            "type": "string"
+          },
+          "routingKey": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "PUT",
+              "POST",
+              "PATCH"
+            ]
+          },
+          "headers": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "send"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [

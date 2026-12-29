@@ -64,6 +64,11 @@ The skill `/sdd-amber:resolve` is the only place where inbox content is processe
 | resolve-54 | The resolver also decides every open point of other inbox content; a newer wish of the user replaces older rules and decisions, a finding without a user behind it never does, and stored data and contracts get a compatible solution or one with a migration. A question is written only for a fact or a literal text that nobody but the user can know and that has no usable stand-in, or when a project setting asks for a confirmation or a reason. | implemented | 0.1.0 | test | D00129 |
 | resolve-55 | A choice between solutions with structural consequences that the resolver cannot rank itself goes to the architecture comparison and not to the user, also when no architecture trigger applies. | implemented | 0.1.0 | test | D00129 |
 | resolve-56 | The choices made while settling an extraction are recorded in a decision of origin AI, and the summary names the ones that change the software and says that a note in `requests.md` changes any of them. | implemented | 0.1.0 | test | D00129 |
+| resolve-57 | When the project switches it on, the open questions are also kept in `.amber/inbox/request.json`, which is rewritten whenever the inbox status is rewritten; it is off by default. | implemented | unreleased | test | D00135 |
+| resolve-58 | Each question in that file has one fixed form: ID, area, type (`single-choice`, `multiple-choice` or `text`), title, context, options with key, label and suggestion, the accepted kinds of answer, the answer, its state and an error. | implemented | unreleased | test | D00135 |
+| resolve-59 | Another system answers by filling the answer of a question in that file and adds wishes to its request list; the take-over at the start of `resolve` transfers valid answers to `questions.md` and wishes into notes, in addition to `requests.md`. | implemented | unreleased | test | D00135 |
+| resolve-60 | An invalid answer or wish in that file is not transferred, stays in the file with an error text and does not stop the others. | implemented | unreleased | test | D00135 |
+| resolve-61 | Answers and wishes that were not taken over yet survive a rewrite of the file, and an answer that already stands in `questions.md` is not replaced by the file. | implemented | unreleased | test | D00135 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -73,6 +78,7 @@ Explicitly demanded by the user. A rebuild must keep these EXACTLY.
 | resolve-F1 | The skill is named `resolve`, is started as `/sdd-amber:resolve`, may also be started by the model, and takes no argument hint. | planned | — | test | build-instructions-v2.md section 5.0 and 5.4 |
 | resolve-F2 | Clarifying a feature happens only in `resolve`; `implement` never asks a question. | planned | — | test | build-instructions-v2.md section 5.4 and 5.12 |
 | resolve-F3 | Features that need no question are applied without confirmation (least human interaction), unless the project turned confirmation on. | planned | — | test | build-instructions-v2.md section 5.4 |
+| resolve-F4 | The file for other systems is named `request.json` and is switched on in `amber.json`. | implemented | unreleased | test | user request 2026-12-29 |
 
 ## Rationale
 Why the rules exist: the business reason behind them. One entry per reason; an entry may cover several rules.
@@ -90,6 +96,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | resolve-49 | The user wants few questions and good solutions found by the tool itself. | stated | D00110 |
 | resolve-50 | The inbox is the dialog; the user does not want to be interrupted during a run. | stated | D00111 |
 | resolve-51, resolve-52, resolve-53, resolve-54, resolve-55, resolve-56 | The user trusts the model's choices, accepts an imperfect spec and corrects single points later through a new note; a long list of questions after an extraction has no value for them. | stated | D00129 |
+| resolve-57, resolve-58, resolve-59, resolve-60, resolve-61, resolve-F4 | A web front end must be able to show the open points, as a selection or as a text field, and send the answers back. | stated | D00135 |
 
 ## Out of scope
 Building anything (that is `implement`), extracting from code (that is `extract`), and writing the audit event format itself (see `data`).

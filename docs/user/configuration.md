@@ -30,13 +30,15 @@ All paths and globs are relative to the project root, use forward slashes and th
 | `rebuild` | `maxAttempts` (default 3, also used by `implement`), `protectedPaths` (test runner configuration files that nobody may change during a rebuild). |
 | `implement` | `reviewRounds` (0-5, default 2): rounds of the automatic review loop at the end of an `implement` run and of a rebuild; `0` switches it off. |
 | `resolve` | `confirmFeatures` (ask for a confirmation of every feature before its rules are written) and `requireReasons` (ask for the business reason when the source gives none). Both default to `false`. |
+| `inbox` | `requestJson` (default `false`): also keep the questions in `.amber/inbox/request.json`, where a front end can answer them. See [request.md](../integration/files/request.md). |
+| `notifications` | List of targets that get the generated files on every change: SQS, Kinesis, Amazon MQ or REST, each with its own switch, document list and environment condition. Default: none. See [notifications.md](../integration/agentcore/notifications.md). |
 | `counters` | Written by the CLI only. `question`: the highest question number ever used. |
 
 The example's file is [examples/club-manager/.amber/amber.json](../../examples/club-manager/.amber/amber.json).
 
 ## Command trust
 
-Scripts and hooks execute `testCommand`, `lintRules`, `lintCheckCommand`, `goldenCommand` and `apiExportCommand`, sometimes without a separate prompt. A blueprint cloned from somewhere else must not be able to run commands silently. Therefore the commands run only if the SHA-256 hash of these five keys equals the hash stored in `.amber/.state/trust.json`. `init`, `presets` and `rebuild` store it after you confirmed the commands. You can do it yourself:
+Scripts and hooks execute `testCommand`, `lintRules`, `lintCheckCommand`, `goldenCommand` and `apiExportCommand`, sometimes without a separate prompt. A blueprint cloned from somewhere else must not be able to run commands silently. Therefore the commands run only if the SHA-256 hash of these five keys equals the hash stored in `.amber/.state/trust.json`. Switched-on `notifications` are part of the hash too, because they send project data away. `init`, `presets` and `rebuild` store it after you confirmed the commands. You can do it yourself:
 
 ```
 $ sdd-amber trust
@@ -83,7 +85,7 @@ For a rebuild, the plugin must also be enabled in the new project (automatic wit
 
 ## Hooks and their switches
 
-The plugin registers four hooks. None calls a model, uses the network or performs git writes.
+The plugin registers four hooks. None calls a model or performs git writes. The network is used only when you switched on `notifications`; the guard never uses it.
 
 | Hook | Does | Switch |
 |---|---|---|

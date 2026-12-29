@@ -1,4 +1,5 @@
-"""Command trust (section 3.11): SHA-256 of the canonical JSON of the five project command keys."""
+"""Trust (api-71): SHA-256 of the canonical JSON of the five project command keys and, when there are any, the
+switched-on notification targets. Without such targets the hash is the one of the commands alone."""
 from __future__ import annotations
 
 import hashlib
@@ -7,14 +8,20 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 
 from sdd_amber.machine import jsonio
+from sdd_amber.notify import config as notify_config
 from sdd_amber.platform.fsio import atomic_write_text
 
 COMMAND_KEYS = ("testCommand", "lintRules", "lintCheckCommand", "goldenCommand", "apiExportCommand")
 
 
 def command_keys_of(config: Dict[str, Any]) -> Dict[str, Any]:
-    """The five command keys of an ``amber.json`` dict (missing keys count as ``null``)."""
-    return {key: config.get(key) for key in COMMAND_KEYS}
+    """The five command keys of an ``amber.json`` dict (missing keys count as ``null``) plus ``notifications`` with the
+    switched-on targets, when there are any."""
+    values = {key: config.get(key) for key in COMMAND_KEYS}
+    enabled = notify_config.enabled(config)
+    if enabled:
+        values["notifications"] = enabled
+    return values
 
 
 def has_commands(config: Dict[str, Any]) -> bool:
@@ -22,7 +29,7 @@ def has_commands(config: Dict[str, Any]) -> bool:
 
 
 def canonical_json(config: Dict[str, Any]) -> str:
-    """Canonical JSON of the five command keys: sorted keys, compact separators, UTF-8 characters kept."""
+    """Canonical JSON of what needs trust: sorted keys, compact separators, UTF-8 characters kept."""
     return json.dumps(command_keys_of(config), sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
 

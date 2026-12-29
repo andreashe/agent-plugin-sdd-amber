@@ -6,7 +6,7 @@ The plugin is built with itself. Its own blueprint is `.amber/` in the repositor
 
 1. **No git writes by Claude or any agent.** Never `add`, `commit`, `push`, `tag`, `stash`, `checkout`, `reset`, `clone`, `fetch`, `pull`. Read-only git (`status`, `diff`, `log`, `ls-files`) is fine. The maintainer commits.
 2. **English everywhere:** code, comments, messages, docs.
-3. **Python 3.9+, standard library only.** No installs, no network.
+3. **Python 3.9+, standard library only.** No installs. No network outside `scripts/sdd_amber/notify/`.
 4. **Never write into the plugin folder at runtime.** State goes into the project's `.amber/.state/`.
 5. **Windows is a first-class platform.** Paths with spaces and non-ASCII characters, backslashes in hook input, Git Bash.
 

@@ -23,17 +23,18 @@ SPEC_COMMANDS = ["preflight", "init-blueprint", "area add", "layer add", "detect
                  "implement start", "implement next", "implement advance", "implement status", "implement pause",
                  "implement resume", "implement abort", "rebuild config", "rebuild export", "rebuild import", "rebuild next",
                  "rebuild advance", "rebuild status", "rebuild pause", "rebuild resume", "rebuild clean",
-                 "hook session-start", "hook pre-tool", "hook post-edit", "hook stop", "last-run", "phase step"]
+                 "notify send", "notify status", "notify session", "hook session-start", "hook pre-tool", "hook post-edit", "hook stop", "last-run", "phase step"]
 BUILT_NOW = ["preflight", "init-blueprint", "area add", "layer add", "detect", "trust", "validate", "index", "status",
              "decision new", "decision show", "decision renumber", "rules promote", "get", "export", "audit new",
              "audit show", "audit status", "inbox status", "inbox answer", "inbox add", "inbox number",
              "inbox take-requests", "inbox archive", "last-run", "inventory", "history-extract", "presets list",
-             "presets install", "changelog", "migrate", "progress", "fingerprint", "api-diff", "golden", "lock-tests"]
+             "presets install", "changelog", "migrate", "progress", "fingerprint", "api-diff", "golden", "lock-tests",
+             "notify send", "notify status", "notify session"]
 
 
 class DispatcherTests(ProjectTestCase):
     def test_one_program_with_the_specified_subcommands(self):
-        """[api-1][api-F9] All functions are subcommands of one program and only specified names are registered."""
+        """[api-1][api-F10] All functions are subcommands of one program and only specified names are registered."""
         build_parser()
         names = set(registry.REGISTRY)
         self.assertTrue(set(BUILT_NOW) <= names, set(BUILT_NOW) - names)
@@ -112,7 +113,7 @@ class DispatcherTests(ProjectTestCase):
             self.assertEqual(validator.validate_named(json.loads(out), schema), [], args)
 
     def test_no_network_and_no_git_writes(self):
-        """[api-3][integrations-27] The package imports no network module and runs no git command except read-only ones."""
+        """[api-70][tech-20][integrations-29] Only the notify module imports a network module and runs no git command except read-only ones."""
         forbidden = {"socket", "urllib", "http", "ftplib", "smtplib", "ssl", "requests", "xmlrpc", "telnetlib"}
         git_verbs = re.compile(r'"git"\s*,\s*"([a-z-]+)"')
         allowed = {"status", "diff", "log", "ls-files", "rev-parse"}
@@ -125,7 +126,8 @@ class DispatcherTests(ProjectTestCase):
                     names = [node.module.split(".")[0]]
                 else:
                     continue
-                self.assertFalse(forbidden & set(names), (path, names))
+                if path.parent.name != "notify":
+                    self.assertFalse(forbidden & set(names), (path, names))
             for verb in git_verbs.findall(source):
                 self.assertIn(verb, allowed, path)
 
@@ -238,7 +240,7 @@ class PreflightTests(ProjectTestCase):
 
 class TrustCommandTests(ProjectTestCase):
     def test_trust_stores_hash_and_check_reports(self):
-        """[api-19][api-18] trust prints the commands and stores their hash; --check only reports."""
+        """[api-19][api-71] trust prints the commands and stores their hash; --check only reports."""
         self.make_blueprint()
         data = self.config()
         data["testCommand"] = ["npm", "test"]

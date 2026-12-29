@@ -18,12 +18,13 @@
 | E00010 | Build the rebuild area | 2026-12-21 | partial | 63 of 67 done | 98 |
 | E00011 | Build the architect area | 2026-12-21 | partial | 25 of 36 done | 36 |
 | E00012 | Build the implement area | 2026-12-21 | partial | 18 of 21 done | 21 |
-| E00013 | Build the hooks area | 2026-12-21 | partial | 64 of 68 done | 68 |
+| E00013 | Build the hooks area | 2026-12-21 | partial | 65 of 68 done | 68 |
 | E00014 | Build the data area | 2026-12-21 | partial | 78 of 100 done | 100 |
 | E00015 | Build the api area | 2026-12-21 | partial | 54 of 71 done | 71 |
 | E00016 | Build the integrations area | 2026-12-21 | partial | 44 of 62 done | 68 |
 | E00042 | README names only the commands users enter | 2026-12-23 | done | 1 of 1 done | 1 |
 | E00045 | Charts and coverage guide in the documentation | 2026-12-23 | done | 4 of 4 done | 4 |
+| E00047 | Push changed documents and exchange questions as JSON | 2026-12-29 | done | 13 of 13 done | 34 |
 
 ## Architecture decisions
 

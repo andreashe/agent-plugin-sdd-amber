@@ -4,6 +4,15 @@
 
 This is an example to copy and adapt, not part of the plugin's runtime. It follows the pattern of [section 8.6](../overview.md): deterministic actions through the CLI, skills through Claude Code, state through the JSON files. See [architecture.md](architecture.md) for the diagram, the flow per action and the security notes.
 
+## Pages
+
+| Page | Read it to |
+|---|---|
+| [notifications.md](notifications.md) | push status, progress and more to SQS, Kinesis, Amazon MQ or a REST endpoint |
+| [questions-and-answers.md](questions-and-answers.md) | show the plugin's questions in a front end and send the answers back |
+| [session.md](session.md) | understand `runtimeSessionId`, and end a session from outside |
+| [architecture.md](architecture.md) | see the flow per action and the security notes |
+
 ## The code
 
 The code is in [examples/agentcore/](../../../examples/agentcore/) in the plugin's repository.
@@ -14,6 +23,7 @@ The code is in [examples/agentcore/](../../../examples/agentcore/) in the plugin
 | `actions.py` | one function per action; skill runs through `claude_agent_sdk.query()` |
 | `workspace.py` | where the project lives (`git` clone per session, or a mounted `volume`) |
 | `contract.py` | builds and validates requests and responses with the plugin's own validator |
+| `exchange.py` | writes answers of a front end into `request.json` |
 | `client.py` | a caller using boto3; doubles as the end-to-end test script |
 | `settings.json` | unattended permission rules, copied into the project's `.claude/` if it has none |
 | `schemas/` | `agentcore-request.schema.json`, `agentcore-response.schema.json` |
@@ -75,6 +85,7 @@ curl -X POST localhost:8080/invocations -H 'Content-Type: application/json' \
 | `SDD_AMBER_TRUST` | `1` = run `sdd-amber trust` when a workspace is prepared | `1` |
 | `SDD_AMBER_MODEL` | model alias when a request names none | `sonnet` |
 | `ANTHROPIC_DEFAULT_{SONNET,OPUS,HAIKU}_MODEL` | pins the Bedrock model behind each alias | Claude Code's defaults |
+| `AGENT_ENV` | set to `agentcore` in the image; conditions of [notifications](notifications.md) use it | `agentcore` |
 | `AWS_REGION` | Bedrock region | `us-east-1` |
 
 **4. Invoke.** The session ID is the unit of state: the same ID reaches the same container and the same checkout.
@@ -98,6 +109,8 @@ Each call prints the response's `nextAction`; follow it. The raw request is plai
 | `progress` | CLI | — | `implement status --json` (or `rebuild status`), the busy state of this container, the last result |
 | `questions` | CLI | — | `inbox status --json`: state, `nextAction`, questions |
 | `answer` | CLI | `answers`: list of `{question, keys` \| `text` \| `other` \| `none` \| `skip` \| `drop` \| `clear}` | `inbox answer`, several questions at once, multi-select with several keys |
+| `request` | CLI | — | the content of `request.json`; needs `inbox.requestJson` in `amber.json` |
+| `respond` | CLI | `answers`: object by question ID, `requests`: list of `{text, areas}` | writes them into `request.json`, then `inbox take-requests` ([questions-and-answers.md](questions-and-answers.md)) |
 | `submit` | CLI | `text`, optional `kind` (`note`/`feature`), `areas` | `inbox add --file <temp> --source agentcore` |
 | `audit` | CLI | optional `feature`, `open` | `audit status --json` |
 | `get` | CLI | `ref` such as `rule:fees-7` | `get <ref> --json` |

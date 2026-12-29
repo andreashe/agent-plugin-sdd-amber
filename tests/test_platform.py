@@ -125,7 +125,7 @@ class ProcessTests(ProjectTestCase):
 
 class TrustTests(ProjectTestCase):
     def test_hash_is_canonical(self):
-        """[api-18] The trust hash covers the canonical JSON of the five command keys only."""
+        """[api-71] The trust hash covers the canonical JSON of the five command keys."""
         first = {"testCommand": ["npm", "test"], "lintRules": [{"glob": "*.py", "lint": ["ruff", "{file}"]}]}
         reordered = {"lintRules": [{"lint": ["ruff", "{file}"], "glob": "*.py"}], "testCommand": ["npm", "test"],
                      "projectVersion": "9.9.9", "lintOnEdit": True}
@@ -138,7 +138,7 @@ class TrustTests(ProjectTestCase):
             self.assertNotEqual(trust.compute_hash(first), trust.compute_hash(changed), key)
 
     def test_store_and_check(self):
-        """[api-18] Commands are trusted only when the stored hash equals the current hash."""
+        """[api-71] Commands are trusted only when the stored hash equals the current hash."""
         self.make_blueprint(areas=())
         config = {"testCommand": ["python", "run.py"]}
         self.assertFalse(trust.is_trusted(self.root, config))

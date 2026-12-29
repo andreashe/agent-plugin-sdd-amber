@@ -75,7 +75,7 @@ class ConfigErrorTests(ValidateBase):
         self.assertEqual((code, errors), (1, ["config-missing"]))
 
     def test_config_json_and_types(self):
-        """[data-58] amber.json that is not JSON, lacks formatVersion or has wrong types is an error."""
+        """[data-95] amber.json that is not JSON, lacks formatVersion or has wrong types is an error."""
         self.base()
         path = self.root / ".amber" / "amber.json"
         write(path, "{ nope")
@@ -363,7 +363,7 @@ class GeneratedFileTests(ValidateBase):
         self.assertIn("readme-too-long", self.codes()[2])
 
     def test_reference_blocks_gitignore_requests(self):
-        """[data-68] Missing reference blocks, .gitignore entries and requests.md are warnings."""
+        """[data-96] Missing reference blocks, .gitignore entries and requests.md are warnings."""
         self.base()
         (self.root / "CLAUDE.md").unlink()
         write(self.root / "AGENTS.md", "# no block here\n")

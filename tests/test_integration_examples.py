@@ -237,7 +237,7 @@ class Scenarios(Fixture):
         self.assertIn("  error ", out)
 
     def test_rebuild_from_json_prepares_the_new_project(self):
-        """[api-17] [api-F9] Export, copy and import; the old project only gets the export folder."""
+        """[api-17] [api-F10] Export, copy and import; the old project only gets the export folder."""
         target = self.tmp / "club-v2"
         code, out = self.script("rebuild-from-json", str(self.project), str(target),
                                 str(EXAMPLES / "answers-rebuild-import.example.json"))

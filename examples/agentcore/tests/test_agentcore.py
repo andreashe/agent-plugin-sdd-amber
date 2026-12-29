@@ -123,6 +123,37 @@ class DeterministicActions(Base):
         self.assertFalse(response["ok"])
         self.assertEqual(response["error"]["error"]["code"], "answer-invalid")
 
+    def switch_on(self, **settings):
+        path = self.root / ".amber" / "amber.json"
+        config = json.loads(path.read_text(encoding="utf-8"))
+        config.update({"inbox": {"requestJson": True}}, **settings)
+        path.write_text(json.dumps(config), encoding="utf-8")
+
+    def test_request_and_respond(self):
+        """[api-73] request returns request.json; respond writes answers and wishes into it and takes them over"""
+        self.assertEqual(self.call("request")["error"]["error"]["code"], "request-json-off")
+        self.switch_on()
+        document = self.call("request")["result"]
+        self.assertEqual(document["schema"], "sdd-amber/request")
+        done = self.call("respond", {"answers": {"Q1": {"keys": ["b"]}, "Q3": {"keys": ["a"]}},
+                                     "requests": [{"text": "Members may pause."}]})
+        self.assertTrue(done["ok"], done["error"])
+        self.assertEqual((done["result"]["answered"], len(done["result"]["notes"])), (["Q1"], 1))
+        states = {q["id"]: q["answerState"] for q in done["result"]["request"]["questions"]}
+        self.assertEqual((states["Q1"], states["Q3"]), ("answered", "invalid"))
+        self.assertEqual(contract._check(done, "agentcore-response.schema.json"), [])
+        for args, code in (({}, "bad-request"), ({"answers": {"Q99": {"skip": True}}}, "unknown-question")):
+            self.assertEqual(self.call("respond", args)["error"]["error"]["code"], code)
+
+    def test_session_is_recorded_first(self):
+        """[api-72] the runtime session is in its file before anything else happens, and git ignores it"""
+        seen = []
+        with mock.patch.object(workspace, "prepare_project", side_effect=lambda *a: seen.append(
+                (self.root / ".amber" / "runtime-session-id").read_text(encoding="utf-8").strip())):
+            self.assertTrue(self.call("status")["ok"])
+        self.assertEqual(seen, ["s" * 36])
+        self.assertIn("runtime-session-id", (self.root / ".amber" / ".gitignore").read_text(encoding="utf-8").split())
+
     def test_submit_uses_source_agentcore(self):
         """[api-53] submit creates an inbox note named after agentcore; the header source becomes external (D00063)"""
         response = self.call("submit", {"text": "--evil $(rm -rf /) \"quoted\"\nMembers may pause."})
@@ -314,6 +345,12 @@ class ClientTests(unittest.TestCase):
         sent = json.loads(api.calls[0]["payload"])
         self.assertEqual(contract_check(sent), [])
         self.assertEqual(api.calls[0]["runtimeSessionId"], c.session_id)
+
+    def test_stop_ends_the_session(self):
+        """[api-72] stop needs the ARN and the session and calls stop_runtime_session with them"""
+        api = mock.Mock()
+        client.Client("arn:x", session_id="s" * 36, boto_client=api).stop()
+        api.stop_runtime_session.assert_called_once_with(agentRuntimeArn="arn:x", runtimeSessionId="s" * 36)
 
     def test_poll_stops_when_the_run_ends(self):
         """[integrations-22] poll prints phase and percentage until the run is no longer running"""

@@ -4,6 +4,9 @@
     python client.py --arn <arn> resolve          # runs the skill; prints open questions afterwards
     python client.py --arn <arn> questions        # shows them and asks for answers on the command line
     python client.py --arn <arn> implement        # starts the run and polls `progress` until it ends
+    python client.py --arn <arn> --session <id> request                              # the questions as request.json
+    python client.py --arn <arn> --session <id> respond '{"Q1": {"keys": ["a"]}}'    # answers for it
+    python client.py --arn <arn> --session <id> stop                                 # ends the session
 """
 from __future__ import annotations
 
@@ -32,6 +35,10 @@ class Client:
         if "text/event-stream" in str(reply.get("contentType")):
             body = [line[6:] for line in body.splitlines() if line.startswith("data: ")][-1]
         return json.loads(body)
+
+    def stop(self):
+        """End the session from outside. Needs exactly these two values; unpushed work in the container is lost."""
+        return self.api.stop_runtime_session(agentRuntimeArn=self.arn, runtimeSessionId=self.session_id)
 
 
 def show_questions(response):
@@ -76,11 +83,18 @@ def main(argv=None):
     parser.add_argument("--arn", required=True)
     parser.add_argument("--region")
     parser.add_argument("--session")
-    parser.add_argument("command", choices=["submit", "resolve", "questions", "implement", "progress", "status"])
+    parser.add_argument("command", choices=["submit", "resolve", "questions", "implement", "progress", "status",
+                                            "request", "respond", "stop"])
     parser.add_argument("text", nargs="?")
     args = parser.parse_args(argv)
+    if args.command == "stop" and not args.session:
+        parser.error("stop needs --session")
     client = Client(args.arn, args.region, args.session)
     print("session:", client.session_id)
+    if args.command == "stop":
+        client.stop()
+        print("session stopped")
+        return 0
     if args.command == "submit":
         response = client.invoke("submit", {"text": args.text})
     elif args.command == "questions":
@@ -89,12 +103,16 @@ def main(argv=None):
         answers = ask_answers(response)
         if answers:
             response = client.invoke("answer", {"answers": answers})
+    elif args.command == "respond":
+        response = client.invoke("respond", {"answers": json.loads(args.text or "{}")})
     elif args.command == "implement":
         response = client.invoke("implement")
         if response["ok"]:
             response = poll(client) or response
     else:
         response = client.invoke(args.command)
+    if args.command in ("request", "respond"):
+        print(json.dumps(response.get("result"), indent=2, ensure_ascii=False))
     print(json.dumps({k: response[k] for k in ("action", "ok", "error")}, indent=2))
     print("nextAction:", json.dumps(((response.get("status") or {}).get("nextAction"))))
     return 0 if response["ok"] else 1

@@ -19,6 +19,9 @@ Every JSON document the plugin writes or prints has a JSON Schema (draft 2020-12
 |---|---|---|---|---|
 | `status` | `sdd-amber/status` | 1 | `templates/schemas/status.schema.json` | Project status (.amber/status.json, sdd-amber status --json) |
 | `inbox-status` | `sdd-amber/inbox-status` | 1 | `templates/schemas/inbox-status.schema.json` | Inbox state (.amber/inbox/status.json, sdd-amber inbox status --json) |
+| `request` | `sdd-amber/request` | 1 | `templates/schemas/request.schema.json` | Questions, answers and new requests for other systems (.amber/inbox/request.json) |
+| `notification` | — (`type` = `amber`) | 1 | `templates/schemas/notification.schema.json` | Message to a notification target |
+| `notify-state` | `sdd-amber/notify-state` | 1 | `templates/schemas/notify-state.schema.json` | What each notification target received (.amber/.state/notify.json) |
 | `audit-index` | `sdd-amber/audit-index` | 1 | `templates/schemas/audit-index.schema.json` | Audit index (.amber/audit/index.json, sdd-amber audit status --json) |
 | `progress` | `sdd-amber/progress` | 1 | `templates/schemas/progress.schema.json` | Run progress (.amber/progress.json) |
 | `last-run` | `sdd-amber/last-run` | 1 | `templates/schemas/last-run.schema.json` | Skill result (.amber/.state/last-run/<skill>.json) |

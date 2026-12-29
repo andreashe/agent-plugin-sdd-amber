@@ -5672,7 +5672,7 @@
         },
         {
           "id": "api-F9",
-          "status": "implemented",
+          "status": "removed",
           "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
@@ -6200,10 +6200,10 @@
         }
       ],
       "counts": {
-        "implemented": 47,
+        "implemented": 46,
         "shortcut": 0,
         "planned": 1,
-        "removed": 20,
+        "removed": 21,
         "reviewOnly": 0
       },
       "decisions": [
@@ -7655,7 +7655,7 @@
         },
         {
           "id": "api-F9",
-          "status": "implemented",
+          "status": "removed",
           "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
@@ -8183,10 +8183,10 @@
         }
       ],
       "counts": {
-        "implemented": 89,
+        "implemented": 88,
         "shortcut": 0,
         "planned": 4,
-        "removed": 5,
+        "removed": 6,
         "reviewOnly": 0
       },
       "decisions": [
@@ -9627,7 +9627,7 @@
           "rules": [
             "hooks-4"
           ],
-          "status": "planned",
+          "status": "done",
           "anchor": "E00013.R4"
         },
         {
@@ -10374,7 +10374,7 @@
         },
         {
           "id": "hooks-4",
-          "status": "planned",
+          "status": "removed",
           "since": "—",
           "verify": "test",
           "spec": ".amber/behavior/hooks/spec.md",
@@ -11156,8 +11156,8 @@
       "counts": {
         "implemented": 60,
         "shortcut": 0,
-        "planned": 4,
-        "removed": 4,
+        "planned": 3,
+        "removed": 5,
         "reviewOnly": 4
       },
       "decisions": [
@@ -12958,7 +12958,7 @@
         },
         {
           "id": "data-58",
-          "status": "implemented",
+          "status": "removed",
           "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
@@ -13078,7 +13078,7 @@
         },
         {
           "id": "data-68",
-          "status": "implemented",
+          "status": "removed",
           "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/data/spec.md",
@@ -13486,10 +13486,10 @@
         }
       ],
       "counts": {
-        "implemented": 78,
+        "implemented": 76,
         "shortcut": 0,
         "planned": 22,
-        "removed": 0,
+        "removed": 2,
         "reviewOnly": 3
       },
       "decisions": [],
@@ -14321,7 +14321,7 @@
         },
         {
           "id": "api-3",
-          "status": "implemented",
+          "status": "removed",
           "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
@@ -14501,7 +14501,7 @@
         },
         {
           "id": "api-18",
-          "status": "implemented",
+          "status": "removed",
           "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/api/spec.md",
@@ -15149,10 +15149,10 @@
         }
       ],
       "counts": {
-        "implemented": 53,
+        "implemented": 51,
         "shortcut": 0,
         "planned": 16,
-        "removed": 2,
+        "removed": 4,
         "reviewOnly": 0
       },
       "decisions": [],
@@ -16185,7 +16185,7 @@
         },
         {
           "id": "integrations-27",
-          "status": "implemented",
+          "status": "removed",
           "since": "0.1.0",
           "verify": "test",
           "spec": ".amber/behavior/integrations/spec.md",
@@ -16689,10 +16689,10 @@
         }
       ],
       "counts": {
-        "implemented": 49,
+        "implemented": 48,
         "shortcut": 0,
         "planned": 18,
-        "removed": 1,
+        "removed": 2,
         "reviewOnly": 4
       },
       "decisions": [
@@ -16891,6 +16891,614 @@
         "D00128"
       ],
       "releasedIn": "0.1.0"
+    },
+    {
+      "event": "E00047",
+      "title": "Push changed documents and exchange questions as JSON",
+      "date": "2026-12-29",
+      "source": "prompt",
+      "path": ".amber/audit/E00047-feature-push-changed-documents-and-exchange.md",
+      "summary": "Generated documents are delivered to configured external receivers on change, and open questions can be shown and answered by a front end through one JSON file.",
+      "businessReason": {
+        "text": "External systems around a hosted agent must follow a project live and let their users answer its questions.",
+        "basis": "stated"
+      },
+      "sources": [],
+      "status": "done",
+      "changes": [
+        "E00048"
+      ],
+      "requirements": [
+        {
+          "id": "E00047.R1",
+          "text": "Any number of receivers can be configured per project, each with an on/off switch and its own selection of documents.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "notify-1",
+            "notify-6"
+          ],
+          "status": "done",
+          "anchor": "E00047.R1"
+        },
+        {
+          "id": "E00047.R2",
+          "text": "Queues (SQS), streams (Kinesis), brokers (Amazon MQ) and web services are possible receivers.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "notify-F1",
+            "notify-12",
+            "notify-10"
+          ],
+          "status": "done",
+          "anchor": "E00047.R2"
+        },
+        {
+          "id": "E00047.R3",
+          "text": "A receiver can depend on environment variables, so that it is used only in the hosted agent or only on a developer machine.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "notify-3"
+          ],
+          "status": "done",
+          "anchor": "E00047.R3"
+        },
+        {
+          "id": "E00047.R4",
+          "text": "Every modification of a generated document reaches the active receivers.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "notify-2",
+            "notify-5",
+            "notify-13"
+          ],
+          "status": "done",
+          "anchor": "E00047.R4"
+        },
+        {
+          "id": "E00047.R5",
+          "text": "Deliveries share one extensible wrapper that carries session, time and a list of typed messages.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "notify-F2",
+            "notify-9"
+          ],
+          "status": "done",
+          "anchor": "E00047.R5"
+        },
+        {
+          "id": "E00047.R6",
+          "text": "Web services are addressed per session and document.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "notify-F4"
+          ],
+          "status": "done",
+          "anchor": "E00047.R6"
+        },
+        {
+          "id": "E00047.R7",
+          "text": "The hosted agent stores the session it was called with in a local file outside version control, and every delivery uses it.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "notify-F3",
+            "notify-7",
+            "api-72"
+          ],
+          "status": "done",
+          "anchor": "E00047.R7"
+        },
+        {
+          "id": "E00047.R8",
+          "text": "Open questions are optionally available as a JSON file from which a front end can build selections and text fields.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "resolve-57",
+            "resolve-58",
+            "resolve-F4",
+            "data-96"
+          ],
+          "status": "done",
+          "anchor": "E00047.R8"
+        },
+        {
+          "id": "E00047.R9",
+          "text": "The resolve skill accepts that file as an input next to the Markdown request file.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "resolve-59",
+            "resolve-60",
+            "resolve-61"
+          ],
+          "status": "done",
+          "anchor": "E00047.R9"
+        },
+        {
+          "id": "E00047.R10",
+          "text": "The hosted-agent example demonstrates how replies to those questions are written back and processed.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "api-73"
+          ],
+          "status": "done",
+          "anchor": "E00047.R10"
+        },
+        {
+          "id": "E00047.R11",
+          "text": "Project data leaves the machine only after the user agreed, and no secret is kept in the settings.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "notify-4",
+            "notify-8",
+            "api-71",
+            "api-70",
+            "tech-20",
+            "tech-21"
+          ],
+          "status": "done",
+          "anchor": "E00047.R11"
+        },
+        {
+          "id": "E00047.R12",
+          "text": "Operators can trigger, preview and inspect deliveries by command.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "notify-11",
+            "api-F10",
+            "data-95"
+          ],
+          "status": "done",
+          "anchor": "E00047.R12"
+        },
+        {
+          "id": "E00048.R1",
+          "text": "Changes written during a session are announced as well, while the plugin otherwise stays offline.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "hooks-71",
+            "integrations-29"
+          ],
+          "status": "done",
+          "anchor": "E00048.R1"
+        }
+      ],
+      "rules": [
+        {
+          "id": "notify-1",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/notify/spec.md",
+          "anchor": "notify-1",
+          "requirements": [
+            "E00047.R1"
+          ],
+          "rationale": "Other systems must learn about a change without polling, and a developer must be able to use different targets locally and in a hosted agent."
+        },
+        {
+          "id": "notify-2",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/notify/spec.md",
+          "anchor": "notify-2",
+          "requirements": [
+            "E00047.R4"
+          ],
+          "rationale": "Other systems must learn about a change without polling, and a developer must be able to use different targets locally and in a hosted agent."
+        },
+        {
+          "id": "notify-3",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/notify/spec.md",
+          "anchor": "notify-3",
+          "requirements": [
+            "E00047.R3"
+          ],
+          "rationale": "Other systems must learn about a change without polling, and a developer must be able to use different targets locally and in a hosted agent."
+        },
+        {
+          "id": "notify-4",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/notify/spec.md",
+          "anchor": "notify-4",
+          "requirements": [
+            "E00047.R11"
+          ],
+          "rationale": "The settings are shared through git; a foreign project must not be able to send data or credentials away unnoticed."
+        },
+        {
+          "id": "notify-5",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/notify/spec.md",
+          "anchor": "notify-5",
+          "requirements": [
+            "E00047.R4"
+          ],
+          "rationale": "An unreachable receiver must not stop the work on the project."
+        },
+        {
+          "id": "notify-6",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/notify/spec.md",
+          "anchor": "notify-6",
+          "requirements": [
+            "E00047.R1"
+          ],
+          "rationale": "Other systems must learn about a change without polling, and a developer must be able to use different targets locally and in a hosted agent."
+        },
+        {
+          "id": "notify-7",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/notify/spec.md",
+          "anchor": "notify-7",
+          "requirements": [
+            "E00047.R7"
+          ],
+          "rationale": "Other systems must learn about a change without polling, and a developer must be able to use different targets locally and in a hosted agent."
+        },
+        {
+          "id": "notify-8",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/notify/spec.md",
+          "anchor": "notify-8",
+          "requirements": [
+            "E00047.R11"
+          ],
+          "rationale": "The settings are shared through git; a foreign project must not be able to send data or credentials away unnoticed."
+        },
+        {
+          "id": "notify-9",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/notify/spec.md",
+          "anchor": "notify-9",
+          "requirements": [
+            "E00047.R5"
+          ],
+          "rationale": "Other systems must learn about a change without polling, and a developer must be able to use different targets locally and in a hosted agent."
+        },
+        {
+          "id": "notify-10",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/notify/spec.md",
+          "anchor": "notify-10",
+          "requirements": [
+            "E00047.R2"
+          ],
+          "rationale": "An unreachable receiver must not stop the work on the project."
+        },
+        {
+          "id": "notify-11",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/notify/spec.md",
+          "anchor": "notify-11",
+          "requirements": [
+            "E00047.R12"
+          ],
+          "rationale": "Other systems must learn about a change without polling, and a developer must be able to use different targets locally and in a hosted agent."
+        },
+        {
+          "id": "notify-12",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/notify/spec.md",
+          "anchor": "notify-12",
+          "requirements": [
+            "E00047.R2"
+          ],
+          "rationale": "The settings are shared through git; a foreign project must not be able to send data or credentials away unnoticed."
+        },
+        {
+          "id": "notify-13",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/notify/spec.md",
+          "anchor": "notify-13",
+          "requirements": [
+            "E00047.R4"
+          ],
+          "rationale": "An unreachable receiver must not stop the work on the project."
+        },
+        {
+          "id": "notify-F1",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/notify/spec.md",
+          "anchor": "notify-F1",
+          "requirements": [
+            "E00047.R2"
+          ],
+          "rationale": "Other systems must learn about a change without polling, and a developer must be able to use different targets locally and in a hosted agent."
+        },
+        {
+          "id": "notify-F2",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/notify/spec.md",
+          "anchor": "notify-F2",
+          "requirements": [
+            "E00047.R5"
+          ],
+          "rationale": "Other systems must learn about a change without polling, and a developer must be able to use different targets locally and in a hosted agent."
+        },
+        {
+          "id": "notify-F3",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/notify/spec.md",
+          "anchor": "notify-F3",
+          "requirements": [
+            "E00047.R7"
+          ],
+          "rationale": "Other systems must learn about a change without polling, and a developer must be able to use different targets locally and in a hosted agent."
+        },
+        {
+          "id": "notify-F4",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/notify/spec.md",
+          "anchor": "notify-F4",
+          "requirements": [
+            "E00047.R6"
+          ],
+          "rationale": "Other systems must learn about a change without polling, and a developer must be able to use different targets locally and in a hosted agent."
+        },
+        {
+          "id": "resolve-57",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/resolve/spec.md",
+          "anchor": "resolve-57",
+          "requirements": [
+            "E00047.R8"
+          ],
+          "rationale": "A web front end must be able to show the open points, as a selection or as a text field, and send the answers back."
+        },
+        {
+          "id": "resolve-58",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/resolve/spec.md",
+          "anchor": "resolve-58",
+          "requirements": [
+            "E00047.R8"
+          ],
+          "rationale": "A web front end must be able to show the open points, as a selection or as a text field, and send the answers back."
+        },
+        {
+          "id": "resolve-59",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/resolve/spec.md",
+          "anchor": "resolve-59",
+          "requirements": [
+            "E00047.R9"
+          ],
+          "rationale": "A web front end must be able to show the open points, as a selection or as a text field, and send the answers back."
+        },
+        {
+          "id": "resolve-60",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/resolve/spec.md",
+          "anchor": "resolve-60",
+          "requirements": [
+            "E00047.R9"
+          ],
+          "rationale": "A web front end must be able to show the open points, as a selection or as a text field, and send the answers back."
+        },
+        {
+          "id": "resolve-61",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/resolve/spec.md",
+          "anchor": "resolve-61",
+          "requirements": [
+            "E00047.R9"
+          ],
+          "rationale": "A web front end must be able to show the open points, as a selection or as a text field, and send the answers back."
+        },
+        {
+          "id": "resolve-F4",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/resolve/spec.md",
+          "anchor": "resolve-F4",
+          "requirements": [
+            "E00047.R8"
+          ],
+          "rationale": "A web front end must be able to show the open points, as a selection or as a text field, and send the answers back."
+        },
+        {
+          "id": "api-70",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-70",
+          "requirements": [
+            "E00047.R11"
+          ],
+          "rationale": "Pushing changes to other systems is a wish of the user and needs the network and new commands."
+        },
+        {
+          "id": "api-71",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-71",
+          "requirements": [
+            "E00047.R11"
+          ],
+          "rationale": "Sending project data away is as sensitive as running a foreign command."
+        },
+        {
+          "id": "api-72",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-72",
+          "requirements": [
+            "E00047.R7"
+          ],
+          "rationale": "A front end behind a hosted agent must relate every message to its session and answer questions."
+        },
+        {
+          "id": "api-73",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-73",
+          "requirements": [
+            "E00047.R10"
+          ],
+          "rationale": "A front end behind a hosted agent must relate every message to its session and answer questions."
+        },
+        {
+          "id": "api-F10",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-F10",
+          "requirements": [
+            "E00047.R12"
+          ],
+          "rationale": "Pushing changes to other systems is a wish of the user and needs the network and new commands."
+        },
+        {
+          "id": "data-95",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/data/spec.md",
+          "anchor": "data-95",
+          "requirements": [
+            "E00047.R12"
+          ],
+          "rationale": "The settings and the local files grew by the exchange with other systems."
+        },
+        {
+          "id": "data-96",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/data/spec.md",
+          "anchor": "data-96",
+          "requirements": [
+            "E00047.R8"
+          ],
+          "rationale": "The settings and the local files grew by the exchange with other systems."
+        },
+        {
+          "id": "tech-20",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/layers/tech/spec.md",
+          "anchor": "tech-20",
+          "requirements": [
+            "E00047.R11"
+          ],
+          "rationale": "Delivering changes needs the network; everything else stays offline and free of installation."
+        },
+        {
+          "id": "tech-21",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "review",
+          "spec": ".amber/layers/tech/spec.md",
+          "anchor": "tech-21",
+          "requirements": [
+            "E00047.R11"
+          ],
+          "rationale": "Delivering changes needs the network; everything else stays offline and free of installation."
+        },
+        {
+          "id": "hooks-71",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/hooks/spec.md",
+          "anchor": "hooks-71",
+          "requirements": [
+            "E00048.R1"
+          ],
+          "rationale": "Changes must reach other systems also when a hook wrote them; everything else keeps working offline."
+        },
+        {
+          "id": "integrations-29",
+          "status": "implemented",
+          "since": "unreleased",
+          "verify": "test",
+          "spec": ".amber/behavior/integrations/spec.md",
+          "anchor": "integrations-29",
+          "requirements": [
+            "E00048.R1"
+          ],
+          "rationale": "Changes must reach other systems also when a hook wrote them; everything else keeps working offline."
+        }
+      ],
+      "counts": {
+        "implemented": 34,
+        "shortcut": 0,
+        "planned": 0,
+        "removed": 0,
+        "reviewOnly": 1
+      },
+      "decisions": [
+        "D00132",
+        "D00133",
+        "D00134",
+        "D00135",
+        "D00136"
+      ],
+      "releasedIn": null
     }
   ],
   "architecture": [],
@@ -16898,8 +17506,8 @@
   "rebuilds": [],
   "rulesWithoutOrigin": [],
   "summary": {
-    "features": 18,
-    "done": 2,
+    "features": 19,
+    "done": 3,
     "partial": 16,
     "planned": 0,
     "dropped": 0,

@@ -8,7 +8,7 @@ from typing import Any, Dict, List
 
 from sdd_amber.blueprint import inbox as inbox_parse
 from sdd_amber.cli.registry import CommandError, Outcome, command, result_document
-from sdd_amber.inbox import ops, status as inbox_status
+from sdd_amber.inbox import exchange, ops, status as inbox_status
 from sdd_amber.machine import jsonio, refs
 from sdd_amber.platform.fsio import read_text_lf
 
@@ -185,10 +185,11 @@ def inbox_number(ctx, args) -> Outcome:
 
 # --- take-requests --------------------------------------------------------------------------------------
 
-@command("inbox take-requests", help="move a pending requests.md into request-<date>-<n>.md and reset it",
+@command("inbox take-requests", help="take over request.json (when switched on) and a pending requests.md",
          changes=True)
 def inbox_take_requests(ctx, args) -> Outcome:
     bp = ctx.blueprint
+    taken = _wrap(lambda: exchange.take_over(bp))
     result = _wrap(lambda: ops.take_requests(bp))
     inbox_status.refresh(bp.root)
     if result["taken"]:
@@ -197,10 +198,17 @@ def inbox_take_requests(ctx, args) -> Outcome:
         text = "requests.md was missing and has been recreated"
     else:
         text = "requests.md is blank; nothing to take over"
-    data = result_document("inbox take-requests", result["changed"], taken=result["taken"],
+    if taken["answered"]:
+        text += "\nanswers taken from request.json: " + ", ".join(taken["answered"])
+    if taken["notes"]:
+        text += "\nrequests taken from request.json: " + ", ".join(taken["notes"])
+    text += "".join("\nnot taken over: %s" % problem["message"] for problem in taken["problems"])
+    changed = taken["changed"] + result["changed"]
+    data = result_document("inbox take-requests", changed, taken=result["taken"],
                            note=refs.ref_object("file:" + result["note"], result["note"]) if result["note"] else None,
-                           recreated=result["recreated"])
-    return Outcome(0, text, data, result["changed"])
+                           recreated=result["recreated"],
+                           requestJson={key: taken[key] for key in ("answered", "notes", "problems")})
+    return Outcome(0, text, data, changed)
 
 
 # --- archive --------------------------------------------------------------------------------------------

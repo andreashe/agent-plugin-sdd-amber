@@ -10,7 +10,7 @@ Everything the plugin offers to callers: the `sdd-amber` command-line program (c
 |---|---|---|---|---|---|
 | api-1 | All plugin functions are subcommands of one program named `sdd-amber`. | implemented | 0.1.0 | test | D00014 |
 | api-2 | Every subcommand prints human-readable output by default and offers `--json` for machine-readable output; hook subcommands speak the hook protocol instead. | implemented | 0.1.0 | test | — |
-| api-3 | No subcommand uses the network or performs a git write operation. | implemented | 0.1.0 | test | — |
+| api-3 | ~~No subcommand uses the network or performs a git write operation.~~ | removed | 0.1.0 | test | D00132 |
 | api-4 | Files are written atomically, as UTF-8, keeping the line-ending style of an existing file. | implemented | 0.1.0 | test | — |
 | api-5 | A subcommand that changes blueprint files prints the list of changed files. | implemented | 0.1.0 | test | — |
 | api-6 | Every subcommand that changes the blueprint appends one line to the local change log with the time, command, skill, changed references and result. | implemented | 0.1.0 | test | — |
@@ -25,7 +25,7 @@ Everything the plugin offers to callers: the `sdd-amber` command-line program (c
 | api-15 | When the rulebook import is missing a skill reads `.amber/README.md` itself first; when it is present the rulebook is not read again. | implemented | 0.1.0 | test | — |
 | api-16 | Every skill ends by writing its result (skill, start, end, result, summary, changed references, questions asked, next action) to the skill's last-run file. | implemented | 0.1.0 | test | — |
 | api-17 | A skill that asks questions accepts its answers as a JSON file through `--answers <path>`. | implemented | 0.1.0 | test | — |
-| api-18 | The five project commands (`testCommand`, `lintRules`, `lintCheckCommand`, `goldenCommand`, `apiExportCommand`) are executed only when the SHA-256 hash of their canonical JSON equals the hash stored in `.amber/.state/trust.json`. | implemented | 0.1.0 | test | D00016 |
+| api-18 | ~~The five project commands (`testCommand`, `lintRules`, `lintCheckCommand`, `goldenCommand`, `apiExportCommand`) are executed only when the SHA-256 hash of their canonical JSON equals the hash stored in `.amber/.state/trust.json`.~~ | removed | 0.1.0 | test | D00134 |
 | api-19 | The trust command prints the project commands and stores their hash; with `--check` it only reports. | implemented | 0.1.0 | test | — |
 | api-20 | When the hashes differ, hooks skip the commands silently, skills stop and explain, and the session line says so. | implemented | 0.1.0 | test | — |
 | api-21 | The test command runs with the project root as working directory, without a shell, with a time limit of 30 minutes. | implemented | 0.1.0 | test | — |
@@ -77,6 +77,10 @@ Everything the plugin offers to callers: the `sdd-amber` command-line program (c
 | api-67 | The result of the `preflight` command names a migration it carried out: from and to version, whether the rulebook was replaced, and the backup path. | implemented | 0.1.0 | test | D00123 |
 | api-68 | When a rebuild is prepared but not started and the inbox needs nothing, the next action of the project status is starting the rebuild. | implemented | 0.1.0 | test | — |
 | api-69 | The next action of the project status is one of none, answer-questions, run-resolve, run-implement, resume-run, run-rebuild, fix-blocked, run-migrate, update-plugin, trust-commands or fix-validation. | implemented | 0.1.0 | test | D00121 |
+| api-70 | No subcommand performs a git write operation, and only the delivery of notifications uses the network. | implemented | unreleased | test | D00132 |
+| api-71 | The five project commands (`testCommand`, `lintRules`, `lintCheckCommand`, `goldenCommand`, `apiExportCommand`) are executed only when the SHA-256 hash of their canonical JSON, together with the switched-on notification targets when there are any, equals the hash stored in `.amber/.state/trust.json`. | implemented | unreleased | test | D00134 |
+| api-72 | The reference integration records the runtime session it is called with before it does anything else in the project, and its client can end that session. | implemented | unreleased | test | D00132 |
+| api-73 | The reference integration offers the questions of `request.json` and accepts answers and wishes for them: it writes them into the file first and then runs the take-over. | implemented | unreleased | test | D00135 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -91,7 +95,8 @@ Explicitly demanded by the user. A rebuild must keep these EXACTLY.
 | api-F6 | Test results come from a JUnit XML report (precise) or the exit code (coarse), and a rebuild always uses the precise mode. | planned | — | test | build-instructions-v2.md section 8.2 |
 | api-F7 | The ID patterns of references are fixed: areas and layers `[a-z][a-z0-9]*(-[a-z0-9]+)*`, decisions `D\d{5,}`, events `E\d{5,}`, requirements `E\d{5,}\.R\d+`, questions `Q\d+`, comparisons `A\d{5,}`. | implemented | 0.1.0 | test | build-instructions-v2.md section 8.6 |
 | api-F8 | Build runs publish their progress in `.amber/progress.json`. | planned | — | test | build-instructions-v2.md section 8.6.1 |
-| api-F9 | The subcommands are exactly: `preflight`, `init-blueprint`, `area add`, `layer add`, `detect`, `trust`, `validate`, `index`, `get`, `export`, `status`, `audit new\|show\|status`, `decision new\|show\|renumber`, `rules promote`, `inbox status\|answer\|add\|number\|take-requests\|archive`, `inventory`, `history-extract`, `presets list\|install`, `changelog`, `migrate`, `progress`, `fingerprint`, `api-diff`, `golden`, `lock-tests`, `arch new\|metrics\|score\|record\|status`, `implement start\|next\|advance\|status\|pause\|resume\|abort`, `rebuild config\|export\|import\|next\|advance\|status\|pause\|resume\|clean` and `hook session-start\|pre-tool\|post-edit\|stop`. | implemented | 0.1.0 | test | build-instructions-v2.md section 8.4; user request 2026-12-22 |
+| api-F9 | ~~The subcommands are exactly: `preflight`, `init-blueprint`, `area add`, `layer add`, `detect`, `trust`, `validate`, `index`, `get`, `export`, `status`, `audit new\|show\|status`, `decision new\|show\|renumber`, `rules promote`, `inbox status\|answer\|add\|number\|take-requests\|archive`, `inventory`, `history-extract`, `presets list\|install`, `changelog`, `migrate`, `progress`, `fingerprint`, `api-diff`, `golden`, `lock-tests`, `arch new\|metrics\|score\|record\|status`, `implement start\|next\|advance\|status\|pause\|resume\|abort`, `rebuild config\|export\|import\|next\|advance\|status\|pause\|resume\|clean` and `hook session-start\|pre-tool\|post-edit\|stop`.~~ | removed | 0.1.0 | test | build-instructions-v2.md section 8.4; user request 2026-12-22; replaced by D00132 |
+| api-F10 | The subcommands are exactly: `preflight`, `init-blueprint`, `area add`, `layer add`, `detect`, `trust`, `validate`, `index`, `get`, `export`, `status`, `audit new\|show\|status`, `decision new\|show\|renumber`, `rules promote`, `inbox status\|answer\|add\|number\|take-requests\|archive`, `inventory`, `history-extract`, `presets list\|install`, `changelog`, `migrate`, `progress`, `fingerprint`, `api-diff`, `golden`, `lock-tests`, `notify send\|status\|session`, `arch new\|metrics\|score\|record\|status`, `implement start\|next\|advance\|status\|pause\|resume\|abort`, `rebuild config\|export\|import\|next\|advance\|status\|pause\|resume\|clean` and `hook session-start\|pre-tool\|post-edit\|stop`. | implemented | unreleased | test | build-instructions-v2.md section 8.4; user requests 2026-12-22 and 2026-12-29 |
 
 ## Rationale
 Why the rules exist: the business reason behind them. One entry per reason; an entry may cover several rules.
@@ -115,6 +120,9 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | api-67, api-68 | A caller must see a change made without a question, and must always learn the right next step. | derived | D00123 |
 | api-F9 | The command names are user mandates; the user replaced the configuration and scaffold steps by export and import. | stated | D00121 |
 | api-69 | A caller must be able to tell a prepared rebuild from an interrupted one. | derived | D00121 |
+| api-70, api-F10 | Pushing changes to other systems is a wish of the user and needs the network and new commands. | stated | D00132 |
+| api-71 | Sending project data away is as sensitive as running a foreign command. | derived | D00134 |
+| api-72, api-73 | A front end behind a hosted agent must relate every message to its session and answer questions. | stated | D00132 |
 
 ## Out of scope
 The internal structure of the program, and any interface for writing rules, decisions or events directly from outside.

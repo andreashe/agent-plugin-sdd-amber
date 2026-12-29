@@ -97,6 +97,12 @@ def prepare(session_id: str, project, env=None) -> Workspace:
     return Workspace("git", path, ref)
 
 
+def record_session(session_id: str, run_cli) -> None:
+    """Store the runtimeSessionId in ``.amber/runtime-session-id`` (ignored by git), where the plugin reads it."""
+    if session_id and session_id != "default":                  # "default" = called without AgentCore
+        run_cli("notify", "session", session_id)
+
+
 def prepare_project(ws: Workspace, run_cli, log=print) -> None:
     """Project-level settings for unattended runs, then the trust record for the project's commands."""
     amber = ws.path / ".amber" / "amber.json"

@@ -20,7 +20,7 @@ allowed-tools: Bash(sdd-amber *)
 
 ## Step 0 — preflight and take-over
 1. `sdd-amber preflight --skill resolve --json`: no blueprint → stop, point to `/sdd-amber:init`; `needs-migrate` → `/sdd-amber:migrate`; `too-new` → update the plugin; `referenceBlock.rulebookImport` false → read `.amber/README.md`. Remember `models.resolve`. A rebuild or implement run in progress (`run.inProgress`) → say so and stop; the run owns the blueprint.
-2. `sdd-amber phase step take-requests`, then `sdd-amber inbox take-requests --json` (a pending `requests.md` becomes `request-<date>-<n>.md` and is reset).
+2. `sdd-amber phase step take-requests`, then `sdd-amber inbox take-requests --json` (a pending `requests.md` becomes `request-<date>-<n>.md` and is reset; when `inbox.requestJson` is on, answers and requests that another system wrote into `inbox/request.json` are taken over too). Entries of `requestJson.problems` stay in that file with an error: name them in the summary, do not guess.
 3. `sdd-amber inbox status --json --exit-zero`: note `counts`, `questions` (with `answerState`) and `items` (path, source, kind, areas). Nothing in the inbox and nothing answered → report "inbox is empty", write last-run and stop.
 4. With an `--answers` file: `sdd-amber inbox answer Q7 --select a,c Q8 --none Q9 --text "<t>" Q10 --skip Q11 --drop` (one call; flags as in the file entries). An exit code 1 names the invalid answers: report them, do not guess.
 

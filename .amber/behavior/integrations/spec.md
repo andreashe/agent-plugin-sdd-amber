@@ -34,8 +34,9 @@ Everything external the plugin uses and depends on: the Claude Code mechanics (p
 | integrations-24 | Skill actions of the reference integration are resumable, because a platform session ends after 8 hours. | implemented | 0.1.0 | test | — |
 | integrations-25 | The program needs only a Python interpreter of version 3.9 or newer and the standard library. | implemented | 0.1.0 | test | — |
 | integrations-26 | YAML contract files are read only when the optional `yaml` module is importable; otherwise the check is reported as unverified with the advice to store the contract as JSON. | planned | — | test | — |
-| integrations-27 | The plugin never installs anything and never makes a network request. | implemented | 0.1.0 | test | — |
+| integrations-27 | ~~The plugin never installs anything and never makes a network request.~~ | removed | 0.1.0 | test | D00136 |
 | integrations-28 | Project commands are started without a shell, with the first element resolved by the system's executable search, including `.cmd` and `.bat` files on Windows. | implemented | 0.1.0 | test | — |
+| integrations-29 | The plugin never installs anything and makes no network request except the delivery of notifications. | implemented | unreleased | test | D00136 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -57,9 +58,10 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | integrations-19, integrations-20, integrations-21, integrations-22, integrations-23, integrations-24 | The reference integration must run with the real platform conventions and protect the host. | stated | D00041 |
 | integrations-25, integrations-26, integrations-27, integrations-28 | Scripts and project commands must run the same way on every supported platform. | stated | D00013 |
 | integrations-F1, integrations-F2, integrations-F3 | Names and platform requirements are user mandates. | stated | D00001 |
+| integrations-29 | Changes must reach other systems also when a hook wrote them; everything else keeps working offline. | derived | D00136 |
 
 ## Out of scope
-Installing software, network access, and the project's own build or deployment tooling.
+Installing software, network access other than notifications, and the project's own build or deployment tooling.
 
 ## Open points
 None.

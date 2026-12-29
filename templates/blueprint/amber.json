@@ -62,6 +62,10 @@
     "confirmFeatures": false,
     "requireReasons": false
   },
+  "inbox": {
+    "requestJson": false
+  },
+  "notifications": [],
   "counters": {
     "question": 0
   }

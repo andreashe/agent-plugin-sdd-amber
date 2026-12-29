@@ -19,6 +19,8 @@ All examples in this guide come from the sample project `examples/club-manager` 
 | I want a complete scenario with commands and JSON at every step | [recipes.md](recipes.md) |
 | Which JSON Schemas exist, and may fields change? | [schemas.md](schemas.md) |
 | Something does not work | [troubleshooting.md](troubleshooting.md) |
+| Get every change pushed to SQS, Kinesis, Amazon MQ or a REST endpoint | [notifications.md](agentcore/notifications.md) |
+| Show the plugin's questions in my own front end and send answers back | [request.md](files/request.md) |
 | Running sdd-amber on AWS (Bedrock AgentCore) | [agentcore/](agentcore/README.md) |
 
 ## Quick start (ten lines)

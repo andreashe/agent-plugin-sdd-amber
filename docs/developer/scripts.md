@@ -5,7 +5,7 @@ All deterministic work is done by one program: `sdd-amber <subcommand>`. Python 
 ## Design
 
 - **One program, one parser.** Skills, agents and hooks call the same `sdd-amber`. One permission rule (`Bash(sdd-amber *)`) covers it.
-- **No network, no git writes, no model calls.** Read-only git is used by `inventory` and `release` only.
+- **No git writes, no model calls, no network outside `notify/`.** Read-only git is used by `inventory` and `release` only.
 - **Every command has `--json`.** Hook subcommands speak the hook protocol instead.
 - **Files are written atomically** (`platform/fsio.py`): a temporary file in the same directory, then rename (retried for up to two seconds while Windows reports the target as in use). UTF-8, the line-ending style of an existing file is kept.
 - **One write lock per blueprint** (`platform/locking.py`, D00119): an operating-system lock on a file in the system temporary folder named after the blueprint path, re-entrant inside a process, released by the OS when a process dies. The dispatcher holds it for every short changing command; long commands (`rules promote`, `implement`/`rebuild` `start`/`next`/`advance`, `presets install`, `arch metrics`, `golden`) take it only around their writes. ID allocation, index regeneration, run state, `status.json`, `inbox/status.json`, the logs and the edit log are always written under it. Parallel agents may call the CLI at the same time.
@@ -92,7 +92,7 @@ Codes in use include `no-blueprint`, `usage`, `unknown-ref`, `unknown-rule`, `un
 
 ## Trust
 
-`testCommand`, `lintRules`, `lintCheckCommand`, `goldenCommand` and `apiExportCommand` run only when the SHA-256 of their canonical JSON equals `.amber/.state/trust.json` (`platform/trust.py`). `sdd-amber trust` prints the commands and stores the hash; `--check` only reports. Untrusted: hooks skip silently, skills stop and explain, checks return `unverified`.
+`testCommand`, `lintRules`, `lintCheckCommand`, `goldenCommand` and `apiExportCommand` run only when the SHA-256 of their canonical JSON equals `.amber/.state/trust.json` (`platform/trust.py`). Switched-on notification targets join the hash only when there are any. `sdd-amber trust` prints the commands and stores the hash; `--check` only reports. Untrusted: hooks skip silently, skills stop and explain, checks return `unverified`.
 
 ## Precise and coarse tests
 
@@ -132,6 +132,8 @@ A test belongs to a rule when `testRuleTagPattern` matches its `name` (or `class
 **Extract:** `inventory [--summary|--mark]`, `history-extract`.
 
 **Presets, release, migration:** `presets list|install`, `changelog [--apply <v>]`, `migrate [--dry-run]`.
+
+**Notifications:** `notify send|status|session`. The dispatcher calls `notify.publish.after_change` after every command, outside the write lock; it compares each document with `.amber/.state/notify.json`.
 
 **Checks:** `progress [--verify]`, `fingerprint --store|--verify`, `api-diff`, `golden`, `lock-tests on|off`.
 

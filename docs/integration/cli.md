@@ -90,7 +90,7 @@ After pointing `fees-7` at a decision that does not exist, the same command exit
 |---|---|---|
 | `sdd-amber inbox add (--text "<t>" \| --file <path>) [--kind note\|feature] [--areas a,b] [--source <name>] --json` | new inbox note with a correct header; `source` = the calling system, default `external` | 0; 2 wrong arguments |
 | `sdd-amber inbox answer Q7 --select a,c [Q8 --none] [Q9 --text "<t>"] [Q10 --other "<t>"] [Q11 --skip] [Q12 --drop] [Q13 --clear] --json` | answers one or several questions in one call; atomic | 0; 1 invalid answer |
-| `sdd-amber inbox take-requests --json` | a pending `requests.md` becomes `request-<date>-<n>.md` | 0 |
+| `sdd-amber inbox take-requests --json` | a pending `requests.md` becomes `request-<date>-<n>.md`; with `inbox.requestJson` also takes over answers and requests of [request.json](files/request.md) (`requestJson`: `answered`, `notes`, `problems`) | 0 |
 | `sdd-amber inbox archive [--answered-questions] [<files>] --json` | moves processed files into `inbox/archive/<date>/` | 0 |
 | `sdd-amber implement pause\|resume\|abort --json` | controls a run (`abort` keeps all rules as they are) | 0; 2 no run |
 | `sdd-amber rebuild pause\|resume --json` | controls a rebuild | 0; 2 no run |
@@ -98,7 +98,10 @@ After pointing `fees-7` at a decision that does not exist, the same command exit
 | `sdd-amber rebuild import [--check] [--change <aspect>[=<wish>]]… [--answers <file>] [--replace] --json` | in the new project: prepares the rebuild from `.amber/rebuild/import/`; `--check` only shows the export | 0; 1 refused, nothing changed; 2 no blueprint or answers unreadable |
 | `sdd-amber rebuild config --json` | prints `.amber/rebuild.md` as JSON | 0; 1 invalid; 2 missing |
 | `sdd-amber lock-tests on\|off --json` | protects all tests against edits (refused during a rebuild) | 0; 1 |
-| `sdd-amber trust --json` | stores the hash of the project commands (a person should review them first) | 0 |
+| `sdd-amber trust --json` | stores the hash of the project commands and switched-on notification targets (a person should review them first) | 0 |
+| `sdd-amber notify send [--target <name>] [--dry-run] --json` | sends all selected documents to the active [notification targets](agentcore/notifications.md) now; `--dry-run` only shows the messages | 0; 1 a delivery failed or targets not trusted |
+| `sdd-amber notify status --json` | per target: active or why not, last delivery, last error | 0 |
+| `sdd-amber notify session [<id>\|--clear] --json` | records, shows or forgets the [runtime session](agentcore/session.md) | 0; 1 invalid ID |
 | `sdd-amber index --json` | regenerates decision indexes, `audit/index.json` and the README block | 0 |
 | `sdd-amber last-run --skill <s> --result ok\|partial\|blocked\|stopped --summary "<t>" [--changed <refs>] [--questions <refs>]` | writes a last-run file (skills call this; programs normally only read it) | 0; 2 |
 

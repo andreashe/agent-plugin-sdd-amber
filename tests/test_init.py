@@ -68,10 +68,11 @@ class InitBlueprintTests(ProjectTestCase):
                                "     Several wishes are fine. Then run /sdd-amber:resolve.\n"
                                "     This file is emptied again once its content has been taken over. -->\n")
 
-    def test_gitignore_has_four_entries(self):
-        """[data-68] The blueprint's .gitignore consists of the four lines."""
+    def test_gitignore_has_six_entries(self):
+        """[data-96] The blueprint's .gitignore consists of the six lines."""
         self.init()
-        self.assertEqual(read(self.root / ".amber" / ".gitignore").split(), [".state/", "status.json", "progress.json", "inbox/status.json"])
+        self.assertEqual(read(self.root / ".amber" / ".gitignore").split(), [".state/", "status.json", "progress.json", "inbox/status.json",
+                                                                              "inbox/request.json", "runtime-session-id"])
 
     def test_readme_has_rulebook_and_lists(self):
         """[init-4][data-73] The new README has the managed block, the generated list of areas and layers and a project part."""

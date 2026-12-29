@@ -14,6 +14,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import contract
+import exchange
 
 log = logging.getLogger("sdd-amber")
 SKILLS = ("resolve", "implement", "review", "release", "extract", "rebuild-export", "rebuild-import",
@@ -159,6 +160,26 @@ class Dispatcher:
         if len(argv) == 2:
             raise ActionError("bad-request", "args.answers is empty")
         return self._doc(*argv)
+
+    def do_request(self, args):
+        self._doc("inbox", "status", ok_codes=(0, 10, 11))         # rewrites request.json when it is switched on
+        return self._exchange(exchange.load, self.root)
+
+    def do_respond(self, args):
+        answers, requests = args.get("answers") or {}, args.get("requests") or []
+        if not isinstance(answers, dict) or not isinstance(requests, list) or not (answers or requests):
+            raise ActionError("bad-request", "args needs answers (an object by question ID) and/or requests (a list)")
+        self._doc("inbox", "status", ok_codes=(0, 10, 11))
+        self._exchange(exchange.fill, self.root, answers, requests)     # 1. write the answers into the file
+        taken = self._doc("inbox", "take-requests")["requestJson"]      # 2. check them and take them over
+        return dict(taken, request=self._exchange(exchange.load, self.root))
+
+    @staticmethod
+    def _exchange(function, *arguments):
+        try:
+            return function(*arguments)
+        except exchange.ExchangeError as exc:
+            raise ActionError(exc.code, exc.message)
 
     def do_submit(self, args):
         text = args.get("text")

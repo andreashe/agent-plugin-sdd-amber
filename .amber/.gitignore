@@ -2,3 +2,5 @@
 status.json
 progress.json
 inbox/status.json
+inbox/request.json
+runtime-session-id

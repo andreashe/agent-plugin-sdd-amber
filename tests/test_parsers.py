@@ -40,7 +40,7 @@ class DiscoveryTests(ProjectTestCase):
 
 class ConfigTests(ProjectTestCase):
     def test_key_order_and_form(self):
-        """[data-58][data-59] amber.json is written with the documented key order, two-space indent and a newline."""
+        """[data-95][data-59] amber.json is written with the documented key order, two-space indent and a newline."""
         self.make_blueprint(areas=())
         data = self.config()
         shuffled = dict(reversed(list(data.items())))

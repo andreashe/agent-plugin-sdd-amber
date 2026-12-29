@@ -71,7 +71,7 @@ def _commands_text(commands: Dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-@command("trust", help="print the project commands of amber.json and store their hash (--check only reports)",
+@command("trust", help="print the project commands and notification targets of amber.json and store their hash (--check only reports)",
          configure=_trust_args, changes=True)
 def trust_command(ctx, args) -> Outcome:
     bp = ctx.blueprint
@@ -79,7 +79,9 @@ def trust_command(ctx, args) -> Outcome:
     digest = trust_mod.compute_hash(bp.config)
     configured = trust_mod.has_commands(bp.config)
     trusted_before = trust_mod.is_trusted(bp.root, bp.config)
-    header = "Project commands in amber.json:\n" + _commands_text(commands)
+    header = "Project commands and notification targets in amber.json:\n" if "notifications" in commands \
+        else "Project commands in amber.json:\n"
+    header += _commands_text(commands)
     if args.check:
         state = "trusted" if (trusted_before or not configured) else "not trusted"
         data = jsonio.document("trust", {"trusted": bool(trusted_before or not configured), "configured": configured,

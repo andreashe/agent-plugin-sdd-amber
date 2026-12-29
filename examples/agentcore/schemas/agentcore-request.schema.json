@@ -8,7 +8,7 @@
     "schemaVersion": { "const": 1 },
     "action": {
       "type": "string",
-      "enum": ["status", "progress", "questions", "answer", "submit", "audit", "get", "export",
+      "enum": ["status", "progress", "questions", "answer", "request", "respond", "submit", "audit", "get", "export",
                "pause", "resume", "abort", "validate",
                "resolve", "implement", "review", "release", "extract", "rebuild-export", "rebuild-import", "rebuild"]
     },

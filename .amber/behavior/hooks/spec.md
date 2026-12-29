@@ -11,7 +11,7 @@ The plugin registers exactly four hooks (SessionStart, PreToolUse, PostToolUse, 
 | hooks-1 | Every hook does nothing, silently and with exit code 0, when no blueprint exists. | implemented | 0.1.0 | test | D00018 |
 | hooks-2 | A hook does nothing when Python is missing, the blueprint's format version is higher than supported, `amber.json` is malformed, or an internal error occurs; an internal error may exit with code 1 and a message on stderr. | implemented | 0.1.0 | test | D00018 |
 | hooks-3 | No hook ever exits with code 2; hooks block only through their JSON output. | implemented | 0.1.0 | test | D00018 |
-| hooks-4 | A hook never calls a model, never uses the network, never performs a git write operation and never writes outside `.amber/.state/`, except that the lint step runs the project's formatter on the edited file. | planned | — | test | — |
+| hooks-4 | ~~A hook never calls a model, never uses the network, never performs a git write operation and never writes outside `.amber/.state/`, except that the lint step runs the project's formatter on the edited file.~~ | removed | — | test | D00136 |
 | hooks-5 | Each hook's behavior can be switched off in `amber.json` under `hooks` (`sessionStart`, `stopCheck`, `testGuard`), and a missing key means on. | implemented | 0.1.0 | test | — |
 | hooks-6 | The blueprint is found starting from the `cwd` field of the hook input, falling back to the project directory variable. | implemented | 0.1.0 | test | — |
 | hooks-7 | Hooks normalize all paths from backslashes to forward slashes before comparing, and compare case-insensitively on Windows. | implemented | 0.1.0 | test | — |
@@ -78,6 +78,7 @@ The plugin registers exactly four hooks (SessionStart, PreToolUse, PostToolUse, 
 | hooks-64 | The resolver's work files under `.amber/.state/work/` may be written by the main conversation and by the resolver, and by no other agent. | implemented | 0.1.0 | test | D00100 |
 | hooks-65 | A path counts as outside the project only when it is outside both by its written form and after symbolic links and junctions are resolved. | implemented | 0.1.0 | test | D00105 |
 | hooks-70 | The implementer may write the project and `.amber/inbox/`, but not the test paths, locked files or the rest of `.amber/`; it may write the protected paths only while a rebuild is running whose skeleton step is not finished. | implemented | 0.1.0 | test | D00127 |
+| hooks-71 | A hook never calls a model, uses the network only to deliver notifications after its own work, never performs a git write operation and never writes outside `.amber/.state/`, except that the lint step runs the project's formatter on the edited file. | implemented | unreleased | test | D00136 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -107,6 +108,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | hooks-68 | Waiting for a background agent is not a stop; a broken loop must still end. | stated | D00120 |
 | hooks-69 | The session line costs tokens in every session and must say only what matters; a change made without a question must be visible. | stated | D00123 |
 | hooks-70 | The skeleton step has to create the test runner that is protected afterwards; without this a rebuild can never get past it. | stated | D00127 |
+| hooks-71 | Changes must reach other systems also when a hook wrote them; everything else keeps working offline. | derived | D00136 |
 
 ## Out of scope
 Running tests, calling a model, reading git, editing code, and analysing shell commands completely.

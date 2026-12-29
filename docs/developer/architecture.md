@@ -36,7 +36,7 @@ Three kinds of code work together:
 |---|---|---|---|
 | **Skills** | `skills/<name>/SKILL.md` | Short instructions for the main conversation: ask the user, start agents, call the CLI. | Decide which rebuild step is next. Edit decision indexes by hand. |
 | **Agents** | `agents/amber-*.md` | One job each in a fresh context (extract a chunk, write tests, score variants). | Ask the user. Write outside their area. Commit. |
-| **CLI + hooks** | `scripts/sdd_amber/` | All deterministic work. One program, one parser for the blueprint. | Call a model. Use the network. Run a git write. |
+| **CLI + hooks** | `scripts/sdd_amber/` | All deterministic work. One program, one parser for the blueprint. | Call a model. Use the network outside `notify/`. Run a git write. |
 
 ## Principles
 
@@ -44,7 +44,7 @@ Three kinds of code work together:
 2. **The model never moves a state machine.** A rebuild or an `implement` run is a list of steps stored on disk. The model calls `next`, does the step, calls `advance`. The CLI runs the gate and decides.
 3. **Files are the interface.** Markdown for people, JSON (with JSON Schema) for programs. Everything a skill needs survives context compaction because it is on disk.
 4. **A hook never breaks a session.** No blueprint, no Python, a broken `amber.json`, an internal error: do nothing. Hooks never exit with code 2.
-5. **No git writes, no network, no installs.** Python 3.9+ standard library only. The user commits.
+5. **No git writes, no installs, no network except `notify/`** (delivery of changed documents to targets the user switched on and trusted, D00132). Python 3.9+ standard library only. The user commits.
 6. **Plugin files are read-only at runtime.** State goes into the project (`.amber/.state/`), never into the plugin folder.
 7. **A check that could not run is never "passed".** Results are `pass`, `fail` or `unverified`.
 
@@ -75,7 +75,8 @@ When you change this, keep `when_to_use` in the skill, this table and [skills-re
 | `init/` | `init-blueprint`, `area add`, `layer add`, `detect`, `CLAUDE.md` reference blocks | init |
 | `presets/` | `presets list`, `presets install`, preset sources | presets |
 | `extract/` | `inventory` (chunk plan), `history-extract` | extract |
-| `inbox/`, `audit/` | inbox status, answers, numbering; audit events and index, wording checks | resolve |
+| `inbox/`, `audit/` | inbox status, answers, numbering, `request.json`; audit events and index, wording checks | resolve |
+| `notify/` | delivery of changed documents to SQS, Kinesis, Amazon MQ and REST; the runtime session | notify |
 | `status/` | `status` text, `status.json`, `nextAction` | status |
 | `release/` | `changelog` and `--apply` | release |
 | `migrate/` | format migrations with backup | migrate |

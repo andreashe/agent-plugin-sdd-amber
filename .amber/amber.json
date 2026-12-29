@@ -88,6 +88,9 @@
     "integrations": [
       "scripts/sdd_amber/platform/**",
       ".claude-plugin/**"
+    ],
+    "notify": [
+      "scripts/sdd_amber/notify/**"
     ]
   },
   "testPaths": [

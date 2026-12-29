@@ -37,7 +37,7 @@ The commands are shell-form with the plugin path in double quotes (D00055). No h
 
 **What every hook does first.** It finds the blueprint: the nearest directory with `.amber/amber.json`, starting at the `cwd` of the hook input and falling back to `CLAUDE_PROJECT_DIR`. No blueprint, a broken `amber.json` or a `formatVersion` higher than the plugin supports: exit 0, no output. A switch in `amber.json` → `hooks` (`sessionStart`, `stopCheck`, `testGuard`) turns a behavior off.
 
-**No hook** calls a model, uses the network or performs a git write. Writes go only to `.amber/.state/` (exception: the formatter of lint-on-edit changes the edited file).
+**No hook** calls a model or performs a git write. After its own output a hook (never the guard) may deliver changed documents to active notification targets, for at most 3 seconds. Writes go only to `.amber/.state/` (exception: the formatter of lint-on-edit changes the edited file).
 
 ## Fast path and launcher
 

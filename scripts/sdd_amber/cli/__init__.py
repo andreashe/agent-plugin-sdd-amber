@@ -33,6 +33,7 @@ from sdd_amber.cli.context import Context
 from sdd_amber.cli.registry import CommandError, Outcome
 from sdd_amber.machine import jsonio
 from sdd_amber.machine.log import append_error, append_log
+from sdd_amber.notify.publish import after_change
 
 _DISCOVERED = []
 
@@ -170,6 +171,8 @@ def run(argv: List[str], cwd: Optional[Path] = None) -> int:
     finally:
         if locked:
             locking.release(root)
+        if not cmd.raw and not cmd.name.startswith("notify "):
+            after_change(root)   # without the write lock: a slow receiver must not block other commands
     if code != 0 and not cmd.raw:
         _log_failure(ctx, cmd, argv, code, (outcome.text or outcome.result or "fail").strip().split("\n")[0])
     return code

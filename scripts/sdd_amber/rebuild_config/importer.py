@@ -28,7 +28,7 @@ from sdd_amber.runs import clock, live
 CHOICES = "choices.md"
 FOLDER_PAGE = "README.md"
 # what stays in the project's .amber/ when the blueprint is replaced
-KEPT = {".state", "inbox", "rebuild", "status.json", "progress.json"}
+KEPT = {".state", "inbox", "rebuild", "status.json", "progress.json", "runtime-session-id"}
 TECH_KEYS_CLEARED = {"areaPaths": {}, "testPaths": [], "testCommand": None, "testReport": None, "lintRules": [],
                      "lintCheckCommand": None, "goldenCommand": None, "apiExportCommand": None}
 RESETTABLE = ("implemented", "shortcut")

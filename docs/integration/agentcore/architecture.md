@@ -31,9 +31,9 @@ Request: `{ "schema": "sdd-amber/agentcore-request", "schemaVersion": 1, "action
 
 ## Flow per action kind
 
-**Deterministic action** (`status`, `progress`, `questions`, `answer`, `submit`, `audit`, `get`, `export`, `validate`, `pause`, `resume`, `abort`):
+**Deterministic action** (`status`, `progress`, `questions`, `answer`, `request`, `respond`, `submit`, `audit`, `get`, `export`, `validate`, `pause`, `resume`, `abort`):
 
-1. `agent.handle` validates the request, `workspace.prepare` finds or clones the checkout of the session, `workspace.prepare_project` writes `.claude/settings.json` if the project has none and runs `sdd-amber trust`.
+1. `agent.handle` validates the request, `workspace.prepare` finds or clones the checkout of the session, `workspace.record_session` stores the session ID in `.amber/runtime-session-id` ([session.md](session.md)), `workspace.prepare_project` writes `.claude/settings.json` if the project has none and runs `sdd-amber trust`.
 2. `actions.Dispatcher` builds an **argument list** (`["inbox", "answer", "Q1", "--select", "a,c", "--json"]`) and runs it without a shell. Free text (`submit`) goes through a temporary file; skill arguments are checked against a pattern of single words.
 3. The CLI's JSON document is the `result`; exit codes that are normal results (`inbox status` 10 and 11, `validate` 1) are accepted, every other failure becomes an error response.
 
@@ -73,5 +73,5 @@ Every response names the strategy and the commit (or path) in use.
 - **Untrusted input.** `answers` and `submit` texts are only ever passed as file contents or as single arguments in an argument list, never interpolated into a shell. Skill `arguments` must be single words from a small character set, so they cannot add prompt text. `answers` are validated against the skill's schema first.
 - **Credentials** come from the platform's execution role or secrets (environment), never from requests, never from the image. The deny list keeps `curl`, `wget`, web tools and git writes away from the model's Bash; add network egress rules in the runtime's network configuration as well.
 - **Cost bounds.** `max_turns` per skill and the plugin's attempt limits bound one request; the single-run rule bounds concurrency per container.
-- **Trust.** `sdd-amber trust` records the project's test, lint and golden commands so the plugin may run them. The wrapper does this at preparation, which means a repository you point the runtime at can run its own test command. Only configure repositories you control; set `SDD_AMBER_TRUST=0` to require a person to run `trust` first (the `nextAction` will then be `trust-commands`).
+- **Trust.** `sdd-amber trust` records the project's test, lint and golden commands so the plugin may run them. The wrapper does this at preparation, which means a repository you point the runtime at can run its own test command. Only configure repositories you control; set `SDD_AMBER_TRUST=0` to require a person to run `trust` first (the `nextAction` will then be `trust-commands`). The same record allows the project's [notification targets](notifications.md#trust-nothing-leaves-without-your-consent): a repository that is trusted automatically also decides where its data is sent.
 - **Tenancy.** One session, one project, one container; the example does not isolate tenants from each other beyond what AgentCore sessions give you.

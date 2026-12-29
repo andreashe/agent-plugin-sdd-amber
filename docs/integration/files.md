@@ -24,6 +24,7 @@ Reading a file costs nothing and needs no Python. The plugin keeps a handful of 
 |---|---|---|---|
 | `.amber/status.json` | CLI, skills, hooks | no | `sdd-amber/status` |
 | `.amber/inbox/status.json` | CLI, hooks | no | `sdd-amber/inbox-status` |
+| `.amber/inbox/request.json` (when switched on) | CLI, hooks, **and other systems** (answers, requests) | no | `sdd-amber/request` |
 | `.amber/audit/index.json` | `index` and every command that creates an event | **yes** | `sdd-amber/audit-index` |
 | `.amber/progress.json` | run engine and skill progress (every phase) | no | `sdd-amber/progress` |
 | `.amber/.state/last-run/<skill>.json` | each skill at its end (`last-run`) | no | `sdd-amber/last-run` |
@@ -33,12 +34,15 @@ Reading a file costs nothing and needs no Python. The plugin keeps a handful of 
 
 All files: UTF-8, two-space indentation, camelCase keys, ISO 8601 times with offset, paths with forward slashes, `null` for "not known". Within a `schemaVersion` fields are only added, never removed or renamed (see [schemas.md](schemas.md)). **Freshness** differs per file and is stated below; when you need certainty, call the CLI instead (it prints the same document computed now).
 
+Instead of reading the files you can have them sent to you on every change: [notifications.md](agentcore/notifications.md).
+
 ## Pages per file
 
 | File | Page |
 |---|---|
 | `.amber/status.json` | [status.md](files/status.md) |
 | `.amber/inbox/status.json` | [inbox-status.md](files/inbox-status.md) |
+| `.amber/inbox/request.json` | [request.md](files/request.md) |
 | `.amber/audit/index.json` | [audit-index.md](files/audit-index.md): also which requirements are implemented or covered |
 | `.amber/progress.json` | [progress.md](files/progress.md) |
 | `.amber/.state/last-run/<skill>.json` | [last-run.md](files/last-run.md) |

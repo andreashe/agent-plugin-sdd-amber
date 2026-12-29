@@ -35,6 +35,7 @@ def handle(payload, session_id="default", busy=None, sdk_loader=actions.load_sdk
         ws = workspace.prepare(session_id, payload.get("project"), env)
         root = ws.path
         cli = actions.Cli(cli_prefix(), root)
+        workspace.record_session(session_id, cli)              # first: every notification names the session
         workspace.prepare_project(ws, cli, log.info)
         dispatcher = actions.Dispatcher(cli, root, busy or _BUSY, sdk_loader, publisher=lambda s: ws.publish(s, env))
         result = dispatcher.dispatch(action, payload.get("args") or {}, payload.get("answers"), payload.get("model"))

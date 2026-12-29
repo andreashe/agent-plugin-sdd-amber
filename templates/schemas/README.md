@@ -10,6 +10,9 @@ Documents that carry `schema` and `schemaVersion` require them with `const` valu
 |---|---|
 | `status` | `.amber/status.json`, `sdd-amber status --json` |
 | `inbox-status` | `.amber/inbox/status.json`, `sdd-amber inbox status --json` |
+| `request` | `.amber/inbox/request.json` (questions, answers and new requests for other systems) |
+| `notification` | the message to every notification target |
+| `notify-state` | `.amber/.state/notify.json` |
 | `audit-index` | `.amber/audit/index.json`, `sdd-amber audit status --json` |
 | `export` | `sdd-amber export --json` |
 | `get` | `sdd-amber get <ref> --json` |

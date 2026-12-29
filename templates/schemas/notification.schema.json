@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/notification",
+  "title": "Message to a notification target",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "amber"
+    },
+    "version": {
+      "const": 1
+    },
+    "runtimeSessionId": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "messages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "status",
+              "progress",
+              "audit",
+              "request",
+              "inbox",
+              "last-run",
+              "run-state",
+              "log"
+            ]
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "content": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "omitted": {
+            "type": "object",
+            "properties": {
+              "reason": {
+                "type": "string"
+              },
+              "bytes": {
+                "type": "integer"
+              },
+              "file": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "reason",
+              "bytes",
+              "file"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "time",
+          "content"
+        ]
+      }
+    }
+  },
+  "required": [
+    "type",
+    "version",
+    "runtimeSessionId",
+    "time",
+    "messages"
+  ]
+}

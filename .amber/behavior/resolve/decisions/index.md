@@ -14,3 +14,4 @@
 | D00110 | Resolve decides instead of asking | superseded by D00129 | 0.1.0 |
 | D00111 | No skill asks in the conversation: the inbox is the dialog | accepted | 0.1.0 |
 | D00129 | The resolver decides everything itself, extraction never leads to a question | accepted | 0.1.0 |
+| D00135 | Questions and answers share one JSON file for other systems | accepted | unreleased |

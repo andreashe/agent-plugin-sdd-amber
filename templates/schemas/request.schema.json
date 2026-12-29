@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/request",
+  "title": "Questions, answers and new requests for other systems (.amber/inbox/request.json)",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "sdd-amber/request"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^Q\\d+$"
+          },
+          "area": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "single-choice",
+              "multiple-choice",
+              "text"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "context": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "suggested": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "key",
+                "label",
+                "suggested"
+              ]
+            }
+          },
+          "accepts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "keys",
+                "none",
+                "text",
+                "other",
+                "skip",
+                "drop"
+              ]
+            }
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "keys": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "none": {
+                    "const": true
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "other": {
+                    "type": "string"
+                  },
+                  "skip": {
+                    "const": true
+                  },
+                  "drop": {
+                    "const": true
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "answerState": {
+            "type": "string",
+            "enum": [
+              "unanswered",
+              "submitted",
+              "answered",
+              "invalid",
+              "skipped",
+              "dropped"
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "area",
+          "type",
+          "title",
+          "context",
+          "options",
+          "accepts",
+          "answer",
+          "answerState",
+          "error"
+        ]
+      }
+    },
+    "requests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "areas": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "schemaVersion",
+    "generatedAt",
+    "questions",
+    "requests"
+  ]
+}

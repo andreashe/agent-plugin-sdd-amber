@@ -289,7 +289,7 @@ def _resolve_inbox_file(bp: Blueprint, name: str, cwd: Path) -> Path:
         raise InboxError("inbox-file", "not a file in the inbox: %s" % name, "file:" + name.replace("\\", "/"))
     if _is_inside(found, bp.inbox_dir / "archive"):
         raise InboxError("inbox-file", "%s is already archived" % name)
-    if found.name in ("status.json", "requests.md"):
+    if found.name in ("status.json", "request.json", "requests.md"):
         raise InboxError("inbox-file", "%s cannot be archived" % found.name)
     return found
 

@@ -166,11 +166,11 @@ class Blueprint:
         return self.amber / "inbox"
 
     def inbox_files(self) -> List[Path]:
-        """Inbox files that are notes (not ``questions.md``, ``requests.md``, ``status.json``, the archive)."""
+        """Inbox files that are notes (not ``questions.md``, ``requests.md``, ``status.json``, ``request.json``, the archive)."""
         base = self.inbox_dir
         if not base.is_dir():
             return []
-        skip = {"questions.md", "requests.md", "status.json"}
+        skip = {"questions.md", "requests.md", "status.json", "request.json"}
         return sorted(p for p in base.iterdir() if p.is_file() and p.name not in skip and not p.name.startswith("."))
 
     def questions(self) -> List[inbox.Question]:

@@ -31,7 +31,7 @@ MANIFEST, START, BLUEPRINT, INBOX, CHANGELOG = "manifest.json", "START-HERE.md",
 CONTENTS = (MANIFEST, START, BLUEPRINT, INBOX, CHANGELOG)
 # files and folders of .amber/ that belong to this machine or to an earlier rebuild
 NOT_EXPORTED = {".state", "inbox", "rebuild", "rebuild.md", "rebuild-state.json", "rebuild-progress.md",
-                "rebuild-verdicts.json", "progress.json", "status.json", ".lock-tests",
+                "rebuild-verdicts.json", "progress.json", "status.json", "runtime-session-id", ".lock-tests",
                 ".guard-canary"}
 
 START_TEXT = """# Rebuild export of {name}

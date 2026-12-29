@@ -34,12 +34,12 @@ class LockTimeout(Exception):
     """The lock was not free within the timeout."""
 
 
-def lock_path(root: Path) -> Path:
+def lock_path(root: Path, name: str = LOCK_NAME) -> Path:
     import hashlib
     import tempfile
     real = os.path.normcase(os.path.realpath(os.path.abspath(str(root))))
     digest = hashlib.sha1(real.encode("utf-8")).hexdigest()[:20]
-    return Path(tempfile.gettempdir()) / "sdd-amber-locks" / ("%s.%s" % (digest, LOCK_NAME))
+    return Path(tempfile.gettempdir()) / "sdd-amber-locks" / ("%s.%s" % (digest, name))
 
 
 def _try_lock(fd: int) -> bool:
@@ -69,12 +69,12 @@ def _unlock(fd: int) -> None:
         pass
 
 
-def acquire(root: Path, timeout: Optional[float] = None) -> bool:
+def acquire(root: Path, timeout: Optional[float] = None, name: str = LOCK_NAME) -> bool:
     """Take the lock (or deepen it when this process holds it). Returns False when there is no ``.amber`` folder
     (nothing to protect). Raises ``LockTimeout`` after ``timeout`` seconds."""
     if not (Path(root) / ".amber").is_dir():
         return False
-    path = lock_path(root)
+    path = lock_path(root, name)
     key = os.path.normcase(os.path.abspath(str(path)))
     with _guard:
         if key in _held:
@@ -94,8 +94,8 @@ def acquire(root: Path, timeout: Optional[float] = None) -> bool:
     return True
 
 
-def release(root: Path) -> None:
-    key = os.path.normcase(os.path.abspath(str(lock_path(root))))
+def release(root: Path, name: str = LOCK_NAME) -> None:
+    key = os.path.normcase(os.path.abspath(str(lock_path(root, name))))
     with _guard:
         if key not in _held:
             return
@@ -109,11 +109,12 @@ def release(root: Path) -> None:
 
 
 @contextmanager
-def hold(root: Optional[Path], timeout: Optional[float] = None) -> Iterator[None]:
-    """``with hold(root): ...`` -- the blueprint write lock for the block (no-op without a root)."""
-    taken = acquire(root, timeout) if root is not None else False
+def hold(root: Optional[Path], timeout: Optional[float] = None, name: str = LOCK_NAME) -> Iterator[None]:
+    """``with hold(root): ...`` -- the blueprint write lock for the block (no-op without a root). Another ``name`` is
+    another, independent lock of the same blueprint."""
+    taken = acquire(root, timeout, name) if root is not None else False
     try:
         yield
     finally:
         if taken:
-            release(root)
+            release(root, name)

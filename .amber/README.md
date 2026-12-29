@@ -76,6 +76,7 @@ Areas (`behavior/<area>/spec.md`):
 - `data` – The blueprint's file formats, the format version and the rules for keeping them consistent.
 - `api` – The command-line contract, machine interface, JSON documents and the hook input and output contract.
 - `integrations` – External things the plugin uses: Claude Code mechanics, read-only git, Python, project commands.
+- `notify` – Sends the generated documents to other systems when they change.
 Layers (`layers/<layer>/spec.md`):
 - `design` – Not applicable in the visual sense: the plugin has no graphical interface.
 - `tech` – The language, structure and platform choices of the plugin and the reasons for them.

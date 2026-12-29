@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
 from sdd_amber import SUPPORTED_FORMAT_VERSION
+from sdd_amber.blueprint.ignore import BASE_ENTRIES, ENTRIES
 from sdd_amber.blueprint import audit, comparisons, config as cfg, decisions, golden, index as index_mod
 from sdd_amber.blueprint import inbox, rulebook, spec
 from sdd_amber.blueprint.model import Blueprint
@@ -346,8 +347,8 @@ def check_project_files(bp: Blueprint, out: List[Issue]) -> None:
         _warn(out, "gitignore-missing", ".amber/.gitignore is missing", ".amber/.gitignore")
     else:
         lines = [line.strip() for line in read_text_lf(ignore).split("\n")]
-        for entry in (".state/", "status.json", "progress.json", "inbox/status.json"):
-            if entry not in lines:
+        for entry in ENTRIES:
+            if entry not in lines and (entry in BASE_ENTRIES or (bp.amber / entry).is_file()):
                 _warn(out, "gitignore-entry", ".amber/.gitignore lacks the entry %s" % entry, ".amber/.gitignore")
     if not (bp.inbox_dir / "requests.md").is_file():
         _warn(out, "requests-missing", "inbox/requests.md is missing (run sdd-amber init-blueprint --repair)",

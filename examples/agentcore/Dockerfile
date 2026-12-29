@@ -30,7 +30,7 @@ RUN grep -q "\"version\": \"${SDD_AMBER_VERSION}\"" /opt/sdd-amber/.claude-plugi
     && chmod +x /opt/sdd-amber/bin/sdd-amber
 
 COPY examples/agentcore/agent.py examples/agentcore/actions.py examples/agentcore/contract.py \
-     examples/agentcore/workspace.py examples/agentcore/settings.json /app/
+     examples/agentcore/exchange.py examples/agentcore/workspace.py examples/agentcore/settings.json /app/
 COPY examples/agentcore/schemas /app/schemas
 
 # Non-root user; no credentials in the image. AWS access comes from the runtime's execution role.
@@ -38,7 +38,9 @@ RUN useradd --create-home --uid 1000 agent && mkdir -p /workspace && chown agent
 USER agent
 WORKDIR /app
 
-ENV CLAUDE_CODE_USE_BEDROCK=1 \
+# AGENT_ENV lets a project send notifications only from here: "whenEnv": {"AGENT_ENV": "agentcore"}
+ENV AGENT_ENV=agentcore \
+    CLAUDE_CODE_USE_BEDROCK=1 \
     CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 \
     SDD_AMBER_PLUGIN=/opt/sdd-amber \
     SDD_AMBER_WORKSPACE=git \

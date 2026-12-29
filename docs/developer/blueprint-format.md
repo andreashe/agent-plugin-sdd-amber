@@ -38,6 +38,8 @@ Every area and layer has exactly `spec.md` and `decisions/index.md`. `data`, `ap
 | `.amber/README.md` managed block | plugin, replaced by `migrate` | never |
 | `.amber/README.md` project part, `spec.md`, decision text, `overview.md` | people and skills | yes |
 | `status.json`, `inbox/status.json`, `progress.json` | CLI | never |
+| `inbox/request.json` (optional) | CLI; other systems fill in `answer` and `requests` | only these two |
+| `runtime-session-id` (optional) | `notify session` | never |
 | `audit/E*.md` | `audit new`, `arch record`, rebuild | never (immutable) |
 | `.state/**`, `rebuild-state.json`, `rebuild-progress.md`, `.lock-tests` | CLI | never (guard denies) |
 
@@ -363,7 +365,7 @@ Key order is fixed; unknown keys are preserved; two-space indent, trailing newli
 
 All commands are argument lists, never shell strings. Paths use forward slashes. Globs: `*`, `**`, `?`, `{a,b}`.
 
-**Command trust.** The five keys `testCommand`, `lintRules`, `lintCheckCommand`, `goldenCommand`, `apiExportCommand` are executed only when the SHA-256 of their canonical JSON equals the hash in `.amber/.state/trust.json`. `sdd-amber trust` stores it after the user has seen the commands. Hooks skip untrusted commands silently.
+**Command trust.** The five keys `testCommand`, `lintRules`, `lintCheckCommand`, `goldenCommand`, `apiExportCommand` are executed only when the SHA-256 of their canonical JSON equals the hash in `.amber/.state/trust.json`. Switched-on `notifications` are part of that JSON when there are any, and are sent only when it is trusted. `sdd-amber trust` stores it after the user has seen the commands. Hooks skip untrusted commands silently.
 
 ## Rulebook `.amber/README.md`
 

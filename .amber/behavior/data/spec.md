@@ -65,7 +65,7 @@ The exact structure and content of every file in a `.amber/` folder, the format 
 | data-55 | Each question in the inbox status has the answer state unanswered, answered, invalid, skipped or dropped, and an answer command with a placeholder to fill in. | implemented | 0.1.0 | test | — |
 | data-56 | The inbox status file is generated, never committed, written atomically and refreshed by every command that changes the inbox. | implemented | 0.1.0 | test | — |
 | data-57 | Validation reports duplicate question IDs, an ID higher than the question counter, a missing or invalid `Select`, options with invalid keys, a text question with options, and an inbox file with a malformed header. | implemented | 0.1.0 | test | — |
-| data-58 | `amber.json` has the keys in the order formatVersion, projectVersion, layers, areaPaths, testPaths, testCommand, testReport, testRuleTagPattern, models, architecture, lintOnEdit, lintRules, lintCheckCommand, goldenCommand, apiExportCommand, presetSources, installedPresets, hooks, extract, rebuild, resolve and counters. | implemented | 0.1.0 | test | D00016 |
+| data-58 | ~~`amber.json` has the keys in the order formatVersion, projectVersion, layers, areaPaths, testPaths, testCommand, testReport, testRuleTagPattern, models, architecture, lintOnEdit, lintRules, lintCheckCommand, goldenCommand, apiExportCommand, presetSources, installedPresets, hooks, extract, rebuild, resolve and counters.~~ | removed | 0.1.0 | test | D00132 |
 | data-59 | The file is written with two-space indentation and a trailing newline, and unknown keys are preserved when a script rewrites it. | implemented | 0.1.0 | test | — |
 | data-60 | The layers in `amber.json` match the folders under `layers/`, and validation reports a mismatch in either direction. | implemented | 0.1.0 | test | — |
 | data-61 | Model settings accept only the aliases `haiku`, `sonnet`, `opus`, `fable` and `inherit`. | implemented | 0.1.0 | test | — |
@@ -75,7 +75,7 @@ The exact structure and content of every file in a `.amber/` folder, the format 
 | data-65 | An area without an entry in the area paths owns a file when one of its path segments equals the area ID. | implemented | 0.1.0 | test | — |
 | data-66 | The question counter is written only by the command line and holds the highest question number ever allocated. | implemented | 0.1.0 | test | — |
 | data-67 | The project version is `0.0.0` before the first release. | planned | — | test | — |
-| data-68 | The blueprint's `.gitignore` consists of exactly the four lines `.state/`, `status.json`, `progress.json` and `inbox/status.json`. | implemented | 0.1.0 | test | — |
+| data-68 | ~~The blueprint's `.gitignore` consists of exactly the four lines `.state/`, `status.json`, `progress.json` and `inbox/status.json`.~~ | removed | 0.1.0 | test | D00135 |
 | data-69 | The local state folder `.amber/.state/` holds only data that can be thrown away at any time. | planned | — | test | — |
 | data-70 | This specification defines format version 1. | planned | — | test | — |
 | data-71 | A blueprint with a lower format version needs migration, and a blueprint with a higher format version makes every skill stop with 'update the plugin' and every hook do nothing. | implemented | 0.1.0 | test | — |
@@ -102,6 +102,8 @@ The exact structure and content of every file in a `.amber/` folder, the format 
 | data-92 | Validation reports a golden case with an invalid `case.json` or one that names missing files. | implemented | 0.1.0 | test | — |
 | data-93 | The header `source` is one of human, extract, review, rebuild, presets, migrate, resolve, hook, implement, architect or external, and `kind` is one of note, feature, finding, question or report. | implemented | 0.1.0 | test | D00097 |
 | data-94 | Processes that change blueprint files at the same time never lose an update and never give out the same ID twice; a crashed process leaves no lock behind. | implemented | 0.1.0 | test | D00119 |
+| data-95 | `amber.json` has the keys in the order formatVersion, projectVersion, layers, areaPaths, testPaths, testCommand, testReport, testRuleTagPattern, models, architecture, lintOnEdit, lintRules, lintCheckCommand, goldenCommand, apiExportCommand, presetSources, installedPresets, hooks, extract, rebuild, implement, resolve, inbox, notifications and counters. | implemented | unreleased | test | D00132 |
+| data-96 | The blueprint's `.gitignore` consists of exactly the six lines `.state/`, `status.json`, `progress.json`, `inbox/status.json`, `inbox/request.json` and `runtime-session-id`; an older blueprint gets a missing line when the file concerned is first written. | implemented | unreleased | test | D00135 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -139,6 +141,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | data-93 | Every skill and agent that writes to the inbox must be able to name itself as the source, so an item stays traceable. | derived | D00097 |
 | data-F1, data-F2, data-F3, data-F4, data-F5, data-F6, data-F7, data-F8 | Names, the template text and exact formats are user mandates. | stated | D00002 |
 | data-94 | Parallel agents and hooks write the same files; the blueprint must stay consistent. | stated | D00119 |
+| data-95, data-96 | The settings and the local files grew by the exchange with other systems. | derived | D00132 |
 
 ## Out of scope
 Source code structure, how tests are run (see `api`), and external systems (see `integrations`).

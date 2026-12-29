@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdd-amber/notify-state",
+  "title": "What each notification target received (.amber/.state/notify.json)",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "sdd-amber/notify-state"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "targets": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "sent": {
+            "type": "object"
+          },
+          "lastDeliveryAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "failures": {
+            "type": "integer"
+          },
+          "lastError": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "at",
+                  "message"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retryAt": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "target",
+          "sent",
+          "lastDeliveryAt",
+          "failures",
+          "lastError",
+          "retryAt"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "schemaVersion",
+    "targets"
+  ]
+}
