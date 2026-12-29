@@ -37,20 +37,29 @@ class PreconditionTests(ImplementBase):
         self.assertIsNone(self.lock_lines())
         return doc
 
-    def test_unanswered_question_naming_a_rule_blocks_the_start(self):
-        """[implement-28] [implement-6] An unanswered question that names a rule in scope stops the start."""
+    def test_rule_with_an_open_question_is_left_out(self):
+        """[implement-40] Without a selection the rule a question is about is left out and named; the rest is built."""
         write(self.root / ".amber" / "inbox" / "questions.md",
               "# Questions\n\n" + question("Q1", "fees", "Rounding of fees-2", "Which rounding for the discount?"))
-        self.assert_refused(fragment="Q1 (fees-2)")
+        summary = self.start()["summary"]
+        self.assertEqual(summary["rules"], ["fees-1", "fees-F1", "members-1"])
+        self.assertIn({"rule": "fees-2", "reason": "Q1 in inbox/questions.md is not answered"}, summary["skipped"])
+
+    def test_unanswered_question_blocks_an_explicit_selection(self):
+        """[implement-40] [implement-6] A question about a rule that was selected by name stops the start."""
+        write(self.root / ".amber" / "inbox" / "questions.md",
+              "# Questions\n\n" + question("Q1", "fees", "Rounding of fees-2", "Which rounding for the discount?"))
+        self.assert_refused("fees-1", "fees-2", fragment="Q1 (fees-2)")
+        self.assert_refused("--feature", self.event, fragment="Q1 (fees-2)")
 
     def test_unanswered_question_naming_the_feature_event_blocks_the_start(self):
-        """[implement-28] A question of an area of the scope that names the feature's event concerns the scope."""
+        """[implement-40] A question of an area of the scope that names the feature's event concerns the scope."""
         write(self.root / ".amber" / "inbox" / "questions.md",
               "# Questions\n\n" + question("Q1", "members", "Open point", "Concerns %s as a whole." % self.event))
         self.assert_refused(fragment="Q1 (%s)" % self.event)
 
     def test_questions_that_do_not_concern_the_scope_are_ignored(self):
-        """[implement-28] An answered question, an unrelated one, and an event named in another area do not block."""
+        """[implement-40] An answered question, an unrelated one, and an event named in another area do not block."""
         write(self.root / ".amber" / "inbox" / "questions.md", "# Questions\n\n" + "\n".join([
             question("Q1", "fees", "About fees-2", answer="skip"),
             question("Q2", "fees", "About something else"),
@@ -58,7 +67,7 @@ class PreconditionTests(ImplementBase):
         self.start()
 
     def test_question_about_a_rule_outside_the_scope_is_ignored(self):
-        """[implement-28] [implement-3] A question about a rule that is not in the narrowed scope does not block."""
+        """[implement-40] [implement-3] A question about a rule that is not in the narrowed scope does not block."""
         write(self.root / ".amber" / "inbox" / "questions.md",
               "# Questions\n\n" + question("Q1", "members", "Rule members-1 is unclear"))
         self.start("--area", "fees")
@@ -123,19 +132,19 @@ class PreconditionTests(ImplementBase):
         self.assertIn("fees-3", [s["rule"] for s in doc["summary"]["skipped"]])
 
     def test_rebuild_in_progress(self):
-        """[implement-28] A rebuild in progress stops the start."""
+        """[implement-40] A rebuild in progress stops the start."""
         write(self.root / ".amber" / "rebuild-state.json", json.dumps({"state": "paused"}))
         self.assert_refused(fragment="a rebuild is in progress (paused)")
 
     def test_no_test_command(self):
-        """[implement-28] Without a test command there is no start."""
+        """[implement-40] Without a test command there is no start."""
         config = self.config()
         config["testCommand"] = None
         self.save_config(config)
         self.assert_refused(fragment="no testCommand")
 
     def test_validation_errors(self):
-        """[implement-28] A blueprint that does not validate stops the start."""
+        """[implement-40] A blueprint that does not validate stops the start."""
         write(self.root / ".amber" / "behavior" / "fees" / "spec.md", "broken\n")
         self.assert_refused(fragment="validate reports")
 

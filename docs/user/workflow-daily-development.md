@@ -61,6 +61,25 @@ You can also say it to Claude ("put a family discount into the inbox"), or add a
 
 `implement` builds all planned rules of ready features. Narrow it with `--area fees`, `--feature E00002` or rule IDs (`fees-7 fees-8`).
 
+### Waiting wishes: resolve runs first
+
+You can skip step 1. `implement` without arguments looks into the inbox and starts `resolve` itself when something new waits there:
+
+| You type | In the inbox | What happens |
+|---|---|---|
+| `/sdd-amber:implement` | a new wish or an answered question | `resolve`, then build |
+| `/sdd-amber:implement` | nothing new (empty, open questions, or findings of `review` and `extract`) | build |
+| `/sdd-amber:implement --area fees` (or a feature, or rule IDs) | anything | build only that; waiting wishes are named in the summary |
+| `/sdd-amber:implement` with a paused, blocked or interrupted run | anything | continue the run; waiting wishes are named in the summary |
+| `/sdd-amber:resolve` | anything | `resolve` only, nothing is built |
+
+- **Want to read the rules before they are built?** Run `/sdd-amber:resolve` alone, read them, then run `implement`. Correcting a sentence is cheaper than correcting code. There is no setting for this.
+- **A question came up?** It is written into `questions.md`. Rules it is about are left out, everything else is built. Answer it and run `implement` again.
+- **A half-written wish** in `requests.md` counts as a wish. Finish it first, or build with a scope such as `--area fees`.
+- The summary at the end names the choices `resolve` made, so that you can correct them with a new note.
+
+### The build
+
 It asks you nothing. For each area, in dependency order:
 
 ```

@@ -77,6 +77,17 @@ def _question(question: inbox_parse.Question, suggested: List[str], given: Optio
             "accepts": ACCEPTS[select], "answer": answer, "answerState": state, "error": error}
 
 
+def waiting(bp: Blueprint) -> Tuple[bool, List[str]]:
+    """``(new requests, question IDs with a new answer)`` of the file; entries refused with an error do not count."""
+    if not is_enabled(bp):
+        return False, []
+    document, _ = _load(request_path(bp))
+    requests = any(not (isinstance(entry, dict) and entry.get("error")) for entry in _entries(document, "requests"))
+    given = _given_answers(document)
+    return requests, [q.id for q in bp.questions() if q.number is not None and q.id in given
+                      and _question(q, [], given[q.id])["answerState"] == "submitted"]
+
+
 def build_document(bp: Blueprint, previous: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     from sdd_amber.inbox import status as inbox_status
     given = _given_answers(previous)

@@ -534,6 +534,23 @@
         }
       ]
     },
+    "docs-24": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "docs/user/workflow-daily-development.md",
+          "line": 64,
+          "endLine": 79,
+          "hash": "d3b5014c02b0cd22"
+        },
+        {
+          "file": "README.md",
+          "line": 59,
+          "endLine": 76,
+          "hash": "225fa2870e99d6c5"
+        }
+      ]
+    },
     "docs-4": {
       "verdict": "met",
       "places": [
@@ -770,6 +787,45 @@
         }
       ]
     },
+    "implement-36": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/implement/SKILL.md",
+          "line": 42,
+          "endLine": 42,
+          "hash": "22f80d95c72eec38"
+        }
+      ]
+    },
+    "implement-38": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/implement/SKILL.md",
+          "line": 44,
+          "endLine": 44,
+          "hash": "bc633db5fbc3aa69"
+        }
+      ]
+    },
+    "implement-39": {
+      "verdict": "met",
+      "places": [
+        {
+          "file": "skills/implement/SKILL.md",
+          "line": 43,
+          "endLine": 43,
+          "hash": "8f84bd2efa907e06"
+        },
+        {
+          "file": "skills/implement/SKILL.md",
+          "line": 47,
+          "endLine": 47,
+          "hash": "b4a7c9646b11f4c7"
+        }
+      ]
+    },
     "implement-F2": {
       "verdict": "met",
       "places": [
@@ -777,7 +833,7 @@
           "file": "skills/implement/SKILL.md",
           "line": 12,
           "endLine": 12,
-          "hash": "96b5b501f4ae77f9"
+          "hash": "44e15a305bac3a53"
         },
         {
           "file": "skills/implement/SKILL.md",
@@ -1122,7 +1178,7 @@
           "file": "skills/resolve/SKILL.md",
           "line": 15,
           "endLine": 15,
-          "hash": "3772f6528f75efb8"
+          "hash": "ebc7d97145e62ea1"
         }
       ]
     },
@@ -1183,7 +1239,7 @@
           "file": "skills/resolve/SKILL.md",
           "line": 15,
           "endLine": 15,
-          "hash": "3772f6528f75efb8"
+          "hash": "ebc7d97145e62ea1"
         },
         {
           "file": "agents/amber-resolver.md",
@@ -1261,7 +1317,7 @@
           "file": "skills/implement/SKILL.md",
           "line": 12,
           "endLine": 12,
-          "hash": "96b5b501f4ae77f9"
+          "hash": "44e15a305bac3a53"
         }
       ]
     },
@@ -1272,7 +1328,7 @@
           "file": "skills/resolve/SKILL.md",
           "line": 15,
           "endLine": 15,
-          "hash": "3772f6528f75efb8"
+          "hash": "ebc7d97145e62ea1"
         }
       ]
     },

@@ -18,7 +18,7 @@ No. For small, clear changes ask Claude directly (path A). Use `requests.md` and
 
 ## Why does `resolve` not build my feature?
 
-By design. `resolve` clarifies, `implement` builds. This way all questions are asked in one place, and the build run needs none.
+By design. `resolve` clarifies, `implement` builds. This way all questions are asked in one place, and the build run needs none. To do both with one command, type `/sdd-amber:implement`: it [runs `resolve` first](workflow-daily-development.md#waiting-wishes-resolve-runs-first) when a wish waits.
 
 ## What if a rule is wrong?
 

@@ -81,6 +81,8 @@ What you leave out is either decided sensibly and written down, or asked. If you
 
 ## Step 4: resolve
 
+In a hurry? Skip this step: `/sdd-amber:implement` runs `resolve` by itself when a wish waits ([all cases](workflow-daily-development.md#waiting-wishes-resolve-runs-first)). For the first version of a project, the look at the rules between the two steps is worth it.
+
 ```
 /sdd-amber:resolve
 ```
@@ -121,7 +123,7 @@ Add a reduced yearly fee: students pay 40 EUR.
 
 Claude writes the rule as `planned`, records the request in the audit trail, writes a tagged test (red), writes the code (green), and runs `sdd-amber rules promote`. When the work is finished, the rule is `implemented`.
 
-**A bigger change, or one with open questions:** `requests.md`, `/sdd-amber:resolve`, `/sdd-amber:implement`, exactly like steps 3 to 5.
+**A bigger change, or one with open questions:** `requests.md`, then `/sdd-amber:implement`. Run `/sdd-amber:resolve` before it when you want to read the rules first, like in steps 3 to 5.
 
 **A bug:** describe what happens and what should happen. If a rule already says it, Claude writes a test that shows the bug and fixes the code. If no rule covers it, the rule comes first.
 

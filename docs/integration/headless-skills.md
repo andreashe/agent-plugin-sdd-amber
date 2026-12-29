@@ -185,7 +185,7 @@ The same rules can be put once into the project's `.claude/settings.json` (`perm
 
 | `nextAction.what` | Headless command |
 |---|---|
-| `run-resolve` | `claude -p "/sdd-amber:resolve"` (add `--answers <file>` if questions will come up) |
+| `run-resolve` | `claude -p "/sdd-amber:resolve"` (add `--answers <file>` if questions will come up). To resolve and build in one go: `claude -p "/sdd-amber:implement"` without arguments |
 | `run-implement` | `claude -p "/sdd-amber:implement"` — consider limiting the scope: `/sdd-amber:implement --area fees` |
 | `resume-run` | `claude -p "/sdd-amber:implement"` or `"/sdd-amber:rebuild"` (in the rebuild target) — the skill resumes the paused run |
 | `run-rebuild` | `claude -p "/sdd-amber:rebuild"` in the new project — a rebuild is prepared and not started yet |

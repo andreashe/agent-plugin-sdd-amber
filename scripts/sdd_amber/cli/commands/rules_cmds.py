@@ -115,7 +115,7 @@ def preflight(ctx, args) -> Outcome:
             "blueprint": {"found": False, "root": None, "formatVersion": None, "formatCheck": None},
             "referenceBlock": None, "trust": None, "inbox": None, "run": {"inProgress": False, "kind": None,
                                                                          "state": None, "step": None},
-            "models": None, "migrated": None, "proceed": dict(_proceed(args.skill, False, "ok", True), readRulebook=False)})
+            "models": None, "migrated": None, "resolveFirst": False, "proceed": dict(_proceed(args.skill, False, "ok", True), readRulebook=False)})
         text = "no blueprint found\n" + document["proceed"]["reason"] if args.skill != "init" else "no blueprint yet"
         return Outcome(0, text, jsonio.document("preflight", document))
     from sdd_amber.runs import skill_progress
@@ -141,6 +141,9 @@ def preflight(ctx, args) -> Outcome:
         if item["state"] in ("running", "paused", "blocked"):
             run = {"inProgress": True, "kind": item["kind"], "state": item["state"], "step": item["step"]}
             break
+    from sdd_amber.inbox import status as inbox_status
+    waiting = inbox_status.waiting(bp)
+    resolve_first = bool(waiting["wishes"] or waiting["answers"]) and not run["inProgress"]
     models = bp.config.get("models") if isinstance(bp.config.get("models"), dict) else {}
     proceed = _proceed(args.skill, True, format_state, config_ok)
     proceed["readRulebook"] = not reference["rulebookImport"]
@@ -149,12 +152,13 @@ def preflight(ctx, args) -> Outcome:
                       "formatCheck": format_state},
         "referenceBlock": reference,
         "trust": {"state": "trusted" if configured else "none", "configured": configured},  # kept field (api-77)
-        "inbox": dict(inbox, openItems=open_items),
+        "inbox": dict(inbox, openItems=open_items, waiting=waiting), "resolveFirst": resolve_first,
         "run": run, "models": models, "migrated": migrated, "proceed": proceed})
     lines = ["blueprint: %s (format %s)" % (bp.root, format_state),
              "reference block: CLAUDE.md %s, AGENTS.md %s, rulebook import %s" % (
                  reference["claude"], reference["agents"], "yes" if reference["rulebookImport"] else "no"),
              "inbox: %s (%d open)" % (inbox["state"], open_items),
+             "waiting for resolve: %s" % (", ".join(waiting["wishes"] + waiting["answers"]) or "nothing"),
              "run in progress: " + (run["kind"] + " " + run["state"] if run["inProgress"] else "no"),
              "proceed: %s" % ("yes" if proceed["allowed"] else "no - " + str(proceed["reason"]))]
     if migrated:

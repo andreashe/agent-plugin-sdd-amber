@@ -89,6 +89,7 @@ Everything the plugin offers to callers: the `sdd-amber` command-line program (c
 | api-79 | A requirement is proven when each of its rules is built and, for a rule verified by test, has a tagged test, or, for a rule verified by review, has a current place named as evidence, and when no reviewer verdict or strength check speaks against it. | implemented | 0.2.0 | test | D00139 |
 | api-80 | `audit lines <inbox file>` lists every content line of a wish with its requirements, reason and verdict, by number and without the text; `--settle` records the reason for lines that need no requirement. | implemented | 0.2.0 | test | D00139 |
 | api-81 | A rule verified by review is promoted only with the option `--reviewed` and at least one existing place given with `--evidence`; for a rule that is built already the same call renews its evidence. | implemented | 0.2.0 | test | D00139 |
+| api-82 | The `preflight` command names the wishes and the answered questions that wait for `resolve` and reports whether `resolve` has to run before a build. | implemented | 0.3.0 | test | D00153 |
 
 ## Fixed requirements
 Explicitly demanded by the user. A rebuild must keep these EXACTLY.
@@ -138,6 +139,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | api-75, api-76, api-74, api-77, api-F11, api-F12 | Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection. | stated | D00138 |
 | api-78, api-79, api-80, api-81, api-F13 | The user wants to rely on it that every wish is built and proven, with as little checking of their own as possible and without long runs. | stated | D00139 |
 | api-F14 | A list that claims to be exact must match the program. | derived | D00140 |
+| api-82 | Skills and other systems must get the same answer without interpreting the inbox themselves. | derived | D00153 |
 
 ## Out of scope
 The internal structure of the program, and any interface for writing rules, decisions or events directly from outside.

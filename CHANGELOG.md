@@ -3,6 +3,31 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-29
+
+One command from wish to software: `/sdd-amber:implement` processes waiting wishes before it builds.
+
+### Added
+
+#### Build the implement area
+
+- `/sdd-amber:implement` without arguments runs `resolve` once when something new waits in the inbox, and then builds in the same run; there is no setting for this (implement-36).
+- New wishes and answered questions count as waiting; findings of `extract` and `review`, unanswered questions and wishes with an open question do not (implement-37).
+- With an area, a feature or rule IDs, or with an unfinished run, the inbox is left alone and waiting wishes are named in the summary (implement-38).
+- The final summary names the choices `resolve` made and the questions it left; when `resolve` could not work, nothing is built (implement-39).
+- Rules an unanswered question is about are left out and named, and the other rules are built; the start is refused only when no other rule remains or when the rules or the feature were selected explicitly (implement-40).
+- `sdd-amber preflight` names the wishes and answered questions that wait and reports whether `resolve` has to run before a build (api-82).
+- The user documentation shows all cases in a table, and the quick start of the README shows the short way (docs-24).
+
+### Changed
+
+- `implement` processes waiting wishes first, without a setting for it (D00153).
+- An open question leaves out its rules instead of stopping the run (D00154).
+
+### Removed
+
+- No longer valid: One unanswered question about a rule in scope stops the whole run (implement-28, replaced by implement-40).
+
 ## [0.2.0] - 2026-12-29
 
 Requirements are proven before a release, changed documents are pushed to other systems, and settings no longer need a confirmation.

@@ -59,6 +59,7 @@ flowchart LR
   U --> RES
   U --> IMP
   U --> REB
+  IMP -- "a new wish waits" --> RES
   RES -- "a wish hits a trigger T1-T5" --> ARC
   ARC -- "decision recorded, continue" --> RES
   C -- "a direct request hits a trigger" --> ARC
@@ -86,6 +87,7 @@ Blue: you do or type it. Green: runs by itself.
 | Adopting sdd-amber in an existing project | `/sdd-amber:init`, `/sdd-amber:presets`, `/sdd-amber:extract`, `/sdd-amber:resolve` |
 | Adding a small, clear feature | just ask Claude normally |
 | Adding a larger feature, with questions settled first | write the wish into `.amber/inbox/requests.md`, run `/sdd-amber:resolve` (answer `questions.md` and run it again if it asked anything), then `/sdd-amber:implement` |
+| Adding a larger feature, the quick way | write the wish into `.amber/inbox/requests.md`, run `/sdd-amber:implement` (it runs `resolve` first) |
 | Want to change a rule or add a requirement deliberately | write it into `.amber/inbox/requests.md`, then `/sdd-amber:resolve` |
 | "Where are we?" | `/sdd-amber:status` |
 | Feature finished / before shipping | `/sdd-amber:review`, then `/sdd-amber:resolve` |

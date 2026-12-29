@@ -54,16 +54,27 @@ flowchart LR
   D --> E{"questions?"}
   E -- "yes: answer questions.md" --> D
   E -- no --> F["implement"] --> G(["software, version<br/>and changelog"])
+  C -- "quick way: implement<br/>runs resolve itself" --> F
   G -- "next wish" --> C
 ```
 
 ```
 /sdd-amber:init a small tool that manages the members and fees of a sports club
 /sdd-amber:presets docs-split linting
-# build features by asking Claude normally; write bigger wishes into .amber/inbox/requests.md
+# write your wishes into .amber/inbox/requests.md, then:
+/sdd-amber:implement
+```
+
+**The quick way:** `implement` alone is enough. It turns waiting wishes into rules (`resolve`) and then builds them. If it needs an answer from you, it says so and builds the rest.
+
+**The careful way:** run `resolve` first, read the new rules in `.amber/behavior/`, then build:
+
+```
 /sdd-amber:resolve
 /sdd-amber:implement
 ```
+
+Small, clear changes need neither: ask Claude normally. All cases: [what implement does with waiting wishes](docs/user/workflow-daily-development.md#waiting-wishes-resolve-runs-first).
 
 ## Quick start: existing project
 
@@ -112,7 +123,7 @@ Step by step: [docs/user/example-rebuild-go-to-nodejs.md](docs/user/example-rebu
 | `/sdd-amber:presets` | Installs standard practices (`docs-split`, `linting`, your own) into a layer. |
 | `/sdd-amber:extract` | Recovers candidate rules from an existing project into the inbox. |
 | `/sdd-amber:resolve` | Processes the inbox: wishes, findings and answers become rules, decisions and audit events. |
-| `/sdd-amber:implement` | Builds planned rules from start to finish (tests red, code green) without questions. |
+| `/sdd-amber:implement` | Processes waiting wishes, then builds planned rules from start to finish (tests red, code green) without asking. |
 | `/sdd-amber:status` | Shows where things stand: rules, tests, features, inbox, runs. |
 | `/sdd-amber:rebuild-export` | Old project: collects everything a rebuild needs in one folder. |
 | `/sdd-amber:rebuild-import` | New project: takes the export in, asks once what should change, prepares the rebuild. |

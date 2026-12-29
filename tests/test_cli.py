@@ -152,6 +152,9 @@ class DispatcherTests(ProjectTestCase):
                     self.assertTrue(name in stdlib or name == "sdd_amber", (path, name))
 
 
+QUESTION = "## Q1 [data] T\n- Select: text\n- Context: c\n- Evidence: %s\n- Suggested: \u2014\n- Answer: %s\n"
+
+
 class PreflightTests(ProjectTestCase):
     def preflight(self, skill="resolve", cwd=None):
         code, out, _ = run_cli(["preflight", "--skill", skill, "--json"], cwd or self.root)
@@ -225,6 +228,65 @@ class PreflightTests(ProjectTestCase):
         self.assertEqual((doc["inbox"]["state"], doc["inbox"]["questionsUnanswered"], doc["inbox"]["itemsUnprocessed"],
                           doc["inbox"]["openItems"]), ("needs-user", 1, 1, 2))
         self.assertEqual(doc["run"], {"inProgress": True, "kind": "rebuild", "state": "paused", "step": "red"})
+
+    def waiting(self):
+        doc = self.preflight("implement")
+        return doc["inbox"]["waiting"], doc["resolveFirst"]
+
+    def test_nothing_waits(self):
+        """[api-82][implement-37] An empty inbox, review and extract findings and open questions do not wait for resolve."""
+        self.make_blueprint()
+        self.assertEqual(self.waiting(), ({"wishes": [], "answers": []}, False))
+        inbox = self.root / ".amber" / "inbox"
+        for source, kind in (("review", "finding"), ("extract", "finding"), ("presets", "question"), ("implement", "note")):
+            write(inbox / (source + "-x.md"), "---\nsource: %s\ndate: 2026-12-21\nkind: %s\nareas: data\n---\n\nText.\n"
+                  % (source, kind))
+        write(inbox / "questions.md", QUESTION % ("e", ""))
+        self.assertEqual(self.waiting(), ({"wishes": [], "answers": []}, False))
+
+    def test_wishes_and_answers_wait(self):
+        """[api-82][implement-37] A filled requests.md, notes of a person and answered questions wait for resolve."""
+        self.make_blueprint()
+        inbox = self.root / ".amber" / "inbox"
+        write(inbox / "wish.md", "Please add a discount.\n")
+        self.assertEqual(self.waiting(), ({"wishes": [".amber/inbox/wish.md"], "answers": []}, True))
+        write(inbox / "requests.md", read(inbox / "requests.md") + "\nPlease add a report.\n")
+        write(inbox / "questions.md", QUESTION % ("e", "yes"))
+        self.assertEqual(self.waiting(), ({"wishes": [".amber/inbox/requests.md", ".amber/inbox/wish.md"],
+                                           "answers": ["Q1"]}, True))
+
+    def test_wish_with_an_open_question_does_not_wait(self):
+        """[implement-37] A wish that an unanswered question refers to waits for the user, not for resolve."""
+        self.make_blueprint()
+        inbox = self.root / ".amber" / "inbox"
+        write(inbox / "wish.md", "Please add a discount.\n")
+        write(inbox / "questions.md", QUESTION % ("wish.md:1", ""))
+        self.assertEqual(self.waiting(), ({"wishes": [], "answers": []}, False))
+        write(inbox / "questions.md", QUESTION % ("wish.md:1", "20%"))
+        self.assertEqual(self.waiting()[1], True)
+
+    def test_exchange_file_waits(self):
+        """[implement-37] Requests and answers in request.json wait too; entries with an error do not."""
+        self.make_blueprint()
+        data = self.config()
+        data["inbox"] = {"requestJson": True}
+        self.save_config(data)
+        inbox = self.root / ".amber" / "inbox"
+        write(inbox / "questions.md", QUESTION % ("e", ""))
+        write(inbox / "request.json", json.dumps({"requests": [{"text": "A report."}], "questions": [
+            {"id": "Q1", "answer": {"text": "yes"}}]}))
+        self.assertEqual(self.waiting(), ({"wishes": [".amber/inbox/request.json"], "answers": ["Q1"]}, True))
+        write(inbox / "request.json", json.dumps({"requests": [{"text": "", "error": "empty"}], "questions": [
+            {"id": "Q1", "answer": {"keys": ["x"]}, "error": "invalid"}]}))
+        self.assertEqual(self.waiting(), ({"wishes": [], "answers": []}, False))
+
+    def test_unfinished_run_comes_first(self):
+        """[api-82][implement-37] While a run is unfinished the wishes are named, but nothing is resolved first."""
+        self.make_blueprint()
+        write(self.root / ".amber" / "inbox" / "wish.md", "Please add a discount.\n")
+        write(self.root / ".amber" / "rebuild-state.json",
+              json.dumps({"state": "paused", "step": "red", "progress": {"done": 1, "total": 4}}))
+        self.assertEqual(self.waiting(), ({"wishes": [".amber/inbox/wish.md"], "answers": []}, False))
 
     def test_human_output(self):
         """[api-2] preflight prints readable text without --json."""

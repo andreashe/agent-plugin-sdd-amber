@@ -178,6 +178,28 @@
             "openItems": {
               "type": "integer",
               "minimum": 0
+            },
+            "waiting": {
+              "type": "object",
+              "description": "What resolve has to settle before a build: files with new wishes, IDs of answered questions",
+              "properties": {
+                "wishes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "answers": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "wishes",
+                "answers"
+              ]
             }
           },
           "required": [
@@ -332,6 +354,10 @@
           "type": "null"
         }
       ]
+    },
+    "resolveFirst": {
+      "type": "boolean",
+      "description": "true when something waits and no run is unfinished: implement without arguments runs resolve first"
     }
   },
   "required": [

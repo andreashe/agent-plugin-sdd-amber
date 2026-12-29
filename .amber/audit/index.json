@@ -9855,7 +9855,8 @@
       "sources": [],
       "status": "done",
       "changes": [
-        "E00028"
+        "E00028",
+        "E00052"
       ],
       "requirements": [
         {
@@ -10088,6 +10089,75 @@
           ],
           "status": "done",
           "anchor": "E00028.R2"
+        },
+        {
+          "id": "E00052.R1",
+          "text": "Typing the build command also handles fresh wishes and given answers beforehand.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "implement-36",
+            "implement-37",
+            "api-82"
+          ],
+          "status": "done",
+          "anchor": "E00052.R1"
+        },
+        {
+          "id": "E00052.R2",
+          "text": "No extra setting exists; an inbox without news leads straight to the build.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "implement-36",
+            "implement-37"
+          ],
+          "status": "done",
+          "anchor": "E00052.R2"
+        },
+        {
+          "id": "E00052.R3",
+          "text": "A narrowed or continued build does not touch the inbox but mentions what waits there.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "implement-38"
+          ],
+          "status": "done",
+          "anchor": "E00052.R3"
+        },
+        {
+          "id": "E00052.R4",
+          "text": "Results of the preceding clarification appear in the closing report.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "implement-39"
+          ],
+          "status": "done",
+          "anchor": "E00052.R4"
+        },
+        {
+          "id": "E00052.R5",
+          "text": "One unanswered point holds back only the rules it is about.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "implement-40"
+          ],
+          "status": "done",
+          "anchor": "E00052.R5"
+        },
+        {
+          "id": "E00052.R6",
+          "text": "The documentation explains the cases in a table and the README offers the shortcut in its quick start.",
+          "reason": null,
+          "from": null,
+          "rules": [
+            "docs-24"
+          ],
+          "status": "done",
+          "anchor": "E00052.R6"
         }
       ],
       "rules": [
@@ -10342,17 +10412,106 @@
             "E00028.R2"
           ],
           "rationale": "Skill name, access, arguments and the no-questions rule are user mandates."
+        },
+        {
+          "id": "implement-36",
+          "status": "implemented",
+          "since": "0.3.0",
+          "verify": "review",
+          "spec": ".amber/behavior/implement/spec.md",
+          "anchor": "implement-36",
+          "requirements": [
+            "E00052.R1",
+            "E00052.R2"
+          ],
+          "rationale": "One command should lead from a wish to finished software; whoever wants to check the rules first runs resolve alone."
+        },
+        {
+          "id": "implement-37",
+          "status": "implemented",
+          "since": "0.3.0",
+          "verify": "test",
+          "spec": ".amber/behavior/implement/spec.md",
+          "anchor": "implement-37",
+          "requirements": [
+            "E00052.R1",
+            "E00052.R2"
+          ],
+          "rationale": "Only what the user asked for may start a build; leftovers must not trigger needless rounds."
+        },
+        {
+          "id": "implement-38",
+          "status": "implemented",
+          "since": "0.3.0",
+          "verify": "review",
+          "spec": ".amber/behavior/implement/spec.md",
+          "anchor": "implement-38",
+          "requirements": [
+            "E00052.R3"
+          ],
+          "rationale": "A narrowed build must stay narrow, and rules must not change in the middle of a run."
+        },
+        {
+          "id": "implement-39",
+          "status": "implemented",
+          "since": "0.3.0",
+          "verify": "review",
+          "spec": ".amber/behavior/implement/spec.md",
+          "anchor": "implement-39",
+          "requirements": [
+            "E00052.R4"
+          ],
+          "rationale": "A misread wish must be easy to notice."
+        },
+        {
+          "id": "implement-40",
+          "status": "implemented",
+          "since": "0.3.0",
+          "verify": "test",
+          "spec": ".amber/behavior/implement/spec.md",
+          "anchor": "implement-40",
+          "requirements": [
+            "E00052.R5"
+          ],
+          "rationale": "One open point must not hold up independent work."
+        },
+        {
+          "id": "api-82",
+          "status": "implemented",
+          "since": "0.3.0",
+          "verify": "test",
+          "spec": ".amber/behavior/api/spec.md",
+          "anchor": "api-82",
+          "requirements": [
+            "E00052.R1"
+          ],
+          "rationale": "Skills and other systems must get the same answer without interpreting the inbox themselves."
+        },
+        {
+          "id": "docs-24",
+          "status": "implemented",
+          "since": "0.3.0",
+          "verify": "review",
+          "spec": ".amber/layers/docs/spec.md",
+          "anchor": "docs-24",
+          "requirements": [
+            "E00052.R6"
+          ],
+          "rationale": "New users should find the shortest way first and know when to use the longer one."
         }
       ],
       "counts": {
-        "implemented": 19,
+        "implemented": 26,
         "shortcut": 0,
         "planned": 0,
         "removed": 2,
-        "reviewOnly": 1
+        "reviewOnly": 5
       },
-      "decisions": [],
-      "releasedIn": "0.2.0"
+      "decisions": [
+        "D00153",
+        "D00154"
+      ],
+      "releasedIn": "0.3.0"
     },
     {
       "event": "E00013",
@@ -16720,7 +16879,7 @@
         },
         {
           "id": "implement-28",
-          "status": "implemented",
+          "status": "removed",
           "since": "0.2.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
@@ -16996,10 +17155,10 @@
         }
       ],
       "counts": {
-        "implemented": 93,
+        "implemented": 92,
         "shortcut": 0,
         "planned": 0,
-        "removed": 10,
+        "removed": 11,
         "reviewOnly": 5
       },
       "decisions": [
@@ -19774,7 +19933,7 @@
         },
         {
           "id": "implement-28",
-          "status": "implemented",
+          "status": "removed",
           "since": "0.2.0",
           "verify": "test",
           "spec": ".amber/behavior/implement/spec.md",
@@ -19894,10 +20053,10 @@
         }
       ],
       "counts": {
-        "implemented": 49,
+        "implemented": 48,
         "shortcut": 0,
         "planned": 0,
-        "removed": 4,
+        "removed": 5,
         "reviewOnly": 1
       },
       "decisions": [

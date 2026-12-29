@@ -16,3 +16,5 @@
 | D00114 | A finished implement run releases automatically | accepted | 0.1.0 |
 | D00116 | An independent review loop ends every implement run | accepted | 0.1.0 |
 | D00118 | Implement checks review-verified rules and sets up pending preset tools | accepted | 0.1.0 |
+| D00153 | Implement processes waiting wishes first, without a setting for it | accepted | 0.3.0 |
+| D00154 | An open question leaves out its rules instead of stopping the run | accepted | 0.3.0 |

@@ -31,6 +31,7 @@ Rules for how the plugin's documentation is structured. The documentation itself
 | docs-21 | The troubleshooting page explains the Git Bash requirement on Windows, missing Python, a blocked rebuild and the hook switches. | implemented | 0.2.0 | test | D00138 |
 | docs-22 | The configuration page explains the permanent permission rule `Bash(sdd-amber *)`, who may change the project commands, test reports, model overrides and the retention setting for session history. | implemented | 0.2.0 | test | D00138 |
 | docs-23 | Integration pages that describe a command, a file or a scenario show a complete example with real input and output from the example project; the tests run the examples of the file pages, the coverage page and the example scripts against a copy of that project. | implemented | 0.2.0 | test | D00147 |
+| docs-24 | The user documentation shows in a table what `implement` does with waiting wishes in each case, and the quick start of the `README.md` shows the short way with `implement` alone. | implemented | 0.3.0 | review | D00153 |
 
 ## Current tools (replaceable)
 - Markdown files in `docs/user/`, `docs/developer/` and `docs/integration/`.
@@ -54,6 +55,7 @@ Why the rules exist: the business reason behind them. One entry per reason; an e
 | docs-17, docs-18, docs-19, docs-20 | not stated | not stated | — |
 | docs-21, docs-22 | Only trusted code owners change the settings, so a second confirmation of a reviewed change adds work without protection. | stated | D00138 |
 | docs-23 | A copied example must work, otherwise readers lose trust in the page. | derived | D00147 |
+| docs-24 | New users should find the shortest way first and know when to use the longer one. | derived | D00153 |
 
 ## Out of scope
 Marketing pages and translations.

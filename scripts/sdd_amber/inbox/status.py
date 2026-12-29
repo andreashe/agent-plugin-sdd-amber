@@ -61,6 +61,25 @@ def summary(bp: Blueprint) -> Dict[str, Any]:
             "itemsUnprocessed": items, "requestsPending": bool(pending)}
 
 
+def waiting(bp: Blueprint) -> Dict[str, List[str]]:
+    """What ``implement`` lets ``resolve`` settle first: files with new wishes and IDs of answered questions.
+
+    Findings of other skills and wishes that an unanswered question refers to are left out (implement-37)."""
+    submitted, answers = exchange.waiting(bp)
+    asked = set()
+    for question in numbered_questions(bp):
+        state, _ = inbox_parse.answer_state(question)
+        if state in ("answered", "dropped"):
+            answers.append(question.id)
+        elif question.id not in answers:
+            asked |= {place["path"] for place in _evidence(bp, question.evidence)}
+    wishes = [bp.rel(bp.inbox_dir / "requests.md")] if requests_is_pending(bp) else []
+    wishes += [bp.rel(exchange.request_path(bp))] if submitted else []
+    wishes += [item["path"] for item in item_objects(bp) if item["source"] in ("human", "external")
+               and item["kind"] in ("note", "feature") and item["path"] not in asked]
+    return {"wishes": wishes, "answers": sorted(set(answers), key=lambda q: int(q[1:]))}
+
+
 def exit_code_of(state: str) -> int:
     """Exit codes of ``inbox status``: 0 empty or idle, 10 needs-user, 11 needs-resolve."""
     return {"needs-user": 10, "needs-resolve": 11}.get(state, 0)

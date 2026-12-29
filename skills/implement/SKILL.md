@@ -1,15 +1,15 @@
 ---
 name: implement
-description: Builds planned rules from start to finish without asking anything - tests red, code green, promote, docs - per area, driven by a CLI state machine. Use after resolve has settled all questions; resumes an interrupted run.
+description: Builds planned rules from start to finish without asking anything - tests red, code green, promote, docs - per area, driven by a CLI state machine. Without arguments it lets resolve process waiting wishes first; resumes an interrupted run.
 when_to_use: Only when the user types /sdd-amber:implement, optionally narrowed by area, feature or rule IDs. Without arguments it resumes a paused, blocked or interrupted run.
 argument-hint: "[--area <id>] [--feature <E-id>] [<rule-id> …]"
 disable-model-invocation: true
-allowed-tools: Bash(sdd-amber *) Skill(sdd-amber:release)
+allowed-tools: Bash(sdd-amber *) Skill(sdd-amber:resolve) Skill(sdd-amber:release)
 ---
 
 # implement — orchestrator loop
 
-You are the **orchestrator**. The CLI holds all state in `.amber/.state/implement-state.json`. **Never ask the user anything** during the run: all questions were settled by `resolve`. Run this loop; it comes first so it survives compaction.
+You are the **orchestrator**. The CLI holds all state in `.amber/.state/implement-state.json`. **Never ask the user anything** during the run: all questions were settled by `resolve`. Do **Start** (below) first, then run this loop; it comes first so it survives compaction.
 
 ## The loop
 1. `sdd-amber implement start <the skill arguments> --json` — pass exactly the arguments the user typed (`--area`, `--feature`, rule IDs), or none. With no arguments and a paused/blocked run, this resumes it. It checks the preconditions and prints the first step. The CLI chooses and stores the test command itself when none is set (from the project files, else from the language in `layers/tech`): **never ask the user about it**; mention the choice in the summary (`summary.testSetup`). A failed precondition prints a clear message and changes nothing: show it and stop (next command: what the message names, usually `/sdd-amber:resolve`).
@@ -38,7 +38,13 @@ Run `sdd-amber preflight --skill implement --json`:
 - a rebuild in progress (`run.kind` = rebuild) → stop; the CLI refuses too;
 - rulebook import missing → read `.amber/README.md` once; otherwise do not read it.
 
+**Waiting wishes** (`inbox.waiting` of the same output: `wishes` are files, `answers` are question IDs):
+- The user typed **no arguments** and `resolveFirst` is true → say in one line that waiting wishes are processed first, then start the `sdd-amber:resolve` skill (Skill tool, no arguments) and follow it to its end. Then **do not stop**: ignore its "next step" and continue here with the loop. Do this **once** per run, whatever is left in the inbox afterwards. Keep for the summary: the choices that change the software, new questions, wishes that stayed.
+- `resolve` could not work (result `blocked`, or validation errors remain) → build nothing, show the reason and stop.
+- Arguments were given, or a run is unfinished (`resolveFirst` false) → never touch the inbox; name the waiting wishes in the summary and that `/sdd-amber:implement` without arguments takes them in once this run is done.
+
 ## Finish
+- When `resolve` ran before: begin with what it decided (choices, each correctable by a note in `requests.md`) and the questions it left in `.amber/inbox/questions.md`; rules an open question is about were left out (`skipped` in the start output).
 - `done`: summary from `summary`: rules now `implemented`, blocked areas with reasons (their rules stay `planned`; inbox items explain), assumption decisions (`summary.assumptionDecisions`: the CLI turned the agents' notes into decision records and archived them; nothing to answer), features whose status changed, the review loop (`summary.review`: rounds, findings fixed, unresolved ones recorded as a `shortcut` decision). Next command: `/sdd-amber:status`, or `/sdd-amber:resolve` for blocked areas.
 - `paused` / `blocked` (stopped): state `reason` and the next command `/sdd-amber:implement` (resumes). Other commands the user may use: `sdd-amber implement status`, `sdd-amber implement abort` (ends the run, keeps all rules as they are).
 - **Release:** when the run is `done` and no area is blocked, start the `sdd-amber:release` skill now (Skill tool, no arguments). It asks nothing; add its one-line result (version, or why nothing was released) to the summary. A blocked release (validation errors, or requirements that are not proven) is reported with its reason, not retried.

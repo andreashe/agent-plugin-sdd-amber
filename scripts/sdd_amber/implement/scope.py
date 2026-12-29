@@ -13,7 +13,8 @@ Definitions (D-record of B09):
   evidence, options or suggestion name a rule ID in scope, or name the ID of an event of the scope and the question's
   area is an area of the scope.
 * Without an explicit selection (no rule IDs, no ``--feature``) rules that are not ready are left out and reported;
-  an explicit selection that contains a rule that is not ready fails the start.
+  an explicit selection that contains a rule that is not ready fails the start. The same holds for rules that an
+  unanswered question concerns (implement-40).
 """
 from __future__ import annotations
 
@@ -112,6 +113,18 @@ def _mentions(question: inbox_parse.Question, token: str) -> bool:
     return re.search(r"(?<![A-Za-z0-9-])%s(?![A-Za-z0-9-])" % re.escape(token), text) is not None
 
 
+def _leave_out_questioned(bp: Blueprint, kept: List[str], owners: Dict[str, List[Event]]) -> Dict[str, str]:
+    """``rule -> question ID`` for the rules an unanswered question concerns."""
+    areas = {bp.owner_of_rule(r) for r in kept}
+    found = {}  # type: Dict[str, str]
+    for question in _open_questions(bp):
+        for rule_id in kept:
+            event = owners[rule_id][-1].effective_id
+            if _mentions(question, rule_id) or (question.area in areas and _mentions(question, event)):
+                found.setdefault(rule_id, question.id)
+    return found
+
+
 def concerning_questions(bp: Blueprint, scope: Scope) -> List[str]:
     """IDs of unanswered questions that concern a rule in scope (see the module docstring)."""
     rule_ids = scope.rule_ids
@@ -187,6 +200,12 @@ def _select(bp: Blueprint, area: Optional[str], feature: Optional[str], rules: L
             problems.append(("feature-not-ready", "%s: %s" % (rule_id, why)))
         else:
             scope.skipped.append({"rule": rule_id, "reason": why})
+    if not named:
+        questioned = _leave_out_questioned(bp, kept, owners)
+        if len(questioned) < len(kept):     # nothing left: keep them, so that the start names the questions
+            scope.skipped += [{"rule": r, "reason": "%s in inbox/questions.md is not answered" % q}
+                              for r, q in questioned.items()]
+            kept = [r for r in kept if r not in questioned]
     if not kept and not scope.review_rules and not problems:
         extra = (" (left out: %s)" % "; ".join("%s: %s" % (s["rule"], s["reason"]) for s in scope.skipped[:5])
                  if scope.skipped else "")

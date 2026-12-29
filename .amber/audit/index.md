@@ -17,7 +17,7 @@
 | E00009 | Build the rebuild-config area | 2026-12-21 | done | 36 of 37 done | 68 |
 | E00010 | Build the rebuild area | 2026-12-21 | done | 67 of 67 done | 98 |
 | E00011 | Build the architect area | 2026-12-21 | done | 36 of 36 done | 36 |
-| E00012 | Build the implement area | 2026-12-21 | done | 21 of 21 done | 21 |
+| E00012 | Build the implement area | 2026-12-21 | done | 27 of 27 done | 28 |
 | E00013 | Build the hooks area | 2026-12-21 | done | 76 of 76 done | 81 |
 | E00014 | Build the data area | 2026-12-21 | done | 108 of 108 done | 113 |
 | E00015 | Build the api area | 2026-12-21 | done | 81 of 83 done | 103 |

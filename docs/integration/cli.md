@@ -53,7 +53,7 @@ With `--json` a failing command still prints a JSON document (on standard output
 | `sdd-amber rebuild status --json [--rules]` | the same for a rebuild | 0; 2 no run |
 | `sdd-amber arch status [<id>] --json` | architecture comparisons and their state | 0; 2 |
 | `sdd-amber decision show D00003 --json` | one decision | 0; 1 |
-| `sdd-amber preflight --skill <name> --json` | interpreter, blueprint, format check, inbox, runs | 0; 2 |
+| `sdd-amber preflight --skill <name> --json` | interpreter, blueprint, format check, inbox (`inbox.waiting`: files with new wishes, IDs of answered questions), `resolveFirst` (true: `implement` runs `resolve` before it builds), runs | 0; 2 |
 | `sdd-amber index --check --json` | exits 1 when a generated file is stale; changes nothing | 0; 1 |
 
 `validate` — real output for the club project (one warning, no errors):

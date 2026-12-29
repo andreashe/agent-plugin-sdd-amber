@@ -93,7 +93,7 @@ Details are in [progress.md](progress.md).
 | Field | Example | Meaning |
 |---|---|---|
 | `generatedAt` | `2026-12-21T20:23:42+01:00` | age of the numbers |
-| `pluginVersion` | `0.2.0` | plugin that wrote the file |
+| `pluginVersion` | `0.3.0` | plugin that wrote the file |
 | `blueprint.projectVersion` | `1.2.0` | version of your project |
 | `blueprint.formatVersion` | `1` | version of the blueprint format |
 | `nextAction.ref` | `file:.amber/inbox/questions.md` | file to open, or `null` |
@@ -110,7 +110,7 @@ Details are in [progress.md](progress.md).
 {
   "schema": "sdd-amber/status",
   "schemaVersion": 1,
-  "pluginVersion": "0.2.0",
+  "pluginVersion": "0.3.0",
   "generatedAt": "2026-12-21T20:23:42+01:00",
   "blueprint": {
     "root": "/home/me/work/club-manager",

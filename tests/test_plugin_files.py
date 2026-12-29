@@ -76,7 +76,8 @@ class SkillFileTests(FileBase):
             self.assertEqual(set(front), expected, name)
             self.assertEqual(front["name"], name)
             self.assertEqual(front["disable-model-invocation"], invocation, name)
-            self.assertEqual(front["allowed-tools"], "Bash(sdd-amber *)" + (" Skill(sdd-amber:release)" if name in ("implement", "rebuild") else ""), name)
+            starts = {"implement": ("resolve", "release"), "rebuild": ("release",)}.get(name, ())
+            self.assertEqual(front["allowed-tools"], " ".join(["Bash(sdd-amber *)"] + ["Skill(sdd-amber:%s)" % s for s in starts]), name)
             if hint:
                 self.assertEqual(front["argument-hint"], hint, name)
             self.assertTrue(0 < len(front["description"]) <= 300, "%s: description has %d characters" % (

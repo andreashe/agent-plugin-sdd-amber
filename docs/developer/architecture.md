@@ -50,13 +50,14 @@ Three kinds of code work together:
 
 ## Skills that run without the user
 
-The `README.md` lists only the skills a user has to type. The other four are started by something else most of the time. `disable-model-invocation: true` means that only the user can start the skill.
+The `README.md` lists only the skills a user has to type. The others are started by something else most of the time; `resolve` is started both ways. `disable-model-invocation: true` means that only the user can start the skill.
 
 | Skill | Started by | `disable-model-invocation` | Not the same as |
 |---|---|---|---|
 | `architect` | Claude on a trigger T1-T5 (rulebook), and `resolve` through the Skill tool | `false` | the steps `variants` and `judge` of a rebuild: they use the same agents and `sdd-amber arch`, but not the skill |
 | `review` | Claude after a larger feature, or the user | `false` | the review steps of `implement` and `rebuild`: they start the agent `amber-reviewer` directly |
 | `release` | `implement` and `rebuild` through the Skill tool when a run is `done` (and no area is blocked), or the user | `false` | - |
+| `resolve` | the user, or `implement` through the Skill tool when a new wish or an answered question waits (`preflight` → `resolveFirst`; rules implement-36 to implement-39) | `false` | - |
 | `migrate` | the user only, after a message says that the automatic migration was not possible | `true` | the automatic migration (`migrate/auto.py`) at session start and in `preflight`: it does not use the skill |
 
 When you change this, keep `when_to_use` in the skill, this table and [skills-reference.md](../user/skills-reference.md) in step.
@@ -130,6 +131,7 @@ flowchart TD
   A -- "decision exists" --> R
   R --> P["rules (planned), audit event"]
   P --> I["skill implement"]
+  I -- "no arguments and preflight says resolveFirst" --> R
   I --> L["per area: red, green, promote"]
   L --> D["docs, then review and fix loop"]
   D --> E["skill release"]

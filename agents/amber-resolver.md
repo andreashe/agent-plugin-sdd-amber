@@ -97,7 +97,7 @@ areas: <ids>
 ## Q? [fees] Which bank account number is printed on the invoice?
 - Select: one | many | text
 - Context: <one or two sentences>
-- Evidence: <file:line; extract-fees-02.md#F-fees-02-014; or session date>
+- Evidence: <the inbox file the question comes from, file:line; extract-fees-02.md#F-fees-02-014; or session date>
 - Options:
   - a: <label, one line>
 - Suggested: a

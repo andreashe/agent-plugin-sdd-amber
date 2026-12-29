@@ -79,8 +79,8 @@ Answer values: option keys (`b`, or `a, c` for many), text, `skip` (ask again la
 ## implement
 
 - **Purpose:** build planned rules from start to finish without asking: red, green, promote, docs.
-- **When:** after `resolve` settled all questions. Without arguments it resumes a paused, blocked or interrupted run.
-- **Prerequisites:** `validate` passes, a test command, no unanswered question about a rule in scope, every rule in scope belongs to a ready feature, no rebuild running.
+- **When:** after you wrote a wish, or after `resolve`. Without arguments it first runs `resolve` when a new wish or an answered question waits ([all cases](workflow-daily-development.md#waiting-wishes-resolve-runs-first)), and it resumes a paused, blocked or interrupted run.
+- **Prerequisites:** `validate` passes, a test command (chosen by itself when missing), no unanswered question about a rule or feature you named (without such a selection these rules are left out), every rule in scope belongs to a ready feature, no rebuild running.
 - **Reads:** the specs of the areas in scope.
 - **Writes:** tests and code, `.amber/.lock-tests` entries during the run, `inbox/implement-assumption-<date>.md`, rule statuses (through `promote`), `progress.json`, `.amber/.state/implement-state.json`.
 - **Questions:** none.
